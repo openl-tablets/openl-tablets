@@ -1,8 +1,8 @@
 package org.openl.rules.util.dates;
 
 import java.util.Calendar;
-import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.TimeZone;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -28,9 +28,9 @@ final class CalendarWrapper {
     @Getter(AccessLevel.PACKAGE)
     private final int day;
 
-    CalendarWrapper(Date date) {
-        this.calendar = new GregorianCalendar();
-        this.calendar.setTime(date);
+    CalendarWrapper(long time, TimeZone zone) {
+        this.calendar = new GregorianCalendar(zone);
+        this.calendar.setTimeInMillis(time);
 
         this.year = calendar.get(Calendar.YEAR);
         this.month = calendar.get(Calendar.MONTH) + 1;

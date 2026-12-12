@@ -55,6 +55,11 @@ public class DatesBenchmark {
     private final Date policyStart = new Date(1_735_700_000_000L);
 
     @Benchmark
+    public Double yearsBetweenDates() {
+        return DateInterval.between(policyStart, date).toYears(DateInterval.Scale.INT);
+    }
+
+    @Benchmark
     public Double daysBetweenDates() {
         return DateInterval.between(policyStart, date).toDays();
     }
