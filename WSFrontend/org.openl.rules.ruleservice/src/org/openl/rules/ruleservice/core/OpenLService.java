@@ -46,8 +46,9 @@ public final class OpenLService {
     private final boolean provideRuntimeContext;
     private final Collection<Module> modules;
     private final Set<String> publishers;
+    /** Set by the initialization; stays {@code null} when the service has failed to initialize. */
     @Setter(AccessLevel.PACKAGE)
-    private ClassLoader classLoader;
+    private @Nullable ClassLoader classLoader;
     private final OpenLServiceInitializer initializer;
     @Getter
     @Setter
@@ -61,12 +62,8 @@ public final class OpenLService {
     @Setter
     private @Nullable ConfigurableApplicationContext serviceContext;
 
-    /**
-     * Returns service classloader
-     *
-     * @return classLoader
-     */
-    public ClassLoader getClassLoader() throws RuleServiceInstantiationException {
+    /** The class loader of the service, or {@code null} when an earlier initialization has failed. */
+    public @Nullable ClassLoader getClassLoader() throws RuleServiceInstantiationException {
         ensureInitialization();
         return classLoader;
     }
@@ -134,7 +131,8 @@ public final class OpenLService {
         compiledOpenClass.throwErrorExceptionsIfAny();
     }
 
-    public IOpenClass getOpenClass() throws RuleServiceInstantiationException {
+    /** The compiled rules of the service, or {@code null} when the service has failed to compile. */
+    public @Nullable IOpenClass getOpenClass() throws RuleServiceInstantiationException {
         ensureInitialization();
         return compiledOpenClass != null ? compiledOpenClass.getOpenClass() : null;
     }

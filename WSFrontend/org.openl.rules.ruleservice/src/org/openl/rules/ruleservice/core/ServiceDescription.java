@@ -10,6 +10,7 @@ import java.util.jar.Manifest;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -128,7 +129,7 @@ public final class ServiceDescription {
         /**
          * Set a new set of modules to the builder.
          */
-        public ServiceDescriptionBuilder setModules(Collection<Module> modules) {
+        public ServiceDescriptionBuilder setModules(@Nullable Collection<Module> modules) {
             if (modules == null) {
                 this.modules = HashSet.newHashSet(0);
             } else {
