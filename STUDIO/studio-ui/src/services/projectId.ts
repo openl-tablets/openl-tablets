@@ -21,10 +21,10 @@ export interface MavenCoordinates {
 export const projectCoordinatesOf = (mavenArtifact: string | undefined): MavenCoordinates | undefined => {
     const parts = mavenArtifact?.trim().split(':') ?? []
     const archive = parts.length === 3 || (parts.length === 4 && parts[2] === 'zip')
-    if (!archive || parts.some(part => part === '')) {
+    if (!archive || parts.includes('')) {
         return undefined
     }
-    return { groupId: parts[0]!, artifactId: parts[1]!, version: parts[parts.length - 1]! }
+    return { groupId: parts[0]!, artifactId: parts[1]!, version: parts.at(-1)! }
 }
 
 /** The coordinates as rules.xml writes them: `groupId:artifactId:version`. */
@@ -42,7 +42,7 @@ export const mavenArtifactOf = (projectId: string): string | undefined =>
 const mavenScreen = (coordinates: string): string => {
     const parts = coordinates.split(':')
     // The version is the last part: an archive named with its `zip` extension writes it before
-    const named = parts.length > 3 ? [parts[0], parts[1], parts[parts.length - 1]] : parts
+    const named = parts.length > 3 ? [parts[0], parts[1], parts.at(-1)] : parts
     return `/maven/${named.map(part => encodeURIComponent(part ?? '')).join('/')}`
 }
 

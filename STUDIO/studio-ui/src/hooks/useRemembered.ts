@@ -9,6 +9,9 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
  */
 export const ScreenMemory = createContext<Map<string, unknown> | null>(null)
 
+/** Whether a change is a function of the state before it rather than the new state itself. */
+const isUpdate = <T>(change: React.SetStateAction<T>): change is (previous: T) => T => typeof change === 'function'
+
 /**
  * The state of a part of a screen, as `useState` keeps it, and remembered by the screen under the key when the
  * screen provides a {@link ScreenMemory}: a part drawn again starts from what it was.
@@ -29,7 +32,7 @@ export const useRemembered = <T>(
     // The state as the last change left it, which a change made after the part is gone starts from as well.
     const latest = useRef(value)
     const change = useCallback((next: React.SetStateAction<T>) => {
-        const changed = next instanceof Function ? next(latest.current) : next
+        const changed = isUpdate(next) ? next(latest.current) : next
         latest.current = changed
         if (remembers) {
             memory.set(key, changed)

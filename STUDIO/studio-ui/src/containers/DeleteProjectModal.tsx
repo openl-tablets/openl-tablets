@@ -117,11 +117,9 @@ export const DeleteProjectModal: React.FC = () => {
                             { required: true, whitespace: true, message: t('common:validation.required') },
                             {
                                 // The rule runs before the next render, so it checks the value it is given.
-                                validator: async (_, value: string) => {
+                                validator: (_, value: string) => {
                                     const error = checkComment(value)
-                                    if (error) {
-                                        throw new Error(error)
-                                    }
+                                    return error ? Promise.reject(new Error(error)) : Promise.resolve()
                                 },
                             },
                         ]}

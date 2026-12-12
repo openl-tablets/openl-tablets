@@ -53,7 +53,7 @@ export const markOf = (style: RawTableCellStyle | undefined): RawTextMarkColor |
 export const joinMarks = (marks: readonly RawTextMark[]): RawTextMark[] =>
     marks.reduce<RawTextMark[]>((joined, mark) => {
         const last = joined.at(-1)
-        if (last !== undefined && last.color === mark.color && last.to === mark.from) {
+        if (last?.color === mark.color && last.to === mark.from) {
             joined[joined.length - 1] = { ...last, to: mark.to }
         } else if (mark.to > mark.from) {
             joined.push(mark)
@@ -104,7 +104,7 @@ export const markRange = (marks: readonly RawTextMark[], from: number, to: numbe
         { ...mark, from: Math.max(mark.from, to) },
     ]).filter(mark => mark.to > mark.from)
     const added = color === null || to <= from ? kept : [...kept, { from, to, color }]
-    return joinMarks(added.sort((one, other) => one.from - other.from))
+    return joinMarks(added.toSorted((one, other) => one.from - other.from))
 }
 
 /**

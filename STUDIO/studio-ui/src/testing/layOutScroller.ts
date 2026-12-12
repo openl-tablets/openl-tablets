@@ -22,7 +22,7 @@ export const layOutScroller = (testId: string, height: number, row: number): {
 } => {
     const tops = new WeakMap<Element, number>()
     const scroller = (): HTMLElement | null => document.querySelector(`[data-testid="${testId}"]`)
-    const isScroller = (element: HTMLElement): boolean => element.getAttribute('data-testid') === testId
+    const isScroller = (element: HTMLElement): boolean => element.dataset['testid'] === testId
     const scrollTo = (element: HTMLElement, top: number): void => {
         tops.set(element, top)
         element.dispatchEvent(new Event('scroll'))
@@ -49,7 +49,7 @@ export const layOutScroller = (testId: string, height: number, row: number): {
             return element ? tops.get(element) ?? 0 : 0
         },
         scrolled: async top => {
-            await act(async () => {
+            await act(() => {
                 const element = scroller()
                 if (element) {
                     scrollTo(element, top)
