@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -141,14 +141,12 @@ public class JAXRSRuleServicePublisher implements RuleServicePublisher {
                                                     OpenLService service) throws RuleServiceInstantiationException {
         var openApiMapper = Json.mapper().copy().setDefaultMergeable(true);
         var defaults = new DefaultOpenApiProcessor(openApiMapper, service.getName());
-        Function<OpenAPI, OpenAPI> chain = Function.identity();
-        if (authenticationEnabled) {
-            chain = chain.andThen(new SecurityOpenApiProcessor(openApiMapper));
-        }
-        var processors = chain
-                .andThen(new CustomOpenApiProcessor(openApiMapper, service.getClassLoader(), environment))
-                .andThen(new FinalizingOpenApiProcessor(serviceClass, serviceObjectMapper));
-        return () -> processors.apply(defaults.get());
+        UnaryOperator<OpenAPI> security = authenticationEnabled
+                ? new SecurityOpenApiProcessor(openApiMapper)
+                : UnaryOperator.identity();
+        var custom = new CustomOpenApiProcessor(openApiMapper, service.getClassLoader(), environment);
+        var finalizing = new FinalizingOpenApiProcessor(serviceClass, serviceObjectMapper);
+        return () -> finalizing.apply(custom.apply(security.apply(defaults.get())));
     }
 
     @Override
