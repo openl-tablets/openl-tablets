@@ -1,0 +1,52 @@
+package org.openl.rules.util;
+
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
+
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
+
+/**
+ * Reads and writes dates as text, as rules do with the dates of a request.
+ *
+ * <p>Run it with the JMH annotation processor on the test class path; {@code -prof gc} adds the allocation.
+ *
+ * @author Yury Molchan
+ */
+@State(Scope.Thread)
+@Fork(value = 2)
+@Warmup(iterations = 3, time = 1)
+@Measurement(iterations = 5, time = 1)
+@BenchmarkMode(Mode.AverageTime)
+@OutputTimeUnit(TimeUnit.NANOSECONDS)
+public class DatesBenchmark {
+
+    private final Date date = new Date(1_765_500_000_000L);
+
+    @Benchmark
+    public Date readIsoDate() {
+        return Dates.toDate("2026-12-12");
+    }
+
+    @Benchmark
+    public Date readUsDate() {
+        return Dates.toDate("12/12/2026");
+    }
+
+    @Benchmark
+    public Date readDateByPattern() {
+        return Dates.toDate("2026-12-12 10:15", "yyyy-MM-dd HH:mm");
+    }
+
+    @Benchmark
+    public String writeDateByPattern() {
+        return Dates.toString(date, "yyyy-MM-dd");
+    }
+}
