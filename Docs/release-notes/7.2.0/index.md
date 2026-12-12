@@ -335,6 +335,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   line breaks around it.
 * Fixed a partial copy of a workbook or an uploaded file left in the temporary folder when its content could not be
   read.
+* Fixed a NullPointerException reported instead of a read error when a workbook inside an archive could not be read.
 
 ### Server Locale and Charset
 

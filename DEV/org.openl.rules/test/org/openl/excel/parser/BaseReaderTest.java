@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -23,6 +24,16 @@ public abstract class BaseReaderTest {
     protected ExcelReader reader;
 
     protected abstract ExcelReader createReader() throws IOException;
+
+    /** A stream that fails to give its content, as an archive entry that is damaged does. */
+    protected static InputStream unreadableStream() {
+        return new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("unreadable");
+            }
+        };
+    }
 
     @BeforeEach
     protected void setUp() {

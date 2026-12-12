@@ -26,6 +26,9 @@ public class EventReader implements ExcelReader {
         // Save to temp file because using an InputStream has a higher memory footprint than using a File. See POI
         // javadocs.
         tempFile = FileTool.toTempFile(is, "stream.xls");
+        if (tempFile == null) {
+            throw new ExcelParseException("Cannot copy the workbook into a temporary file.");
+        }
         this.fileName = tempFile.getAbsolutePath();
     }
 
