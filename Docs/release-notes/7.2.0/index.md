@@ -345,6 +345,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   processor class and the module file.
 * Fixed the error of a Data table whose datatype object could not be created, such as when the constructor of its parent
   class failed, naming the table instead of the datatype and hiding the reason.
+* Fixed the startup information log reporting more elements than shown for a list of exactly 10 items or listing 51
+  entries of a map it says it cut at 50.
 
 ### Server Locale and Charset
 
