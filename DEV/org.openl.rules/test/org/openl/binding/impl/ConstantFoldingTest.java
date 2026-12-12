@@ -1,0 +1,240 @@
+package org.openl.binding.impl;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import org.openl.OpenL;
+import org.openl.binding.IBindingContext;
+import org.openl.binding.IBoundNode;
+import org.openl.engine.OpenLManager;
+import org.openl.exception.OpenLRuntimeException;
+import org.openl.source.impl.StringSourceCodeModule;
+import org.openl.types.impl.CompositeMethod;
+
+/**
+ * Checks that the constant parts of an expression are computed when the rules compile, with the result and the type
+ * the same expression of variables gives at runtime, and that nothing else is computed.
+ *
+ * @author Yury Molchan
+ */
+class ConstantFoldingTest {
+
+    private static final String HEADER = "Object main(int i, Integer n, long l, Long w, BigInteger g, BigDecimal d, "
+            + "double x, Double y, String s, boolean b)";
+    private static final Object[] ARGUMENTS = {7, 7, 7L, 7L, BigInteger.valueOf(7), new BigDecimal("7.5"), 7.5, 7.5,
+            "seven", true};
+    private static final Object[] EMPTY = {Integer.MAX_VALUE, null, Long.MAX_VALUE, null, null, null, 0.1, null, null,
+            false};
+
+    /** Every expression is a constant: the first is computed when compiled, the second by the operators at runtime. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            1000 * 0.12                      | double a = 1000; double c = 0.12; a * c
+            0.1 + 0.2                        | double a = 0.1; double c = 0.2; a + c
+            1 / 3 * 3                        | int a = 1; int c = 3; a / c * c
+            10 / 4                           | int a = 10; int c = 4; a / c
+            10 % 4                           | int a = 10; int c = 4; a % c
+            2 ** 10                          | int a = 2; int c = 10; a ** c
+            2147483647 + 1                   | int a = 2147483647; int c = 1; a + c
+            4000000000L * 4000000000L        | long a = 4000000000L; long c = 4000000000L; a * c
+            1 + 5%                           | int a = 1; a + 5%
+            -(3 + 4)                         | int a = 3; int c = 4; -(a + c)
+            (1 + 2) * (3 + 4) - 5            | int a = 1; int c = 3; (a + 2) * (c + 4) - 5
+            3 > 2                            | int a = 3; int c = 2; a > c
+            3 == 3.0                         | int a = 3; double c = 3.0; a == c
+            "a" < "b"                        | String a = "a"; String c = "b"; a < c
+            1 < 2 && 2 < 3                   | int a = 1; a < 2 && 2 < 3
+            true || false                    | boolean a = true; a || false
+            !true                            | boolean a = true; !a
+            "Policy" + " " + "number"        | String a = "Policy"; a + " " + "number"
+            "No " + 1 + 2                    | String a = "No "; a + 1 + 2
+            1 + 2 + " items"                 | int a = 1; a + 2 + " items"
+            "is " + true                     | String a = "is "; a + true
+            null + 3                         | Integer a = null; a + 3
+            1.5 * 2 + "x"                    | double a = 1.5; a * 2 + "x"
+            """)
+    void computesAnExpressionOfConstantsAsTheOperatorsDo(String constant, String computed) {
+        var compiled = compile(constant);
+        assertEquals(List.of(), compiled.messages(), constant);
+        var node = assertInstanceOf(ConstantBoundNode.class, compiled.expression(), constant);
+        var expected = compile(computed).run(ARGUMENTS);
+        assertEquals(expected, compiled.run(ARGUMENTS), constant);
+        assertEquals(expected == null ? null : expected.getClass(),
+                node.getValue() == null ? null : node.getValue().getClass(),
+                constant);
+    }
+
+    /** The first expression becomes the second one, and gives the result the unjoined chain gives for any value. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            i * 24 * 60            | i * 1440         | int c = 24; i * c * 60
+            24 * i * 60            | 1440 * i         | int c = 24; c * i * 60
+            60 * (i * 24)          | i * 1440         | int c = 24; 60 * (i * c)
+            n * 24 * 60            | n * 1440         | int c = 24; n * c * 60
+            l * 24L * 60L          | l * 1440L        | long c = 24L; l * c * 60L
+            w * 24L * 60L          | w * 1440L        | long c = 24L; w * c * 60L
+            i + 10 - 3             | i + 7            | int c = 10; i + c - 3
+            i - 10 - 3             | i - 13           | int c = 10; i - c - 3
+            i - 10 + 3             | i + -7           | int c = 10; i - c + 3
+            10 + i + 3             | 13 + i           | int c = 10; c + i + 3
+            10 - i + 3             | 13 - i           | int c = 10; c - i + 3
+            10 - i - 3             | 7 - i            | int c = 10; c - i - 3
+            3 - (i + 10)           | -7 - i           | int c = 10; 3 - (i + c)
+            3 - (10 - i)           | -7 + i           | int c = 10; 3 - (c - i)
+            3 + (i - 10)           | i + -7           | int c = 10; 3 + (i - c)
+            n + 10 - 3             | n + 7            | int c = 10; n + c - 3
+            n - 10 - 3             | n - 13           | int c = 10; n - c - 3
+            10 - n + 3             | 13 - n           | int c = 10; c - n + 3
+            w + 10L + 3L           | w + 13L          | long c = 10L; w + c + 3L
+            i * 2 * 3 * 4          | i * 24           | int c = 2; i * c * 3 * 4
+            i + 1 + 2 + 3 - 4      | i + 2            | int c = 1; i + c + 2 + 3 - 4
+            """)
+    void joinsTheConstantsOfAChainOfAnExactType(String chain, String joined, String unjoined) {
+        var compiled = compile(chain);
+        assertEquals(List.of(), compiled.messages(), chain);
+        assertEquals(shape(compile(joined).expression()), shape(compiled.expression()), chain);
+        for (var arguments : new Object[][]{ARGUMENTS, EMPTY}) {
+            assertEquals(outcome(compile(unjoined), arguments), outcome(compiled, arguments), chain);
+        }
+    }
+
+    @Test
+    void joinsTheConstantsOfBigNumbers() {
+        var ten = "BigDecimal c = new BigDecimal(\"10.50\"); BigDecimal e = new BigDecimal(\"3.25\"); ";
+        var two = "BigInteger c = BigInteger.valueOf(24); BigInteger e = BigInteger.valueOf(60); ";
+        assertEquals(new BigDecimal("21.25"), compile(ten + "d + c + e").run(ARGUMENTS));
+        assertEquals(new BigDecimal("255.93750"), compile(ten + "d * c * e").run(ARGUMENTS));
+        assertEquals(BigInteger.valueOf(10080), compile(two + "g * c * e").run(ARGUMENTS));
+    }
+
+    /** A chain that could give another result in another order of its operations is left as it is. */
+    @ParameterizedTest
+    @ValueSource(strings = {"x * 0.1 * 0.2", "x + 0.1 + 0.2", "y * 2.0 * 3.0", "i * 24 * 1.5", "i * 24L * 60",
+            "i / 24 / 60", "i * 24 / 60", "i * 24 + 60", "i - 10 * 3", "i % 24 % 5", "i ** 2 ** 3", "s + 1 + 2",
+            "n * 24 * 60L", "i * i * 60"})
+    void leavesOtherChainsAsTheyAre(String chain) {
+        var compiled = compile(chain);
+        var constants = new ArrayList<Object>();
+        collectConstants(compiled.expression(), constants);
+        var written = new ArrayList<Object>();
+        collectConstants(compile(chain.replace(" ", "  ")).expression(), written);
+        assertEquals(written, constants, chain);
+        assertEquals(2, constants.size() + (chain.equals("i * i * 60") || chain.equals("i - 10 * 3") ? 1 : 0), chain);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"i + 1", "x * 2", "s + \"a\"", "b && true", "-i", "abs(-5) + 1",
+            "new Date(0) + 1"})
+    void computesNothingThatDependsOnTheCall(String expression) {
+        var compiled = compile(expression);
+        assertEquals(List.of(), compiled.messages(), expression);
+        assertEquals(false, compiled.expression() instanceof ConstantBoundNode, expression);
+    }
+
+    @Test
+    void computesTheConstantPartOfAnExpression() {
+        var compiled = compile("x * (1 + 5%) + 1000 * 0.12");
+        assertEquals("((x * 1.05) + 120.0)", shape(compiled.expression()));
+        assertEquals(compile("double a = 1; double c = 1000; x * (a + 5%) + c * 0.12").run(ARGUMENTS),
+                compiled.run(ARGUMENTS));
+    }
+
+    @Test
+    void leavesAnOperatorThatAlwaysFailsToRuntime() {
+        var compiled = compile("1 % 0");
+        assertEquals(List.of("The expression always fails: / by zero"), compiled.messages());
+        assertInstanceOf(BinaryOpNode.class, compiled.expression());
+        assertThrows(OpenLRuntimeException.class, () -> compiled.run(ARGUMENTS));
+    }
+
+    @Test
+    void keepsTheComputedExpressionForTheTools() {
+        var constant = assertInstanceOf(ConstantBoundNode.class, compile("1 + 2").expression());
+        assertInstanceOf(BinaryOpNode.class, constant.getChildren()[0]);
+        assertEquals(3, constant.getValue());
+        assertEquals(int.class, constant.getType().getInstanceClass());
+    }
+
+    private static Object outcome(Compiled compiled, Object[] arguments) {
+        try {
+            return compiled.run(arguments);
+        } catch (OpenLRuntimeException e) {
+            return "fails";
+        }
+    }
+
+    /** The expression with every constant written as its value, and every variable as itself. */
+    private static String shape(IBoundNode node) {
+        if (ConstantBoundNode.isConstant(node)) {
+            return String.valueOf(ConstantBoundNode.valueOf(node));
+        }
+        if (node instanceof BinaryOpNode operator) {
+            var name = operator.getMethodCaller().getMethod().getName();
+            var sign = switch (name) {
+                case "add" -> "+";
+                case "subtract" -> "-";
+                case "multiply" -> "*";
+                default -> name;
+            };
+            var left = shape(operator.getChildren()[0]);
+            var right = shape(operator.getChildren()[1]);
+            return "(" + left + " " + sign + " " + right + ")";
+        }
+        return node.getSyntaxNode().getText();
+    }
+
+    private static void collectConstants(IBoundNode node, List<Object> constants) {
+        if (ConstantBoundNode.isConstant(node)) {
+            constants.add(ConstantBoundNode.valueOf(node));
+            return;
+        }
+        var children = node.getChildren();
+        for (var i = 0; children != null && i < children.length; i++) {
+            if (children[i] != null) {
+                collectConstants(children[i], constants);
+            }
+        }
+    }
+
+    private static Compiled compile(String expression) {
+        var openl = OpenL.getInstance();
+        var bindingContext = openl.getBinder().makeBindingContext();
+        var header = OpenLManager.makeMethodHeader(openl, new StringSourceCodeModule(HEADER, null), bindingContext);
+        var method = OpenLManager
+                .makeMethod(openl, new StringSourceCodeModule(expression, null), header, bindingContext);
+        assertEquals(0, bindingContext.getErrors().length, expression);
+        return new Compiled(openl, method, bindingContext);
+    }
+
+    private record Compiled(OpenL openl, CompositeMethod method, IBindingContext bindingContext) {
+
+        /** The last expression of the method: the one whose value the method returns. */
+        IBoundNode expression() {
+            IBoundNode node = method.getMethodBodyBoundNode();
+            while (!(node instanceof BinaryOpNode) && !ConstantBoundNode.isConstant(node)
+                    && node.getChildren() != null && node.getChildren().length > 0) {
+                node = node.getChildren()[node.getChildren().length - 1];
+            }
+            return node;
+        }
+
+        List<String> messages() {
+            return bindingContext.getMessages().stream().map(message -> message.getSummary()).toList();
+        }
+
+        Object run(Object[] arguments) {
+            return method.invoke(null, arguments, openl.getVm().getRuntimeEnv());
+        }
+    }
+}

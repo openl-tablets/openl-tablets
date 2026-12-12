@@ -4,26 +4,50 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
+
+import org.openl.rules.annotations.CompiledValue;
 
 /**
- * Converts a pattern of {@link Strings#like(String, String)} to a regular expression.
+ * A pattern of {@link Strings#like(String, LikePattern)}, parsed once.
  *
  * <p>A pattern that converts to no valid regular expression, such as {@code [a-A]} with a reversed range, cannot match
  * any text. Rules that write such a pattern as text are reported when they compile.
  *
  * @author Yury Molchan
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@CompiledValue("Pattern")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LikePattern {
 
+    @EqualsAndHashCode.Include
+    private final String text;
+    private final Pattern regex;
+
     /**
-     * Compiles a non-empty pattern of {@code like}.
+     * Parses a pattern of {@code like}. An empty pattern matches an empty text only.
      *
-     * @throws PatternSyntaxException when the pattern is not valid
+     * @throws IllegalArgumentException when the pattern is not valid, with the reason as its message
      */
-    public static Pattern compile(String pattern) {
-        return Pattern.compile(toRegex(pattern));
+    public static LikePattern of(String text) {
+        try {
+            return new LikePattern(text, Pattern.compile(text.isEmpty() ? "" : toRegex(text)));
+        } catch (PatternSyntaxException e) {
+            throw new IllegalArgumentException(e.getDescription(), e);
+        }
+    }
+
+    /** Whether the whole text matches the pattern. */
+    public boolean matches(String str) {
+        return regex.matcher(str).matches();
+    }
+
+    /** The pattern as it is written. */
+    @Override
+    public String toString() {
+        return text;
     }
 
     private static String toRegex(String pattern) {

@@ -19,7 +19,7 @@ import org.openl.binding.impl.module.ModuleSpecificType;
 import org.openl.binding.impl.module.WrapModuleSpecificTypes;
 import org.openl.dependency.DependencyOpenClass;
 import org.openl.message.OpenLMessagesUtils;
-import org.openl.rules.binding.LikePatternCheck;
+import org.openl.rules.binding.CompiledArguments;
 import org.openl.rules.binding.MessageSourceResourceMethod;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetStructureBuilder;
@@ -132,10 +132,18 @@ public class MethodNodeBinder extends ANodeBinder {
                         .findMethodCaller(ISyntaxConstants.THIS_NAMESPACE, methodName, argumentTypes);
                 BindHelper.checkOnDeprecation(node, bindingContext, methodCaller);
                 if (methodCaller != null) {
+                    var built = CompiledArguments.build(methodCaller, children, bindingContext);
+                    var builtCaller = built == children ? null
+                            : bindingContext
+                                    .findMethodCaller(ISyntaxConstants.THIS_NAMESPACE, methodName, getTypes(built));
+                    if (builtCaller != null) {
+                        // The call takes the built values as they are
+                        methodCaller = builtCaller;
+                        children = built;
+                    }
                     methodCaller = processFoundMethodCaller(methodCaller);
                     validateMethodArguments(methodCaller, children, bindingContext);
                     MessageSourceResourceMethod.keepCall(node, methodCaller, children, bindingContext);
-                    LikePatternCheck.check(methodCaller, children, bindingContext);
                     bindingContext.addMessages(openLMessages);
                     log(methodName, argumentTypes, "entirely appropriate by signature method");
                     return new MethodBoundNode(node, methodCaller, children);
@@ -351,7 +359,11 @@ public class MethodNodeBinder extends ANodeBinder {
         if (methodCaller == null) {
             throw new MethodNotFoundException(type, methodName, paramTypes);
         }
-        return ruleCall(node, bindingContext, target, methodCaller, children);
+        var built = CompiledArguments.build(methodCaller, children, bindingContext);
+        var builtCaller = built == children ? null
+                : ModuleSpecificOpenMethod.findMethodCaller(type, methodName, getTypes(built), bindingContext);
+        return builtCaller == null ? ruleCall(node, bindingContext, target, methodCaller, children)
+                : ruleCall(node, bindingContext, target, builtCaller, built);
     }
 
     /**
@@ -391,7 +403,6 @@ public class MethodNodeBinder extends ANodeBinder {
                                 IMethodCaller methodCaller,
                                 IBoundNode[] children) {
         BindHelper.checkOnDeprecation(node, bindingContext, methodCaller);
-        LikePatternCheck.check(methodCaller, children, bindingContext);
         var errorNode = validateMethod(node, bindingContext, target, methodCaller);
         return errorNode == null ? new MethodBoundNode(node, target, methodCaller, children) : errorNode;
     }

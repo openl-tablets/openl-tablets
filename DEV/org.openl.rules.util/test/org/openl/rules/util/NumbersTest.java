@@ -2,6 +2,7 @@ package org.openl.rules.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -29,7 +30,7 @@ class NumbersTest {
     @Test
     void toStringCheckNull() {
         assertNull(Numbers.toString(null));
-        assertNull(Numbers.toString(null, ""));
+        assertNull(Numbers.toString(null, NumberPattern.of("")));
         assertNull(Numbers.toString(1, null));
         assertNull(Numbers.toString(null, null));
     }
@@ -37,13 +38,12 @@ class NumbersTest {
     @Test
     void format() {
         assertNull(Numbers.format(null));
-        assertNull(Numbers.format(null, "#,##0.00"));
+        assertNull(Numbers.format(null, NumberPattern.of("#,##0.00")));
         assertNull(Numbers.format(1, null));
-        assertNull(Numbers.format(1, "#.#.#"));
         assertEquals("1,234.50", Numbers.format(1234.5));
         assertEquals("-0.12", Numbers.format(-0.123));
         assertEquals("1,000,000.00", Numbers.format(1_000_000));
-        assertEquals("1,234.50", Numbers.format(1234.5, "#,##0.00"));
+        assertEquals("1,234.50", Numbers.format(1234.5, NumberPattern.of("#,##0.00")));
     }
 
     @Test
@@ -52,26 +52,27 @@ class NumbersTest {
         assertEquals("100", Numbers.toString(number100));
         assertEquals("0", Numbers.toString(0));
 
-        assertEquals("0100", Numbers.toString(number100, "0000"));
-        assertEquals("0100.00", Numbers.toString(number100, "0000.00"));
-        assertEquals("0100", Numbers.toString(number100, "0000.#"));
-        assertEquals("100", Numbers.toString(number100, "#"));
-        assertEquals("100", Numbers.toString(number100, "#.#"));
+        assertEquals("0100", Numbers.toString(number100, NumberPattern.of("0000")));
+        assertEquals("0100.00", Numbers.toString(number100, NumberPattern.of("0000.00")));
+        assertEquals("0100", Numbers.toString(number100, NumberPattern.of("0000.#")));
+        assertEquals("100", Numbers.toString(number100, NumberPattern.of("#")));
+        assertEquals("100", Numbers.toString(number100, NumberPattern.of("#.#")));
         var number12000 = 12000;
-        assertEquals("12,000", Numbers.toString(number12000, "#,###.###"));
-        assertEquals("1.2E4", Numbers.toString(number12000, "#0E0"));
+        assertEquals("12,000", Numbers.toString(number12000, NumberPattern.of("#,###.###")));
+        assertEquals("1.2E4", Numbers.toString(number12000, NumberPattern.of("#0E0")));
         var numberMinus1 = -1;
-        assertEquals("neg 001", Numbers.toString(numberMinus1, "000;neg 0"));
+        assertEquals("neg 001", Numbers.toString(numberMinus1, NumberPattern.of("000;neg 0")));
         var number3 = 3;
-        assertEquals("003", Numbers.toString(number3, "000;neg 0"));
-        assertEquals("300%", Numbers.toString(number3, "0%"));
-        assertEquals("3000‰", Numbers.toString(number3, "0‰"));
-        assertEquals("#3%", Numbers.toString(number3, "'#'0'%'"));
+        assertEquals("003", Numbers.toString(number3, NumberPattern.of("000;neg 0")));
+        assertEquals("300%", Numbers.toString(number3, NumberPattern.of("0%")));
+        assertEquals("3000‰", Numbers.toString(number3, NumberPattern.of("0‰")));
+        assertEquals("#3%", Numbers.toString(number3, NumberPattern.of("'#'0'%'")));
     }
 
     @Test
     void toStringCheckException() {
-        assertNull(Numbers.toString(10, "0.0.0"));
+        var error = assertThrows(IllegalArgumentException.class, () -> NumberPattern.of("0.0.0"));
+        assertEquals("Multiple decimal separators in pattern \"0.0.0\"", error.getMessage());
     }
 
     @Test
@@ -91,24 +92,24 @@ class NumbersTest {
         var reallySmallValue = -2.22507385850720143E-30;
         assertEquals("-0.0000000000000000000000000000022250738585072013", Numbers.toString(reallySmallValue));
 
-        assertEquals("100.500", Numbers.toString(number100dot5, "0.000"));
-        assertEquals("0100.500", Numbers.toString(number100dot5, "0000.000"));
-        assertEquals("100", Numbers.toString(number100dot5, "#"));
+        assertEquals("100.500", Numbers.toString(number100dot5, NumberPattern.of("0.000")));
+        assertEquals("0100.500", Numbers.toString(number100dot5, NumberPattern.of("0000.000")));
+        assertEquals("100", Numbers.toString(number100dot5, NumberPattern.of("#")));
         var number100dot51 = 100.51;
-        assertEquals("100.5", Numbers.toString(number100dot51, "#.0"));
+        assertEquals("100.5", Numbers.toString(number100dot51, NumberPattern.of("#.0")));
         var number10000dot5 = 10000.5;
-        assertEquals("10,000.5", Numbers.toString(number10000dot5, "#,###.#"));
+        assertEquals("10,000.5", Numbers.toString(number10000dot5, NumberPattern.of("#,###.#")));
         var numberDot12 = 0.12;
-        assertEquals("1.2E-1", Numbers.toString(numberDot12, "#.#E0"));
+        assertEquals("1.2E-1", Numbers.toString(numberDot12, NumberPattern.of("#.#E0")));
         var number1dot1 = 1.1;
-        assertEquals("1.1", Numbers.toString(number1dot1, "#.#;neg 0"));
+        assertEquals("1.1", Numbers.toString(number1dot1, NumberPattern.of("#.#;neg 0")));
         var numberMinus1dot1 = -1.1;
-        assertEquals("neg 1.1", Numbers.toString(numberMinus1dot1, "#.#;neg 0"));
+        assertEquals("neg 1.1", Numbers.toString(numberMinus1dot1, NumberPattern.of("#.#;neg 0")));
         var numberDot03 = 0.03;
-        assertEquals("3%", Numbers.toString(numberDot03, "0%"));
-        assertEquals("30‰", Numbers.toString(numberDot03, "0‰"));
+        assertEquals("3%", Numbers.toString(numberDot03, NumberPattern.of("0%")));
+        assertEquals("30‰", Numbers.toString(numberDot03, NumberPattern.of("0‰")));
         var numberDot033 = 0.033;
-        assertEquals("#3%%", Numbers.toString(numberDot033, "'#'0%'%'"));
+        assertEquals("#3%%", Numbers.toString(numberDot033, NumberPattern.of("'#'0%'%'")));
 
         var reallyBigValue = 85070591730234620000000000000000000000D;
         assertEquals("85070591730234620000000000000000000000", Numbers.toString(reallyBigValue));
@@ -122,13 +123,13 @@ class NumbersTest {
 
         assertEquals("85070591730234615847396907784232501249", Numbers.toString(reallyBigValue));
 
-        assertEquals("85070591730234615847396907784232501249.000", Numbers.toString(reallyBigValue, "0.000"));
-        assertEquals("85,070591,730234,615847,396907,784232,501249.000", Numbers.toString(reallyBigValue, "#,######.000"));
-        assertEquals("85E36", Numbers.toString(reallyBigValue, "#,#E0"));
-        assertEquals("neg 85E36", Numbers.toString(reallyBigValue.negate(), "#,#E0;neg 0"));
-        assertEquals("8507,059173,023461,584739,690778,423250,124900.0%", Numbers.toString(reallyBigValue, "#,######.0%"));
-        assertEquals("85070,591730,234615,847396,907784,232501,249000.0‰", Numbers.toString(reallyBigValue, "#,######.0‰"));
-        assertEquals("#85E36'", Numbers.toString(reallyBigValue, "'#'#,#E0''"));
+        assertEquals("85070591730234615847396907784232501249.000", Numbers.toString(reallyBigValue, NumberPattern.of("0.000")));
+        assertEquals("85,070591,730234,615847,396907,784232,501249.000", Numbers.toString(reallyBigValue, NumberPattern.of("#,######.000")));
+        assertEquals("85E36", Numbers.toString(reallyBigValue, NumberPattern.of("#,#E0")));
+        assertEquals("neg 85E36", Numbers.toString(reallyBigValue.negate(), NumberPattern.of("#,#E0;neg 0")));
+        assertEquals("8507,059173,023461,584739,690778,423250,124900.0%", Numbers.toString(reallyBigValue, NumberPattern.of("#,######.0%")));
+        assertEquals("85070,591730,234615,847396,907784,232501,249000.0‰", Numbers.toString(reallyBigValue, NumberPattern.of("#,######.0‰")));
+        assertEquals("#85E36'", Numbers.toString(reallyBigValue, NumberPattern.of("'#'#,#E0''")));
     }
 
     @Test
@@ -154,13 +155,13 @@ class NumbersTest {
         BigDecimal reallySmallValue = BigDecimal.valueOf(-2.2250738585072013E-30);
         assertEquals("-0.0000000000000000000000000000022250738585072013", Numbers.toString(reallySmallValue));
 
-        assertEquals("85070591730234615847396907784232501.249", Numbers.toString(reallyBigValueWithPoint, "0.000"));
-        assertEquals("85070,591730,234615,847396,907784,232501.249", Numbers.toString(reallyBigValueWithPoint, "#,######.000"));
-        assertEquals("8.5E34", Numbers.toString(reallyBigValueWithPoint, "#,#E0"));
-        assertEquals("neg 8.5E34", Numbers.toString(reallyBigValueWithPoint.negate(), "#,#E0;neg 0"));
-        assertEquals("8,507059,173023,461584,739690,778423,250124.9%", Numbers.toString(reallyBigValueWithPoint, "#,######.0%"));
-        assertEquals("85,070591,730234,615847,396907,784232,501249.0‰", Numbers.toString(reallyBigValueWithPoint, "#,######.0‰"));
-        assertEquals("#8.5E34'", Numbers.toString(reallyBigValueWithPoint, "'#'#,#E0''"));
+        assertEquals("85070591730234615847396907784232501.249", Numbers.toString(reallyBigValueWithPoint, NumberPattern.of("0.000")));
+        assertEquals("85070,591730,234615,847396,907784,232501.249", Numbers.toString(reallyBigValueWithPoint, NumberPattern.of("#,######.000")));
+        assertEquals("8.5E34", Numbers.toString(reallyBigValueWithPoint, NumberPattern.of("#,#E0")));
+        assertEquals("neg 8.5E34", Numbers.toString(reallyBigValueWithPoint.negate(), NumberPattern.of("#,#E0;neg 0")));
+        assertEquals("8,507059,173023,461584,739690,778423,250124.9%", Numbers.toString(reallyBigValueWithPoint, NumberPattern.of("#,######.0%")));
+        assertEquals("85,070591,730234,615847,396907,784232,501249.0‰", Numbers.toString(reallyBigValueWithPoint, NumberPattern.of("#,######.0‰")));
+        assertEquals("#8.5E34'", Numbers.toString(reallyBigValueWithPoint, NumberPattern.of("'#'#,#E0''")));
     }
 
     @Test
@@ -208,24 +209,24 @@ class NumbersTest {
 
         assertEquals("1.2345", Numbers.toString(1.2345));
 
-        assertEquals("100.500", Numbers.toString(number100dot5, "0.000"));
-        assertEquals("0100.500", Numbers.toString(number100dot5, "0000.000"));
-        assertEquals("100", Numbers.toString(number100dot5, "#"));
+        assertEquals("100.500", Numbers.toString(number100dot5, NumberPattern.of("0.000")));
+        assertEquals("0100.500", Numbers.toString(number100dot5, NumberPattern.of("0000.000")));
+        assertEquals("100", Numbers.toString(number100dot5, NumberPattern.of("#")));
         var number100dot51 = 100.51f;
-        assertEquals("100.5", Numbers.toString(number100dot51, "#.0"));
+        assertEquals("100.5", Numbers.toString(number100dot51, NumberPattern.of("#.0")));
         var number10000dot5 = 10000.5f;
-        assertEquals("10,000.5", Numbers.toString(number10000dot5, "#,###.#"));
+        assertEquals("10,000.5", Numbers.toString(number10000dot5, NumberPattern.of("#,###.#")));
         var numberDot12 = 0.12f;
-        assertEquals("1.2E-1", Numbers.toString(numberDot12, "#.#E0"));
+        assertEquals("1.2E-1", Numbers.toString(numberDot12, NumberPattern.of("#.#E0")));
         var number1dot1 = 1.1f;
-        assertEquals("1.1", Numbers.toString(number1dot1, "#.#;neg 0"));
+        assertEquals("1.1", Numbers.toString(number1dot1, NumberPattern.of("#.#;neg 0")));
         var numberMinus1dot1 = -1.1f;
-        assertEquals("neg 1.1", Numbers.toString(numberMinus1dot1, "#.#;neg 0"));
+        assertEquals("neg 1.1", Numbers.toString(numberMinus1dot1, NumberPattern.of("#.#;neg 0")));
         var numberDot03 = 0.03f;
-        assertEquals("3%", Numbers.toString(numberDot03, "0%"));
-        assertEquals("30‰", Numbers.toString(numberDot03, "0‰"));
+        assertEquals("3%", Numbers.toString(numberDot03, NumberPattern.of("0%")));
+        assertEquals("30‰", Numbers.toString(numberDot03, NumberPattern.of("0‰")));
         var numberDot033 = 0.033f;
-        assertEquals("#3%%", Numbers.toString(numberDot033, "'#'0%'%'"));
+        assertEquals("#3%%", Numbers.toString(numberDot033, NumberPattern.of("'#'0%'%'")));
 
         var reallyBigValue = 85070590000000000000000000000000000000f;
         assertEquals("85070590000000000000000000000000000000", Numbers.toString(reallyBigValue));

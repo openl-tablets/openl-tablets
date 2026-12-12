@@ -686,7 +686,7 @@ class StringsTest {
     @ParameterizedTest
     @MethodSource
     void testLike(String str, String pattern, boolean expected) {
-        assertEquals(expected, like(str, pattern));
+        assertEquals(expected, like(str, pattern == null ? null : LikePattern.of(pattern)));
     }
 
     @Test
@@ -738,11 +738,11 @@ class StringsTest {
     @Test
     void testFormat() {
         assertNull(format(null));
-        assertEquals("", format(""));
-        assertEquals("", format("", 1, 2));
-        assertEquals("Hello, John!", format("Hello, {0}!", "John"));
-        assertEquals("Good evening, John!", format("{0}, {1}!", "Good evening", "John"));
-        assertEquals("Good evening, John!", format("{0}, {1}!", "Good evening", "John", "foo"));
+        assertEquals("", format(MessagePattern.of("")));
+        assertEquals("", format(MessagePattern.of(""), 1, 2));
+        assertEquals("Hello, John!", format(MessagePattern.of("Hello, {0}!"), "John"));
+        assertEquals("Good evening, John!", format(MessagePattern.of("{0}, {1}!"), "Good evening", "John"));
+        assertEquals("Good evening, John!", format(MessagePattern.of("{0}, {1}!"), "Good evening", "John", "foo"));
 
         TimeZone defaultTz = TimeZone.getDefault();
         try {
@@ -750,7 +750,7 @@ class StringsTest {
             Calendar calendar = Calendar.getInstance();
             calendar.set(2022, Calendar.JANUARY, 11, 12, 13, 15);
             calendar.set(Calendar.MILLISECOND, 0);
-            assertTrue(format("At {1,time} on {1,date}, there was {2} on planet {0,number,integer}.", 7, calendar.getTime(), "a disturbance in the Force")
+            assertTrue(format(MessagePattern.of("At {1,time} on {1,date}, there was {2} on planet {0,number,integer}."), 7, calendar.getTime(), "a disturbance in the Force")
                             .matches("At 12:13:15[  ]PM on Jan 11, 2022, there was a disturbance in the Force on planet 7\\."));
         } finally {
             TimeZone.setDefault(defaultTz);

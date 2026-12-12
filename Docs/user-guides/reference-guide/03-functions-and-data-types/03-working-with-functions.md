@@ -351,6 +351,16 @@ In the following example, the **Age** step calculates the age and stores the res
 
 *Example of performing operations via formula*
 
+#### Operations on Constants
+
+An operation whose values are all written in the formula, such as `1000 * 0.12`, `"Policy" + " " + "number"` or `1 + 5%`, is computed once, when the module compiles, and every call uses its result. The result is the same as the one the operation gives when the rule runs.
+
+The constants of a multiplication or of additions and subtractions of whole numbers are computed together, so `days * 24 * 60` multiplies by `1440` once. A formula can therefore show how a number is made up without any cost.
+
+An operation on constants that always fails, such as `10 % 0`, is reported with the warning `The expression always fails`.
+
+A function call, such as `round(2.555, 2)`, is computed every time the rule runs.
+
 #### Pattern-Matching Function
 
 A **pattern-matching function** allows verifying whether a string value matches the predefined pattern. For example, for emails, phone numbers, and zip codes the following function can be used:
@@ -381,7 +391,7 @@ The `like` function provides a versatile tool for string comparison. The pattern
 | [!1]                      | NOT match to '1'.               |
 | [-1-3]                    | Match to '-', '1', '2', '3'.    |
 
-A pattern written as text in the function call is checked when the module compiles. An invalid pattern, such as `[a-A]` with a reversed range, is reported as a compilation error, for example, `Pattern '[a-A]' of the function 'like' is not valid: Illegal character range.` A pattern passed through a parameter, a variable or a table cell is known at runtime only, so an invalid one fails when the function runs.
+A pattern written as text in the function call is checked when the module compiles. An invalid pattern, such as `[a-A]` with a reversed range, is reported as a compilation error, for example, `Pattern '[a-A]' of the function 'like' is not valid: Illegal character range.` For more information, see [Patterns Written as Text](#patterns-written-as-text).
 
 Examples are as follows:
 
@@ -401,6 +411,19 @@ same as an empty one:
 `like("", "*")` -\> **TRUE**
 
 `like(null, "?")` -\> **FALSE**
+
+#### Patterns Written as Text
+
+Several functions take a pattern as text:
+
+- `like(text, pattern)` takes a pattern of wildcards.
+- `toString(date, pattern)`, `format(date, pattern)` and `toDate(text, pattern)` take a pattern of a date, such as `yyyy-MM-dd`.
+- `toString(number, pattern)` and `format(number, pattern)` take a pattern of a number, such as `#,##0.00`.
+- `format(pattern, parameters)` takes a pattern of a message, such as `Hello, {0}!`.
+
+A pattern written as text in the function call is read once, when the module compiles, and every call uses it as it is read. This also applies to a pattern joined from texts in the call, such as `"[A-D]" + "####"`. An invalid pattern is reported as a compilation error on the pattern, for example, `Pattern '#.#.#' of the function 'toString' is not valid: Multiple decimal separators in pattern "#.#.#".`
+
+A pattern passed through a parameter, a variable or a table cell is known at runtime only. It is read when the function runs, and an invalid one fails there. An invalid pattern of a number gives an empty value instead.
 
 ### Null Elements Usage in Calculations
 

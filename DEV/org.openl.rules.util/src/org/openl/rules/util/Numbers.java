@@ -1,9 +1,6 @@
 package org.openl.rules.util;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
 import org.jspecify.annotations.Nullable;
 
@@ -15,6 +12,8 @@ public final class Numbers {
     public static final String POSITIVE_INFINITY_SIGN = "∞";
     public static final String NEGATIVE_INFINITY_SIGN = "-∞";
     public static final String NOT_A_NUMBER = "NaN";
+
+    private static final NumberPattern GROUPED = NumberPattern.of("#,##0.00");
 
     private Numbers() {
         //Utility class
@@ -28,7 +27,7 @@ public final class Numbers {
      * gives {@code "NaN"}. A {@link BigDecimal} whose scale is beyond ±10000 keeps the exponent, as in
      * {@code "1E+10001"}.
      * <p>
-     * Use {@link #toString(Number, String)} to round a number or to group its digits.
+     * Use {@link #toString(Number, NumberPattern)} to round a number or to group its digits.
      *
      * @param number any instance of {@link Number}
      * @return string representation of a given number, or {@code null} for {@code null}
@@ -124,37 +123,29 @@ public final class Numbers {
      * @param pattern target pattern
      * @return string representation of a given number.
      */
-    public static String toString(Number number, String pattern) {
-        if (number == null || pattern == null) {
-            return null;
-        }
-        try {
-            var decimalFormat = new DecimalFormat(pattern, DecimalFormatSymbols.getInstance(Locale.US));
-            return decimalFormat.format(number);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return null;
-        }
+    public static @Nullable String toString(@Nullable Number number, @Nullable NumberPattern pattern) {
+        return number == null || pattern == null ? null : pattern.format(number);
     }
 
     /**
      * Converts a number to a string with two decimals and the digits grouped by a comma: {@code 1234.5} gives
-     * {@code "1,234.50"}. The same as {@link #toString(Number, String)} with the {@code #,##0.00} pattern.
+     * {@code "1,234.50"}. The same as {@link #toString(Number, NumberPattern)} with the {@code #,##0.00} pattern.
      *
      * @param number any instance of {@link Number}
      * @return string representation of a given number, or {@code null} for {@code null}
      */
     public static @Nullable String format(@Nullable Number number) {
-        return toString(number, "#,##0.00");
+        return toString(number, GROUPED);
     }
 
     /**
-     * Converts a number to a string using a pattern. The same as {@link #toString(Number, String)}.
+     * Converts a number to a string using a pattern. The same as {@link #toString(Number, NumberPattern)}.
      *
      * @param number  any instance of {@link Number}
      * @param pattern target pattern
      * @return string representation of a given number, or {@code null} for {@code null} or an invalid pattern
      */
-    public static @Nullable String format(@Nullable Number number, @Nullable String pattern) {
+    public static @Nullable String format(@Nullable Number number, @Nullable NumberPattern pattern) {
         return toString(number, pattern);
     }
 }
