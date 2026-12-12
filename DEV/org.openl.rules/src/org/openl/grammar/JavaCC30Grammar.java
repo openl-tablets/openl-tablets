@@ -103,8 +103,9 @@ public abstract class JavaCC30Grammar implements IGrammar {
 
                 // grammar problem???
                 var node = pop();
+                var module = node.getModule();
                 syntaxError = SyntaxNodeExceptionUtils.createError(
-                        "More than one syntax node on stack:\nSource:\n" + node.getModule().getCode(),
+                        "More than one syntax node on stack:\nSource:\n" + (module == null ? "" : module.getCode()),
                         null,
                         node);
                 return node;
