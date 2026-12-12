@@ -236,7 +236,7 @@ final class OpenLOpenAPIUtils {
                 final var httpMethod = methodOperationEntry.getKey();
                 Schema<?> mediaTypeSchema = getUsedSchemaInResponse(openAPIRefResolver, operation);
                 if (mediaTypeSchema != null) {
-                    var refs = OpenLOpenAPIUtils.visitSchema(openAPIRefResolver, mediaTypeSchema, false, false);
+                    var refs = visitSchema(openAPIRefResolver, mediaTypeSchema, false);
                     allSchemaRefResponses.computeIfAbsent(Pair.of(path, httpMethod), k -> new HashSet<>())
                             .addAll(refs);
                 }
@@ -244,9 +244,11 @@ final class OpenLOpenAPIUtils {
         }
     }
 
+    /**
+     * Collects the references to the complex schemas the schema uses, without the schemas it is composed of.
+     */
     private static Set<String> visitSchema(OpenAPIRefResolver openAPIRefResolver,
                                           Schema<?> schema,
-                                          boolean visitInterfaces,
                                           boolean visitProperties) {
         var result = new HashSet<String>();
         var visitedSchema = new HashSet<String>();
@@ -259,7 +261,7 @@ final class OpenLOpenAPIUtils {
                 }
                 result.add(ref);
             }
-        }, visitInterfaces, visitProperties);
+        }, false, visitProperties);
         return result;
     }
 
@@ -599,7 +601,7 @@ final class OpenLOpenAPIUtils {
         var schemas = getSchemas(openAPI);
         if (CollectionUtils.isNotEmpty(schemas)) {
             for (Map.Entry<String, Schema> schema : schemas.entrySet()) {
-                var schemaRefs = visitSchema(openAPIRefResolver, schema.getValue(), false, true);
+                var schemaRefs = visitSchema(openAPIRefResolver, schema.getValue(), true);
                 if (CollectionUtils.isNotEmpty(schemaRefs)) {
                     refs.put(SCHEMAS_LINK + schema.getKey(), schemaRefs);
                 }
@@ -768,7 +770,7 @@ final class OpenLOpenAPIUtils {
         if (resSchema != null) {
             // search for refsToExpandInside
             // go through the schema and all the parameters
-            var allSchemasUsedInRequest = visitSchema(openAPIRefResolver, resSchema, false, true);
+            var allSchemasUsedInRequest = visitSchema(openAPIRefResolver, resSchema, true);
             var requestBodyHasExpandableParam = allSchemasUsedInRequest.stream().anyMatch(refsToExpand::contains);
             if (requestBodyHasExpandableParam) {
                 for (String internalModel : allSchemasUsedInRequest) {
