@@ -750,6 +750,30 @@ class ProjectDescriptorTest {
                 """, dest);
     }
 
+    /** The file and the modules of {@code <openapi>} are read without the spaces written around them. */
+    @Test
+    void readsOpenApiWithoutSpacesAround() {
+        var openapi = ProjectDescriptor.read(new ByteArrayInputStream("""
+                <project>
+                    <name>p</name>
+                    <openapi>
+                        <path>
+                            api/openapi.yaml
+                        </path>
+                        <model-module-name> Data  Model </model-module-name>
+                        <algorithm-module-name>
+                            Rules
+                        </algorithm-module-name>
+                        <mode>RECONCILIATION</mode>
+                    </openapi>
+                </project>
+                """.getBytes(StandardCharsets.UTF_8))).getOpenapi();
+
+        assertEquals("api/openapi.yaml", openapi.getPath());
+        assertEquals("Data Model", openapi.getModelModuleName());
+        assertEquals("Rules", openapi.getAlgorithmModuleName());
+    }
+
     @Test
     void testWriteKeepsOpenApiWithPath() {
         var descriptor = new ProjectDescriptor();

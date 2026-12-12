@@ -2,10 +2,12 @@ package org.openl.rules.project.model;
 
 import java.util.Objects;
 import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -50,10 +52,12 @@ public final class OpenAPI {
     @Getter
     @Setter
     @XmlElement(name = "model-module-name")
+    @XmlJavaTypeAdapter(CollapsedStringAdapter2.class)
     private String modelModuleName;
     @Getter
     @Setter
     @XmlElement(name = "algorithm-module-name")
+    @XmlJavaTypeAdapter(CollapsedStringAdapter2.class)
     private String algorithmModuleName;
 
     @Getter
@@ -96,6 +100,12 @@ public final class OpenAPI {
             }
         }
         return false;
+    }
+
+    /** Reads the path of the file without the spaces written around it, as the path of a module is read. */
+    @SuppressWarnings("unused")
+    private void afterUnmarshal(Unmarshaller unmarshaller, Object parent) {
+        path = StringUtils.trimToNull(path);
     }
 
     @SuppressWarnings("unused")
