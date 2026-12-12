@@ -32,6 +32,7 @@ import org.openl.exception.OpenLRuntimeException;
 import org.openl.exception.OpenLUserRuntimeException;
 import org.openl.rules.annotations.ArrayResultType;
 import org.openl.rules.annotations.IgnoreNonVarargsMatching;
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.cloner.Cloner;
 import org.openl.types.impl.StaticDomainOpenClass;
 import org.openl.util.ArrayElements;
@@ -572,6 +573,7 @@ public final class RulesUtils {
      * @param obj   the object to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static <T> boolean contains(T[] array, T obj) {
         return ArrayUtils.contains(array, obj);
     }
@@ -589,6 +591,7 @@ public final class RulesUtils {
      * @param elem  the value to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static boolean contains(int[] array, int elem) {
         return ArrayUtils.contains(array, elem);
     }
@@ -606,6 +609,7 @@ public final class RulesUtils {
      * @param elem  the value to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static boolean contains(long[] array, long elem) {
         return ArrayUtils.contains(array, elem);
     }
@@ -623,6 +627,7 @@ public final class RulesUtils {
      * @param elem  the value to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static boolean contains(byte[] array, byte elem) {
         return ArrayUtils.contains(array, elem);
     }
@@ -640,6 +645,7 @@ public final class RulesUtils {
      * @param elem  the value to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static boolean contains(short[] array, short elem) {
         return ArrayUtils.contains(array, elem);
     }
@@ -658,6 +664,7 @@ public final class RulesUtils {
      * @return <code>true</code> if the array contains the object
      * @since 2.1
      */
+    @Pure
     public static boolean contains(char[] array, char elem) {
         return ArrayUtils.contains(array, elem);
     }
@@ -675,6 +682,7 @@ public final class RulesUtils {
      * @param elem  the value to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static boolean contains(float[] array, float elem) {
         return ArrayUtils.contains(array, elem);
     }
@@ -692,54 +700,67 @@ public final class RulesUtils {
      * @param elem  the value to find
      * @return <code>true</code> if the array contains the object
      */
+    @Pure
     public static boolean contains(double[] array, double elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Byte[] array, Byte elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Short[] array, Short elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Integer[] array, Integer elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Long[] array, Long elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Float[] array, Float elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Double[] array, Double elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Date[] array, Date elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(String[] array, String elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Character[] array, Character elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(IntRange[] array, Integer elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
+    @Pure
     public static boolean contains(IntRange[] array, Long elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
+    @Pure
     public static boolean contains(IntRange[] array, BigInteger elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
@@ -755,122 +776,151 @@ public final class RulesUtils {
         return false;
     }
 
+    @Pure
     public static boolean contains(DoubleRange @Nullable[] array, Double elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
+    @Pure
     public static boolean contains(CharRange @Nullable[] array, Character elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
+    @Pure
     public static boolean contains(DateRange @Nullable[] array, Date elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
+    @Pure
     public static boolean contains(StringRange @Nullable[] array, CharSequence elem) {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
+    @Pure
     public static boolean contains(StringRange[] array, String elem) {
         return contains(array, (CharSequence) elem);
     }
 
     // ------------------------------------------------
 
+    @Pure
     public static boolean contains(Object[] ary1, Object[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
     /** Checks that the list or the set holds the value. An empty or absent collection holds nothing. */
+    @Pure
     public static boolean contains(@Nullable Collection<?> collection, @Nullable Object elem) {
         return collection != null && collection.contains(elem);
     }
 
     /** Checks that the list or the set holds every value of the array, as {@link #contains(Object[], Object[])}. */
+    @Pure
     public static boolean contains(@Nullable Collection<?> collection, Object @Nullable [] elems) {
         return collection != null && elems != null && collection.containsAll(Arrays.asList(elems));
     }
 
+    @Pure
     public static boolean contains(boolean[] array, boolean elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(Boolean[] array, Boolean elem) {
         return ArrayUtils.contains(array, elem);
     }
 
+    @Pure
     public static boolean contains(int[] ary1, int[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Integer[] ary1, Integer[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(byte[] ary1, byte[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Byte[] ary1, Byte[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(short[] ary1, short[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Short[] ary1, Short[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(long[] ary1, long[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Long[] ary1, Long[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(char[] ary1, char[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Character[] ary1, Character[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(float[] ary1, float[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Float[] ary1, Float[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(String[] ary1, String[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(double[] ary1, double[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Double[] ary1, Double[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(boolean[] ary1, boolean[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(Boolean[] ary1, Boolean[] ary2) {
         return ArrayTool.containsAll(ary1, ary2);
     }
 
+    @Pure
     public static boolean contains(IntRange[] ary1, Integer @Nullable[] ary2) {
         return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
+    @Pure
     public static boolean contains(IntRange[] ary1, int @Nullable[] ary2) {
         if (ary2 == null) {
             return false;
@@ -883,10 +933,12 @@ public final class RulesUtils {
         return ary2.length > 0;
     }
 
+    @Pure
     public static boolean contains(DoubleRange[] ary1, Double @Nullable[] ary2) {
         return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
+    @Pure
     public static boolean contains(DoubleRange[] ary1, double @Nullable[] ary2) {
         if (ary2 == null) {
             return false;
@@ -899,10 +951,12 @@ public final class RulesUtils {
         return ary2.length > 0;
     }
 
+    @Pure
     public static boolean contains(CharRange[] ary1, Character @Nullable[] ary2) {
         return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
+    @Pure
     public static boolean contains(CharRange[] ary1, char @Nullable[] ary2) {
         if (ary2 == null) {
             return false;
@@ -915,14 +969,17 @@ public final class RulesUtils {
         return ary2.length > 0;
     }
 
+    @Pure
     public static boolean contains(StringRange[] ary1, CharSequence @Nullable[] ary2) {
         return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
+    @Pure
     public static boolean contains(StringRange[] ary1, String @Nullable[] ary2) {
         return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
+    @Pure
     public static boolean contains(DateRange[] ary1, Date @Nullable[] ary2) {
         return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
@@ -944,30 +1001,37 @@ public final class RulesUtils {
         return any;
     }
 
+    @Pure
     public static boolean contains(IntRange range, Long x) {
         return range != null && range.contains(x);
     }
 
+    @Pure
     public static boolean contains(IntRange range, BigInteger x) {
         return range != null && range.contains(x);
     }
 
+    @Pure
     public static boolean contains(DoubleRange range, Double x) {
         return range != null && range.contains(x);
     }
 
+    @Pure
     public static boolean contains(DoubleRange range, BigDecimal x) {
         return range != null && range.contains(x);
     }
 
+    @Pure
     public static boolean contains(CharRange range, Character x) {
         return range != null && range.contains(x);
     }
 
+    @Pure
     public static boolean contains(StringRange range, String x) {
         return range != null && range.contains(x);
     }
 
+    @Pure
     public static boolean contains(DateRange range, Date x) {
         return range != null && range.contains(x);
     }
@@ -986,6 +1050,7 @@ public final class RulesUtils {
      * @return the index of the object within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(Object[] array, Object obj) {
         return ArrayUtils.indexOf(array, obj);
     }
@@ -1004,6 +1069,7 @@ public final class RulesUtils {
      * @return the index of the value within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(int[] array, int elem) {
         return ArrayUtils.indexOf(array, elem);
     }
@@ -1022,6 +1088,7 @@ public final class RulesUtils {
      * @return the index of the value within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(long[] array, long elem) {
         return ArrayUtils.indexOf(array, elem);
     }
@@ -1040,6 +1107,7 @@ public final class RulesUtils {
      * @return the index of the value within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(byte[] array, byte elem) {
         return ArrayUtils.indexOf(array, elem);
     }
@@ -1058,6 +1126,7 @@ public final class RulesUtils {
      * @return the index of the value within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(short[] array, short elem) {
         return ArrayUtils.indexOf(array, elem);
     }
@@ -1077,6 +1146,7 @@ public final class RulesUtils {
      * found or <code>null</code> array input
      * @since 2.1
      */
+    @Pure
     public static int indexOf(char[] array, char elem) {
         return ArrayUtils.indexOf(array, elem);
     }
@@ -1095,6 +1165,7 @@ public final class RulesUtils {
      * @return the index of the value within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(float[] array, float elem) {
         return ArrayUtils.indexOf(array, elem);
     }
@@ -1113,42 +1184,52 @@ public final class RulesUtils {
      * @return the index of the value within the array, {@link ArrayUtils#INDEX_NOT_FOUND} (<code>-1</code>) if not
      * found or <code>null</code> array input
      */
+    @Pure
     public static int indexOf(double[] array, double elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(boolean[] array, boolean elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Boolean[] array, Boolean elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Byte[] array, Byte elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Short[] array, Short elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Long[] array, Long elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Integer[] array, Integer elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Float[] array, Float elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Double[] array, Double elem) {
         return ArrayUtils.indexOf(array, elem);
     }
 
+    @Pure
     public static int indexOf(Character[] array, Character elem) {
         return ArrayUtils.indexOf(array, elem);
     }

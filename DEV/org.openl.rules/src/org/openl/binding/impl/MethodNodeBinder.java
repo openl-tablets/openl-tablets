@@ -164,9 +164,14 @@ public class MethodNodeBinder extends ANodeBinder {
                     bindingContext.addMessages(openLMessages);
                     log(methodName, argumentTypes, "entirely appropriate by signature method");
                     var bound = new MethodBoundNode(node, methodCaller, children);
-                    // A call with an argument reported as not valid is not computed: its failure is known already
-                    return bindingContext.getErrors().length == reported ? ConstantFolding.fold(bound, bindingContext)
-                            : bound;
+                    if (bindingContext.getErrors().length != reported) {
+                        // A call with an argument reported as not valid is not computed: its failure is known already
+                        return bound;
+                    }
+                    var folded = ConstantFolding.fold(bound, bindingContext);
+                    var shared = folded == bound ? ConstantFolding.share(methodCaller, children, bindingContext)
+                            : children;
+                    return shared == children ? folded : new MethodBoundNode(node, methodCaller, shared);
                 }
 
                 // can`t find directly the method with given name and parameters. so,

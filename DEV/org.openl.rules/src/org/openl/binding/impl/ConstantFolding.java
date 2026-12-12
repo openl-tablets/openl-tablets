@@ -107,7 +107,7 @@ final class ConstantFolding {
             return node;
         }
         for (var child : node.getChildren()) {
-            if (!ConstantBoundNode.isConstant(child)) {
+            if (!ConstantBoundNode.isConstant(child) && !isConstantArray(child)) {
                 return node;
             }
         }
@@ -122,6 +122,39 @@ final class ConstantFolding {
                     bindingContext);
             return node;
         }
+    }
+
+    private static boolean isConstantArray(IBoundNode node) {
+        return node instanceof ArrayInitializerNode array && array.isConstant();
+    }
+
+    /**
+     * Builds the arrays written with constants only among the arguments of a call once, so every run passes the same
+     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile.
+     *
+     * <p>Only a pure function that gives a text, a number or a boolean takes a shared array: it changes no argument
+     * and its result holds no part of one, so nothing can change the array. An array that a conversion of a project
+     * takes first is built on every run, since that conversion could change it.
+     *
+     * @return the arguments with the built arrays, or the given ones when no array is built
+     */
+    static IBoundNode[] share(IMethodCaller caller, IBoundNode[] arguments, IBindingContext bindingContext) {
+        var method = javaMethodOf(caller);
+        if (method == null || bindingContext.isBoundAsWritten() || !isPure(caller)
+                || !ConstantBoundNode.isImmutable(method.getReturnType())) {
+            return arguments;
+        }
+        var shared = arguments;
+        for (var i = 0; i < arguments.length; i++) {
+            if (isConstantArray(arguments[i]) && isSafe(conversionOf(caller, i))) {
+                shared = shared == arguments ? arguments.clone() : shared;
+                shared[i] = ConstantBoundNode.built(arguments[i],
+                        arguments[i].evaluate(new SimpleRuntimeEnv()),
+                        arguments[i].getType(),
+                        bindingContext);
+            }
+        }
+        return shared;
     }
 
     /**

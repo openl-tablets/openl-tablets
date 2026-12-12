@@ -108,6 +108,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A text, a number or a boolean of a Constants table counts as a value written in the formula.
 * A call of a built-in function that depends on its arguments alone, such as `round(2.555, 2)`, is computed once when
   all its arguments are written in the formula and it gives a text, a number or a boolean.
+* A list of values written in the call of a lookup, as in `contains(new String[] {"A", "B"}, code)`, is built once
+  instead of on every call.
 * The like, format, toString and toDate functions read a pattern written as text in the call once, when the module
   compiles, instead of on every call.
 
