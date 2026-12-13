@@ -476,7 +476,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
             addGetAnnotation(mv, originalMethod);
 
             Set<String> usedParamNames;
-            PathItem pathItem = null;
+            PathItem pathItem;
             if (!originalMethod.isAnnotationPresent(Path.class)) {
                 usedParamNames = getUsedValuesInParamAnnotations(originalMethod,
                         PathParam.class,
