@@ -95,11 +95,10 @@ public final class Tokenizer {
         try {
             var reader = source.getCharacterStream();
 
-            var startToken = 0;
             var position = -1;
 
             if (textLocation != null) {
-                startToken = textLocation.getStart().getAbsolutePosition(null);
+                var startToken = textLocation.getStart().getAbsolutePosition(null);
                 position = textLocation.getStart().getAbsolutePosition(null) - 1;
 
                 skip(reader, startToken);
