@@ -2,8 +2,8 @@
 
 ## Resume point
 
-- Branch `dead-code/sweep-2026-12-13`, PR #2714, head 8e5f31bf27 — maintain it first (CI, review).
-- Every queue row is swept on the current `main`; next run re-runs PMD and javac warnings only on code changed since.
+- No open PR. Cut `dead-code/<slug>` from a fresh `origin/main`.
+- Every queue row is swept as of `main` 7d086a6cd5; re-scan only code changed since (`git diff 7d086a6cd5..origin/main`).
 - New veins to try: unused `public` members inside `.impl.` packages; unused `openl-default.properties` keys.
 
 ## Change-type queue
@@ -16,7 +16,7 @@
 | 4 | Dead CSS rules | n/a — legacy xhtml/CSS already removed |
 | 5 | Dead JS functions | n/a — legacy xhtml/JS already removed |
 | 6 | Unused TS exports (studio-ui) | done 2026-12-13 (none found) |
-| 7 | Never-read assignments / unused locals (PMD) | in PR #2714 2026-12-13 |
+| 7 | Never-read assignments / unused locals (PMD) | done 2026-12-14 (#2714) |
 | 8 | Unused private fields (PMD) | done 2026-12-13 (none real) |
 | 9 | Unused private methods (PMD + javac UnusedMethod) | done 2026-12-13 (none real) |
 | 10 | Unused private-method parameters (PMD) | done 2026-12-13 (none) |
@@ -26,11 +26,11 @@
 
 ## Open PR
 
-- #2714 `dead-code/sweep-2026-12-13`, head 8e5f31bf27:
-  - 8e5f31bf27 Remove initial values that every path overwrites before reading (Tokenizer, JAXRSOpenLServiceEnhancerHelper)
+- None.
 
 ## Merged PRs
 
+- #2714 merged 2026-12-14: 1 commit, never-read initial values (−3/+2); CI and Sonar green, no review threads.
 - Before this ledger: #2642, #2661, #2667, #2670, #2671, #2674, #2684 merged; #2675 closed unmerged.
 
 ## Module coverage
@@ -100,4 +100,5 @@
 
 ## Run log
 
+- 2026-12-14 — #2714 merged; ledger collapsed.
 - 2026-12-13 — ledger created; all 12 rows swept; PR #2714 opened with 1 commit (2 never-read initial values).
