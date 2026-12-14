@@ -780,8 +780,8 @@ public class ProjectDescriptor {
     /**
      * Reads a descriptor, naming the file it comes from when the content is not a valid descriptor.
      *
-     * <p>A content that is not a valid descriptor, such as one still being written, is logged in one line that names
-     * the file.
+     * <p>A content that is not a valid descriptor, such as one still being written or one with a document type
+     * ({@code <!DOCTYPE>}), is logged in one line that names the file.
      *
      * @param in   the content of the descriptor
      * @param name the file the content comes from, such as its path in a repository
@@ -817,10 +817,10 @@ public class ProjectDescriptor {
      * {@code "Claim "} is the name {@code "Claim"}. A descriptor that declares no name gives an empty name.
      *
      * <p>A content that is not well-formed XML, such as a descriptor still being written, gives no name and is not
-     * logged.
+     * logged. Neither does a descriptor with a document type ({@code <!DOCTYPE>}), which is not read at all.
      *
      * @param in the content of a descriptor
-     * @return the name, or {@code null} when the content is not well-formed XML
+     * @return the name, or {@code null} when the content is not well-formed XML or has a document type
      */
     public static @Nullable String readName(InputStream in) {
         return XmlUtils.evaluate(in, "normalize-space(/project/name)");

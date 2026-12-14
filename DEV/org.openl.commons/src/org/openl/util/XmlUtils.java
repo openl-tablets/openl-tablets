@@ -26,11 +26,11 @@ public final class XmlUtils {
     /**
      * Evaluates an XPath expression on an XML document and returns the result as text.
      *
-     * <p>A document type is read, but no external DTD, schema or entity the document refers to is loaded. A path
-     * that selects nothing gives an empty text.
+     * <p>A path that selects nothing gives an empty text.
      *
      * <p>A content that is not well-formed XML, such as a document still being written, gives {@code null} and is
-     * neither printed nor logged. So does a content that cannot be read.
+     * neither printed nor logged. So do a document with a document type ({@code <!DOCTYPE>}), whose entities are never
+     * read, and a content that cannot be read.
      *
      * @param in         the content of the document, left open for the caller to close
      * @param expression the XPath expression, such as {@code /project/name}
@@ -42,9 +42,7 @@ public final class XmlUtils {
             var factory = DocumentBuilderFactory.newDefaultInstance();
             factory.setNamespaceAware(true);
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             var builder = factory.newDocumentBuilder();
             // Not well-formed content is told by the exception alone, neither printed nor logged
             builder.setErrorHandler(new DefaultHandler());

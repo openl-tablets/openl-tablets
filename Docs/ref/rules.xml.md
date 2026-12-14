@@ -113,6 +113,8 @@
 </project>
 ```
 
+- **Document type** — a file with a `<!DOCTYPE>` is refused as not valid; the error says that DOCTYPE is disallowed.
+
 ## Module Names
 
 A module is known by its name across the project: an `Environment` table depends on it by name, and OpenL Studio,
