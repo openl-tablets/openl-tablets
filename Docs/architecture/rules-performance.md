@@ -1,0 +1,160 @@
+# Compile-Time and Runtime Optimizations of Rules
+
+How the rules engine keeps a rule call cheap. The work a rule repeats on every call is moved to the moment the
+module compiles, and what is left for the call avoids copies, reflection and objects made for one use. The page
+names the mechanisms, the classes that hold them and the rules a change of the engine has to keep.
+
+## Where the work goes
+
+A module is compiled once and called many times, so anything known from the text of the rules is computed by the
+binder and kept in the bound tree. A call walks that tree.
+
+```mermaid
+flowchart LR
+    S[Rule source] --> P[Parser]
+    P --> B[Binder]
+    B -->|constants folded, patterns built, indexes made| T[Bound tree]
+    T --> C[Rule call]
+    C -->|own arguments, direct calls, no copies| R[Result]
+```
+
+- **Compile time** — the binder resolves methods and types, computes what depends on constants alone, builds
+  the values that are costly to build, and indexes the conditions of decision tables.
+- **Run time** — a call evaluates the bound nodes. It allocates only what its result needs and calls Java methods
+  without reflection once they are hot.
+- **Execution mode** — OpenL Rule Services compile a project only to run it (`IBindingContext.isExecutionMode()`).
+  What only OpenL Studio reads is not kept, and a few optimizations that would hide the source from the tools apply
+  in this mode alone.
+
+## Compile time
+
+### Constant expressions
+
+`org.openl.binding.impl.ConstantFolding` computes an expression whose operands are all constants and puts a
+`ConstantBoundNode` with the value in its place.
+
+- **What is a constant** — a literal, an expression computed already, and a value of a Constants table of an
+  immutable type: a text, a boolean, a number. `ConstantBoundNode.isConstant(node)` answers it.
+- **What is computed** — the operators, the logical `and` and `or`, the conversions of the engine, and the
+  functions marked `@Pure` (`org.openl.rules.annotations`): `1000 * 0.12`, `"Policy" + " " + "number"`,
+  `round(2.555, 2)`. Only an immutable result is kept, so every call can share it. A call that converts an
+  argument by a conversion of a project is not computed: such a conversion could read what changes between runs.
+- **Same result as at run time** — the binder calls the method the call would call, so the value, its type, its
+  precision and the handling of `null` do not change.
+- **Chains** — the constants of a chain of `*`, or of `+` and `-`, are joined when the whole chain is of one type
+  among `int`, `long`, their wrappers, `BigInteger` and `BigDecimal`: `days * 24 * 60` is `days * 1440`. A chain of
+  `double` or `float`, of mixed types or across `/`, `%` and `**` is left as written, because another order of the
+  operations could give another result.
+- **Constant operands** — a constant argument of an operator or of a function is converted to the type the method
+  takes once: `rate * 2` of a `double` rate multiplies by `2.0`. `CastingMethodCaller.withConverted` gives the
+  caller that converts only the arguments left.
+- **Arrays of constants** — an array written with constants and passed to a pure function that gives a text, a
+  number or a boolean, as in `contains(new String[] {"A", "B"}, code)`, is built once (`ConstantFolding.share`).
+  An array that a conversion of a project takes first is built on every call, since that conversion could change it.
+- **Constant conditions** — in the execution mode an `if` or `? :` with a constant condition is replaced by the
+  branch it takes (`ConstantFolding.branch`). A branch that is a variable stays under its condition: a variable
+  can be assigned to and a condition cannot.
+- **Failures** — an expression that fails on its constants, such as `10 % 0`, stays in the tree, fails when the
+  rule runs and gets the warning `The expression always fails: <reason>`. Only an operation the author wrote is
+  reported, never one tried while joining a chain.
+- **Tools** — outside the execution mode the computed expression stays the child of the `ConstantBoundNode`, so
+  OpenL Studio still shows what the author wrote.
+- **Code that reads an expression** — an expression a decision table hands to the code of a project through
+  `$Expr` is bound once more with nothing computed (`AsWrittenBindingContext`), in any mode, so that code finds the
+  operators and the literals the author wrote. Every step that computes at compilation checks
+  `IBindingContext.isBoundAsWritten()`.
+
+### Compiled values
+
+A function that needs a value costly to build from a simpler one takes it as a type of its own, marked
+`@CompiledValue`: `LikePattern`, `DatePattern`, `NumberPattern` and `MessagePattern` of `org.openl.rules.util`.
+
+- **Written as a constant** — `org.openl.rules.binding.CompiledArguments` builds the value when the module
+  compiles and keeps it in the call. An invalid one is a compilation error on the argument:
+  `Pattern '#.#.#' of the function 'toString' is not valid: …`. Each argument of a call with a variable number of
+  them is built on its own. The call takes the built values only when exactly one method takes them; otherwise it
+  keeps the method found for the values as written.
+- **Known at run time only** — a pattern from a parameter, a variable or a table cell is converted by
+  `CompiledValueCast`, which keeps up to 256 values built from texts and forgets them all when texts never repeat.
+- **Immutable** — a compiled value shares nothing that a use changes and keeps no cache of its own, so every
+  thread uses the same one. `DatePattern` holds `DateTimeFormatter`s; `NumberPattern` and `MessagePattern` keep
+  their `java.text` formatter private and format on a copy.
+
+### Indexes of decision tables
+
+A condition of a decision table is turned into a lookup structure when the table compiles, so a call does not
+check every rule. [Decision Table Condition Indexing](decision-table-condition-indexing.md) describes the kinds
+of indexes. For the cost of a call it matters that:
+
+- a condition that holds a formula in some of its cells is still indexed by its value rules and by its bounds;
+- a range index keeps the rules of all its bounds in one array and the blank rules of an equality condition as a
+  set of bits;
+- a call makes no map and no array it does not use.
+
+### What a compiled module keeps
+
+- **Execution mode** — the meta info of the cells, the syntax nodes of compiled expressions and the binding
+  context are dropped (`XlsModuleOpenClass.clearForExecutionMode()`, `CompositeMethod.removeDebugInformation`). A
+  kept syntax node holds the source of its table, and with it the workbook.
+- **Generated classes** — the bytecode of a generated class is kept only for the `generate` goal of the OpenL
+  Maven Plugin.
+- **Answers asked once** — what a call would look up again is read when the module compiles: the cell of a
+  Spreadsheet step, the types that can hold a value of a vocabulary (`XlsModuleOpenClass.getVocabularyTypes()`),
+  the parameter annotations of a service method.
+
+## Run time
+
+### Calls
+
+- **Own arguments** — a node that builds the arguments of a call for that call alone passes them through
+  `MethodBoundNode.invokeWithOwnArguments`, and `CastingMethodCaller` converts them in that array, not in a copy.
+- **Direct calls** — Java methods are called through `org.openl.types.java.MethodInvoker`. A method called often
+  gets a generated class that calls it directly (`DirectCalls`), so the JIT inlines an operator into the formula.
+- **Array elements** — code on the path of a call reads and writes elements through `org.openl.util.ArrayElements`,
+  never `java.lang.reflect.Array`.
+- **Return** — the `return` that ends a method body gives its value without an exception.
+- **Callers, not methods** — an operator is bound to a `MethodCaller`, also when no conversion is left: a call
+  through the method object itself measured about 12 ns slower per operator.
+
+### Environment of a call
+
+- **Runtime context** — `SimpleRuntimeEnv` makes the default runtime context when a rule first reads it, and its
+  stacks start small. A call that passes its own context, or reads none, pays nothing for the default one.
+- **Alias values** — a value of an alias type is checked against its domain once per execution
+  (`IRuntimeEnv.getCheckedAliasValues()`), and only the arguments whose type can hold a vocabulary value are
+  looked through.
+
+### Spreadsheets
+
+- A Spreadsheet gives its calculated cells as its result, not a copy of them.
+- A Spreadsheet that returns one step or an array of steps keeps its cells in one array, with no row arrays.
+- A formula cell is calculated before it is checked for an empty one, and the method that reads a cell is split
+  so that its common path is small enough to be inlined.
+- An empty step of a result is converted without a shared lock, so threads do not wait on each other.
+
+### Functions
+
+- **Dates** — dates are read, written, compared and moved without a `Calendar` or a `SimpleDateFormat` made for
+  the call.
+- **Numbers** — `round` works on the binary value without making its decimal digits; sums and products of whole
+  numbers do not box each step; a number is written as a text and read back without a format per call.
+- **Arrays** — `contains` and `intersection` look long arrays up in a set; `small`, `big` and `median` select the
+  value without sorting; `order by` is one stable sort; many elements are removed in one pass.
+
+Some of these trade memory for time: `contains` of long arrays builds a set and `small` works on a copy, so they
+allocate more per call and return many times sooner.
+
+## Rules for a change of the engine
+
+- **Measure before and after.** A change of a hot path comes with a JMH benchmark next to the code
+  (`InterpreterBenchmark`, `ConstantExpressionBenchmark`, `DecisionTableBenchmark`, `DatesBenchmark` and others in
+  the `test` folders), run with `-prof gc` for the bytes allocated per call.
+- **Compare both ways.** Less memory is not always less time: the lazy runtime context halved the allocation of a
+  call and made the smallest Spreadsheet slower. Report both numbers.
+- **Compute nothing that can change.** Only an immutable result is shared between calls. A date or an array of a
+  Constants table is read on every call, because a rule could change it.
+- **Keep the result.** A compile-time computation calls the same method the run time calls. A function that reads
+  the clock, a random number or the runtime context is marked `@Pure(false)`.
+- **Keep nothing for the tools in the execution mode**, and hide nothing from them outside it.
+- **Mark a new library.** A new class of rules functions is marked `@Pure` when every function gives the same
+  result for the same arguments and changes nothing, its arguments included.
