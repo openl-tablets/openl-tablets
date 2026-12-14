@@ -70,27 +70,15 @@ class ProjectDescriptorNameAdaptorTest {
     }
 
     @Test
-    void neverEditsANameDeclaredByTheDocumentType() throws IOException {
-        var shared = """
+    void leavesAFileWithADocumentTypeAsItIs() throws IOException {
+        var withDocumentType = """
                 <!DOCTYPE project [<!ENTITY shared "<name>MyProject</name>">]>
                 <project>
                   &shared;
-                  <modules>
-                    <module>
-                      &shared;
-                      <rules-root path="MyProject.xlsx"/>
-                    </module>
-                  </modules>
                 </project>
                 """;
 
-        var adapted = adapt("New", shared);
-
-        assertEquals("New", nameOf(adapted));
-        var module = ProjectDescriptor.read(new ByteArrayInputStream(adapted.getBytes(StandardCharsets.UTF_8)))
-                .getModules()
-                .getFirst();
-        assertEquals("MyProject", module.getName());
+        assertEquals(withDocumentType, adapt("New", withDocumentType));
     }
 
     @Test

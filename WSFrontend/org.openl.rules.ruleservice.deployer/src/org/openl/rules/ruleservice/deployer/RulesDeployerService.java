@@ -94,9 +94,10 @@ public class RulesDeployerService implements Closeable {
     /**
      * Reads a value of an XML descriptor of the archive.
      *
-     * <p>The descriptor comes from an uploaded archive: no external DTD, schema or entity it refers to is loaded.
+     * <p>The descriptor comes from an uploaded archive: one with a document type ({@code <!DOCTYPE>}) is not read.
      *
-     * @return the trimmed value, or {@code null} when it is blank or the descriptor is not well-formed XML
+     * @return the trimmed value, or {@code null} when it is blank, or the descriptor is not well-formed XML or has a
+     *         document type
      */
     private static @Nullable String evaluateXPath(Path path, String expression) {
         try (var in = Files.newInputStream(path)) {

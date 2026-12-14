@@ -20,9 +20,8 @@ import org.openl.rules.repository.folder.FileAdaptor;
  * <p>The file is changed only where the name stands, so its comments, its layout and everything else the author
  * wrote stay as they are. A file that already holds the name is not changed at all.
  *
- * <p>A file without a name of its own, with a document type, or in an encoding other than UTF-8, is written anew
- * from what it describes.
- * A file that cannot be read is left as it is.
+ * <p>A file without a name of its own, or in an encoding other than UTF-8, is written anew from what it describes.
+ * A file that cannot be read, such as one with a document type ({@code <!DOCTYPE>}), is left as it is.
  */
 class ProjectDescriptorNameAdaptor implements FileAdaptor {
 
@@ -51,20 +50,16 @@ class ProjectDescriptorNameAdaptor implements FileAdaptor {
         try (inputStream) {
             originalBytes = inputStream.readAllBytes();
         }
-        try {
-            var projectDescriptor = ProjectDescriptor.read(new ByteArrayInputStream(originalBytes));
-            if (projectName.equals(projectDescriptor.getName())) {
-                return new ByteArrayInputStream(originalBytes);
-            }
-            var renamed = renamed(originalBytes);
-            if (renamed != null) {
-                return new ByteArrayInputStream(renamed);
-            }
-            projectDescriptor.setName(projectName);
-            return new ByteArrayInputStream(projectDescriptor.toBytes());
-        } catch (Exception e) {
+        var projectDescriptor = ProjectDescriptor.read(new ByteArrayInputStream(originalBytes));
+        if (projectDescriptor == null || projectName.equals(projectDescriptor.getName())) {
             return new ByteArrayInputStream(originalBytes);
         }
+        var renamed = renamed(originalBytes);
+        if (renamed != null) {
+            return new ByteArrayInputStream(renamed);
+        }
+        projectDescriptor.setName(projectName);
+        return new ByteArrayInputStream(projectDescriptor.toBytes());
     }
 
     /** Moves the matcher to its next match that does not stand in a comment, and tells whether there is one. */
@@ -85,10 +80,6 @@ class ProjectDescriptorNameAdaptor implements FileAdaptor {
         if (encoding.find() && !StandardCharsets.UTF_8.name().equalsIgnoreCase(encoding.group(1))) {
             return null;
         }
-        // A document type can declare a name in an entity, which the project and its modules may share
-        if (text.contains("<!DOCTYPE")) {
-            return null;
-        }
         var name = NAME.matcher(text);
         if (!findOutsideComments(name, text)) {
             return null;
@@ -97,10 +88,7 @@ class ProjectDescriptorNameAdaptor implements FileAdaptor {
         var bytes = (text.substring(0, name.start(1)) + escaped + text.substring(name.end(1)))
                 .getBytes(StandardCharsets.UTF_8);
         // Only a file that reads back with the new name is kept, so a name of a module is never changed.
-        try {
-            return projectName.equals(ProjectDescriptor.read(new ByteArrayInputStream(bytes)).getName()) ? bytes : null;
-        } catch (Exception e) {
-            return null;
-        }
+        var readBack = ProjectDescriptor.read(new ByteArrayInputStream(bytes));
+        return readBack != null && projectName.equals(readBack.getName()) ? bytes : null;
     }
 }

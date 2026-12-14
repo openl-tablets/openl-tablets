@@ -32,6 +32,14 @@ class JAXBSerializerTest {
     }
 
     @Test
+    void refusesADocumentType() {
+        assertNull(ProjectDescriptor.read(stream("<!DOCTYPE project><project><name>Claims</name></project>")));
+        assertNull(RulesDeploy.read(stream("<!DOCTYPE rules-deploy [<!ENTITY n 'rating'>]>"
+                + "<rules-deploy><serviceName>&n;</serviceName></rules-deploy>")));
+        assertEquals("Claims", ProjectDescriptor.read(stream("<project><name>Claims</name></project>")).getName());
+    }
+
+    @Test
     void refusesAnEntityThatExpandsWithoutLimit() {
         var bomb = new StringBuilder("<!DOCTYPE project [<!ENTITY a0 'lol'>");
         for (var i = 1; i < 10; i++) {

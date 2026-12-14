@@ -70,3 +70,4 @@
 - **Publishers** — `RESTFUL` and `KAFKA`; a value OpenL does not know, such as the removed `RMI` and `WEBSERVICE`, is
   skipped when the file is read.
 - **Removed elements** — `isProvideVariations`, `rmiServiceClass` and `rmiName` are ignored when the file is read.
+- **Document type** — a file with a `<!DOCTYPE>` is not read, as if it were absent.

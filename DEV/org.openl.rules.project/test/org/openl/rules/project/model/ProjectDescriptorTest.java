@@ -48,6 +48,10 @@ class ProjectDescriptorTest {
                 <name>proj-d</name>
             """;
 
+    /** A descriptor with a document type that declares its name in an entity. */
+    private static final String WITH_ENTITY =
+            "<!DOCTYPE project [<!ENTITY n 'Claims'>]><project><name>&n;</name></project>";
+
     /** A Markdown file of a table: its text starts with a front matter that has the table key. */
     private static final byte[] TABLE = "---\ntable: Datatype Rate\n---\n".getBytes(StandardCharsets.UTF_8);
 
@@ -217,9 +221,9 @@ class ProjectDescriptorTest {
     }
 
     /**
-     * The name is read as the descriptor reads it: trimmed, its spaces collapsed, after a DOCTYPE too, whose external
-     * DTD is not loaded. A descriptor without a name gives an empty one, and one that is not well-formed XML gives
-     * none and prints nothing to the console.
+     * The name is read as the descriptor reads it: trimmed, its spaces collapsed. A descriptor without a name gives an
+     * empty one; one with a DOCTYPE, which the descriptor refuses as well, and one that is not well-formed XML give
+     * none and print nothing to the console.
      */
     @Test
     void readsTheNameAlone() {
@@ -229,20 +233,15 @@ class ProjectDescriptorTest {
             System.setErr(err);
             assertEquals("Claim Auto", readName("<project><name>  Claim\n\t Auto </name><modules/></project>"));
             assertEquals("", readName("<project><modules/></project>"));
-            assertEquals("Claims", readName("<!DOCTYPE project><project><name>Claims</name></project>"));
-            assertEquals("Claims", readName("<!DOCTYPE project SYSTEM \"http://localhost:1/project.dtd\">"
-                    + "<project><name>Claims</name></project>"));
-            var withEntity = "<!DOCTYPE project [<!ENTITY n 'Claims'>]><project><name>&n;</name></project>";
-            assertEquals("Claims", readName(withEntity), "an internal entity is expanded");
-            assertEquals("Claims",
-                    ProjectDescriptor.read(new ByteArrayInputStream(withEntity.getBytes(StandardCharsets.UTF_8)))
-                            .getName(),
-                    "as the whole descriptor is read");
+            assertNull(readName("<!DOCTYPE project><project><name>Claims</name></project>"));
+            assertNull(readName(WITH_ENTITY));
             assertNull(readName(UNFINISHED));
         } finally {
             System.setErr(console);
         }
         assertEquals("", printed.toString(StandardCharsets.UTF_8));
+        assertNull(ProjectDescriptor.read(new ByteArrayInputStream(WITH_ENTITY.getBytes(StandardCharsets.UTF_8))),
+                "as the whole descriptor refuses it");
     }
 
     /** A dependency names a project the way the project names itself: spaces collapsed, a blank name none. */

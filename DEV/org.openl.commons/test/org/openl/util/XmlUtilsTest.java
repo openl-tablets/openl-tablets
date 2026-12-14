@@ -61,13 +61,14 @@ class XmlUtilsTest {
     }
 
     @Test
-    void anInternalDocumentTypeIsRead() {
+    void aDocumentTypeGivesNull() {
         var xml = """
                 <?xml version="1.0"?>
                 <!DOCTYPE project [<!ENTITY claim "Claim">]>
                 <project><name>&claim;</name></project>
                 """;
-        assertEquals("Claim", XmlUtils.evaluate(stream(xml), "/project/name"));
+        assertNull(XmlUtils.evaluate(stream(xml), "/project/name"));
+        assertNull(XmlUtils.evaluate(stream("<!DOCTYPE project><project><name>Claim</name></project>"), "/project"));
     }
 
     private static InputStream stream(String text) {
