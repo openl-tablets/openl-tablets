@@ -52,6 +52,8 @@ flowchart TB
 
 [Decision Table Condition Indexing](architecture/decision-table-condition-indexing.md) describes how decision tables
 look up their rules.
+[Compile-Time and Runtime Optimizations of Rules](architecture/rules-performance.md) describes what the engine
+computes when a module compiles and how it keeps a rule call cheap.
 
 ## OpenL Studio
 
