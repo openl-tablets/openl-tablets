@@ -30,6 +30,7 @@ import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.NullOpenClass;
+import org.openl.util.OpenClassUtils;
 import org.openl.util.text.TextInfo;
 
 final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
@@ -144,10 +145,10 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
     private static FieldUsage describeDependency(DependencyVar dependencyVar, ISyntaxNode syntaxNode) {
         var description = (DependencyType.PROJECT
                 .equals(dependencyVar.getDependencyType()) ? "Project '" : "Module '") + dependencyVar.getName() + "'";
-        String uri = null;
-        if (DependencyType.MODULE.equals(dependencyVar.getDependencyType())) {
-            uri = dependencyVar.getType().getMetaInfo().getSourceUrl();
-        }
+        var metaInfo = DependencyType.MODULE.equals(dependencyVar.getDependencyType())
+                ? dependencyVar.getType().getMetaInfo()
+                : null;
+        var uri = metaInfo == null ? null : metaInfo.getSourceUrl();
         return new FieldUsage(syntaxNode, description, uri);
     }
 
@@ -163,12 +164,8 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
      * info.
      */
     private static FieldUsage describeByType(IOpenField boundField, IOpenClass accessType, ISyntaxNode syntaxNode) {
-        var type = accessType;
+        var type = OpenClassUtils.getTypeWithMetaInfo(accessType);
         var metaInfo = type.getMetaInfo();
-        while (metaInfo == null && type.isArray()) {
-            type = type.getComponentClass();
-            metaInfo = type.getMetaInfo();
-        }
         var identifierSyntaxNode = getIdentifierSyntaxNode(syntaxNode);
         var description = MethodUtil.printType(boundField.getType()) + " " + boundField.getName();
         String uri = null;

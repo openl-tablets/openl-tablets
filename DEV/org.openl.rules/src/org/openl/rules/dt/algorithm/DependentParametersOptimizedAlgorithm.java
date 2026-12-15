@@ -103,6 +103,15 @@ class DependentParametersOptimizedAlgorithm {
     }
 
     /**
+     * Whether the values of a type are not indexed here: a column declared with an error has no Java class, and ranges
+     * are indexed by the range evaluators.
+     */
+    private static boolean isNotIndexable(IOpenClass type) {
+        var instanceClass = type.getInstanceClass();
+        return instanceClass == null || Range.class.isAssignableFrom(instanceClass);
+    }
+
+    /**
      * Whether equal values of the condition are the same value. Decimal numbers are equal within a tolerance when a
      * rule is checked by the expression, so an index would find other rules for them.
      */
@@ -262,7 +271,7 @@ class DependentParametersOptimizedAlgorithm {
         var aggregateInfo = conditionParamType.getAggregateInfo();
         if (aggregateInfo.isAggregate(conditionParamType)) {
             var componentType = aggregateInfo.getComponentType(conditionParamType);
-            if (Range.class.isAssignableFrom(componentType.getInstanceClass())) {
+            if (componentType == null || isNotIndexable(componentType)) {
                 // indexing of range arrays is not support right now. Default condition evaluator must be used
                 return null;
             }
@@ -317,9 +326,7 @@ class DependentParametersOptimizedAlgorithm {
             // only a single column value is looked up in an array of inputs
             return null;
         }
-        var valueClass = conditionParamType.getInstanceClass();
-        if (valueClass == null || Range.class.isAssignableFrom(valueClass)) {
-            // a column declared with an error has no type, and ranges are indexed by the range evaluators
+        if (isNotIndexable(conditionParamType)) {
             return null;
         }
         var componentType = inputArrayType.getComponentClass();
@@ -731,7 +738,8 @@ class DependentParametersOptimizedAlgorithm {
                                                                         ICondition[] conditions) {
         var params = condition.getParams();
 
-        var code = condition.getIndexSourceCodeModule().getCode();
+        var indexSource = condition.getIndexSourceCodeModule();
+        var code = indexSource == null ? null : indexSource.getCode();
         if (code == null) {
             return null;
         }

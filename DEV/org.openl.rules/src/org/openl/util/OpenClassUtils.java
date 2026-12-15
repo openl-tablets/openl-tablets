@@ -29,6 +29,37 @@ public final class OpenClassUtils {
     }
 
     /**
+     * The Java class of a type that has one, such as the type of a value the rules compute.
+     *
+     * @throws NullPointerException for a type without a Java class, such as the type of the null literal
+     */
+    public static Class<?> requireInstanceClass(IOpenClass type) {
+        return Objects.requireNonNull(type.getInstanceClass(), () -> "Type '%s' has no Java class".formatted(type));
+    }
+
+    /**
+     * The type a link from a type leads to: the type itself, or for an array type without meta info the first type of
+     * its elements, of their elements and so on, that has meta info.
+     */
+    public static IOpenClass getTypeWithMetaInfo(IOpenClass type) {
+        if (type.getMetaInfo() != null || !type.isArray()) {
+            return type;
+        }
+        var componentClass = type.getComponentClass();
+        return componentClass == null ? type : getTypeWithMetaInfo(componentClass);
+    }
+
+    /**
+     * The type of the elements of an array type.
+     *
+     * @throws NullPointerException for a type that is not an array
+     */
+    public static IOpenClass requireComponentClass(IOpenClass arrayType) {
+        return Objects.requireNonNull(arrayType.getComponentClass(),
+                () -> "Type '%s' is not an array".formatted(arrayType));
+    }
+
+    /**
      * The method calculates the dimension of the given type.
      *
      * @param type The type to calculate the dimension. If the parameter is null, the method fails with NPE.

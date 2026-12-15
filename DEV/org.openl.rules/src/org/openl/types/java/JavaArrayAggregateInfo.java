@@ -24,7 +24,8 @@ public class JavaArrayAggregateInfo extends AAggregateInfo {
 
     @Override
     public IOpenClass getComponentType(IOpenClass aggregateType) {
-        Class<?> c = aggregateType.getInstanceClass().getComponentType();
+        var instanceClass = aggregateType.getInstanceClass();
+        var c = instanceClass == null ? null : instanceClass.getComponentType();
         return c != null ? JavaOpenClass.getOpenClass(c) : null;
     }
 
@@ -49,7 +50,8 @@ public class JavaArrayAggregateInfo extends AAggregateInfo {
 
     @Override
     public boolean isAggregate(IOpenClass type) {
-        return type.getInstanceClass().isArray();
+        var instanceClass = type.getInstanceClass();
+        return instanceClass != null && instanceClass.isArray();
     }
 
 }

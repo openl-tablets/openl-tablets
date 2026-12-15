@@ -2,6 +2,7 @@ package org.openl.rules.validation.properties.dimentional;
 
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
+import org.openl.util.OpenClassUtils;
 
 /**
  * Column that is used in the dispatching table, built by dimension properties of the group of tables. Handles the
@@ -36,7 +37,7 @@ public class SimpleParameterColumn extends ADispatcherTableColumn {
 
     @Override
     public String getParameterDeclaration() {
-        var propertyTypeName = getProperty().getType().getInstanceClass().getSimpleName();
+        var propertyTypeName = OpenClassUtils.requireInstanceClass(getProperty().getType()).getSimpleName();
         return "%s %s%s"
                 .formatted(propertyTypeName, getProperty().getName(), ADispatcherTableColumn.LOCAL_PARAM_SUFFIX);
     }

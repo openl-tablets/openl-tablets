@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.types.IOpenClass;
 import org.openl.util.ArrayElements;
+import org.openl.util.OpenClassUtils;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -32,7 +33,7 @@ final class ArrayCast implements IOpenCast {
             return null;
         }
         Class<?> fromClass = from.getClass();
-        Class<?> toClass = toComponentType.getInstanceClass();
+        var toClass = OpenClassUtils.requireInstanceClass(toComponentType);
         if (!fromClass.isArray()) {
             throw new ClassCastException(
                     "Cannot cast '%s' to '%s'.".formatted(fromClass.getTypeName(), toClass.getTypeName()));

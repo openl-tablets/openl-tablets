@@ -424,7 +424,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
         var isCollection = ClassUtils.isAssignable(fieldType.getInstanceClass(), Collection.class);
 
         if (fieldType.isArray()) {
-            return !fieldType.getComponentClass().getInstanceClass().equals(resType.getInstanceClass());
+            return !Objects.equals(fieldType.getComponentClass().getInstanceClass(), resType.getInstanceClass());
         } else if (isCollection) {
             return fieldType.isAssignableFrom(resType);
         }

@@ -193,10 +193,9 @@ public class ActionInvoker implements Invokable {
     }
 
     private static Object newReturnValues(IOpenClass type, int length) {
-        if (type.isArray()) {
-            return Array.newInstance(type.getComponentClass().getInstanceClass(), length);
-        }
-        return new Object[length];
+        var componentType = type.isArray() ? type.getComponentClass() : null;
+        var componentClass = componentType == null ? null : componentType.getInstanceClass();
+        return componentClass == null ? new Object[length] : Array.newInstance(componentClass, length);
     }
 
     private static boolean[] newFlagsIfAbsent(boolean[] f, int length) {

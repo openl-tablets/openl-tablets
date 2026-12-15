@@ -27,6 +27,7 @@ import org.openl.types.impl.CompositeMethod;
 import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.CollectionUtils;
+import org.openl.util.OpenClassUtils;
 import org.openl.util.text.TextInfo;
 
 public class DtColumnsDefinitionMetaInfoReader extends BaseMetaInfoReader<ADtColumnsDefinitionTableBoundNode> {
@@ -119,11 +120,7 @@ public class DtColumnsDefinitionMetaInfoReader extends BaseMetaInfoReader<ADtCol
      * Returns the link from the parameter type to the type, or to the component type of an array.
      */
     private CellMetaInfo getParameterMetaInfo(Pair<IParameterDeclaration, String> value2) {
-        var type = value2.getKey().getType();
-        while (type.getMetaInfo() == null && type.isArray()) {
-            type = type.getComponentClass();
-        }
-        var metaInfo = type.getMetaInfo();
+        var metaInfo = OpenClassUtils.getTypeWithMetaInfo(value2.getKey().getType()).getMetaInfo();
         if (metaInfo != null) {
             var source = new StringSourceCodeModule(value2.getValue(),
                     getTableSyntaxNode().getUri());

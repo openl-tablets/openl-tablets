@@ -1,5 +1,7 @@
 package org.openl.rules.calc.result;
 
+import java.util.Objects;
+
 import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.impl.cast.IOpenCast;
@@ -19,7 +21,8 @@ public class ArrayResultBuilder implements IResultBuilder {
     public Object buildResult(SpreadsheetResultCalculator resultCalculator) {
         var size = cells.length;
         var aggregateInfo = type.getAggregateInfo();
-        var componentType = aggregateInfo.getComponentType(type);
+        var componentType = Objects.requireNonNull(aggregateInfo.getComponentType(type),
+                () -> "Type '%s' is not an array".formatted(type));
         var array = aggregateInfo.makeIndexedAggregate(componentType, size);
 
         var index = aggregateInfo.getIndex(type);
