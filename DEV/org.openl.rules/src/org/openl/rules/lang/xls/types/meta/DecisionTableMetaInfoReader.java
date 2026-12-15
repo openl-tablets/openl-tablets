@@ -41,6 +41,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.OpenClassUtils;
 import org.openl.util.StringUtils;
 
 @Slf4j
@@ -761,10 +762,7 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
     }
 
     protected CellMetaInfo getMetaInfo(ILogicalTable paramsTable, IOpenClass type) {
-        var typeForLink = type;
-        while (typeForLink.getMetaInfo() == null && typeForLink.isArray()) {
-            typeForLink = typeForLink.getComponentClass();
-        }
+        var typeForLink = OpenClassUtils.getTypeWithMetaInfo(type);
 
         var table = paramsTable.getRow(0);
         if (table != null) {

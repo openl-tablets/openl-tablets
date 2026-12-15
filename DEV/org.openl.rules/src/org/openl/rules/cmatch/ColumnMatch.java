@@ -63,7 +63,7 @@ public class ColumnMatch extends ExecutableRulesMethod {
         var result = algorithmExecutor.invoke(this, params, env);
         if (result == null) {
             Class<?> type = getHeader().getType().getInstanceClass();
-            if (type.isPrimitive()) {
+            if (type != null && type.isPrimitive()) {
                 throw new IllegalArgumentException("Cannot return <null> for primitive type " + type.getName());
             }
         }

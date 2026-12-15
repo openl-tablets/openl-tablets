@@ -9,6 +9,7 @@ import lombok.experimental.Delegate;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.util.ArrayElements;
+import org.openl.util.OpenClassUtils;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor
@@ -27,9 +28,9 @@ public class ArrayOpenField implements IOpenField {
     }
 
     private Object processArray(Object target, IRuntimeEnv env, IOpenClass type) {
-        var componentClass = type.getComponentClass();
+        var componentClass = OpenClassUtils.requireComponentClass(type);
         var length = Array.getLength(target);
-        Object arrayResult = Array.newInstance(componentClass.getInstanceClass(), length);
+        Object arrayResult = Array.newInstance(OpenClassUtils.requireInstanceClass(componentClass), length);
         for (var i = 0; i < length; i++) {
             Object arrayElement = ArrayElements.get(target, i);
             if (componentClass.isArray()) {

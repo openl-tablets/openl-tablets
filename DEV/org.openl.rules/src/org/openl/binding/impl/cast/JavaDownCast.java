@@ -9,6 +9,7 @@ import org.openl.binding.ICastFactory;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ArrayElements;
+import org.openl.util.OpenClassUtils;
 
 final class JavaDownCast implements IOpenCast {
 
@@ -42,7 +43,7 @@ final class JavaDownCast implements IOpenCast {
         if (from == null) {
             return null;
         }
-        if (to.getInstanceClass().isAssignableFrom(from.getClass())) {
+        if (OpenClassUtils.requireInstanceClass(to).isAssignableFrom(from.getClass())) {
             return from;
         }
         Class<?> fromClass = from.getClass();

@@ -2,6 +2,7 @@ package org.openl.rules.validation.properties.dimentional;
 
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
+import org.openl.util.OpenClassUtils;
 
 /**
  * Column that is used in the dispatching table, built by dimension properties of the group of tables. Handles the
@@ -17,7 +18,7 @@ public class ArrayParameterColumn extends ADispatcherTableColumn {
     }
 
     private void validate() {
-        if (!getProperty().getType().getInstanceClass().isArray()) {
+        if (!OpenClassUtils.requireInstanceClass(getProperty().getType()).isArray()) {
             throw new OpenlNotCheckedException("Cannot create array parameter column for not an array property");
         }
     }
@@ -31,7 +32,7 @@ public class ArrayParameterColumn extends ADispatcherTableColumn {
 
     @Override
     public String getParameterDeclaration() {
-        Class<?> componentType = getProperty().getType().getInstanceClass().getComponentType();
+        var componentType = OpenClassUtils.requireInstanceClass(getProperty().getType()).getComponentType();
         return componentType.getSimpleName() + "[] " + getLocalParameterName();
     }
 

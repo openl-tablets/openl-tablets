@@ -12,6 +12,7 @@ import org.openl.types.IAggregateInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenIndex;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.OpenClassUtils;
 
 /**
  * @author snshor
@@ -37,7 +38,7 @@ public abstract class AAggregateInfo implements IAggregateInfo {
 
     @Override
     public Object makeIndexedAggregate(IOpenClass componentClass, int size) {
-        return Array.newInstance(componentClass.getInstanceClass(), size);
+        return Array.newInstance(OpenClassUtils.requireInstanceClass(componentClass), size);
     }
 
 }

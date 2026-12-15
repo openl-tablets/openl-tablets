@@ -614,7 +614,7 @@ public final class DecisionTableHelper {
 
     private static void validateCompoundReturnType(IOpenClass compoundType) throws OpenLCompilationException {
         try {
-            compoundType.getInstanceClass().getConstructor();
+            OpenClassUtils.requireInstanceClass(compoundType).getConstructor();
         } catch (ReflectiveOperationException e) {
             throw new OpenLCompilationException(
                     "Invalid return type: There is no default constructor found in type '%s'.".formatted(
@@ -2546,8 +2546,9 @@ public final class DecisionTableHelper {
         String newParam;
         switch (mt) {
             case STRICT_CASTED, METHOD_ARGS_RENAMED_CASTED:
-                var typeName = type.getInstanceClass().getSimpleName();
-                if (bindingContext.findType(typeName) == null) {
+                var instanceClass = type.getInstanceClass();
+                var typeName = instanceClass == null ? null : instanceClass.getSimpleName();
+                if (typeName == null || bindingContext.findType(typeName) == null) {
                     typeName = type.getJavaName();
                 }
                 newParam = "((" + typeName + ")" + header.getSignature().getParameterName(i) + ")";

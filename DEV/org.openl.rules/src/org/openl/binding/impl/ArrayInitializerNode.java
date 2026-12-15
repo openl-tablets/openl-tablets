@@ -1,5 +1,7 @@
 package org.openl.binding.impl;
 
+import java.util.Objects;
+
 import lombok.Getter;
 
 import org.openl.binding.IBoundNode;
@@ -43,7 +45,9 @@ public class ArrayInitializerNode extends ABoundNode {
     protected Object evaluateRuntime(IRuntimeEnv env) {
         var info = type.getAggregateInfo();
 
-        var ary = info.makeIndexedAggregate(info.getComponentType(type), children.length);
+        var componentType = Objects.requireNonNull(info.getComponentType(type),
+                () -> "Type '%s' is not an array".formatted(type));
+        var ary = info.makeIndexedAggregate(componentType, children.length);
 
         var index = info.getIndex(type, JavaOpenClass.INT);
 

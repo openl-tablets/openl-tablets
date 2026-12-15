@@ -11,6 +11,7 @@ import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.util.ArrayElements;
+import org.openl.util.OpenClassUtils;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -84,7 +85,7 @@ public class FieldBoundNode extends ATargetBoundNode {
 
         // create an array of results
         if (targetType == null) {
-            targetType = getType().getInstanceClass();
+            targetType = OpenClassUtils.requireInstanceClass(getType());
         }
         Class<?> componentType = targetType.getComponentType();
         var nextDim = dims - 1;
