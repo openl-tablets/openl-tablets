@@ -86,13 +86,13 @@ public class BindingContext implements IBindingContext {
                                           String name,
                                           IOpenClass[] parTypes) throws AmbiguousMethodException {
         var key = new MethodKey(namespace + ':' + name, parTypes, true);
-        Map<MethodKey, Object> methodCache = ((Binder) binder).getMethodCache();
+        Map<MethodKey, Object> methodCache = javaBinder().getMethodCache();
 
         synchronized (methodCache) {
             var res = methodCache.get(key);
             if (res == null) {
-                var found = binder.getMethodFactory()
-                        .getMethodCaller(namespace, name, parTypes, binder.getCastFactory());
+                var found = javaBinder().getMethodFactory()
+                        .getMethodCaller(namespace, name, parTypes, javaBinder().getCastFactory());
                 methodCache.put(key, found == null ? NOT_FOUND : found);
                 return found;
             }
@@ -105,7 +105,7 @@ public class BindingContext implements IBindingContext {
 
     @Override
     public IOpenClass findType(String typeName) throws AmbiguousTypeException {
-        return binder.getTypeFactory().getType(typeName);
+        return javaBinder().getTypeFactory().getType(typeName);
     }
 
     @Override
@@ -120,23 +120,31 @@ public class BindingContext implements IBindingContext {
             return localVar;
         }
 
-        return binder.getVarFactory().getVar(namespace, name, strictMatch);
+        return javaBinder().getVarFactory().getVar(namespace, name, strictMatch);
     }
 
     @Override
     public IOpenCast getCast(IOpenClass from, IOpenClass to) {
 
-        return binder.getCastFactory().getCast(from, to);
+        return javaBinder().getCastFactory().getCast(from, to);
     }
 
     @Override
     public IOpenClass findClosestClass(IOpenClass openClass1, IOpenClass openClass2) {
-        return binder.getCastFactory().findClosestClass(openClass1, openClass2);
+        return javaBinder().getCastFactory().findClosestClass(openClass1, openClass2);
     }
 
     @Override
     public IOpenClass findParentClass(IOpenClass openClass1, IOpenClass openClass2) {
-        return binder.getCastFactory().findParentClass(openClass1, openClass2);
+        return javaBinder().getCastFactory().findParentClass(openClass1, openClass2);
+    }
+
+    /**
+     * The binder of the expressions the context binds. Only a binder of expressions has the methods, types, variables
+     * and casts the context looks up, so a context is always made with one.
+     */
+    private Binder javaBinder() {
+        return (Binder) binder;
     }
 
     private static final SyntaxNodeException[] NO_ERRORS = {};
