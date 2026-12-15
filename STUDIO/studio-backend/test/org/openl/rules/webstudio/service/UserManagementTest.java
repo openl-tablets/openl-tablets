@@ -26,6 +26,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.openl.rules.security.UserExternalFlags;
 import org.openl.rules.security.UserExternalFlags.Feature;
 import org.openl.rules.webstudio.service.config.UserManagementConfiguration;
+import org.openl.studio.common.exception.NotFoundException;
 
 @SpringJUnitConfig(classes = {DBTestConfiguration.class,
         UserManagementConfiguration.class,
@@ -106,6 +107,13 @@ class UserManagementTest {
     void testRecordLastLoginTimeForUnknownUser() {
         userService.recordLastLoginTime("unknown");
         assertNull(userService.getUser("unknown"));
+    }
+
+    @Test
+    void updateOfAUserDeletedMeanwhileIsNotFound() {
+        var error = assertThrows(NotFoundException.class,
+                () -> userService.updateUserData("unknown", "John", "Doe", null, "jdoe@test", "John Doe", false));
+        assertEquals("openl.error.404.users.message", error.getErrorCode());
     }
 
     @Test
