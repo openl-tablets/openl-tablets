@@ -7,7 +7,6 @@ import org.openl.binding.IMemberBoundNode;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.data.DataNodeBinder;
-import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.lang.xls.binding.ATableBoundNode;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -159,8 +158,7 @@ public class PropertyTableBinder extends DataNodeBinder {
         if (!bindingContext.isTableSyntaxNodePresented(key)) {
             bindingContext.registerTableSyntaxNode(key, tableSyntaxNode);
         } else {
-            var module = ((XlsSheetSourceCodeModule) tableSyntaxNode.getModule())
-                    .getWorkbookSource();
+            var module = tableSyntaxNode.getXlsSheetSourceCodeModule().getWorkbookSource();
             var moduleName = module.getDisplayName();
             var message = "Properties for module '%s' already exist.".formatted(moduleName);
 
@@ -182,7 +180,7 @@ public class PropertyTableBinder extends DataNodeBinder {
         if (category != null) {
             return category;
         }
-        return ((XlsSheetSourceCodeModule) tsn.getModule()).getSheetName();
+        return tsn.getXlsSheetSourceCodeModule().getSheetName();
     }
 
     private boolean isModuleProperties(String scope) {

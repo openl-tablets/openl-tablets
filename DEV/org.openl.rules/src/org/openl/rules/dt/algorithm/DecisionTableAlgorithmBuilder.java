@@ -518,10 +518,8 @@ public class DecisionTableAlgorithmBuilder {
     private Invokable makeDependentParamsIndexedConditionMethodEvaluator(ICondition condition,
                                                                                 IMethodSignature signature,
                                                                                 String optimizedCode) {
-        var v = ((CompositeMethod) condition.getMethod()).getMethodBodyBoundNode()
-                .getSyntaxNode()
-                .getModule()
-                .getCode();
+        var conditionSource = condition.getSourceCodeModule();
+        var v = conditionSource == null ? null : conditionSource.getCode();
         if (optimizedCode != null && !optimizedCode.equals(v)) {
             String p = cutExpressionRoot(optimizedCode);
             for (var i = 0; i < signature.getNumberOfParameters(); i++) {

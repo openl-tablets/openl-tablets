@@ -43,7 +43,7 @@ public abstract class ARangeIndexEvaluator extends AConditionEvaluator {
         }
 
         var params = condition.getParams();
-        var conditionSource = condition.getSourceCodeModule();
+        var conditionSource = conditionSource(condition);
 
         String code = params.length == 2 ? "%1$s<=(%2$s) && (%2$s) < %3$s".formatted(
                 params[0].getName(),

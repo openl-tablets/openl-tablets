@@ -564,10 +564,11 @@ public class XlsBinder implements IOpenBinder {
         var type = tableSyntaxNode.getNodeType();
         if (type == XlsNodeTypes.XLS_SPREADSHEET || type == XlsNodeTypes.XLS_DT) {
             var headerModule = tableSyntaxNode.getHeader().getHeaderToken().getModule();
-            if (headerModule == null) {
+            var headerCode = headerModule == null ? null : headerModule.getCode();
+            if (headerCode == null) {
                 return null;
             }
-            var code = headerModule.getCode().replaceAll("\\s+", " ");
+            var code = headerCode.replaceAll("\\s+", " ");
             var x = code.indexOf('(');
             if (x < 1) {
                 return null;

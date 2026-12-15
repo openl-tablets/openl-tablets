@@ -18,12 +18,24 @@ public class XlsModuleSyntaxNode extends NaryNode {
 
     private final Set<String> imports;
 
+    /** The source the module is read from. */
+    private final IOpenSourceCodeModule module;
+
     public XlsModuleSyntaxNode(WorkbookSyntaxNode[] nodes,
                                IOpenSourceCodeModule module,
                                Collection<String> imports) {
         super(XlsNodeTypes.XLS_MODULE.toString(), null, nodes, module);
-
+        this.module = module;
         this.imports = new HashSet<>(imports);
+    }
+
+    /**
+     * The source the module is read from. A module is the root of its syntax tree, so it never takes the source of a
+     * parent.
+     */
+    @Override
+    public IOpenSourceCodeModule getModule() {
+        return module;
     }
 
     public Collection<String> getImports() {
