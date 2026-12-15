@@ -70,6 +70,14 @@ class ProjectVersionCacheMonitorTest {
     }
 
     @Test
+    void aDeployedProjectWithoutVersionHasNoDesignVersion() throws IOException {
+        var project = mock(AProject.class);
+
+        assertNull(projectVersionCacheManager.getDesignVersionOfDeployedProject(project));
+        projectVersionCacheDB.closeDb();
+    }
+
+    @Test
     void testCacheProjects() throws IOException {
         var path = "project/test";
         var data = repo.save(createFileData(path, path), IOUtils.toInputStream(path + "1"));

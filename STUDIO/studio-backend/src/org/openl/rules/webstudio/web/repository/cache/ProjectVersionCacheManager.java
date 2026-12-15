@@ -15,6 +15,7 @@ import lombok.Setter;
 import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.InitializingBean;
 
 import org.openl.rules.common.ProjectException;
@@ -185,8 +186,13 @@ public class ProjectVersionCacheManager implements InitializingBean {
         }
     }
 
-    private String getProjectHash(AProject wsProject, ProjectVersionH2CacheDB.RepoType repoType) throws IOException {
+    /** The content hash of the version of a project, or {@code null} for a project that has no version. */
+    private @Nullable String getProjectHash(AProject wsProject, ProjectVersionH2CacheDB.RepoType repoType)
+            throws IOException {
         var version = wsProject.getVersion();
+        if (version == null) {
+            return null;
+        }
         var hash = projectVersionCacheDB.getHash(wsProject.getBusinessName(),
                 version.getVersionName(),
                 version.getVersionInfo().getCreatedAt(),
