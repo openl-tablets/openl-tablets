@@ -47,11 +47,14 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     private static final String SPRING_CONFIG = "spring.SpringConfig";
     private static final String SPRING_CONFIG_PATH = ClassUtils.convertClassNameToResourcePath(SPRING_CONFIG);
 
+    /**
+     * The loader of the projects of a deployment, set right after the factory is built.
+     */
     @Setter
-    private RuleServiceLoader ruleServiceLoader;
+    private @Nullable RuleServiceLoader ruleServiceLoader;
 
     @Setter
-    private Map<String, Object> externalParameters;
+    private Map<String, Object> externalParameters = Map.of();
 
     /**
      * The dependency manager of each deployment. A service published only to Java is compiled on its first call, so
@@ -62,7 +65,7 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
 
     @Getter
     @Setter
-    private ObjectProvider<Collection<ServiceInvocationAdviceListener>> serviceInvocationAdviceListeners;
+    private @Nullable ObjectProvider<Collection<ServiceInvocationAdviceListener>> serviceInvocationAdviceListeners;
 
     private final ServiceManagerImpl serviceManager;
 
@@ -321,10 +324,9 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     }
 
     public Collection<ServiceInvocationAdviceListener> getListServiceInvocationAdviceListeners() {
-        if (getServiceInvocationAdviceListeners() != null) {
-            return getServiceInvocationAdviceListeners().getIfAvailable();
-        }
-        return List.of();
+        var provider = serviceInvocationAdviceListeners;
+        var listeners = provider == null ? null : provider.getIfAvailable();
+        return listeners == null ? List.of() : listeners;
     }
 
     @Override
@@ -339,7 +341,7 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     private RuleServiceDependencyManager getDependencyManager(ServiceDescription serviceDescription) {
         return dependencyManagerMap.computeIfAbsent(serviceDescription.getDeployment(),
                 deployment -> new RuleServiceDependencyManager(deployment,
-                        ruleServiceLoader,
+                        Objects.requireNonNull(ruleServiceLoader, "ruleServiceLoader is not set"),
                         Thread.currentThread().getContextClassLoader(),
                         externalParameters));
     }
