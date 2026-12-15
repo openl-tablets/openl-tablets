@@ -2,6 +2,8 @@ package org.openl.rules.project.impl.local;
 
 import java.io.File;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.lock.LockInfo;
 import org.openl.rules.lock.LockManager;
 import org.openl.rules.project.abstraction.LockEngine;
@@ -28,19 +30,19 @@ public final class LockEngineImpl implements LockEngine {
     }
 
     @Override
-    public synchronized boolean tryLock(String repoId, String branch, String projectName, String userName) {
+    public synchronized boolean tryLock(String repoId, @Nullable String branch, String projectName, String userName) {
         var lockId = getId(repoId, branch, projectName);
         return lockManager.getLock(lockId).tryLock(userName);
     }
 
     @Override
-    public synchronized void unlock(String repoId, String branch, String projectName) {
+    public synchronized void unlock(String repoId, @Nullable String branch, String projectName) {
         var lockId = getId(repoId, branch, projectName);
         lockManager.getLock(lockId).unlock();
     }
 
     @Override
-    public void forceUnlock(String repoId, String branch, String projectName) {
+    public void forceUnlock(String repoId, @Nullable String branch, String projectName) {
         var lockId = getId(repoId, branch, projectName);
         lockManager.getLock(lockId).forceUnlock();
     }
@@ -52,7 +54,7 @@ public final class LockEngineImpl implements LockEngine {
     }
 
     @Override
-    public synchronized LockInfo getLockInfo(String repoId, String branch, String projectName) {
+    public synchronized LockInfo getLockInfo(String repoId, @Nullable String branch, String projectName) {
         var lockId = getId(repoId, branch, projectName);
         return lockManager.getLock(lockId).info();
     }
@@ -66,7 +68,7 @@ public final class LockEngineImpl implements LockEngine {
      * @param projectName the name of the project
      * @return the folder where lock file is stored
      */
-    private String getId(String repo, String branch, String projectName) {
+    private String getId(String repo, @Nullable String branch, String projectName) {
         // In this method we return only folder without locks filename.
         String branchId = branch == null ? "" : "/[branches]/" + branch;
         return repo + "/" + projectName + branchId;
