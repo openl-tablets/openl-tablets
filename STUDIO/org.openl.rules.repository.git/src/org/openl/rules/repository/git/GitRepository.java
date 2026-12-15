@@ -4137,7 +4137,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private void createParent(File file) throws FileNotFoundException {
         var parentFile = file.getParentFile();
-        if (!parentFile.mkdirs() && !parentFile.exists()) {
+        if (parentFile != null && !parentFile.mkdirs() && !parentFile.exists()) {
             throw new FileNotFoundException("Cannot create the folder " + parentFile.getAbsolutePath());
         }
     }

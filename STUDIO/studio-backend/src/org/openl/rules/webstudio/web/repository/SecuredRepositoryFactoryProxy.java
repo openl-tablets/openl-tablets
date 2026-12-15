@@ -1,5 +1,7 @@
 package org.openl.rules.webstudio.web.repository;
 
+import java.util.Objects;
+
 import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.repository.api.Repository;
@@ -19,8 +21,9 @@ public class SecuredRepositoryFactoryProxy implements RepositoryFactoryProxy {
 
     @Override
     public Repository getRepositoryInstance(String configName) {
-        return SecuredRepositoryFactory.wrapToSecureRepo(delegate.getRepositoryInstance(configName),
-                simpleRepositoryAclService);
+        // The delegate opens the repository or fails: it never answers with none
+        var repository = Objects.requireNonNull(delegate.getRepositoryInstance(configName), configName);
+        return SecuredRepositoryFactory.wrapToSecureRepo(repository, simpleRepositoryAclService);
     }
 
     @Override
