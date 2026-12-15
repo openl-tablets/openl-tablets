@@ -28,10 +28,12 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
 
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return (OpenLTableUtils.isSmartLookup(table) || OpenLTableUtils.isSimpleLookup(table))
-                && !hasWideColumn(table)
-                && readsEachColumnOnce(table)
-                && areTitledApart(buildHeaders(table.getSyntaxNode().getTableBody().getRow(0)));
+        var body = table.getSyntaxNode().getTableBody();
+        return body != null
+                && (OpenLTableUtils.isSmartLookup(table) || OpenLTableUtils.isSimpleLookup(table))
+                && !hasWideColumn(body)
+                && readsEachColumnOnce(body)
+                && areTitledApart(buildHeaders(body.getRow(0)));
     }
 
     /**
@@ -39,8 +41,7 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
      * columns than the sheet has, and a column of values under no title would be left out. Such a table is read as a
      * grid instead: writing its rows back would add a column or take one out.
      */
-    private static boolean readsEachColumnOnce(IOpenLTable table) {
-        var body = table.getSyntaxNode().getTableBody();
+    private static boolean readsEachColumnOnce(ILogicalTable body) {
         var columns = buildHeaders(body.getRow(0)).stream().mapToInt(LookupTableReader::getHeaderColumnCount).sum();
         return columns == OpenLTableUtils.getWidthWithoutEmptyColumns(body.getSource());
     }
@@ -57,9 +58,8 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
      * <p>Its model gives each column of values one column of the sheet. Such a table is read as a grid instead: its
      * rows would read values under the wrong columns, and writing them back would take a column out.
      */
-    private static boolean hasWideColumn(IOpenLTable table) {
-        var body = table.getSyntaxNode().getTableBody();
-        return body != null && hasWideColumn(body.getRow(0), true);
+    private static boolean hasWideColumn(ILogicalTable body) {
+        return hasWideColumn(body.getRow(0), true);
     }
 
     /** Whether a column under the header, as {@link #buildHeaders} walks it, takes more than one sheet column. */
