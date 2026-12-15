@@ -104,13 +104,13 @@ public class TableSyntaxNodeDispatcherBuilder {
      */
     public TableSyntaxNode build() {
         TableSyntaxNode tsn = null;
-        if (needToBuild()) {
+        // properties values from methods in group that will be used
+        // to build dispatcher table by dimensional properties.
+        //
+        List<ITableProperties> propertiesFromMethods = getMethodsProperties();
+        if (needToBuild(propertiesFromMethods)) {
             // build source of decision table
             //
-            // properties values from methods in group that will be used
-            // to build dispatcher table by dimensional properties.
-            //
-            List<ITableProperties> propertiesFromMethods = getMethodsProperties();
             var rules = new DispatcherTableRules(propertiesFromMethods);
             var conditions = getConditions(propertiesFromMethods, rules);
             var returnColumn = new DispatcherTableReturnColumn(dispatcher.getType(),
@@ -201,10 +201,10 @@ public class TableSyntaxNodeDispatcherBuilder {
     /**
      * Build the table only if there is any property value for any table.
      *
+     * @param propertiesFromMethods properties values from tables in group
      * @return flag if it is needed to build the table for given methods properties
      */
-    private boolean needToBuild() {
-        List<ITableProperties> propertiesFromMethods = getMethodsProperties();
+    private boolean needToBuild(List<ITableProperties> propertiesFromMethods) {
         return dimensionalProperties().stream()
                 .anyMatch(dimensionProperty -> isSuitable(dimensionProperty, propertiesFromMethods));
     }

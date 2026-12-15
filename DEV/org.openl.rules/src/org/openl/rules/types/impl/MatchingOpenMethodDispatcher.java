@@ -97,8 +97,9 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                 xlsModuleNode.getWorkbookSyntaxNodes()[0].getWorksheetSyntaxNodes()[0].addNode(tsn);
             }
         }
-        if (decisionTableOpenMethod != null) {
-            return (TableSyntaxNode) decisionTableOpenMethod.getInfo().getSyntaxNode();
+        if (decisionTableOpenMethod != null
+                && decisionTableOpenMethod.getInfo().getSyntaxNode() instanceof TableSyntaxNode dispatcherTable) {
+            return dispatcherTable;
         }
         throw new IllegalStateException("There is no dispatcher table for [%s] method.".formatted(getName()));
     }
