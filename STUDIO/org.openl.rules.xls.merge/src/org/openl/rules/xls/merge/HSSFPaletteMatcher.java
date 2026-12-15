@@ -3,7 +3,6 @@ package org.openl.rules.xls.merge;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import org.apache.poi.hssf.record.PaletteRecord;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -51,16 +50,9 @@ public final class HSSFPaletteMatcher {
         return matchRes;
     }
 
-    static boolean equalColor(HSSFColor color1, HSSFColor color2) {
-        if (Objects.equals(color1, color2)) {
-            if (color1 == null) {
-                // both null
-                return true;
-            }
-            // Apache POI doesn't compare RGB triplet using regular equal method
-            return Arrays.equals(color1.getTriplet(), color2.getTriplet());
-        }
-        return false;
+    private static boolean equalColor(HSSFColor color1, HSSFColor color2) {
+        // Apache POI doesn't compare RGB triplet using regular equal method
+        return color1.equals(color2) && Arrays.equals(color1.getTriplet(), color2.getTriplet());
     }
 
 }

@@ -42,25 +42,25 @@ class Cursor {
     /**
      * Row of current {@code sheet}
      */
-    public Row row;
+    public @Nullable Row row;
     /**
      * Cell of current {@code row}
      */
-    public Cell cell;
+    public @Nullable Cell cell;
     /**
      * CellStyle of current {@code cell}
      */
-    public CellStyle cellStyle;
+    public @Nullable CellStyle cellStyle;
     /**
      * Comment of current {@code cell}
      */
-    public Comment comment;
+    public @Nullable Comment comment;
     /**
      * Picture of current {@code sheet}
      */
-    public XSSFPicture picture;
+    public @Nullable XSSFPicture picture;
 
-    public final Collection<Cell> formulas;
+    public final @Nullable Collection<Cell> formulas;
 
     /**
      * The cells of {@code sheet} that array formulas copied into it span. Each is written as plain formulas, cell by
@@ -72,7 +72,7 @@ class Cursor {
      * Merged regions of current {@code sheet}, read on the first question about them and kept: ask only once the
      * merged regions of the sheet do not change any more
      */
-    private List<CellRangeAddress> mergedRegions;
+    private @Nullable List<CellRangeAddress> mergedRegions;
 
     /**
      * The merged regions of {@code sheet} of a few rows, by each row they cover; built on the first look for a merged
@@ -106,7 +106,7 @@ class Cursor {
      *
      * @return merged region of {@code null}
      */
-    public CellRangeAddress getCellMergedRegion() {
+    public @Nullable CellRangeAddress getCellMergedRegion() {
         return getMergedRegion(cell.getRowIndex(), cell.getColumnIndex());
     }
 
@@ -115,7 +115,7 @@ class Cursor {
      *
      * @return merged region or {@code null}
      */
-    public CellRangeAddress getMergedRegion(int row, int column) {
+    public @Nullable CellRangeAddress getMergedRegion(int row, int column) {
         if (mergedRegionsByRow == null) {
             indexMergedRegions();
         }

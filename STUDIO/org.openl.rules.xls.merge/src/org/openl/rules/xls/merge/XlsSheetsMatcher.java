@@ -552,7 +552,10 @@ public final class XlsSheetsMatcher {
         return true;
     }
 
-    private static boolean differsInColor(Cursor base, String what, XSSFColor color1, XSSFColor color2) {
+    private static boolean differsInColor(Cursor base,
+            String what,
+            @Nullable XSSFColor color1,
+            @Nullable XSSFColor color2) {
         if (equalColor(color1, color2)) {
             return false;
         }
@@ -560,7 +563,10 @@ public final class XlsSheetsMatcher {
         return true;
     }
 
-    private static boolean differsInColor(Cursor base, String what, HSSFColor color1, HSSFColor color2) {
+    private static boolean differsInColor(Cursor base,
+            String what,
+            @Nullable HSSFColor color1,
+            @Nullable HSSFColor color2) {
         if (equalColor(color1, color2)) {
             return false;
         }
@@ -942,34 +948,34 @@ public final class XlsSheetsMatcher {
                 && isNullOrEmpty(xssfCellStyle.getFillForegroundXSSFColor());
     }
 
-    private static boolean equalColor(XSSFColor color1, XSSFColor color2) {
+    private static boolean equalColor(@Nullable XSSFColor color1, @Nullable XSSFColor color2) {
         if (isNullOrEmpty(color1)) {
             return isNullOrEmpty(color2);
         }
         return !isNullOrEmpty(color2) && Objects.equals(color1, color2);
     }
 
-    private static boolean isNullOrEmpty(XSSFColor color) {
+    private static boolean isNullOrEmpty(@Nullable XSSFColor color) {
         return color == null || (color.getARGB() == null && color.getTheme() == 0 && color.getIndexed() == 0 && color
                 .getTint() == 0.0d);
     }
 
-    private static boolean equalColor(HSSFColor color1, HSSFColor color2) {
+    private static boolean equalColor(@Nullable HSSFColor color1, @Nullable HSSFColor color2) {
         if (isNullOrEmpty(color1)) {
             return isNullOrEmpty(color2);
         }
         return !isNullOrEmpty(color2) && Objects.equals(color1, color2);
     }
 
-    private static boolean isNullOrEmpty(HSSFColor color) {
+    private static boolean isNullOrEmpty(@Nullable HSSFColor color) {
         return color == null || color.getTriplet() == null;
     }
 
-    private static String toARGBHex(XSSFColor color) {
+    private static @Nullable String toARGBHex(@Nullable XSSFColor color) {
         return color == null ? null : color.getARGBHex();
     }
 
-    private static String toARGBHex(HSSFColor color) {
+    private static @Nullable String toARGBHex(@Nullable HSSFColor color) {
         return color == null ? null : color.getHexString();
     }
 
