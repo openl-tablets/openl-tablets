@@ -73,8 +73,8 @@ public final class DecisionTableUtils {
     }
 
     public static String getConditionSourceCode(ICondition dtCondition) {
-        var methodNode = ((CompositeMethod) dtCondition.getMethod()).getMethodBodyBoundNode();
-        return methodNode == null ? "" : methodNode.getSyntaxNode().getModule().getCode();
+        var conditionSource = dtCondition.getSourceCodeModule();
+        return conditionSource == null ? "" : conditionSource.getCode();
     }
 
 }

@@ -6,7 +6,6 @@ import lombok.Getter;
 import org.jspecify.annotations.NonNull;
 
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.util.StringUtils;
 
@@ -14,7 +13,7 @@ public class HeaderSyntaxNode extends CellSyntaxNode {
 
     public static final String HEADER_TYPE = "org.openl.celltype.header";
 
-    private final IOpenSourceCodeModule source;
+    private final GridCellSourceCodeModule source;
     @Getter
     private final IdentifierNode headerToken;
     @Getter

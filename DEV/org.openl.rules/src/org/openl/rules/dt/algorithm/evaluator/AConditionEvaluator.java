@@ -42,6 +42,14 @@ public abstract class AConditionEvaluator implements IConditionEvaluator {
         this.indexExpressionUsed = true;
     }
 
+    /**
+     * The expression of a condition. An indexed evaluator is made only for a condition whose expression compiles, so
+     * the condition always has one.
+     */
+    protected static IOpenSourceCodeModule conditionSource(IBaseCondition condition) {
+        return Objects.requireNonNull(condition.getSourceCodeModule(), "The condition has no compiled expression");
+    }
+
     protected static IOpenSourceCodeModule indexSourceCode(IBaseCondition condition) {
         return condition instanceof ICondition cond ? cond.getIndexSourceCodeModule() : condition.getSourceCodeModule();
     }

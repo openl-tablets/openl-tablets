@@ -35,7 +35,7 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
         }
         var cparams = condition.getParams();
 
-        var conditionSource = condition.getSourceCodeModule();
+        var conditionSource = conditionSource(condition);
 
         var code = "containsCtr(%1$s, %2$s)".formatted(cparams[0].getName(), conditionSource.getCode());
 

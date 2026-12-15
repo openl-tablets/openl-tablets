@@ -9,6 +9,7 @@ package org.openl.source.impl;
 import java.io.InputStream;
 import java.io.Reader;
 import java.util.Map;
+import java.util.Objects;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -59,7 +60,8 @@ public class SubTextSourceCodeModule implements IOpenSourceCodeModule {
 
     @Override
     public String getCode() {
-        var code = baseModule.getCode();
+        // A text is cut only from a text, so the base module always has one
+        var code = Objects.requireNonNull(baseModule.getCode(), "The base module has no text");
 
         int end = endPosition <= 0 ? code.length() + endPosition : endPosition;
         return code.substring(startPosition, end);

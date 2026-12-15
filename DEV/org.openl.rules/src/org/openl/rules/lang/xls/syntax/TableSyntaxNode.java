@@ -64,12 +64,16 @@ public class TableSyntaxNode extends NaryNode {
     /** The version of the table, computed when it is first asked for. */
     private final AtomicReference<String> version = new AtomicReference<>();
 
+    /** The sheet the table is read from. */
+    private final XlsSheetSourceCodeModule sheetModule;
+
     public TableSyntaxNode(String type,
                            GridLocation pos,
                            XlsSheetSourceCodeModule module,
                            IGridTable gridTable,
                            HeaderSyntaxNode header) {
         super(type, pos, null, module);
+        sheetModule = module;
         table = LogicalTableHelper.logicalTable(gridTable);
         headerNode = header;
         header.setParent(this);
@@ -211,7 +215,7 @@ public class TableSyntaxNode extends NaryNode {
     }
 
     public XlsSheetSourceCodeModule getXlsSheetSourceCodeModule() {
-        return (XlsSheetSourceCodeModule) getModule();
+        return sheetModule;
     }
 
     /**

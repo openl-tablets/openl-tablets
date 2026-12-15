@@ -1199,12 +1199,13 @@ public class SpreadsheetStructureBuilder {
      * @return cleaned type identifier
      */
     private IdentifierNode cutTypeIdentifier(IdentifierNode typeIdentifierNode) {
+        var typeSource = Objects.requireNonNull(typeIdentifierNode.getModule(), "The type has no source module");
         try {
-            IdentifierNode[] variableAndType = Tokenizer.tokenize(typeIdentifierNode.getModule(),
+            IdentifierNode[] variableAndType = Tokenizer.tokenize(typeSource,
                     SpreadsheetSymbols.TYPE_DELIMITER.toString());
             if (variableAndType.length > 1) {
                 IdentifierNode[] nodes = Tokenizer
-                        .tokenize(typeIdentifierNode.getModule(), " []\n\r", variableAndType[1].getLocation());
+                        .tokenize(typeSource, " []\n\r", variableAndType[1].getLocation());
                 if (nodes.length > 0) {
                     return nodes[0];
                 }
