@@ -63,8 +63,8 @@ public final class TableSyntaxNodeUtils {
     }
 
     public static String getTestName(IOpenMethod testMethod) {
-        var mi = testMethod.getInfo();
-        var tnode = (TableSyntaxNode) mi.getSyntaxNode();
-        return getTableName(tnode);
+        return testMethod.getInfo().getSyntaxNode() instanceof TableSyntaxNode tnode
+                ? getTableName(tnode)
+                : testMethod.getName();
     }
 }

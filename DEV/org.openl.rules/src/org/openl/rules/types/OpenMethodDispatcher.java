@@ -297,9 +297,9 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
     }
 
     private IMethodSignature mergeMethodSignature(IMethodSignature signature1, IMethodSignature signature2) {
-        var parameterTypes = signature1.getParameterTypes();
-        IParameterDeclaration[] parameterDeclarations = new IParameterDeclaration[parameterTypes.length];
-        for (var i = 0; i < parameterTypes.length; i++) {
+        var numberOfParameters = signature1.getNumberOfParameters();
+        var parameterDeclarations = new IParameterDeclaration[numberOfParameters];
+        for (var i = 0; i < numberOfParameters; i++) {
             var t = getDeclaringClass().getRulesModuleBindingContext()
                     .findClosestClass(signature1.getParameterType(i), signature2.getParameterType(i));
             parameterDeclarations[i] = new ParameterDeclaration(t, signature1.getParameterName(i));

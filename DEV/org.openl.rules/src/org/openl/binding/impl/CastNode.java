@@ -1,5 +1,7 @@
 package org.openl.binding.impl;
 
+import java.util.Objects;
+
 import lombok.Getter;
 
 import org.openl.binding.IBoundNode;
@@ -18,7 +20,8 @@ public class CastNode extends ABoundNode {
     private final IOpenClass castedType;
 
     public CastNode(ISyntaxNode castSyntaxNode, IBoundNode bnode, IOpenCast cast, IOpenClass castedType) {
-        super(castSyntaxNode == null ? bnode.getSyntaxNode() : castSyntaxNode, bnode);
+        super(castSyntaxNode == null ? Objects.requireNonNull(bnode, "bnode cannot be null").getSyntaxNode()
+                : castSyntaxNode, bnode);
         this.cast = cast;
         this.castedType = castedType;
     }

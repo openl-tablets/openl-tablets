@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -121,7 +122,7 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
         }
         var result = new TreeSet<Integer>();
 
-        for (var range : StringUtils.split(ids, ',')) {
+        for (var range : StringUtils.split(Objects.requireNonNull(ids, "ids cannot be null"), ',')) {
             var index = indexes.get(range);
             if (index != null) {
                 result.add(index);
