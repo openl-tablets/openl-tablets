@@ -31,6 +31,7 @@ import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditChanges;
 import org.openl.studio.audit.model.AuditEvent;
 import org.openl.studio.audit.model.AuditTargetType;
+import org.openl.studio.common.exception.NotFoundException;
 import org.openl.util.StringUtils;
 
 /**
@@ -218,6 +219,10 @@ public class UserManagementService {
                                String displayName,
                                boolean emailVerified) {
         var persistUser = userDao.getUserByName(user);
+        if (persistUser == null) {
+            // Deleted by another administrator since the caller found it
+            throw new NotFoundException("users.message", user);
+        }
         final var currentFlags = persistUser.getUserExternalFlags();
         var newFirstName = currentFlags.isFirstNameExternal() ? persistUser.getFirstName() : firstName;
         var newLastName = currentFlags.isLastNameExternal() ? persistUser.getSurname() : lastName;
