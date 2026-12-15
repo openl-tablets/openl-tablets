@@ -36,6 +36,8 @@ public class SpringMvcHandlerMethodsHelper {
     @Getter(lazy = true)
     private final Map<String, Object> controllerAdvices = findControllerAdvices();
 
+    // Lombok runs a lazy initializer on the first call of its getter, after the constructor has set the context.
+    @SuppressWarnings("javabugs:S2259")
     private Map<RequestMappingInfo, HandlerMethod> findHandlerMethods() {
         return context.getBeansOfType(RequestMappingHandlerMapping.class)
                 .values()
@@ -50,6 +52,8 @@ public class SpringMvcHandlerMethodsHelper {
                 .collect(StreamUtils.toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    // Lombok runs a lazy initializer on the first call of its getter, after the constructor has set the context.
+    @SuppressWarnings("javabugs:S2259")
     private Map<String, Object> findControllerAdvices() {
         return context.getBeansWithAnnotation(ControllerAdvice.class)
                 .entrySet()

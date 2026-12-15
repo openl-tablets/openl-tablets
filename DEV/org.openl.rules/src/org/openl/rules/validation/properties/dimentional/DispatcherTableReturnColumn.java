@@ -37,6 +37,8 @@ public class DispatcherTableReturnColumn {
     /**
      * The arguments every rule passes to its member of the group, such as {@code (arg_a,arg_b)}.
      */
+    // Lombok runs a lazy initializer on the first call of its getter, after the constructor has set the signature.
+    @SuppressWarnings("javabugs:S2259")
     @Getter(value = AccessLevel.PRIVATE, lazy = true)
     private final String arguments = IntStream.range(0, originalSignature.getNumberOfParameters())
             .mapToObj(originalSignature::getParameterName)
