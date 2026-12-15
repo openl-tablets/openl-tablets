@@ -10,6 +10,7 @@ import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
@@ -20,9 +21,9 @@ import org.openl.util.IOUtils;
  */
 class StreamWorkbook implements Workbook {
 
-    private File tempFile;
+    private final File tempFile;
     @Delegate(excludes = NotForwarded.class)
-    private Workbook delegator;
+    private final Workbook delegator;
 
     /**
      * Reads a workbook from a stream through a copy of it in a temporary file.
@@ -61,9 +62,15 @@ class StreamWorkbook implements Workbook {
     @Override
     public void close() throws IOException {
         IOUtils.closeQuietly(delegator);
-        delegator = null;
         FileUtils.deleteQuietly(tempFile);
-        tempFile = null;
+    }
+
+    /**
+     * The sheet of the given name, or {@code null} when the workbook has none.
+     */
+    @Override
+    public @Nullable Sheet getSheet(String name) {
+        return delegator.getSheet(name);
     }
 
     public Workbook unwrap() {
