@@ -21,13 +21,15 @@ import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.common.exception.GoneException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.dependencies.service.MavenCoordinates;
+import org.openl.studio.dependencies.service.MavenProjectViewer;
 
 /**
  * Resolves the project a request names by its id.
  *
  * <p>The id is looked up among the projects of the user's workspace, which holds only the projects the user may read.
  * A project listed before is reused while the design repository still holds it and its opened state is the one the
- * workspace records; otherwise the workspace lists its projects again.
+ * workspace records; otherwise the workspace lists its projects again. Maven coordinates are accepted only when a
+ * project in that workspace depends on them, directly or transitively.
  *
  * <p>An id no project has may have named a project before. A project whose folder moved is served under the id it
  * has now, and a deleted project answers {@code 410 Gone}, while the server runs (see {@link StaleProjects}).
@@ -44,6 +46,7 @@ public class ProjectIdConverter implements Converter<String, RulesProject> {
 
     @Qualifier("designRepositoryAclService")
     private final RepositoryAclService designRepositoryAclService;
+    private final MavenProjectViewer mavenProjectViewer;
 
     @Lookup
     public UserWorkspace getUserWorkspace() {
@@ -85,15 +88,17 @@ public class ProjectIdConverter implements Converter<String, RulesProject> {
      * The project the id names, or {@code null} when the workspace has none.
      *
      * <p>A text that is not an id names no project, and is answered without listing the projects again. An id of the
-     * coordinates of a project of the Maven repository, {@code maven:groupId:artifactId:version}, names that project
-     * downloaded and opened read-only (see {@link WebStudio#downloadedProject}).
+     * coordinates of a project in the workspace's dependency closure,
+     * {@code maven:groupId:artifactId:version}, names that project downloaded and opened read-only (see
+     * {@link WebStudio#downloadedProject}). Other coordinates name no project.
      *
      * @throws GoneException     when the project the id named was deleted
      * @throws NotFoundException when the project of the Maven repository cannot be downloaded
      */
     public @Nullable RulesProject find(ProjectId id) {
-        if (MavenCoordinates.ofProjectId(id.value()) != null) {
-            return getWebStudio().downloadedProject(id.value());
+        var coordinates = MavenCoordinates.ofProjectId(id.value());
+        if (coordinates != null) {
+            return mavenProjectViewer.dependsOn(coordinates) ? getWebStudio().downloadedProject(id.value()) : null;
         }
         if (!ProjectIds.isId(id.value())) {
             return null;

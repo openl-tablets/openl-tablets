@@ -210,11 +210,16 @@ repository. The Overview, the Deploy Configuration, the files in the projects tr
 Test, Trace and Benchmark, the dependencies of the tables and the problems of the compilation are those of any project;
 Deploy and Export are offered, nothing that writes.
 
-- **Opened in the session.** `ProjectIdConverter` hands a `maven:` id to `WebStudio.downloadedProject`
-  (`DownloadedProjects`). It downloads the archive the coordinates name (no extension or `zip`, no classifier) on
-  request, whether the workspace depends on it or not and whatever the name of its project
-  (`MavenDependencyResolver.projectAt`), so an address typed or shared opens it; the answer is `404` when no Maven
-  repository is set, or the archive cannot be downloaded or is no OpenL project. The project is opened where it is
+- **Opened in the session.** `ProjectIdConverter` asks `MavenProjectViewer` whether a `maven:` id is in the direct or
+  transitive dependency closure of a project in the user's workspace before it hands the id to
+  `WebStudio.downloadedProject` (`DownloadedProjects`). Coordinates outside that closure answer the ordinary unknown
+  project `404` without being resolved with the server's Maven credentials. The closure follows compilation's
+  precedence: a project already in the workspace satisfies dependencies of its name, so coordinates shadowed by it
+  grant no Maven access. With a configured repository, `MavenProjectViewer` admits coordinates only after the resolver
+  confirms that the archive is an OpenL project whose name matches the dependency; an unavailable or name-mismatched
+  artifact is outside the effective closure. A directly declared id remains recognizable while no repository is set,
+  so it answers the existing configuration `404`. An allowed id opens the plain archive the coordinates name (no
+  extension or `zip`, no classifier) through `MavenDependencyResolver.projectAt`. The project is opened where it is
   unpacked: a `DownloadedRulesProject`, named as its `rules.xml` names it, in a `DownloadedProjectRepository` of its
   own that bears the id. `WebStudio.getProjectByName` and `WebStudio.getProject` find it by that repository, so
   `WorkspaceProjectService.openProject` compiles it as the current project of the session, and its dependencies
@@ -227,9 +232,10 @@ Deploy and Export are offered, nothing that writes.
   restriction, so `ProjectAccessService` tells it as not writable and not deletable, while deployable and exportable;
   the ACL grants nothing but `READ` on it (`RepositoryAclServiceImpl`, `AclProjectsHelperImpl`), and
   `ProjectLockInterceptor` refuses to take it for an edit. The ACL of single-user mode grants everything, so
-  `ReadOnlyProjectInterceptor` refuses every request of the REST API about a `maven:` project but a read with
-  `409 project.read-only.message`; a compilation, a run, a test, a trace or a benchmark is a read too
-  (`@ChangesNothing`). `DownloadedProjectRepository` refuses every write of a file under all of them.
+  `ReadOnlyProjectInterceptor` refuses every request of the REST API that would change an authorized `maven:` project
+  with `409 project.read-only.message`; coordinates outside the workspace dependency closure answer the unknown
+  project `404`. A compilation, a run, a test, a trace or a benchmark is a read too (`@ChangesNothing`).
+  `DownloadedProjectRepository` refuses every write of a file under all of them.
 - **Deployed as it is unpacked.** `MavenDeploymentPlanner` puts the project into the extras of the deployment, as a
   downloaded dependency is, with the libraries it carries, and leaves it out of the projects of the design
   repositories the plan takes (`Plan.repositoryProjects`), which `DeploymentServiceImpl` deploys. Export zips its
@@ -245,8 +251,8 @@ Deploy and Export are offered, nothing that writes.
   of another extension than `zip`, or with a classifier, is left out, since its `maven:` id would open the plain
   archive, and no table links to it (`MavenDependencyResolver.coordinatesOf`). The Projects
   screen puts them into its tree under a repository of their own, `Maven` (`mavenProjectOf`), and hosts the page of
-  one beside the tree, as it hosts the page of a project of the workspace. A project opened by its address that the
-  list does not hold is added to the tree while it is shown, so its files unfold there too.
+  one beside the tree, as it hosts the page of a project of the workspace. An authorized project opened by its
+  address that the list does not hold is added to the tree while it is shown, so its files unfold there too.
 
 ### Links Between Projects
 
@@ -265,7 +271,8 @@ into a downloaded one and back, and from one downloaded project into another.
 
 The MCP server of OpenL Studio reads a downloaded project with its usual tools: `openl_get_project` tells a
 dependency compiled from the Maven repository (`maven: true`) and its coordinates, and every project tool takes the
-id `maven:groupId:artifactId:version`, so an agent sees the rules a dependency compiles from.
+id `maven:groupId:artifactId:version` when it is in the workspace dependency closure, so an agent sees the rules a
+dependency compiles from without gaining access to other artifacts.
 
 ## Libraries on the Classpath
 
@@ -484,8 +491,8 @@ OpenL Studio downloaded or used — so a local repository shared with Maven keep
 - **`WebStudioWorkspaceRelatedDependencyManager`** — implements the three hooks for a compilation of the session.
 - **`ProjectDependencyResolverImpl`** — the project list leaves libraries out, tells the coordinates of each
   dependency and lists the libraries.
-- **`MavenProjectViewer`**, **`MavenDependencyController`** (`org.openl.studio.dependencies`) — the list of the
-  downloaded projects the workspace depends on, for the projects tree.
+- **`MavenProjectViewer`**, **`MavenDependencyController`** (`org.openl.studio.dependencies`) — the dependency closure
+  that authorizes a `maven:` project id, and the downloadable projects from it listed for the projects tree.
 - **`DependencyList`** (`studio-ui`) — the Overview marks, **Version conflict** among them.
 - **`ReadOnlyTag`** (`studio-ui`, `containers/maven`) — the version and the Read-only tag a downloaded project's
   screens show after its name in the breadcrumb.
