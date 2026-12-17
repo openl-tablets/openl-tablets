@@ -32,6 +32,12 @@ export interface ModuleCompilation {
     changedOnDisk: boolean
     /** The status behind all of the above, so the screen can phrase what it says about it. */
     status: ProjectCompileStatus | null
+    /**
+     * How many compilations the channel has reported ending since the screen joined it. Counted as each status
+     * arrives, not as the screen is drawn: on a busy page a compilation can start and end between two renders, and
+     * the state would read as compiled throughout.
+     */
+    compilationsEnded: number
 }
 
 /** The module whose compilation is followed, and how it is asked for. */
@@ -97,7 +103,17 @@ export const useModuleCompilation = ({
     // which on a project that compiles in a moment means hearing nothing at all.
     // Waiting for the module, the status is read again after a quiet spell: an end the socket missed reaches it
     const [waiting, setWaiting] = useState(false)
-    const status = useLiveProjectStatus(projectId, branch, enabled, initial, initialReadAt, waiting)
+    const running = useRef(false)
+    const [compilationsEnded, setCompilationsEnded] = useState(0)
+    const countEnded = (update: ProjectCompileStatus) => {
+        if (update.compileState === 'compiling') {
+            running.current = true
+        } else if (running.current) {
+            running.current = false
+            setCompilationsEnded(count => count + 1)
+        }
+    }
+    const status = useLiveProjectStatus(projectId, branch, enabled, initial, initialReadAt, waiting, countEnded)
     const compiledModules = modulesOf(status)?.compiledModules
     const named = (compiledModules ?? []).includes(moduleName)
     // A module named as compiled stays compiled. A compilation reports its progress many times a second, and a
@@ -183,5 +199,6 @@ export const useModuleCompilation = ({
         verifyNeeded,
         changedOnDisk: status?.changedOnDisk === true,
         status,
+        compilationsEnded,
     }
 }

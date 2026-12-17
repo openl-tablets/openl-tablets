@@ -277,13 +277,14 @@ const LocalizationScreen = () => {
         compileOnOpen: false,
     })
     // Whether every module is compiled, which only then lets the tests of the whole project run. Held once it is
-    // true: the status says "compiling" again while each next module is built.
+    // true: the status says "compiling" again while each next module is built. A compilation that ended counts even
+    // when the state never read as compiling between two renders.
     const [projectCompiled, setProjectCompiled] = useState(false)
     useEffect(() => {
         if (isCompiled(compilation.state)) {
             setProjectCompiled(true)
         }
-    }, [compilation.state])
+    }, [compilation.state, compilation.compilationsEnded])
 
     const openKey = useCallback((key: string | null) => {
         setAddedKey(null)

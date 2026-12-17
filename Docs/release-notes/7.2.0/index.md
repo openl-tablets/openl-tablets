@@ -416,6 +416,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed **Within Current Module Only** of the Test panel staying selected and locked after a table was saved,
+  though the project had compiled, when the page was busy as the compilation ended.
 * Fixed a deployment to a database repository of a project that cannot be read from Design repository failing with
   "Access denied" instead of naming the project that cannot be read.
 * Fixed a table copied or created while **Verify on Edit** was cleared answered with "Failed to copy the table"
