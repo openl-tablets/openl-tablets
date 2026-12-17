@@ -1259,6 +1259,30 @@ describe('TableEditor', () => {
         ], 'Claims', undefined))
     })
 
+    it('keeps a yes-or-no cell open for its menu when the right button is pressed beside the checkbox', async () => {
+        vi.mocked(getTableEditors).mockResolvedValue({
+            ...NO_EDITORS,
+            editors: [{ editor: 'boolean' }],
+            cells: [{ row: 1, column: 0, editor: 0 }],
+        })
+        draw({
+            rows: [
+                [{ cell: 'B4', value: 'Rules String Greeting(Boolean on)', colspan: 2 }, { covered: true }],
+                [{ cell: 'B5', value: 'yes' }, { cell: 'C5', value: 'Good Morning' }],
+            ],
+        })
+        await waitFor(() => expect(getTableEditors).toHaveBeenCalledTimes(1))
+        await userEvent.dblClick(screen.getByText('yes'))
+
+        // The press beside the checkbox leaves the focus in it, so the cell stays open for the menu.
+        const cell = screen.getByTestId('table-cell-switch')
+        expect(fireEvent.mouseDown(cell, { button: 2 })).toBe(false)
+        fireEvent.contextMenu(cell)
+
+        expect(await screen.findByText('browser.module.editor_kind_formula')).toBeInTheDocument()
+        expect(screen.getByTestId('table-cell-input')).toBeInTheDocument()
+    })
+
     it('takes the whole list of choices at once and says so, as the Editor did', async () => {
         vi.mocked(getTableEditors).mockResolvedValue({
             ...NO_EDITORS,
