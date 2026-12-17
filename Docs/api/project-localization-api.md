@@ -139,9 +139,10 @@ Makes the changes in the order they are given, then writes every file they chang
 **Refusals:**
 
 - **`400`** — `openl.error.400.localization.language.invalid.message`: a language that is not a tag.
-- **`404`** — `openl.error.404.localization.key.not-found.message` or
-  `openl.error.404.localization.language.not-found.message`: no file of the project has the key, or the project has no
-  file of the language.
+- **`404`** — `openl.error.404.localization.key.not-found.message`,
+  `openl.error.404.localization.value.not-found.message` or
+  `openl.error.404.localization.language.not-found.message`: no file of the project has the key, `removeValue` names a
+  key the file of the language does not hold while another file does, or the project has no file of the language.
 - **`409`** — `openl.error.409.localization.key.exists.message` for a key added that a language has,
   `openl.error.409.localization.language.exists.message` for a language added that the project has,
   `openl.error.409.localization.file.changed.message` for a file changed since it was read, and

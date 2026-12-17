@@ -1062,6 +1062,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Format of the user.
 * Fixed a table created through the API or the MCP server in a module the project does not have being refused as an
   invalid project identifier; the refusal now names the module and asks for the path of a new one.
+* Fixed removing the value of a language that does not give the key being refused as if no localization file had the
+  key; the refusal now says that the key has no value in that language.
 
 ### OpenL Rule Services
 
