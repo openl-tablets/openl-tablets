@@ -59,6 +59,34 @@ describe('UserDetailsTab', () => {
         expect(await screen.findByText('users:edit_modal.display_name_required')).toBeInTheDocument()
     })
 
+    it('lets a custom display name be typed as a new user is opened', async () => {
+        render(
+            <Form initialValues={{ displayNameSelect: DisplayUserName.Other }}>
+                <UserDetailsTab isNewUser displayPasswordField={false} />
+            </Form>
+        )
+        const displayName = (await screen.findAllByRole('textbox')).find(input => input.id === 'displayName')!
+
+        await waitFor(() => expect(displayName).toBeEnabled())
+        await userEvent.type(displayName, 'Probe Display')
+
+        expect(displayName).toHaveValue('Probe Display')
+    })
+
+    it('composes the display name of the names unless it is custom', async () => {
+        render(
+            <Form initialValues={{ displayNameSelect: DisplayUserName.FirstLast }}>
+                <UserDetailsTab isNewUser displayPasswordField={false} />
+            </Form>
+        )
+        const displayName = (await screen.findAllByRole('textbox')).find(input => input.id === 'displayName')!
+
+        await userEvent.type(screen.getByLabelText('users:edit_modal.first_name'), 'Jane')
+
+        await waitFor(() => expect(displayName).toHaveValue('Jane'))
+        expect(displayName).toBeDisabled()
+    })
+
     it('does not require an email or a display name that an external system manages', async () => {
         const onFinish = renderUserDetails({
             emailExternal: true,

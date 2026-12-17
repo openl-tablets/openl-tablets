@@ -1,4 +1,4 @@
-import { FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, useContext, useEffect, useMemo, useRef } from 'react'
 import { Divider, Form, Space, Button, Flex, Input as AntInput, theme } from 'antd'
 import { Input, Select, InputPassword } from '../../components'
 import { useTranslation } from 'react-i18next'
@@ -30,7 +30,8 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     const { isExternalAuthSystem, systemSettings } = useContext(SystemContext)
     const firstName = Form.useWatch('firstName', form)
     const lastName = Form.useWatch('lastName', form)
-    const [isDisplayNameFieldDisabled, setIsDisplayNameFieldDisabled] = useState<boolean>(true)
+    // Only a custom display name is typed; the other choices compose it of the first and the last name.
+    const isDisplayNameFieldDisabled = Form.useWatch('displayNameSelect', form) !== DisplayUserName.Other
     const previousDisplayNameSelect = useRef('')
     const { sending, cooldown, resend } = useResendVerification(userProfile?.username)
 
@@ -204,11 +205,6 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
                             ({ getFieldValue, setFieldValue }) => {
                                 if (previousDisplayNameSelect.current !== getFieldValue('displayNameSelect')) {
                                     previousDisplayNameSelect.current = getFieldValue('displayNameSelect')
-                                    if (getFieldValue('displayNameSelect') === DisplayUserName.Other) {
-                                        setIsDisplayNameFieldDisabled(false)
-                                    } else {
-                                        setIsDisplayNameFieldDisabled(true)
-                                    }
                                     const formatted = formatDisplayName(
                                         getFieldValue('displayNameSelect'),
                                         getFieldValue('firstName'),
