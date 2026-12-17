@@ -27,6 +27,12 @@ export const useCellStyles = createStyles(({ css }) => ({
         color: ${paperToken().colorTextTertiary};
         text-align: center;
     `,
+    // The sign a column of the combined view is read by, above the table. A width of its own would hold the whole
+    // column to it, since a table lays a column out to the width a cell of it names.
+    combinedColumnSign: css`
+        color: ${paperToken().colorTextTertiary};
+        text-align: center;
+    `,
     // What the first file had, beside what the second one has in its place.
     combinedBefore: css`
         color: ${paperToken().colorTextTertiary};

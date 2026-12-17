@@ -34,6 +34,8 @@ export interface CellMark {
     conflict?: boolean
     /** The cell leads its row and carries the sign the row is read by rather than a value. */
     lead?: boolean
+    /** The sign is of the column under it, in the row above the table, rather than of a row. */
+    column?: boolean
     /** The cell stands for this many equal rows left out, across the whole table. */
     gap?: number
 }
@@ -85,6 +87,24 @@ const addRow = (into: CombinedTable, kind: ComparisonLineStatus, cells: RawTable
     into.marks.set(lead, { row: kind, lead: true })
     cells.forEach((cell, column) => into.marks.set(cell, marks[column]!))
     into.rows.push([lead, ...cells])
+}
+
+/**
+ * Adds the row of the signs of the columns, above the table, when a column is of one file alone: a column the second
+ * file adds is marked with a plus and one it no longer holds with a minus, as their rows are.
+ */
+const addColumnSigns = (into: CombinedTable, columns: readonly ComparisonLine[]): void => {
+    if (!columns.some(column => ownerOf(column))) {
+        return
+    }
+    const corner = leadOf(into)
+    into.marks.set(corner, { row: 'equal', lead: true })
+    const signs = columns.map((column, x): RawTableCell => {
+        const sign: RawTableCell = { cell: `^${x}` }
+        into.marks.set(sign, { row: ownerOf(column) ?? 'equal', lead: true, column: true })
+        return sign
+    })
+    into.rows.push([corner, ...signs])
 }
 
 /** The rows of a table only one file holds, each led by the sign the whole table is read by. */
@@ -164,7 +184,8 @@ const pick = (
  *
  * Both files are lined up row by row and column by column, as the comparison found them. A row or a column only
  * one file holds stands where it stands in that file. Where the two files read a cell differently, the cell
- * carries both values. Every row is led by a sign saying what became of it.
+ * carries both values. Every row is led by a sign saying what became of it, and a column of one file alone is marked
+ * by a sign above the table.
  *
  * A table only one file holds is shown whole, as dropped or as added. Equal rows left out are one row that says how
  * many they are.
@@ -189,6 +210,7 @@ export const combine = (table: ComparisonTable, shown: readonly ShownLine[] | nu
     const drawn = lines.flatMap((line, y) => ('line' in line ? [{ row: alignment.rows[line.line]!, y }] : []))
     const picked = drawn.map(({ row, y }) => alignment.columns.map((column, x) =>
         pick(row, column, was[y]![x]!, now[y]![x]!, changed)))
+    addColumnSigns(combined, alignment.columns)
     addLines(combined, lines, drawn.map(({ row }) => row.status), picked, width)
     return combined
 }

@@ -1077,6 +1077,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the browser; `GET /merge/conflicts?optional=true` answers `204` for such a project.
 * Fixed a compared cell whose comment or value type changed reading the same value twice, such as **R3 → R3**; the
   cell now tells the old and the new comment or value type.
+* Fixed a column added or removed in the compared Excel files being only tinted; it is now marked with **+** or
+  **−** above the table, as rows are.
 
 ### OpenL Rule Services
 

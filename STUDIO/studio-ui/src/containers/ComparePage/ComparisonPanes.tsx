@@ -622,7 +622,7 @@ const Combined: React.FC<{ combined: CombinedTable; order?: ConflictPane[] | und
         if (mark.lead) {
             const row = mark.row === 'added' || mark.row === 'removed' ? mark.row : undefined
             return {
-                className: joinClasses(styles.combinedLead, ofSide(row)),
+                className: joinClasses(mark.column ? styles.combinedColumnSign : styles.combinedLead, ofSide(row)),
                 painted: true,
                 // The sign says what became of the row, and says so in words to whoever hovers it. A
                 // row that reads the same in both files carries no sign, so there is nothing to hover.
