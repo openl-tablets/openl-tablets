@@ -281,10 +281,16 @@ public class ProjectLocalizationService {
                     .orElseThrow(() -> new NotFoundException("localization.language.not-found.message", language));
         }
 
+        /**
+         * Removes the value a language gives a key. A key other languages give, but this one does not, is refused as
+         * having no value in it, and a key no language gives as not found at all.
+         */
         private void removeValue(String key, String language) {
             var edit = of(language);
             if (!edit.has(key)) {
-                throw new NotFoundException("localization.key.not-found.message", key);
+                throw byLanguage.values().stream().anyMatch(other -> other.has(key))
+                        ? new NotFoundException("localization.value.not-found.message", key, language)
+                        : new NotFoundException("localization.key.not-found.message", key);
             }
             edit.remove(key);
         }

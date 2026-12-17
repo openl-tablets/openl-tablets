@@ -1,5 +1,6 @@
 package org.openl.studio.projects.service.localization;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -294,6 +295,19 @@ class ProjectLocalizationServiceTest {
         assertRefused(NotFoundException.class, new LocalizationAction.RemoveValue("total", "de"));
         assertRefused(ConflictException.class, new LocalizationAction.AddLanguage("de", null));
         assertRefused(BadRequestException.class, new LocalizationAction.AddKey("a", Map.of("de-LU", "x")));
+    }
+
+    @Test
+    void tellsAValueTheLanguageDoesNotGiveFromAKeyNoLanguageGives() {
+        // 'total' is given by the default file alone: German has no value of it to remove.
+        var noValue = List.<LocalizationAction>of(new LocalizationAction.RemoveValue("total", "de"));
+        var missing = assertThrows(NotFoundException.class, () -> service.apply(project, noValue));
+        assertEquals("openl.error.404.localization.value.not-found.message", missing.getErrorCode());
+        assertArrayEquals(new Object[]{"total", "de"}, missing.getArgs());
+
+        var noKey = List.<LocalizationAction>of(new LocalizationAction.RemoveValue("unknown", "de"));
+        var unknown = assertThrows(NotFoundException.class, () -> service.apply(project, noKey));
+        assertEquals("openl.error.404.localization.key.not-found.message", unknown.getErrorCode());
     }
 
     private void assertRefused(Class<? extends Exception> refusal, LocalizationAction action) {
