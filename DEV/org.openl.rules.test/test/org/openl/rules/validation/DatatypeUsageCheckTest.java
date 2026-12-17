@@ -154,6 +154,43 @@ class DatatypeUsageCheckTest {
         assertEquals(List.of("Datatype 'Dog' is not used in the current project."), summaries(found));
     }
 
+    /** A column of a Data table names the type of an element of a map or a list, which uses that type. */
+    @Test
+    void countsTheTypeAColumnNamesForAnElementOfACollection(@TempDir Path project) throws Exception {
+        writeProject(project, "Elements", "", Map.of(
+                "Holder.md", datatype("Holder", "| Map    | byName  |\n| List   | byIndex |"),
+                "Shade.md", """
+                        ---
+                        table: Datatype Shade <String>
+                        ---
+
+                        | Dark |
+                        |------|
+                        """,
+                "Size.md", """
+                        ---
+                        table: Datatype Size <String>
+                        ---
+
+                        | Big |
+                        |-----|
+                        """,
+                "holders.md", """
+                        ---
+                        table: Data Holder holders
+                        ---
+
+                        | byName["Bla"]:Shade | byIndex[0]:Size |
+                        |---------------------|-----------------|
+                        | Shade               | Size            |
+                        | Dark                | Big             |
+                        """));
+        var compiled = compile(project, null, false);
+        assertFalse(compiled.hasErrors(), () -> compiled.getAllMessages().toString());
+
+        assertEquals(List.of(), summaries(DatatypeUsageCheck.check(compiled, module -> true)));
+    }
+
     @Test
     void checksNothingCompiledForExecution() throws Exception {
         assertTrue(check(true).isEmpty());
