@@ -1187,6 +1187,25 @@ describe('ProjectsHome', () => {
             }
         })
 
+        it('reads the projects again once the page of a project deleted it', async () => {
+            shown.projectId = 'p1'
+            localStorage.setItem('openl.projects.rail', 'tree')
+            try {
+                await renderHome()
+                expect(getProjects).toHaveBeenCalledTimes(1)
+                const tokenBefore = (treeMock.mock.lastCall![0] as { reloadToken: number }).reloadToken
+
+                await act(async () => shown.rail!.deleted())
+
+                await waitFor(() => expect(getProjects).toHaveBeenCalledTimes(2))
+                expect(screen.queryByText('skeleton')).toBeNull()
+                // The project is gone: the tree has no files of it to read again.
+                expect((treeMock.mock.lastCall![0] as { reloadToken: number }).reloadToken).toBe(tokenBefore)
+            } finally {
+                localStorage.removeItem('openl.projects.rail')
+            }
+        })
+
         it('follows the filters the list was left with, and leads back to the list with a group picked', async () => {
             shown.projectId = 'p1'
             vi.mocked(loadProjectFilters).mockReturnValue(new URLSearchParams('q=rates&repo=ro'))

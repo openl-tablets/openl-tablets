@@ -20,14 +20,18 @@ export interface ProjectRail {
     report: (state: ProjectRailState) => void
     /** The page read its project again: the tree reads its files again too. */
     reloaded: () => void
+    /** The page deleted its project: the list and the tree read the projects again. */
+    deleted: () => void
 }
 
 /**
  * Tells the tree of the Projects screen what the page of a project shows, that it shows nothing once the page goes,
  * and that the page read its project again — every read after the first one, counted by `reads`. A page shown outside
  * the screen has nowhere to report to, and reports nothing.
+ *
+ * Answers the screen, for the page to tell it what else it did, such as deleting its project; none outside the screen.
  */
-export const useReportProjectRail = (state: ProjectRailState, reads: number): void => {
+export const useReportProjectRail = (state: ProjectRailState, reads: number): ProjectRail | undefined => {
     const rail = useOutletContext<ProjectRail | undefined>()
     const { address, currentProjectId, currentFileChanges, currentFolders } = state
     useEffect(() => {
@@ -40,4 +44,5 @@ export const useReportProjectRail = (state: ProjectRailState, reads: number): vo
             rail?.reloaded()
         }
     }, [rail, reads])
+    return rail
 }
