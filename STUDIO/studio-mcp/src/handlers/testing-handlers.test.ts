@@ -165,7 +165,7 @@ describe('openl_run_project_tests', () => {
 
         const result = await executeTool('run_project_tests', { projectId: 'design-project1' }, harness.client)
 
-        expect(harness.mockHttp.history.patch.map(bodyOf)).toEqual([{ status: 'OPENED' }])
+        expect(harness.mockHttp.history.patch.map(bodyOf)).toEqual([{ status: 'OPENED', openDependencies: true, switchDependencies: true }])
         expect(textOf(result)).toMatch(/^0 tests:/)
         expect(result.content[1].text).toBe('Opened the project in OpenL Studio for this call.')
     })

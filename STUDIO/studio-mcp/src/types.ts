@@ -101,6 +101,11 @@ export interface ProjectViewModel {
     capabilities?: ProjectCapabilities
     /** The projects that depend on the project. */
     usedBy?: Array<{ id: string, name: string, branch?: string, status?: ProjectStatus, repository?: string }>
+    /**
+     * The projects the project depends on: `missing` when no project of the name is found, `maven` when the one
+     * compiled is downloaded from the Maven repository.
+     */
+    dependencies?: Array<{ name: string, status?: ProjectStatus, missing?: boolean, maven?: boolean }>
 }
 
 /** The lifecycle operations a project takes; the ones left out do not apply to it. */

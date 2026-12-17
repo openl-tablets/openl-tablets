@@ -436,6 +436,24 @@ describe('project status', () => {
             + 'Studio has no compilable module registered for this project; compileState remains idle.')
     })
 
+    it('names the dependencies the compilation cannot see, closed or missing (EPBDS-17398)', async () => {
+        const items = [{ id: 1, summary: "Identifier 'sprProject1' is not found.", severity: 'ERROR' }]
+        harness.mockHttp.onGet(projectPath).reply(200, {
+            ...withStatus(compiled('errors', items)),
+            dependencies: [
+                { name: 'sprProject1', status: 'CLOSED' },
+                { name: 'Rates', status: 'CLOSED', maven: true },
+                { name: 'Common', status: 'OPENED' },
+                { name: 'Lost', missing: true },
+            ],
+        })
+
+        const text = textOf(await executeTool('project_status', { projectId }, harness.client))
+
+        expect(text.split('\n')[2]).toBe('Not compiled with it: sprProject1 (closed), Lost (missing); '
+            + 'openl_open_project with openDependencies opens the closed ones.')
+    })
+
     it('cuts many compile messages to the limit and names the arguments that choose them', async () => {
         const items = Array.from({ length: 400 }, (_, id) => ({ id, summary: `Field 'f${id}' is not defined.${' '.repeat(60)}`, severity: 'ERROR' }))
         harness.mockHttp.onGet(projectPath).reply(200, withStatus(compiled('errors', items)))
@@ -786,11 +804,13 @@ describe('project status', () => {
 
 describe('open, save and close', () => {
     it.each([
-        [{}, { status: 'OPENED' }],
-        [{ branch: 'develop' }, { status: 'OPENED', switchDependencies: true, branch: 'develop' }],
-        [{ revision: 'abc123' }, { status: 'OPENED', revision: 'abc123' }],
-        // The dependencies follow it to its branch (EPBDS-8462)
+        // The dependencies open with it, as Studio opens them (EPBDS-17398), and follow it to its branch (EPBDS-8462)
+        [{}, { status: 'OPENED', openDependencies: true, switchDependencies: true }],
+        [{ branch: 'develop' }, { status: 'OPENED', openDependencies: true, switchDependencies: true, branch: 'develop' }],
+        [{ revision: 'abc123' }, { status: 'OPENED', revision: 'abc123', openDependencies: true, switchDependencies: true }],
         [{ openDependencies: true }, { status: 'OPENED', openDependencies: true, switchDependencies: true }],
+        // Asked to, it opens alone
+        [{ openDependencies: false }, { status: 'OPENED', openDependencies: false }],
     ])('openl_open_project opens a closed project as %j asks', async (args, patch) => {
         harness.mockHttp.onGet(lifecyclePath).reply(200, projectView('CLOSED'))
         harness.mockHttp.onPatch(lifecyclePath).reply(204)
