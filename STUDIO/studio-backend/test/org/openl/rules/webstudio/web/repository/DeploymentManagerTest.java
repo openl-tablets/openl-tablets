@@ -2,6 +2,8 @@ package org.openl.rules.webstudio.web.repository;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -10,6 +12,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -21,6 +24,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -121,6 +125,26 @@ class DeploymentManagerTest {
         assertEquals("Rules", manager.deploy(rulesDeployment()));
 
         assertEquals(List.of("deploy/Rules/Rules"), new ArrayList<>(saved.keySet()));
+    }
+
+    @Test
+    void refusesAProjectItCannotReadFromTheDesignRepositoryAsTheUnreadableProject() throws Exception {
+        var manager = manager(new LinkedHashMap<>());
+        var design = mock(Repository.class);
+        when(design.supports()).thenReturn(new FeaturesBuilder(design).setFolders(true).build());
+        var designRepository = mock(DesignTimeRepository.class);
+        when(designRepository.getRulesLocation()).thenReturn("rules/");
+        when(designRepository.getRepository("design")).thenReturn(design);
+        // A project saved without its rules.xml is not found as a project the user may read.
+        when(designRepository.getProjectByPath("design", null, "Rules", "1"))
+                .thenThrow(new AccessDeniedException("Access denied"));
+        manager.setDesignRepository(designRepository);
+
+        var failure = assertThrows(DeploymentException.class, () -> manager.deploy(rulesDeployment()));
+
+        var unreadable = ExceptionUtils.throwableOfType(failure, UnreadableProjectException.class);
+        assertNotNull(unreadable, "refused as the deployment to a repository of folders refuses it");
+        assertEquals("Rules", unreadable.getProjectName());
     }
 
     /** The deployment of the project {@code Rules} of the design repository. */

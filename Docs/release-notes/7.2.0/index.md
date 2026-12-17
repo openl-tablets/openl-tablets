@@ -416,6 +416,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed a deployment to a database repository of a project that cannot be read from Design repository failing with
+  "Access denied" instead of naming the project that cannot be read.
 * Fixed a table copied or created while **Verify on Edit** was cleared answered with "Failed to copy the table"
   though it was written, so that trying again wrote it twice; the module is compiled for the new table.
 * Fixed the table creation window offering a **Class** column for a Datatype that extends a Java class, which
