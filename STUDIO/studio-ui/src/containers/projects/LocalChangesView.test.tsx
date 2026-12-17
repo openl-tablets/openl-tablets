@@ -115,8 +115,8 @@ describe('LocalChangesView', () => {
         expect(compare).toBeEnabled()
         await userEvent.click(compare)
 
-        // The comparison window is told what to compare and starts it itself. It is the window every
-        // comparison is shown in, because a session holds one comparison at a time.
+        // The comparison window is told what to compare and starts it itself, in the window every comparison of
+        // Local Changes is shown in.
         expect(open).toHaveBeenCalledWith(
             expect.stringContaining('/compare?projectId=p1&module=Pricing&first=100&second=200_current'),
             'compare_win',

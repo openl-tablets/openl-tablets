@@ -2,8 +2,8 @@
  * The tables two versions of a workbook differ in, as OpenL Studio compares them in the background: two versions of
  * a module of its local history, or a file of the working copy and the same file of a revision.
  *
- * Studio holds one comparison per client, and starting another drops the one before, so a caller compares one pair
- * at a time.
+ * Studio holds a few comparisons per client and releases the one started first beyond them, so a caller compares one
+ * pair at a time and drops it once read.
  */
 
 import type { OpenLClient } from '../client.js'

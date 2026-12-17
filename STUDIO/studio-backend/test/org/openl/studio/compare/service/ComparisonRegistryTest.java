@@ -10,6 +10,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
@@ -73,14 +74,30 @@ class ComparisonRegistryTest {
         assertThrows(IllegalStateException.class, () -> registry.read("cmp-1", comparison -> comparison));
     }
 
+    /** A comparison open in one tab is still read after another tab started one (EPBDS-17399). */
     @Test
-    void releasesThePreviousComparisonWhenAnotherOneStarts() {
-        register("cmp-1", CompletableFuture.completedFuture(node()));
+    void keepsAComparisonWhileAnotherOneStarts() {
+        var first = register("cmp-1", CompletableFuture.completedFuture(node()));
         register("cmp-2", CompletableFuture.completedFuture(node()));
 
-        assertFalse(registry.has("cmp-1"));
+        assertSame(first, registry.read("cmp-1", comparison -> comparison));
         assertTrue(registry.has("cmp-2"));
+        verify(fileStore, never()).delete(anyCollection());
+    }
+
+    @Test
+    void releasesTheComparisonStartedFirstWhenOneMoreThanItHoldsStarts() throws IOException {
+        var first = register("cmp-0", CompletableFuture.completedFuture(node()));
+        for (var i = 1; i <= ComparisonRegistry.HELD; i++) {
+            register("cmp-" + i, CompletableFuture.completedFuture(node()));
+        }
+
+        assertFalse(registry.has("cmp-0"));
+        verify(first).close();
         verify(fileStore).delete(FILES);
+        for (var i = 1; i <= ComparisonRegistry.HELD; i++) {
+            assertTrue(registry.has("cmp-" + i));
+        }
     }
 
     @Test
@@ -164,13 +181,15 @@ class ComparisonRegistryTest {
     }
 
     @Test
-    void releasesTheComparisonWhenTheSessionEnds() {
+    void releasesTheComparisonsWhenTheSessionEnds() {
         register("cmp-1", CompletableFuture.completedFuture(node()));
+        register("cmp-2", CompletableFuture.completedFuture(node()));
 
         registry.clear();
 
         assertFalse(registry.has("cmp-1"));
-        verify(fileStore).delete(FILES);
+        assertFalse(registry.has("cmp-2"));
+        verify(fileStore, times(2)).delete(FILES);
     }
 
     private WorkbookComparison register(String id, CompletableFuture<WorkbookComparison> task) {

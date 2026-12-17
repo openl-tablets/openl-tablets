@@ -128,8 +128,8 @@ export const openRevisionsCompareWindow = (
 }
 
 /**
- * Every comparison is shown in one and the same window, because a session holds one comparison at a
- * time: a second window would take the comparison the first one is reading.
+ * Every comparison is shown in one and the same window: a session holds only a few comparisons at once, each with its
+ * two workbooks open, so windows left open would keep them.
  */
 const openCompare = (query: string): void => {
     const search = query ? `?${query}` : ''

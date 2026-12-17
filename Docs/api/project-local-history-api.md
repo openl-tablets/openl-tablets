@@ -76,7 +76,8 @@ the two workbooks and answers `202 Accepted` with the identifier of the comparis
 - **Progress** — a client subscribes to `/user/topic/compare/{id}/status` over the `/ws` WebSocket.
 - **Result** — `GET /rest/compare/{id}` reads what the two versions hold, and `DELETE /rest/compare/{id}` releases the
   comparison.
-- **One comparison** — a session holds one comparison at a time, so starting another one releases this one.
+- **Comparisons held** — a session holds up to 4 comparisons at once, so starting a fifth one releases the one started
+  first.
 
 ## Clear Project Local History
 

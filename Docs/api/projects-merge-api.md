@@ -643,8 +643,8 @@ itself is read through the Compare API, so this endpoint only starts it.
 
 The identifier names the comparison: `/topic/compare/{id}/status` reports how it is going (a client subscribes to
 `/user/topic/compare/{id}/status` over the `/ws` WebSocket), `GET /rest/compare/{id}` reads what the two versions
-hold, and `DELETE /rest/compare/{id}` releases it. A session holds one comparison at a time, so starting another one
-releases this one.
+hold, and `DELETE /rest/compare/{id}` releases it. A session holds up to 4 comparisons at once, so starting a fifth one
+releases the one started first.
 
 Only Excel files are compared this way. A conflicted file of any other format is read line by line by the client
 through `GET /rest/projects/{projectId}/merge/conflicts/files`, which is why this endpoint refuses it.
