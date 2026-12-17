@@ -156,7 +156,13 @@ public class DeploymentManager implements InitializingBean {
         }
 
         if (designRepo.supports().folders()) {
-            var designProject = designRepository.getProjectByPath(repositoryId, branch, projectPath, version);
+            AProject designProject;
+            try {
+                designProject = designRepository.getProjectByPath(repositoryId, branch, projectPath, version);
+            } catch (IOException e) {
+                // Refused as a deployment to a repository of folders refuses it, not as a failure of the server.
+                throw new UnreadableProjectException(projectName, e);
+            }
             manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(designProject.getFileData()));
             var designProjectName = designProject.getName();
             var versionRepo = RepositoryUtils.getRepositoryForVersion(designRepository,
