@@ -442,8 +442,31 @@ class ProjectsControllerTest {
 
         controller.createNewTable(project, request);
 
-        verify(webStudio).recompileCurrentModule();
+        // Verify on Edit is off for the mock, and the module is compiled all the same: the new table is found
+        // only in what the compiler made of it.
+        verify(webStudio).rebuildCurrentModule();
+        verify(webStudio, never()).recompileCurrentModule();
         verify(webStudio, never()).reset();
+    }
+
+    @Test
+    void aCopyIsCompiledWithItsModuleEvenWithVerifyOnEditOff() throws Exception {
+        var projectService = mock(WorkspaceProjectService.class);
+        var webStudio = mock(WebStudio.class);
+        when(webStudio.isAutoCompile()).thenReturn(false);
+        var controller = controller(projectService, webStudio);
+        var project = mock(RulesProject.class);
+        var request = new CopyTableRequest("Main", "Rules", null, "GreetingCopy", null);
+        var expected = SummaryTableView.builder().id("copy-id").name("GreetingCopy").build();
+        when(projectService.copyTable(project, "source-id", request))
+                .thenReturn(new WrittenTable("copy-id", "GreetingCopy"));
+        when(projectService.getCreatedTable(project, "Main", "copy-id", "GreetingCopy")).thenReturn(expected);
+
+        assertEquals(expected, controller.copyTable(project, "source-id", request));
+
+        // Left waiting for Verify, the copy would not be found: answered as a conflict, it was copied again on retry.
+        verify(webStudio).rebuildCurrentModule();
+        verify(webStudio, never()).recompileCurrentModule();
     }
 
     @Test
