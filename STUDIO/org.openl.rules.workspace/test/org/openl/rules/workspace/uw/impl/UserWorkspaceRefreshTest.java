@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -394,6 +395,44 @@ class UserWorkspaceRefreshTest {
                 projectsLockEngine);
 
         assertEquals("feature/rates", recreated.getProject("design", PROJECT).getBranch());
+    }
+
+    /**
+     * A branch naming the project differently from its home branch keeps the switch to it, and the switch back:
+     * the choice is kept under the name the project is listed by (EPBDS-17384).
+     */
+    @Test
+    void closedBranchPreferenceHoldsWhenTheHomeBranchRenamedTheProject() throws IOException, ProjectException {
+        var main = branchProjectRepository("main");
+        var feature = branchProjectRepository("feature/rates");
+        var mainData = new FileData();
+        mainData.setName(DESIGN_PATH + " Renamed");
+        mainData.setVersion("main-revision");
+        var featureData = new FileData();
+        featureData.setName(DESIGN_PATH);
+        featureData.setVersion("feature-revision");
+        when(feature.check(DESIGN_PATH)).thenReturn(featureData);
+        when(main.check(DESIGN_PATH + " Renamed")).thenReturn(mainData);
+        var mainProject = new AProject(main, mainData);
+        var featureProject = new AProject(feature, featureData);
+        when(designTimeRepository.getRepository("design")).thenReturn(main);
+        when(designTimeRepository.getProjects()).thenAnswer(invocation -> List.of(mainProject));
+        when(designTimeRepository.getBranchedProject(eq("design"), anyString()))
+                .thenReturn(Optional.of(
+                        branchedProject("main", Map.of("main", mainProject, "feature/rates", featureProject))));
+        var listed = PROJECT + " Renamed";
+
+        userWorkspace.setProjectBranch(userWorkspace.getProject("design", listed), "feature/rates");
+        // The refresh lists the project on the branch it was switched to, by the name that branch gives it.
+        var switched = userWorkspace.getProjects(true).iterator().next();
+        assertEquals("feature/rates", switched.getBranch());
+        assertEquals(PROJECT, switched.getDesignProjectName());
+
+        userWorkspace.setProjectBranch(switched, "main");
+
+        var back = userWorkspace.getProjects(true).iterator().next();
+        assertEquals("main", back.getBranch());
+        assertEquals(listed, back.getDesignProjectName());
     }
 
     @Test

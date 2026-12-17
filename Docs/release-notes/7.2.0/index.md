@@ -1083,6 +1083,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   leaves it out.
 * Fixed **Open Revision** of the last change of a project doing nothing when the branch moved on with other projects
   only; that revision is now marked as the one the project is on.
+* Fixed a closed project switched to a branch naming it differently not switching back: the branch chosen was kept
+  under the name of the other branch.
 
 ### OpenL Rule Services
 

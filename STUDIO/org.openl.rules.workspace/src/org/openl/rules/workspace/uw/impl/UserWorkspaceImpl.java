@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import lombok.Getter;
@@ -157,13 +158,18 @@ public class UserWorkspaceImpl implements UserWorkspace {
     public void setProjectBranch(RulesProject project, String branch) throws ProjectException {
         var repositoryId = project.getDesignRepository().getId();
         var projectName = project.getDesignProjectName();
-        var designProject = designTimeRepository.getBranchedProject(repositoryId, projectName)
-                .flatMap(branchedProject -> branchedProject.entry(branch))
+        Supplier<ProjectException> notFound = () -> new ProjectException(
+                "Project ''{0}'' is not found in branch ''{1}''.", null, projectName, branch);
+        var branchedProject = designTimeRepository.getBranchedProject(repositoryId, projectName)
+                .orElseThrow(notFound);
+        var designProject = branchedProject.entry(branch)
                 .map(BranchedProject.BranchEntry::project)
-                .orElseThrow(() -> new ProjectException(
-                        "Project ''{0}'' is not found in branch ''{1}''.", null, projectName, branch));
+                .orElseThrow(notFound);
         project.setBranch(designProject.getRepository(), designProject.getFileData());
-        branchPreferences.put(repositoryId, projectName, branch);
+        // The listing reads the preference under the name the home branch gives the project, which another branch
+        // may name differently.
+        var listedName = branchedProject.homeEntry().project().getName();
+        branchPreferences.put(repositoryId, listedName, branch);
     }
 
     // Refreshing only when needed waits for the workspace cache invalidation to be fixed.
