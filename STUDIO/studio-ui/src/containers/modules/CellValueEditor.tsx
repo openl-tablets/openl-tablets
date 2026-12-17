@@ -164,6 +164,8 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
             event.preventDefault()
             onSwitch?.('multiline')
         } else if (event.key === 'Enter' && (several ? event.ctrlKey || event.metaKey : true)) {
+            // A formula wraps over the lines of its field, and Enter keeps it rather than breaking it in two.
+            event.preventDefault()
             onCommit()
         } else if (event.key === 'Escape') {
             onCancel()
@@ -373,6 +375,18 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
         }
         case 'formula':
         case 'excelFormula':
+            // A formula is written on one line, but a long one wraps over as many as it takes, as the cell shows it
+            // when it is read: the reader sees all of it while writing it.
+            return (
+                <Input.TextArea
+                    {...shared}
+                    autoSize={{ minRows: 1, maxRows: 10 }}
+                    onBlur={() => onCommit()}
+                    onChange={event => onChange(event.target.value)}
+                    onKeyDown={keys}
+                    value={value}
+                />
+            )
         case 'text':
         default:
             return (

@@ -1056,6 +1056,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   of the user.
 * Fixed a right-click beside the checkbox of a Boolean cell being edited closing the cell instead of opening the
   **Switch to** list.
+* Fixed a long formula opened for editing in a one-line field that hid its beginning; the field now wraps the formula
+  over as many lines as it takes.
 
 ### OpenL Rule Services
 

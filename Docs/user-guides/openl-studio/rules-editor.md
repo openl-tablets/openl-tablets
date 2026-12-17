@@ -658,7 +658,8 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
 
     Now a user can enter formulas in the selected cell. A formula entered here is an OpenL formula, such as
     `= $Base * 2`: it is saved as the text it is and calculated by OpenL. In the Excel file, the text follows an
-    apostrophe, so MS Excel keeps it a text when the cell is edited there. The same list offers **Text Editor** and
+    apostrophe, so MS Excel keeps it a text when the cell is edited there. A long formula wraps over the lines of the
+    cell being edited, so all of it stays in view, and **Enter** keeps it. The same list offers **Text Editor** and
     **Multiline Editor** to write the value in another way. The editor the cell is open in is shown in the list but
     cannot be selected. The list opens on a right-click anywhere in the cell being edited, also beside the checkbox
     of a cell holding `true` or `false`.
