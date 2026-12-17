@@ -122,6 +122,11 @@ describe('LocalChangesView', () => {
             'compare_win',
             expect.stringContaining('width=1240')
         )
+        // The window heads the two versions as the list names them, the current one marked so (EPBDS-17408).
+        const address = new URL(open.mock.lastCall![0] as string, 'http://localhost')
+        expect(address.searchParams.get('firstName')).toBe(yesterday)
+        expect(address.searchParams.get('secondName'))
+            .toBe(`browser.local_history.current_version:${formatDateTime('2026-10-30T09:00:00Z')!}`)
     })
 
     it('restores a version, refreshes history and tells the screen that opened it to read the module again', async () => {

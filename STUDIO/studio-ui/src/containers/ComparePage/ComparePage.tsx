@@ -58,6 +58,15 @@ import {
 } from './comparisonRequest'
 
 const ACCEPTED = '.xls,.xlsx,.xlsm'
+
+/** The names two versions are headed with: the ones they were given, or else the names their keys translate to. */
+const headedTitles = (
+    names: { first: string; second: string } | undefined,
+    keys: { first: string; second: string } | undefined,
+    translate: (key: string) => string
+): { first: string; second: string } | undefined =>
+    names ?? (keys && { first: translate(keys.first), second: translate(keys.second) })
+
 /** How long a screen that cannot hear the topic waits before asking again, in milliseconds. */
 const ASK_AGAIN = 2000
 
@@ -447,8 +456,12 @@ const ComparisonScreen: React.FC<ComparisonScreenProps> = ({ head, address, conf
 
     // The two versions a view compares, as the window names them, and where it shows them.
     const shownView = conflictView ? CONFLICT_VIEWS[conflictView] : null
-    const titleKeys = titleKeysOf(shownView, versions ?? textVersions)
-    const titles = titleKeys && { first: t(titleKeys.first), second: t(titleKeys.second) }
+    // Versions the screen that opened the window named are headed with those names.
+    const titles = headedTitles(
+        shownView ? undefined : versions?.names,
+        titleKeysOf(shownView, versions ?? textVersions),
+        key => t(key)
+    )
     const secondOnLeft = !!shownView?.secondOnLeft
 
     /** Brings back the tree of tables, where the reader has hidden it. */

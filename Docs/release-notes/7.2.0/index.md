@@ -1071,6 +1071,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   **Edit**.
 * Fixed the **Cancel** button touching the **Copy** or **Create** button of the table dialogs once a new module is
   named.
+* Fixed the comparison of two local changes of a module naming them **File 1** and **File 2** instead of the
+  versions picked.
 
 ### OpenL Rule Services
 

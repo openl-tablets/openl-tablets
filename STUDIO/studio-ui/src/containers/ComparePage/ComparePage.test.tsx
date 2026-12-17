@@ -428,6 +428,25 @@ describe('ComparePage', () => {
         expect(screen.queryByTestId('compare-back')).toBeNull()
     })
 
+    it('heads two versions of a module with the names Local Changes gave them (EPBDS-17408)', async () => {
+        searchParams = new URLSearchParams({
+            projectId: 'p1',
+            module: 'Pricing',
+            first: 'Revision Version',
+            second: '200_current',
+            firstName: 'Revision Version',
+            secondName: '30/10/2026 09:00:00 (Current)',
+        })
+        vi.mocked(startLocalHistoryComparison).mockResolvedValue('cmp-1')
+
+        openPage()
+
+        await screen.findByTestId('compare-tree')
+        push('COMPLETED')
+        expect(await screen.findByText('Revision Version → 30/10/2026 09:00:00 (Current)')).toBeInTheDocument()
+        expect(screen.queryByText('file_first')).toBeNull()
+    })
+
     it('compares a workbook before and after a merge, on the branch the merge changed', async () => {
         searchParams = new URLSearchParams({
             projectId: 'p1',

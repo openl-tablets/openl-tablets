@@ -41,6 +41,16 @@ export const LocalChangesView = ({ projectId, moduleName, onRestored, beforeRest
     // The revision the module was opened at is kept at no moment of its own.
     const modifiedOnOf = (item: LocalHistoryItem) => formatDateTime(item.modifiedOn)
         ?? t('browser.local_history.opened_revision')
+    // A version is named in the comparison as the list names it: its moment, the current one marked so.
+    const nameOf = (id: string) => {
+        const item = history.find(version => version.id === id)
+        if (!item) {
+            return id
+        }
+        return item.current
+            ? t('browser.local_history.current_version', { modifiedOn: modifiedOnOf(item) })
+            : modifiedOnOf(item)
+    }
 
     const loadHistory = useCallback(async () => {
         setLoading(true)
@@ -77,7 +87,8 @@ export const LocalChangesView = ({ projectId, moduleName, onRestored, beforeRest
         if (!first || !second) {
             return
         }
-        openVersionsCompareWindow(projectId, moduleName, first, second)
+        const names = { first: nameOf(first), second: nameOf(second) }
+        openVersionsCompareWindow(projectId, moduleName, first, second, names)
     }
 
     const restore = async () => {
