@@ -1090,6 +1090,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   dependency closed or missing.
 * Fixed a comparison open in one tab answering **No such comparison found.** once another tab or request of the same
   user started a comparison: a session now holds up to 4 comparisons at once.
+* Fixed a project with a path longer than 766 characters failing to be created on a MySQL user database with **Data
+  too long for column 'object_id_identity'**, which left the project without access rights.
 
 ### OpenL Rule Services
 
