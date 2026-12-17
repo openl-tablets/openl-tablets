@@ -75,6 +75,7 @@ import {
     type ModuleFormat,
     type ModuleOption,
     preferredModule,
+    PROPERTY_SEARCH,
     sheetNameFrom,
     toModuleOptions,
     toPropertyGroups,
@@ -1125,7 +1126,6 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                                     label={t('project:create_table_modal.tested_table')}
                                 >
                                     <Select
-                                        showSearch
                                         className={shared.fullWidth}
                                         data-testid="create-table-target"
                                         id="create-table-target"
@@ -1133,6 +1133,8 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                                         onChange={handleTargetChange}
                                         onOpenChange={handleTargetOpen}
                                         options={targetOptions}
+                                        // The tables go by their ids: the search reads the names the list shows
+                                        showSearch={PROPERTY_SEARCH}
                                         value={target?.table.id ?? null}
                                     />
                                 </FieldRow>

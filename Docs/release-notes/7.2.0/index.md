@@ -416,6 +416,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed typing a part of a name into **Tested Table** of a new Test or Run table finding no table.
 * Fixed a merge of branches with no commit in common failing instead of showing the conflicts.
 * Fixed the workbooks of the other branch and of the base left open after a merge that had nothing to combine.
 * Fixed a `500` error when a file of a closed project kept as an archive is written.

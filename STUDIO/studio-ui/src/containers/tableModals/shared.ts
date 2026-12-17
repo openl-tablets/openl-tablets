@@ -76,7 +76,8 @@ export const toPropertyGroups = (properties: ProjectProperty[]) => {
 }
 
 /**
- * How a list of properties built by {@link toPropertyGroups} is searched: by the display name it shows.
+ * How a list of properties built by {@link toPropertyGroups}, or any other list whose options carry a technical value,
+ * is searched: by the display name it shows.
  *
  * <p>The technical name each option carries as its value is not what the reader sees, so it is not what they type.
  */
