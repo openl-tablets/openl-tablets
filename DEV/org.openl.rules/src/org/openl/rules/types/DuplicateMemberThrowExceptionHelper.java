@@ -1,6 +1,8 @@
 package org.openl.rules.types;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -35,17 +37,8 @@ public final class DuplicateMemberThrowExceptionHelper {
         if (newOpenMethod.equals(existedOpenMethod)) {
             return;
         }
-        if (existedOpenMethod.getSignature().getNumberOfParameters() != newOpenMethod.getSignature()
-                .getNumberOfParameters()) {
-            throw new IllegalStateException("Method signatures are not the same");
-        }
-        for (var i = 0; i < existedOpenMethod.getSignature().getNumberOfParameters(); i++) {
-            if (!Objects.equals(existedOpenMethod.getSignature().getParameterType(i).getInstanceClass(),
-                    newOpenMethod.getSignature().getParameterType(i).getInstanceClass())) {
-                throw new IllegalStateException("Method signatures are not the same");
-            }
-        }
-        String message;// Modules to which methods belong to
+        var clashes = typeClashes(existedOpenMethod, newOpenMethod);
+        // Modules to which methods belong to
         var modules = new HashSet<String>();
         if (extractModuleName(newOpenMethod) != null) {
             modules.add(extractModuleName(newOpenMethod));
@@ -56,55 +49,83 @@ public final class DuplicateMemberThrowExceptionHelper {
 
         var canBeDispatched = !(existedOpenMethod instanceof TestSuiteMethod) && !(newOpenMethod instanceof TestSuiteMethod);
 
-        if (modules.isEmpty()) {
-            // Case module names where not set to the methods
-            if (canBeDispatched) {
-                message = "Method '%s' is already used with the same version, active status, properties set.".formatted(
-                        MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR));
-            } else {
-                message = "Method '%s' is already used.".formatted(
-                        MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR));
-            }
+        String message;
+        if (clashes.isEmpty()) {
+            // A method of several modules that cannot be dispatched is named without its parameters
+            var method = modules.size() > 1 && !canBeDispatched
+                    ? existedOpenMethod.getName()
+                    : MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR);
+            message = "Method '%s' is already used%s%s.".formatted(method,
+                    modulesPhrase(modules),
+                    samePropertiesPhrase(canBeDispatched));
         } else {
-            // Case when the module names where set to the methods
-            message = getModulesMessage(existedOpenMethod, modules, canBeDispatched);
+            // Both methods are named, since their signatures differ
+            message = "Method '%s' cannot be told apart from method '%s'%s%s: %s.".formatted(
+                    MethodUtil.printSignature(newOpenMethod, INamedThing.REGULAR),
+                    MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR),
+                    modulesPhrase(modules),
+                    samePropertiesPhrase(canBeDispatched),
+                    String.join("; ", clashes));
         }
         throw new DuplicatedMethodException(message, newOpenMethod);
     }
 
     /**
-     * Builds the message for methods whose modules are known, naming the module or the first two in alphabetical
-     * order.
+     * The parameters declared with different types that are one Java type, such as an alias datatype and the type it
+     * aliases, or two combinations of custom spreadsheet results: the generated Java interface cannot hold two methods
+     * that differ only there.
+     *
+     * <p>Types of one name are no clash: a datatype each of two modules declares is one type to the reader, whom
+     * naming it twice would not tell what the methods differ in.
+     *
+     * @throws IllegalStateException when the methods are not one Java method
      */
-    private static String getModulesMessage(IOpenMethod existedOpenMethod,
-                                            Set<String> modules,
-                                            boolean canBeDispatched) {
-        String message;
-        if (modules.size() > 1) {
-            var moduleNames = modules.stream().sorted().toArray(String[]::new);
-            if (canBeDispatched) {
-                message = "Method '%s' is already used in modules '%s' and '%s' with the same version, active status, properties set.".formatted(
-                        MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR),
-                        moduleNames[0],
-                        moduleNames[1]);
-            } else {
-                message = "Method '%s' is already used in modules '%s' and '%s'.".formatted(
-                        existedOpenMethod.getName(),
-                        moduleNames[0],
-                        moduleNames[1]);
+    private static List<String> typeClashes(IOpenMethod existedOpenMethod, IOpenMethod newOpenMethod) {
+        var existed = existedOpenMethod.getSignature();
+        var added = newOpenMethod.getSignature();
+        if (existed.getNumberOfParameters() != added.getNumberOfParameters()) {
+            throw new IllegalStateException("Method signatures are not the same");
+        }
+        var clashes = new ArrayList<String>();
+        for (var i = 0; i < existed.getNumberOfParameters(); i++) {
+            var existedType = existed.getParameterType(i);
+            var addedType = added.getParameterType(i);
+            if (!Objects.equals(existedType.getInstanceClass(), addedType.getInstanceClass())) {
+                throw new IllegalStateException("Method signatures are not the same");
             }
-        } else {
-            if (canBeDispatched) {
-                message = "Method '%s' is already used in module '%s' with the same version, active status, properties set.".formatted(
-                        MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR),
-                        modules.iterator().next());
-            } else {
-                message = "Method '%s' is already used in module '%s'.".formatted(
-                        MethodUtil.printSignature(existedOpenMethod, INamedThing.REGULAR),
-                        modules.iterator().next());
+            var addedName = addedType.getDisplayName(INamedThing.REGULAR);
+            var existedName = existedType.getDisplayName(INamedThing.REGULAR);
+            if (!addedName.equals(existedName)) {
+                clashes.add("parameter '%s' is '%s' in one and '%s' in the other, both the Java type '%s'".formatted(
+                        added.getParameterName(i),
+                        addedName,
+                        existedName,
+                        addedType.getInstanceClass().getTypeName()));
             }
         }
-        return message;
+        return clashes;
+    }
+
+    /**
+     * Names the module of the methods, or the first two in alphabetical order. Empty when no module is known.
+     */
+    private static String modulesPhrase(Set<String> modules) {
+        return switch (modules.size()) {
+            case 0 -> "";
+            case 1 -> " in module '%s'".formatted(modules.iterator().next());
+            default -> {
+                var moduleNames = modules.stream().sorted().toList();
+                yield " in modules '%s' and '%s'".formatted(moduleNames.get(0), moduleNames.get(1));
+            }
+        };
+    }
+
+    /**
+     * Tells that the methods share the properties a dispatch tells methods apart by. Empty when they cannot be
+     * dispatched.
+     */
+    private static String samePropertiesPhrase(boolean canBeDispatched) {
+        return canBeDispatched ? " with the same version, active status, properties set" : "";
     }
 
     private static String extractModuleName(IOpenMethod openMethod) {

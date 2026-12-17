@@ -1,1 +1,1 @@
-ERROR: Method 'myMethod(String x)' is already used in module 'EPBDS-10811_params_instance_class' with the same version, active status, properties set.
+ERROR: Method 'myMethod(MyString x)' cannot be told apart from method 'myMethod(String x)' in module 'EPBDS-10811_params_instance_class' with the same version, active status, properties set: parameter 'x' is 'MyString' in one and 'String' in the other, both the Java type 'java.lang.String'.

@@ -1,0 +1,1 @@
+ERROR: Method 'pick(SRSpr1 & SRSpr3 result)' cannot be told apart from method 'pick(SRSpr1 & SRSpr2 & SRSpr3 result)' in module 'EPBDS-12756_combined_spreadsheet_results' with the same version, active status, properties set: parameter 'result' is 'SRSpr1 & SRSpr3' in one and 'SRSpr1 & SRSpr2 & SRSpr3' in the other, both the Java type 'org.openl.rules.calc.SpreadsheetResult'.
