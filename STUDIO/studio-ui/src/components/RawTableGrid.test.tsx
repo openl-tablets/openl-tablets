@@ -237,6 +237,34 @@ describe('RawTableGrid', () => {
         }
     })
 
+    it('draws each date of an array in the formats of the reader, its time only when it holds one', () => {
+        const table: RawTableCell[][] = [
+            [{ cell: 'B2', value: 'Data Policy policies' }],
+            [{ cell: 'B3', value: 'dates' }],
+            [{ cell: 'B4', value: ['2025-01-15T00:00:00.000', '2025-02-20T08:30:00.000'] as never }],
+            [{ cell: 'B5', value: ['2025-03-10T00:00:00.000'] as never }],
+        ]
+        const roles = rolesOf({
+            pos: 'B2:B5',
+            regions: [
+                { role: 'signature', top: 0, left: 0, bottom: 0, right: 0 },
+                { role: 'code', top: 1, left: 0, bottom: 1, right: 0 },
+                { role: 'output', type: 'date', top: 2, left: 0, bottom: 3, right: 0 },
+            ],
+        })
+        useSettingsStore.setState({ settings: { ...DEFAULT_USER_SETTINGS, dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm' } })
+        try {
+            render(<RawTableGrid roles={roles} rows={table} testId="grid" />)
+
+            const text = (address: string) => screen.getByTestId('grid').querySelector(`[data-cell="${address}"]`)
+                ?.textContent
+            expect(text('B4')).toBe('15.01.2025,20.02.2025 08:30')
+            expect(text('B5')).toBe('10.03.2025')
+        } finally {
+            act(() => useSettingsStore.setState({ settings: DEFAULT_USER_SETTINGS }))
+        }
+    })
+
     it('keeps the mark of the cell a table returns on a date it writes in the formats of the reader', () => {
         const table: RawTableCell[][] = [
             [{ cell: 'B2', value: 'Rules Date due()', colspan: 1 }],

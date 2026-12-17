@@ -25,10 +25,16 @@ const formatNumber = (value: number): string =>
 /**
  * The text of a value. A value the compiler types as a date, which the read sends with no time zone, is written in the
  * formats of the reader; a text that only looks like a date is written as it is.
+ *
+ * An array, which the read sends for a cell of an array type, is written as its elements, each as a value of its own,
+ * separated by commas as a cell writes them.
  */
-const formatValue = (value: RawTableCell['value'], date = false): string => {
+const formatValue = (value: RawTableCell['value'] | RawTableCell['value'][], date = false): string => {
     if (value == null) {
         return ''
+    }
+    if (Array.isArray(value)) {
+        return value.map(element => formatValue(element, date)).join(',')
     }
     if (typeof value === 'number') {
         return formatNumber(value)
