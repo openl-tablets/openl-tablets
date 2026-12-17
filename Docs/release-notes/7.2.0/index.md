@@ -419,6 +419,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed the cells of a table still opening the editor of the type the table was compiled with after its header was
+  changed and not saved yet, so that a number field dropped the letters typed into a parameter turned into a String.
 * Fixed **Within Current Module Only** of the Test panel staying selected and locked after a table was saved,
   though the project had compiled, when the page was busy as the compilation ended.
 * Fixed a deployment to a database repository of a project that cannot be read from Design repository failing with

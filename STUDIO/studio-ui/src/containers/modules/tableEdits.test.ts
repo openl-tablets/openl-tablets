@@ -5,6 +5,7 @@ import {
     columnAsRead,
     compile,
     type EditStep,
+    headerRewritten,
     keyOf,
     NO_EDITS,
     rangeOf,
@@ -604,6 +605,18 @@ describe('tableEdits', () => {
 
             expect(blankLine(replay(empty, []))).toBeNull()
         })
+    })
+})
+
+describe('headerRewritten', () => {
+    it('is false while the header holds the text it was read with', () => {
+        expect(headerRewritten(table, after())).toBe(false)
+        expect(headerRewritten(table, after(write(1, 1, 'Hello'), write(0, 0, 'Rules')))).toBe(false)
+    })
+
+    it('is true once the header holds another text, wherever a line laid down has moved it', () => {
+        expect(headerRewritten(table, after(write(0, 0, 'Rules String greet(String hour)')))).toBe(true)
+        expect(headerRewritten(table, after({ kind: 'insertColumn', at: 0 }, write(0, 1, 'Rules X')))).toBe(true)
     })
 })
 

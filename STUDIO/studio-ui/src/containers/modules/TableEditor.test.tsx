@@ -812,6 +812,18 @@ describe('TableEditor', () => {
             expect(screen.getByTestId('table-cell-input')).toHaveAttribute('role', 'spinbutton')
         })
 
+        it('writes the cells as text once the header declares other types, until it is saved', async () => {
+            declared()
+            await waitFor(() => expect(getTableEditors).toHaveBeenCalled())
+
+            await write('Data Integer Hours', 'Data String Hours')
+            await userEvent.dblClick(screen.getByText('12'))
+
+            // The column was compiled to hold whole numbers, and a number field would drop the letters of the
+            // texts it holds now.
+            expect(screen.getByTestId('table-cell-input')).not.toHaveAttribute('role', 'spinbutton')
+        })
+
         it('leaves the headings the column is declared in as they are', async () => {
             declared()
             await waitFor(() => expect(getTableEditors).toHaveBeenCalled())

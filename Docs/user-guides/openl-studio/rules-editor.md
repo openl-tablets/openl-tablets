@@ -628,6 +628,10 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
 
     Elsewhere — in a Spreadsheet, in a Datatype, in a table written as a plain grid — a cell of a line just
     added is written as plain text: nothing is known about it until the table is saved and read again.
+
+    The types a cell is written with are the ones the table was compiled with. Once the header of the table is
+    changed, for example a parameter declared `Integer` is declared `String`, every cell is written as plain text
+    until the table is saved and compiled again.
 2.  To draw the attention of reviewers to a piece of a text, mark it. Open the cell, select the piece, and on the
     toolbar above the table click one of the marks:
 
