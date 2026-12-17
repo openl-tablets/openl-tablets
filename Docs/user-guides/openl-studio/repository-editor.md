@@ -501,7 +501,9 @@ To open a project revision using the **Revisions** tab, proceed as follows:
 1.  On the **Projects** page, select a project.
 2.  Click the **Revisions** tab.
 
-    A list of revisions appears, the newest first. A blue dot marks the revision that the project is open on.
+    A list of revisions appears, the newest first. A blue dot marks the revision that the project is open on. When
+    the branch moved on with changes of other projects only, a technical revision, the last revision that changed the
+    project is marked as well, since it holds the project as it is, and it offers no **Open Revision**.
 
     ![List of project revisions](images/project-revisions-list.png "The Revisions tab of a project")
 

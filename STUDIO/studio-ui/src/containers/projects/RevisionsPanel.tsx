@@ -66,10 +66,29 @@ const sourceLinkOf = ({ commentParts, sourceProjectId }: ProjectRevision): Messa
 }
 
 /**
+ * The revisions that hold the project as it is on the current revision: that revision, and, when it is a technical
+ * one that changed other projects only, the newest revision under it that changed the project.
+ */
+const heldRevisionsOf = (items: readonly ProjectRevision[], currentRevision: string | null | undefined): Set<string> => {
+    const held = new Set<string>()
+    const at = items.findIndex(revision => revision.revisionNo === currentRevision)
+    if (at < 0) {
+        return held
+    }
+    held.add(items[at]!.revisionNo)
+    const below = items.slice(at).find(revision => !revision.technicalRevision)
+    if (below) {
+        held.add(below.revisionNo)
+    }
+    return held
+}
+
+/**
  * A project's revision history as a timeline, backed by the project history API. Supports a text search, a
  * technical-revisions toggle and incremental paging. Any revision can be opened for viewing, mirroring the
  * legacy UI. History refetches whenever the project reloads, so a new revision from a save appears
- * immediately.
+ * immediately. The revision the project is on is current and offers no Open; so is the revision under it that holds
+ * the project as it is, when the branch moved on with other projects only.
  *
  * <p>A click on a revision expands it and lists the files it changed, read the first time it is expanded and kept
  * while the history stays the same.
@@ -266,6 +285,8 @@ export const RevisionsPanel = ({
         }
     }
 
+    const held = heldRevisionsOf(items, currentRevision)
+
     // The row is there whether there is anything to filter or not, so the picked revisions never move the history.
     const filters = (
         <div className={styles.filters}>
@@ -303,7 +324,7 @@ export const RevisionsPanel = ({
                 <>
                     <ol className={styles.timeline} data-testid={`revisions-${projectId}`}>
                         {items.map((revision, index) => {
-                            const current = !!currentRevision && revision.revisionNo === currentRevision
+                            const current = held.has(revision.revisionNo)
                             const isExpanded = expanded.has(revision.revisionNo)
                             const isPicked = picked.includes(revision.revisionNo)
                             return (
