@@ -361,6 +361,21 @@ describe('RevisionsPanel', () => {
         expect(screen.getByTestId('revision-open-0987654321')).toBeTruthy()
     })
 
+    it('offers no Open on the revision holding the project when the branch moved on with other projects only', async () => {
+        vi.mocked(getProjectRevisions).mockResolvedValue(page([
+            { ...REVS[0]!, revisionNo: 'other123', fullComment: 'Project Pricing is created', technicalRevision: true },
+            REVS[0]!,
+            REVS[1]!,
+        ]))
+
+        await renderPanel({ currentRevision: 'other123' })
+        await waitFor(() => expect(getProjectRevisions).toHaveBeenCalled())
+
+        // The project on the newest revision reads as its last change made it (EPBDS-17383).
+        expect(screen.queryByTestId('revision-open-abcdef1234')).toBeNull()
+        expect(screen.getByTestId('revision-open-0987654321')).toBeTruthy()
+    })
+
     it('collapses long commit messages', async () => {
         const comment = [
             'First line',

@@ -1081,6 +1081,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   **−** above the table, as rows are.
 * Fixed `pom.xml` of a project deployed with it from a Git repository that maps its folders, though a deployment
   leaves it out.
+* Fixed **Open Revision** of the last change of a project doing nothing when the branch moved on with other projects
+  only; that revision is now marked as the one the project is on.
 
 ### OpenL Rule Services
 
