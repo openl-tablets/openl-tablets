@@ -17,6 +17,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,6 +50,7 @@ import org.openl.studio.projects.service.files.ProjectFileRootFactory;
 import org.openl.studio.projects.service.files.ProjectFilesService;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 import org.openl.types.IOpenClass;
+import org.openl.types.java.JavaOpenClass;
 
 class ProjectMetadataServiceTest {
 
@@ -109,6 +112,35 @@ class ProjectMetadataServiceTest {
         var types = service.getTypes(model);
 
         assertEquals(List.of("Address"), types.stream().map(ProjectTypeView::name).toList());
+    }
+
+    @Test
+    void listsOnlyTheFieldsATableMaySetOfADatatypeExtendingAJavaClass() {
+        var datatype = new DatatypeOpenClass("Car", "org.test");
+        datatype.setSuperClass(JavaOpenClass.getOpenClass(Vehicle.class));
+        var openClass = mock(IOpenClass.class);
+        when(openClass.getTypes()).thenReturn(List.of(datatype));
+        when(openClass.findType("Car")).thenReturn(datatype);
+        var compiled = mock(CompiledOpenClass.class);
+        when(compiled.getOpenClassWithErrors()).thenReturn(openClass);
+        var model = mock(ProjectModel.class);
+        when(model.getCompiledOpenClass()).thenReturn(compiled);
+
+        var car = type(service.getTypes(model), "Car");
+
+        // Neither the class of the Java parent nor its read-only id is a field a Data or a Test table can set.
+        assertEquals(List.of(new ProjectTypeFieldView("make", "String", false)), car.fields());
+    }
+
+    /** A Java class a datatype extends: one property to set, two only to read. */
+    @Getter
+    @Setter
+    public static class Vehicle {
+        private String make;
+
+        public String getId() {
+            return "V-" + make;
+        }
     }
 
     @Test

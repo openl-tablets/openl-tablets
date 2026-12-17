@@ -416,6 +416,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed the table creation window offering a **Class** column for a Datatype that extends a Java class, which
+  made the created table fail with "Field 'class' is not writable"; only the fields a table may set are offered.
 * Fixed the example values of a new Data table cleared when another **Datatype** was selected for it.
 * Fixed a new project from an archive suggesting the name of a dependency when its `rules.xml` lists the
   dependencies before the name of the project.

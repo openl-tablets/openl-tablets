@@ -10,8 +10,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * A type the rules of a project may name, as the compiler resolved it.
  *
- * <p>The types of the projects it depends on are among them. A datatype lists every field it has, the inherited ones
- * first, whichever way its table is laid out. A vocabulary lists the values it accepts instead.
+ * <p>The types of the projects it depends on are among them. A datatype lists every field a table may set, the
+ * inherited ones first, whichever way its table is laid out. A read-only property of a Java class it extends is left
+ * out. A vocabulary lists the values it accepts instead.
  *
  * <p>A type whose table did not compile is not among them.
  *
@@ -37,7 +38,7 @@ public record ProjectTypeView(
         @Nullable String projectId,
         @Parameter(description = "Module declaring the type")
         @Nullable String module,
-        @Parameter(description = "Fields of a datatype, the inherited ones first; empty for a vocabulary")
+        @Parameter(description = "Fields of a datatype a table may set, the inherited ones first; empty for a vocabulary")
         List<ProjectTypeFieldView> fields,
         @Parameter(description = "Values a vocabulary accepts, as text; empty for a datatype")
         List<String> values) {

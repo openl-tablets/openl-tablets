@@ -156,6 +156,7 @@ public class ProjectMetadataService {
      *
      * <p>They are read from what the compiler made of the project, so the types of the projects it depends on are
      * among them, and a datatype lists the fields it inherits before its own, whichever way its table is laid out.
+     * Only the fields a table may set are listed: a read-only property of a Java class the datatype extends is not.
      * Each name is answered once, for the type the rules mean by it.
      *
      * <p>A project compiled with errors still answers: a type whose own table did not compile is the only one
@@ -178,7 +179,14 @@ public class ProjectMetadataService {
                 .<ProjectTypeView>mapMulti((type, views) -> {
                     switch (type) {
                         case DatatypeOpenClass datatype -> views.accept(typeView(datatype, ProjectTypeKind.DATATYPE,
-                                modules, datatype.getFields().stream().map(ProjectMetadataService::fieldView).toList(),
+                                modules,
+                                datatype.getFields()
+                                        .stream()
+                                        // A table sets the fields it lists: a read-only property of a Java class
+                                        // the datatype extends, such as its class, would fail to compile.
+                                        .filter(IOpenField::isWritable)
+                                        .map(ProjectMetadataService::fieldView)
+                                        .toList(),
                                 List.of()));
                         case DomainOpenClass vocabulary -> views.accept(typeView(vocabulary,
                                 ProjectTypeKind.VOCABULARY, modules, List.of(),
