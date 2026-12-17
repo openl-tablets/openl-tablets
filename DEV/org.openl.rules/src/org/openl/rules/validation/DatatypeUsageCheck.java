@@ -76,7 +76,8 @@ import org.openl.util.text.LocationUtils;
  * or Run table. A field bound to a property of the runtime context is used too, as the engine reads it to fill the
  * context. A field a datatype inherits is used through the datatype that declares it. A datatype or a vocabulary is
  * used when a table refers to it: as a type of a rule, of a Data or Test table, of an expression, of a used field, of a
- * constant or of a Spreadsheet step, or as a type an expression names, as {@code getValues(Region)} does. A finding
+ * constant or of a Spreadsheet step, as the type a column of a Data table names for an element of a list or a map, as
+ * {@code field2["Bla"]:MyVoc} does, or as a type an expression names, as {@code getValues(Region)} does. A finding
  * tells what can be removed with no compilation error, so a type the declaration of any datatype names, as the type of
  * a field or as the parent, is used while the declaration stays, though nothing uses the field or the child; its own
  * fields are told one by one. A Java class stands for the datatype of its Java name: a project may hold the classes of
@@ -506,8 +507,15 @@ public final class DatatypeUsageCheck {
             }
             switch (field) {
                 case FieldChain chain -> Arrays.stream(chain.getFields()).forEach(this::addField);
-                case CollectionElementField element -> addField(element.getField());
-                case CollectionElementWithMultiRowField element -> addField(element.getField());
+                // An element of a list or a map is read as the type a column names for it, as field2["Bla"]:MyVoc does
+                case CollectionElementField element -> {
+                    addField(element.getField());
+                    addType(element.getType());
+                }
+                case CollectionElementWithMultiRowField element -> {
+                    addField(element.getField());
+                    addType(element.getType());
+                }
                 case ArrayOpenField array -> addField(array.getField());
                 case OpenFieldDelegator delegator -> {
                     addField(RootDictionaryContext.parentOf(delegator));

@@ -358,8 +358,9 @@ A field is used when a table reads or sets it:
 
 A field a datatype inherits is used through the datatype that declares it. A datatype or a vocabulary is used when a
 table refers to it, for example as the type of a rule parameter, of a Data table, of a used field, of a constant or of
-a Spreadsheet step, or by its name in a formula, such as `getValues(Region)`. A datatype is also used as the parent of
-a used datatype.
+a Spreadsheet step, as the type a column of a Data table names for an element of a list or a map, such as
+`limits["Auto"]:Region`, or by its name in a formula, such as `getValues(Region)`. A datatype is also used as the
+parent of a used datatype.
 
 A message tells what can be removed without a compilation error:
 
