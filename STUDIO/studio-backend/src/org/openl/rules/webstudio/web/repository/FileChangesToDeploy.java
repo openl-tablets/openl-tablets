@@ -197,8 +197,10 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
                     }
                     var files = new ArrayList<FileData>();
                     for (var file : listed) {
-                        if (RepositoryUtils.isDeployed(file.getName().substring(srcProjectPath.length()),
-                                projectFiles)) {
+                        // A repository mapping its folders names the files by their external paths, while the
+                        // project path is the internal one: the path in the project is cut from the internal path.
+                        var inProject = FileMappingData.internalPathOf(file).substring(srcProjectPath.length());
+                        if (RepositoryUtils.isDeployed(inProject, projectFiles)) {
                             files.add(file);
                         }
                     }

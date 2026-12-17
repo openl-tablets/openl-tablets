@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -33,6 +34,8 @@ import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.rules.workspace.dtr.FolderMapper;
+import org.openl.rules.workspace.dtr.impl.FileMappingData;
 
 /**
  * The files a deployment carries. A project of a deployment that cannot be read from the design repository stops the
@@ -109,6 +112,49 @@ class FileChangesToDeployTest {
 
         assertEquals(List.of("deployment/P16638/META-INF/MANIFEST.MF", "deployment/P16638/rules.xml",
                 "deployment/P16638/rules/Main.xlsx", "deployment/P16638/rules/pom.xml"), deployed);
+    }
+
+    /**
+     * A repository mapping its folders lists the files by their external names, which differ from the internal path
+     * of the project: the protected files are still found by their path in the project (EPBDS-17397).
+     */
+    @Test
+    void leavesTheProtectedFilesOutOfAProjectOfARepositoryMappingItsFolders() throws Exception {
+        var mapped = mock(Repository.class, withSettings().extraInterfaces(FolderMapper.class));
+        var mapper = (FolderMapper) mapped;
+        when(designRepository.getRepository("design")).thenReturn(mapped);
+        when(mapped.supports()).thenReturn(new FeaturesBuilder(mapped).setFolders(true).setMappedFolders(true).build());
+        when(mapper.getRealPath("P16638")).thenReturn("internal/P16638");
+        when(mapper.getBusinessName(anyString())).thenAnswer(call -> call.<String>getArgument(0)
+                .replace("P16638#1a2b", "P16638"));
+        var project = mock(AProject.class);
+        when(project.getName()).thenReturn("P16638");
+        when(designRepository.getProjectByPath(any(), any(), any(), any())).thenReturn(project);
+        var files = new ArrayList<FileData>();
+        for (var name : List.of("rules.xml", "pom.xml", "rules/Main.xlsx")) {
+            var file = new FileData();
+            file.setName("P16638#1a2b/" + name);
+            file.addAdditionalData(new FileMappingData(file.getName(), "internal/P16638/" + name));
+            files.add(file);
+        }
+        when(mapped.listFiles("internal/P16638/", "1")).thenReturn(files);
+        when(mapped.readHistory(anyString(), any())).thenAnswer(call -> new FileItem(call.<String>getArgument(0),
+                new ByteArrayInputStream(new byte[0])));
+        var descriptor = ProjectDescriptorImpl.builder()
+                .repositoryId("design")
+                .projectName("P16638")
+                .path("P16638")
+                .projectVersion(new CommonVersionImpl("1"))
+                .build();
+
+        var deployed = new ArrayList<String>();
+        try (var changes = new FileChangesToDeploy(List.of(descriptor), designRepository, "", "deployment/",
+                "admin", ProjectFiles.of("pom.xml", "rules.xml"), DeploymentExtras.NONE)) {
+            changes.forEach(item -> deployed.add(item.getData().getName()));
+        }
+
+        assertEquals(List.of("deployment/P16638/META-INF/MANIFEST.MF", "deployment/P16638/rules.xml",
+                "deployment/P16638/rules/Main.xlsx"), deployed);
     }
 
     @Test

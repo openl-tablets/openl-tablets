@@ -1079,6 +1079,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   cell now tells the old and the new comment or value type.
 * Fixed a column added or removed in the compared Excel files being only tinted; it is now marked with **+** or
   **−** above the table, as rows are.
+* Fixed `pom.xml` of a project deployed with it from a Git repository that maps its folders, though a deployment
+  leaves it out.
 
 ### OpenL Rule Services
 
