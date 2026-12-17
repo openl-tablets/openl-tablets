@@ -554,6 +554,7 @@ i18next.addResourceBundle('en', 'repository', {
             table_lookup_failed: 'The utility tables of the module could not be read to look for this table. '
                 + 'Refresh to try again.',
             no_tables: 'This module declares no tables',
+            tables_closed: 'Open the project to see its tables',
             show_more_rows: 'Show more rows ({{shown}} of {{total}})',
             edit_save: 'Save',
             edit_close: 'Close',

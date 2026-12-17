@@ -1048,6 +1048,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a new branch such as `foo/bar` being accepted while a branch `Foo` existed, or `foo` while `Foo/Bar` existed,
   although branch names are compared without the letter case.
 * Fixed a project deleted from its own page staying in the Projects list and tree until the page was reloaded.
+* Fixed the Tables panel of a module of a closed project showing a loading animation that never ended; it now says to
+  open the project.
 
 ### OpenL Rule Services
 
