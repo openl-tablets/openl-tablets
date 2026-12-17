@@ -190,6 +190,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### Rules Engine
 
+* Fixed the error of two rules whose parameters differ only in types that are one Java type, such as an alias
+  datatype and its base type or two combinations of custom spreadsheet results, naming one signature for both: it now
+  names both rules and the parameter whose types clash.
 * Fixed `removeElement` returning an `Object[]` for an array of another type, which failed a Java caller with
   `ClassCastException`.
 * Fixed a Conditions, Actions or Returns definition dropped as a duplicate of another one that differs only in a later
