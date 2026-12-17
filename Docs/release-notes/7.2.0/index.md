@@ -1067,6 +1067,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a table run or traced with an input name that matches no parameter, such as a misspelt name or one in other
   letter case, running with the parameter empty; the input is now refused with the names of the parameters.
 * Fixed the cell a problem message leads to staying marked in every table opened after it from the tree.
+* Fixed text pasted into a project file open for viewing being taken into the file and offered for saving after
+  **Edit**.
 
 ### OpenL Rule Services
 

@@ -147,10 +147,10 @@ interface CodeEditorProps {
 /**
  * Syntax-highlighted view of a project text file, backed by CodeMirror. Highlighting is chosen from the
  * file extension (XML, JSON, YAML, .properties, Groovy, Java); other types show as plain monospace text. When
- * {@link CodeEditorProps.readOnly} is set the content is shown for viewing only. The editor is drawn in the
- * theme in force and its appearance, light or dark, and follows both when the user switches: the standard
- * theme lays CodeMirror's own light theme or One Dark on the surface of the page, every other theme is the
- * colour scheme of its code editor.
+ * {@link CodeEditorProps.readOnly} is set the content is shown for viewing only: nothing typed, pasted, cut or dropped
+ * changes it. The editor is drawn in the theme in force and its appearance, light or dark, and follows both when the
+ * user switches: the standard theme lays CodeMirror's own light theme or One Dark on the surface of the page, every
+ * other theme is the colour scheme of its code editor.
  *
  * A part of a file shown on its own numbers its lines from {@link CodeEditorProps.firstLine}, as they are numbered
  * in the whole file. It folds nothing and marks no line as the one the cursor is at, since it stands among other
@@ -249,6 +249,8 @@ export const CodeEditor = ({
             extensions={extensions}
             height="100%"
             onCreateEditor={created}
+            // A text shown for viewing takes nothing typed, pasted, cut or dropped: not editable alone lets a paste in.
+            readOnly={readOnly ?? false}
             theme={theme}
             // The text is handed over with the line breaks the editor holds it with: a text with other line breaks
             // would differ from what the editor holds and be set anew whenever it is drawn, moving the cursor away.

@@ -140,6 +140,19 @@ describe('CodeEditor', () => {
         expect(container.querySelector('.cm-placeholder')?.textContent).toBe('No lines')
     })
 
+    it('takes no text pasted while it is shown for viewing only (EPBDS-17396)', () => {
+        const onChange = vi.fn()
+        const { container } = render(<CodeEditor readOnly onChange={onChange} path="rules.xml" value="<a/>" />)
+        const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!
+        const paste = new Event('paste', { bubbles: true, cancelable: true })
+        Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'PASTED' } })
+
+        view.contentDOM.dispatchEvent(paste)
+
+        expect(view.state.doc.toString()).toBe('<a/>')
+        expect(onChange).not.toHaveBeenCalled()
+    })
+
     it('forwards edit changes when not read-only', async () => {
         const onChange = vi.fn()
         const { container } = render(<CodeEditor onChange={onChange} path="rules.xml" readOnly={false} value="<a/>" />)
