@@ -32,8 +32,9 @@ import org.openl.studio.projects.model.tables.RawTableRole;
  * <p>The keys of the table are its keys, as the compiled table tells them. In a Data table they are the values of the
  * column a reference reads its rows by, unless the table names that column {@code _PK_}: such a column names the keys
  * itself and holds values. In a Test and a Run table they are the values of every column that takes them from a Data
- * table by their keys. A column of a Test table whose field starts with {@code _res_} or {@code _error_} holds the
- * result the test expects: its title is a title of what the table gives, and its values are what it gives.
+ * table by their keys. A key is typed as the compiler reads it, as any other value: a date key is a date. A column of a
+ * Test table whose field starts with {@code _res_} or {@code _error_} holds the result the test expects: its title is a
+ * title of what the table gives, and its values are what it gives.
  *
  * <p>A row of the table may take several lines: its key is merged over them, and the elements of a collection take a
  * line each. Once any row of the table takes several lines, a line above every row after the first one sets the rows
@@ -217,7 +218,8 @@ final class DataLayout {
         private static final Place NAME = Place.of(RawTableRole.CODE);
         private static final Place TITLE = Place.of(RawTableRole.INPUT_TITLE);
         private static final Place RESULT_TITLE = Place.of(RawTableRole.OUTPUT_TITLE);
-        private static final Place KEY = Place.of(RawTableRole.KEY);
+        // A key is a value of the table, typed as the compiler reads it: a date key is a date.
+        private static final Place KEY = Place.valued(RawTableRole.KEY);
         private static final Place VALUE = Place.of(RawTableRole.VALUE);
         private static final Place RESULT = Place.of(RawTableRole.OUTPUT);
 

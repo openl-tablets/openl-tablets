@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.ui.ProjectModel;
+import org.openl.studio.projects.model.tables.RawTableRole;
+import org.openl.studio.projects.model.tables.RawTableValueType;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 
 /** The lines that set apart the rows of a Data and a Test table taking several lines each. */
@@ -49,6 +51,14 @@ class DataLayoutTest {
         assertEquals(List.of(4), groups.columns());
     }
 
+    @Test
+    void typesTheKeysOfADataTableAsTheCompilerReadsThem() {
+        var regions = Roles.of(TableTestProjects.table(model, "datedPolicies")).regions().regions();
+
+        var key = regions.stream().filter(region -> region.role() == RawTableRole.KEY).findFirst().orElseThrow();
+        assertEquals(RawTableValueType.DATE, key.type(), "A date key is a date, written in the formats of the reader");
+    }
+
     private static void fillSheet(Sheet sheet) {
         TableTestProjects.row(sheet, 1, 1, "Datatype Vehicle");
         TableTestProjects.row(sheet, 2, 1, "String", "name");
@@ -70,6 +80,15 @@ class DataLayoutTest {
         TableTestProjects.row(sheet, 17, 1, "Policy", "Vehicle");
         TableTestProjects.row(sheet, 18, 1, "P3", "D");
         TableTestProjects.row(sheet, 19, 1, "P4", "E");
+
+        TableTestProjects.row(sheet, 29, 1, "Datatype DatedPolicy");
+        TableTestProjects.row(sheet, 30, 1, "Date", "start");
+        TableTestProjects.row(sheet, 31, 1, "String", "name");
+        TableTestProjects.row(sheet, 33, 1, "Data DatedPolicy datedPolicies");
+        TableTestProjects.row(sheet, 34, 1, "start", "name");
+        TableTestProjects.row(sheet, 35, 1, "Start", "Name");
+        TableTestProjects.row(sheet, 36, 1, "01/15/2025", "P5");
+        TableTestProjects.row(sheet, 37, 1, "03/10/2025", "P6");
 
         TableTestProjects.row(sheet, 21, 1, "Method Integer count(Policy pol)");
         TableTestProjects.row(sheet, 22, 1, "return length(pol.vehicles);");

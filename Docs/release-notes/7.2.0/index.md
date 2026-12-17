@@ -1058,6 +1058,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   **Switch to** list.
 * Fixed a long formula opened for editing in a one-line field that hid its beginning; the field now wraps the formula
   over as many lines as it takes.
+* Fixed a date in the key column of a Data table, such as its first column, shown as stored instead of in the Date
+  Format of the user.
 
 ### OpenL Rule Services
 

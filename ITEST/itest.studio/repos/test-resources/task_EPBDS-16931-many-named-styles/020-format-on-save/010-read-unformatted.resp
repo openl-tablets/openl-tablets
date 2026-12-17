@@ -89,6 +89,7 @@ Content-Type: application/json
     },
     {
       "role": "key",
+      "type": "string",
       "top": 3,
       "left": 0,
       "bottom": 4,
