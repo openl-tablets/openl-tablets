@@ -419,6 +419,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed the SAML sign-in answered with HTTP 401 when two tabs of one browser were at the sign-in page of the identity
+  provider at once: a session kept one pending sign-in, so the second tab replaced the one of the first. A session now
+  keeps the last ten sign-ins it started and finds each by its relay state.
 * Fixed the cells of a table still opening the editor of the type the table was compiled with after its header was
   changed and not saved yet, so that a number field dropped the letters typed into a parameter turned into a String.
 * Fixed **Within Current Module Only** of the Test panel staying selected and locked after a table was saved,

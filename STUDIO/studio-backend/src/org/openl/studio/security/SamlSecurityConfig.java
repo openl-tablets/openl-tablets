@@ -202,9 +202,21 @@ public class SamlSecurityConfig {
         return openLSamlBuilder.relyingPartyRegistrationResolver();
     }
 
+    /**
+     * The sign-ins started and not finished yet, several at once, so that each browser tab at the sign-in page of the
+     * identity provider is signed in.
+     */
     @Bean
-    public Saml2WebSsoAuthenticationRequestFilter samlRequestFilter(@Qualifier("authenticationRequestContextResolver") Saml2AuthenticationRequestResolver authenticationRequestResolver) {
-        return new Saml2WebSsoAuthenticationRequestFilter(authenticationRequestResolver);
+    PendingSignInsRepository pendingSignIns() {
+        return new PendingSignInsRepository();
+    }
+
+    @Bean
+    public Saml2WebSsoAuthenticationRequestFilter samlRequestFilter(@Qualifier("authenticationRequestContextResolver") Saml2AuthenticationRequestResolver authenticationRequestResolver,
+                                                                    PendingSignInsRepository pendingSignIns) {
+        var filter = new Saml2WebSsoAuthenticationRequestFilter(authenticationRequestResolver);
+        filter.setAuthenticationRequestRepository(pendingSignIns);
+        return filter;
     }
 
     @Bean
@@ -221,9 +233,11 @@ public class SamlSecurityConfig {
             @Qualifier("relyingPartyRegistration") RelyingPartyRegistrationRepository relyingPartyRegistration,
             AuthenticationManager authenticationManager,
             AuthenticationSuccessHandler authenticationSuccessHandler,
-            @Qualifier("sessionAuthenticationStrategy") SessionAuthenticationStrategy sessionAuthenticationStrategy) {
+            @Qualifier("sessionAuthenticationStrategy") SessionAuthenticationStrategy sessionAuthenticationStrategy,
+            PendingSignInsRepository pendingSignIns) {
 
         var filter = new Saml2WebSsoAuthenticationFilter(relyingPartyRegistration);
+        filter.setAuthenticationRequestRepository(pendingSignIns);
         filter.setAuthenticationManager(authenticationManager);
         filter.setAuthenticationSuccessHandler(authenticationSuccessHandler);
         filter.setAuthenticationFailureHandler(new RetryOnceAuthenticationFailureHandler(loginUrl()));
