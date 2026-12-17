@@ -188,7 +188,7 @@ export const openProjectSchema = z.strictObject({
     projectId: projectIdSchema,
     branch: z.string().optional().describe('Open the project on this branch; its dependencies follow.'),
     revision: z.string().optional().describe('A revision from openl_repository_project_revisions to open, read-only.'),
-    openDependencies: z.boolean().optional().describe('Also open its dependencies, on its branch.'),
+    openDependencies: z.boolean().optional().describe('Open its dependencies too, on its branch; true unless false is given.'),
 })
 
 export const closeProjectSchema = z.strictObject({

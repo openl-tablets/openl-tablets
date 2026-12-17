@@ -289,7 +289,9 @@ describe('OpenLClient', () => {
 
             await client.openProject('design-project1', { revision: 'abc123' })
 
-            expect(mockHttp.history.patch.map(bodyOf)).toEqual([{ status: 'OPENED', revision: 'abc123' }])
+            expect(mockHttp.history.patch.map(bodyOf)).toEqual([
+                { status: 'OPENED', revision: 'abc123', openDependencies: true, switchDependencies: true },
+            ])
         })
 
         it('opens a closed project on the branch with the given options', async () => {
@@ -300,7 +302,7 @@ describe('OpenLClient', () => {
 
             expect(result).toBe('opened')
             expect(mockHttp.history.patch.map(bodyOf)).toEqual([
-                { status: 'OPENED', revision: 'abc', branch: 'feature/new-rules', switchDependencies: true },
+                { status: 'OPENED', revision: 'abc', openDependencies: true, branch: 'feature/new-rules', switchDependencies: true },
             ])
         })
 
@@ -308,7 +310,7 @@ describe('OpenLClient', () => {
             [
                 'OPENED',
                 { revision: 'abc' },
-                { status: 'OPENED', revision: 'abc', branch: 'feature/new-rules', switchDependencies: true },
+                { status: 'OPENED', revision: 'abc', openDependencies: true, branch: 'feature/new-rules', switchDependencies: true },
                 'opened'
             ],
             [

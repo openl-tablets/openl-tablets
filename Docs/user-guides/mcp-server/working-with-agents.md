@@ -88,8 +88,9 @@ The tools of the MCP server have names that start with `openl_` and fall into th
     files a revision changed or that changed between two revisions, the tables of a workbook that changed with a link
     to compare them in OpenL Studio, and the changed cells of one table.
 -   **Projects** — listing, creating, copying, opening, saving, and closing projects, checking how a project compiles,
-    listing its modules and sheets, restoring a previous version of a module, and checking, reading, and changing the
-    localization messages of a project by key, a page of keys at a time, without loading its localization files whole.
+    which names the dependencies closed or missing, listing its modules and sheets, restoring a previous version of a
+    module, and checking, reading, and changing the localization messages of a project by key, a page of keys at a time,
+    without loading its localization files whole.
 -   **Branches and merges** — creating and deleting branches, checking whether two branches can be merged, merging
     them, showing merge conflicts, a conflicting text file line by line and a conflicting workbook table by table with
     a link to compare it in OpenL Studio, when it belongs to a project, and a table cell by cell included, and

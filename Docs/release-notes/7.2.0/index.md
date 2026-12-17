@@ -1085,6 +1085,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   only; that revision is now marked as the one the project is on.
 * Fixed a closed project switched to a branch naming it differently not switching back: the branch chosen was kept
   under the name of the other branch.
+* Fixed `openl_open_project` of the built-in MCP server leaving the dependencies of the project closed, so their
+  names read as unknown: they now open with it unless `openDependencies` is false, and `openl_project_status` names a
+  dependency closed or missing.
 
 ### OpenL Rule Services
 

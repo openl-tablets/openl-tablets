@@ -428,7 +428,7 @@ describe('errors of OpenL Studio', () => {
 
         const result = await executeTool('get_table', { projectId: 'p1', tableId: 'QFVRFV3YHVHG7S4E' }, harness.client)
 
-        expect(harness.mockHttp.history.patch.map(bodyOf)).toEqual([{ status: 'OPENED' }])
+        expect(harness.mockHttp.history.patch.map(bodyOf)).toEqual([{ status: 'OPENED', openDependencies: true, switchDependencies: true }])
         expect(JSON.parse(result.content[0].text).data.rows).toEqual([['x']])
         expect(result.content[1].text).toBe('Opened the project in OpenL Studio for this call.')
     })

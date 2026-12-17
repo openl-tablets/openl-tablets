@@ -626,12 +626,12 @@ export class OpenLClient {
    * Read-only — does not trigger compilation. Works for all repositories including "local".
    */
     async getProjectStatus(projectId: string): Promise<Types.ProjectStatusView & { projectId: string }
-        & Pick<Types.ProjectViewModel, 'branch' | 'revision' | 'modifiedBy' | 'modifiedAt' | 'path'>> {
-        const { compileStatus, id, branch, revision, modifiedBy, modifiedAt, path } = await this.getProject(projectId, ['status'])
+        & Pick<Types.ProjectViewModel, 'branch' | 'revision' | 'modifiedBy' | 'modifiedAt' | 'path' | 'dependencies'>> {
+        const { compileStatus, id, branch, revision, modifiedBy, modifiedAt, path, dependencies } = await this.getProject(projectId, ['status'])
         if (!compileStatus) {
             throw new Error(`OpenL Studio returned no status for project '${projectId}'.`)
         }
-        return { ...compileStatus, projectId: id, branch, revision, modifiedBy, modifiedAt, path }
+        return { ...compileStatus, projectId: id, branch, revision, modifiedBy, modifiedAt, path, dependencies }
     }
 
     /**
@@ -698,6 +698,7 @@ export class OpenLClient {
    *
    * Sends PATCH /projects/{projectId} with status "OPENED".
    * An opened project asked for nothing else is left as it is; asked for its dependencies, Studio opens only them.
+   * A project not opened yet opens with its dependencies unless `openDependencies` is false, as Studio opens it.
    * To put a project on a branch whatever its status, use {@link openOnBranch}.
    *
    * Dependencies opened with it move to the branch of the project first, as Studio opens them; one with unsaved
@@ -714,10 +715,13 @@ export class OpenLClient {
         if (!options?.revision && !options?.openDependencies && (project.status === 'OPENED' || project.status === 'EDITING')) {
             return 'already_open'
         }
+        // The dependencies open with the project unless asked otherwise, as Studio opens them
+        const openDependencies = options?.openDependencies ?? true
         const updateModel: Types.ProjectStatusUpdateModel = {
             status: 'OPENED',
             ...options,
-            switchDependencies: options?.openDependencies || undefined,
+            openDependencies,
+            switchDependencies: openDependencies || undefined,
         }
 
         await this.http.patch(projectPath(projectId), updateModel)
@@ -727,7 +731,8 @@ export class OpenLClient {
     /**
    * Puts a project on a branch.
    *
-   * A project that is not opened is opened on the branch, with the given options. An opened or edited project
+   * A project that is not opened is opened on the branch, with the given options and, unless `openDependencies` is
+   * false, with its dependencies. An opened or edited project
    * switches its branch alone; with a revision or with its dependencies asked for, it is opened again on the branch
    * with them. Studio refuses to open again a project with unsaved changes: 409 Conflict.
    *
@@ -747,7 +752,7 @@ export class OpenLClient {
         const opened = project.status === 'OPENED' || project.status === 'EDITING'
         const reopen = !opened || Boolean(options.revision) || options.openDependencies === true
         const update: Types.ProjectStatusUpdateModel = {
-            ...(reopen ? { status: 'OPENED' as const, ...options } : {}),
+            ...(reopen ? { status: 'OPENED' as const, ...options, openDependencies: options.openDependencies ?? true } : {}),
             branch,
             switchDependencies: true,
         }

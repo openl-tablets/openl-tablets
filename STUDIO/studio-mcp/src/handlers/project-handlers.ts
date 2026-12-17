@@ -227,9 +227,23 @@ function changeLine({ path, type, tables }: Types.FileChange): string {
 }
 
 /**
+ * The dependencies the compilation of a project cannot see, by name: a closed one, unless the Maven repository gives
+ * it, and a missing one. Their tables read as unknown names in the messages, which say nothing of a dependency.
+ */
+function unseenDependencies(dependencies: Types.ProjectViewModel['dependencies']): string[] {
+    return (dependencies ?? []).flatMap(({ name, status, missing, maven }) => {
+        if (missing) {
+            return [`${name} (missing)`]
+        }
+        return status === 'CLOSED' && !maven ? [`${name} (closed)`] : []
+    })
+}
+
+/**
  * The status as text, which an agent reads after every edit: the state and its counts, the branch and the last change,
- * the files changed since the last save, then the messages answered, a line each, cut by whole lines to the size of an
- * answer, and the note of the state. JSON spent most of a status on keys, a message on six of them.
+ * the dependencies the compilation cannot see, the files changed since the last save, then the messages answered, a
+ * line each, cut by whole lines to the size of an answer, and the note of the state. JSON spent most of a status on
+ * keys, a message on six of them.
  */
 function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: string | undefined): string {
     const { compileState, compilation, branch, revision, modifiedBy, modifiedAt, pendingChanges } = status
@@ -247,10 +261,14 @@ function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: st
         (modifiedBy || modifiedAt) && `Last change: ${[modifiedBy, modifiedAt].filter(Boolean).join(', ')}.`,
     ].filter(Boolean).join(' ')
     const countsText = counts.length ? `; ${counts.join('; ')}` : ''
+    const unseen = unseenDependencies(status.dependencies)
     return fitLines({
         head: [
             `Compile state: ${compileState}${countsText}.`,
             ...(version ? [version] : []),
+            ...(unseen.length
+                ? [`Not compiled with it: ${unseen.join(', ')}; openl_open_project with openDependencies opens the closed ones.`]
+                : []),
             ...(pendingChanges?.files.length
                 ? [
                     `Changed since the last save, ${formatCount(pendingChanges.total, 'file')}:`,
