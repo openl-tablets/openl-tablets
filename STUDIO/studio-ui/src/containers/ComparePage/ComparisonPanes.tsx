@@ -565,9 +565,29 @@ const frameOfMark = (mark: CellMark | undefined): CellFrame | undefined => {
     return mark?.before === undefined ? undefined : 'changed'
 }
 
+/** What else changed in a changed cell, such as its comment: what it was, and what it became. */
+const ChangedAspect: React.FC<{ label: string; before: string; after: string; testId: string }> = ({
+    label,
+    before,
+    after,
+    testId,
+}) => {
+    const { styles } = useCellStyles()
+    return (
+        <div data-testid={testId}>
+            {`${label}: `}
+            <span className={styles.combinedBefore}>{before}</span>
+            {` ${SIGNS.changed} ${after}`}
+        </div>
+    )
+}
+
 /**
  * The two versions as one table: a cell the files read differently carries both values, and the sign
  * leading each row says what became of it.
+ *
+ * A changed cell tells under its values what else changed: its comment, and the type of a value that reads alike in
+ * both files, such as 5000 written as a number and as text.
  *
  * A cell both versions of a conflict changed differently is framed in red. It carries the base value on a line of its
  * own, and under it the value of each version, named, in the order the versions stand.
@@ -647,6 +667,22 @@ const Combined: React.FC<{ combined: CombinedTable; order?: ConflictPane[] | und
                         <span className={styles.combinedBefore}>{shownValue(mark.before)}</span>
                         {` ${SIGNS.changed} `}
                         <span>{shownValue(mark.after)}</span>
+                        {mark.comment && (
+                            <ChangedAspect
+                                after={mark.comment.after ?? t('no_comment')}
+                                before={mark.comment.before ?? t('no_comment')}
+                                label={t('changed_comment')}
+                                testId="compare-changed-comment"
+                            />
+                        )}
+                        {mark.valueType && (
+                            <ChangedAspect
+                                after={t(`value_${mark.valueType.after}`)}
+                                before={t(`value_${mark.valueType.before}`)}
+                                label={t('changed_type')}
+                                testId="compare-changed-type"
+                            />
+                        )}
                     </>
                 ),
             }

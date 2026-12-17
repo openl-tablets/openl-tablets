@@ -1238,6 +1238,7 @@ OpenL Studio compares two Excel files and shows the tables and other elements th
     -   A row the second file adds is marked with a plus and painted green, and a row it no longer holds is marked with a minus and painted red. Each stands where it stands in its file.
     -   A column only one file holds stands beside the columns of the other file, painted the same way.
     -   A cell the two files read differently is framed in orange and carries both values, the one the first file has before the one the second file has in its place. Changed cells next to each other share one frame, so a changed row, a changed column or a table changed throughout is framed as a whole.
+    -   Under the values, a changed cell tells what else changed: **Comment** with the comment of each file, such as **Comment: none → Checked with the risk team**, and **Value type** for a value that reads alike in both files but is of another type, such as **Value type: number → text** for 5000 written as text.
     -   Every other cell keeps the colours the workbook gives it.
 
     A legend on the line above the table tells what each colour and each sign means. A cell differs when its value, its formula, the result of its formula, its comment or its merging differs: a formula kept as it was differs too once a cell it reads changed its result. Merged cells stretched over an added row or column are the same merged cells. A change of formatting alone frames no cell.

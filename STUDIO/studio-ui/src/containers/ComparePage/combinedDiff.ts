@@ -1,4 +1,4 @@
-import type { RawTableCell } from 'types/tables'
+import type { RawTableCell, RawTableValueType } from 'types/tables'
 import type {
     ComparisonLine,
     ComparisonLineStatus,
@@ -21,6 +21,10 @@ export interface CellMark {
     before?: string
     /** The value of the second file, beside which the first one is shown. */
     after?: string
+    /** The notes of the cell in the first and the second file, when the two files note it differently. */
+    comment?: { before?: string | undefined; after?: string | undefined }
+    /** The types of the value in the first and the second file, when the cell reads alike but its type changed. */
+    valueType?: { before: RawTableValueType; after: RawTableValueType }
     /**
      * The value of their version, when both versions of a conflict changed the cell differently: the base is
      * `before`, your version `after`.
@@ -41,6 +45,33 @@ export interface CombinedTable {
 }
 
 const text = (cell: RawTableCell | undefined): string => (cell?.value == null ? '' : String(cell.value))
+
+/** The type of the value of a cell: the one the cell names, else the one its value is of. */
+const typeOf = (cell: RawTableCell): RawTableValueType => {
+    if (cell.type) {
+        return cell.type
+    }
+    if (typeof cell.value === 'number') {
+        return 'number'
+    }
+    return typeof cell.value === 'boolean' ? 'boolean' : 'string'
+}
+
+/**
+ * What a changed cell tells beyond its two values: the notes of a cell noted differently, and the types of a value
+ * that reads alike in both files, such as 5000 written as a number and as text.
+ */
+const changesOf = (was: RawTableCell, now: RawTableCell): Pick<CellMark, 'comment' | 'valueType'> => {
+    const changes: Pick<CellMark, 'comment' | 'valueType'> = {}
+    if ((was.comment ?? '') !== (now.comment ?? '')) {
+        changes.comment = { before: was.comment, after: now.comment }
+    }
+    const [before, after] = [typeOf(was), typeOf(now)]
+    if (text(was) === text(now) && was.value != null && now.value != null && before !== after) {
+        changes.valueType = { before, after }
+    }
+    return changes
+}
 
 /**
  * The cell leading a row of the combined view. It carries the row's own address, because the rows of
@@ -123,7 +154,7 @@ const pick = (
     const cell = fromFirst ? was : now
     const paint = ownerOf(row) ?? ownerOf(column)
     if (!paint && !!now.cell && changed.has(now.cell)) {
-        return { cell, mark: { row: row.status, before: text(was), after: text(now) } }
+        return { cell, mark: { row: row.status, before: text(was), after: text(now), ...changesOf(was, now) } }
     }
     return { cell, mark: paint ? { row: row.status, paint } : { row: row.status } }
 }
