@@ -505,6 +505,9 @@ public class ProjectsController {
      * compiles the module again. The table is read by the id the write answers with, so a copy kept under the
      * source's name is told apart from it.
      *
+     * <p>The module is compiled whatever the automatic-compilation setting says: a new table is found only in what
+     * the compiler made of the module, and a table not found would be written again by a caller that retries.
+     *
      * <p>A table written into a module that did not exist before — the write answers with no id — changes what the
      * project is made of, not just what one module holds, so the session is told to read the project again.
      *
@@ -516,7 +519,11 @@ public class ProjectsController {
             throws ProjectException {
         return getWebStudio().getWorkbookWrites().writing(() -> {
             var written = write.run();
-            recompileWrittenModule(written.id() != null);
+            if (written.id() != null) {
+                getWebStudio().rebuildCurrentModule();
+            } else {
+                getWebStudio().reset();
+            }
             var table = projectService.getCreatedTable(project, moduleName, written.id(), written.name());
             if (table == null) {
                 throw new ConflictException("table.created.not-found.message");

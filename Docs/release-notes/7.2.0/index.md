@@ -416,6 +416,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed a table copied or created while **Verify on Edit** was cleared answered with "Failed to copy the table"
+  though it was written, so that trying again wrote it twice; the module is compiled for the new table.
 * Fixed the table creation window offering a **Class** column for a Datatype that extends a Java class, which
   made the created table fail with "Field 'class' is not writable"; only the fields a table may set are offered.
 * Fixed the example values of a new Data table cleared when another **Datatype** was selected for it.
