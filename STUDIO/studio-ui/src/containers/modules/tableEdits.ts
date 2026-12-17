@@ -780,6 +780,20 @@ export const columnAsRead = (state: EditedTable, column: number): number | null 
     readAt(state.columnIds[column] ?? '')
 
 /**
+ * Whether the reader has written the header of the table — its first cell — with a text other than the one it was
+ * read with.
+ *
+ * <p>The header declares the types the cells of the table hold. What the compiler said of those cells holds for
+ * the header as it was read, so it no longer holds once the header says something else.
+ */
+export const headerRewritten = (original: RawTableCell[][], state: EditedTable): boolean => {
+    const row = placeOf(state.rowIds, 'o0')
+    const column = placeOf(state.columnIds, 'o0')
+    const header = row === undefined || column === undefined ? undefined : state.rows[row]?.[column]
+    return String(header?.value ?? '') !== String(original[0]?.[0]?.value ?? '')
+}
+
+/**
  * Where a part of the table beginning at this row of the table that was read begins on screen now.
  *
  * <p>A row the reader laid down stood nowhere in the table that was read, so whether it belongs to a part is

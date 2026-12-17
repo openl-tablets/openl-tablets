@@ -24,6 +24,7 @@ import {
     blankLine,
     type CellAt,
     columnAsRead,
+    headerRewritten,
     compile,
     type EditStep,
     keyOf,
@@ -312,6 +313,10 @@ export const TableEditor: React.FC<TableEditorProps> = ({
     useEffect(() => { setAsked(null) }, [tableId, maxRows, editing])
 
     const edited = useMemo(() => replay(rows, buffer.steps), [rows, buffer.steps])
+    // A header written anew may declare other types than the ones the table was compiled with, so the cells are
+    // written as plain text until it is saved and compiled again: a number field would drop the letters typed
+    // into a parameter that has become a String.
+    const retyped = useMemo(() => headerRewritten(rows, edited), [rows, edited])
 
     /**
      * What the cell now sitting here asks to be written with, as the table said when editing started.
@@ -324,13 +329,16 @@ export const TableEditor: React.FC<TableEditorProps> = ({
      * its column was declared with rather than as plain text.
      */
     const askedAt = useCallback((at: CellAt): TableCellEditor | undefined => {
+        if (retyped) {
+            return undefined
+        }
         const row = rowAsRead(edited, at.row)
         const column = columnAsRead(edited, at.column)
         const found = row === null || column === null
             ? undefined
             : asked?.cells?.find(cell => cell.row === row && cell.column === column)
         return found === undefined ? areaAt(asked, edited, at) : asked?.editors?.[found.editor]
-    }, [asked, edited])
+    }, [asked, edited, retyped])
     const dirty = buffer.steps.length > 0
     unsaved.current = dirty
 
@@ -678,7 +686,7 @@ export const TableEditor: React.FC<TableEditorProps> = ({
         if (editor !== undefined && DRAWN.has(editor)) {
             return editor as EditorKind
         }
-        return (cell?.metaInfo?.type ?? '').endsWith('Range') ? 'range' : null
+        return !retyped && (cell?.metaInfo?.type ?? '').endsWith('Range') ? 'range' : null
     }
 
     /**
