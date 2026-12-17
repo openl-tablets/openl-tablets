@@ -796,9 +796,10 @@ What each part of the design is made of.
 - `BusinessFileNameProperties` reads the file name again for every project that declares business properties,
   so a redefined built-in list is used too.
 - A list of a project whose name a Datatype table or an imported class took gives the warning `The list of
-  values 'Channel' has no name in the rules: the name stands for the type '<class>'.` `XlsBinder` gives it once
-  a module, after its Datatype tables, and not for a name a dependency of the module already took. It is a
-  warning of the module, not of the file of the dimension, and a built-in list gives none.
+  values 'Channel' has no name in the rules: the name stands for the type '<class>'.` `XlsBinder` checks each
+  module, after its Datatype tables, and not a name a dependency of the module already took. The modules of a
+  project share one message, kept with its business properties, so the project tells it once, not once a
+  module. It points at no file: it is not a warning of the file of the dimension, and a built-in list gives none.
 - `<`, `<=`, `>` and `>=` of two values of one list of a project compare the codes by their place in the
   list, in a rule and in the dispatcher table alike: `CodeOrderCaller` wraps the comparison of texts that
   `RulesModuleBindingContext` finds for the type of the list. A value out of the list, a built-in enum and a

@@ -755,16 +755,25 @@ public class XlsBinder implements IOpenBinder {
      * imported class of the name wins, and the list has no name in the rules.
      *
      * <p>A name a dependency of the module already took is told by that dependency.
+     *
+     * <p>The lists belong to the project, so the modules of the project tell one warning, not one each: the
+     * messages of the project keep it once.
      */
     private static void warnOfHiddenValueTypes(RulesModuleBindingContext bindingContext, XlsModuleOpenClass module) {
         module.getPropertyDefinitions().valueTypes().forEach((name, list) -> {
             var type = list instanceof DomainOpenClass ? bindingContext.findType(name) : null;
             if (type != null && type != list && !isTypeOfDependency(module, name)) {
-                bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(
-                        "The list of values '%s' has no name in the rules: the name stands for the type '%s'."
-                                .formatted(name, type.getJavaName())));
+                var summary = "The list of values '%s' has no name in the rules: the name stands for the type '%s'."
+                        .formatted(name, type.getJavaName());
+                var warning = new HiddenValueTypeWarning(summary);
+                bindingContext.addMessage(
+                        module.getPropertyModel().derived(warning, () -> OpenLMessagesUtils.newWarnMessage(summary)));
             }
         });
+    }
+
+    /** The key of the warning about a list of values whose name stands for another type, kept with the lists. */
+    private record HiddenValueTypeWarning(String summary) {
     }
 
     private static boolean isTypeOfDependency(XlsModuleOpenClass module, String name) {
