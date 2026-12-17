@@ -744,13 +744,46 @@ describe('ComparisonPanes', () => {
 
             combined(wider)
 
-            // The rows of both files stand against each other, and the column of the first file stands beside them.
+            // The rows of both files stand against each other, and the column of the first file stands beside them,
+            // marked with a minus above the table as its rows would be (EPBDS-17407).
             const rows = screen.getByTestId('compare-combined').querySelectorAll('tr')
-            expect(rows).toHaveLength(3)
-            expect(rows[1]).toHaveTextContent('int → double')
-            expect(rows[1]).toHaveTextContent('kept')
+            expect(rows).toHaveLength(4)
+            expect([...rows[0]!.querySelectorAll('td')].map(cell => cell.textContent)).toEqual(['', '', '−'])
+            expect(rows[0]!.querySelector('[title="status_removed"]')).not.toBeNull()
+            expect(rows[2]).toHaveTextContent('int → double')
+            expect(rows[2]).toHaveTextContent('kept')
             // A merge of the first file reaching a column of the second one is undone rather than drawn wrong.
-            expect(rows[0]!.querySelectorAll('td')).toHaveLength(3)
+            expect(rows[1]!.querySelectorAll('td')).toHaveLength(3)
+        })
+
+        it('marks a column only the second file holds with a plus above the table', () => {
+            const added: ComparisonTable = {
+                ...TABLE,
+                second: {
+                    source: [
+                        [{ cell: 'A1', value: 'Datatype Person' }, { cell: 'B1', value: '' }],
+                        [{ cell: 'A2', value: 'double' }, { cell: 'B2', value: 'new' }],
+                        [{ cell: 'A3', value: 'name' }, { cell: 'B3', value: 'new' }],
+                    ],
+                    changedCells: ['A2'],
+                },
+                columns: [{ first: 0, second: 0, status: 'changed' }, { second: 1, status: 'added' }],
+            }
+
+            combined(added)
+
+            const signs = screen.getByTestId('compare-combined').querySelectorAll('tr')[0]!.querySelectorAll('td')
+            expect([...signs].map(cell => cell.textContent)).toEqual(['', '', '+'])
+            // Only the column of the row signs is held narrow: a sign above a column leaves it the width of its values.
+            const rowSignWidth = getComputedStyle(signs[0]!).width
+            expect(rowSignWidth).toMatch(/px$/)
+            expect(getComputedStyle(signs[2]!).width).not.toBe(rowSignWidth)
+        })
+
+        it('adds no row of column signs while both files hold every column', () => {
+            combined(TABLE)
+
+            expect(screen.getByTestId('compare-combined').querySelectorAll('tr')).toHaveLength(3)
         })
 
         it('says for itself that there is nothing to show yet', () => {
