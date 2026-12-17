@@ -192,7 +192,7 @@ To compare module versions, proceed as follows:
 
     *Comparing module versions*
 
-    The comparison opens in a window of its own and lists the elements that differ, grouped by Excel sheet, as displayed in the following example.
+    The comparison opens in a window of its own and lists the elements that differ, grouped by Excel sheet, as displayed in the following example. Its header names the two versions as the list does, such as **Revision Version → 17/12/2026 21:35:29 (Current)**.
 
     ![](images/tables-with-changes-comparison.jpeg)
 

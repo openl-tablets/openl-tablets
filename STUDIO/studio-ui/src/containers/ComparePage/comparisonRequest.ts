@@ -110,6 +110,8 @@ interface VersionsRequest {
     start: () => Promise<string>
     /** What the two versions are called, or nothing for a first and a second version. */
     titles?: TitleKeys | undefined
+    /** The names the screen that opened the window gave the two versions, shown as they are. */
+    names?: { first: string; second: string } | undefined
     /**
      * Your version and theirs, in the order they stand, when both are compared with the version they were made from,
      * as the two versions of a conflict are: the version a merge goes into first, with what each changed and where
@@ -186,7 +188,10 @@ const fileTitlesOf = (params: URLSearchParams, after: string | undefined): Title
     return params.get('base') ? WORKSPACE_TITLES : SAVE_TITLES
 }
 
-/** Two versions of a module, as Local Changes names them, or null when none are named. */
+/**
+ * Two versions of a module, as Local Changes names them, or null when none are named. They are headed with the names
+ * Local Changes gives them, or as a first and a second version when it gives none.
+ */
 const moduleVersionsOf = (params: URLSearchParams): VersionsRequest | null => {
     const projectId = params.get('projectId')
     const first = params.get('first')
@@ -195,7 +200,10 @@ const moduleVersionsOf = (params: URLSearchParams): VersionsRequest | null => {
         return null
     }
     const moduleName = params.get('module') ?? undefined
-    return { start: () => startLocalHistoryComparison(projectId, moduleName, first, second) }
+    const firstName = params.get('firstName')
+    const secondName = params.get('secondName')
+    const names = firstName && secondName ? { first: firstName, second: secondName } : undefined
+    return { start: () => startLocalHistoryComparison(projectId, moduleName, first, second), names }
 }
 
 /**

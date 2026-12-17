@@ -33,15 +33,24 @@ export const openConflictCompareWindow = (projectId: string, path: string): void
 /**
  * Opens the comparison of two versions of a module, named by the screen that asks for it.
  *
- * The window starts the comparison itself, so it opens on the click rather than after a request.
+ * The window starts the comparison itself, so it opens on the click rather than after a request. It heads the two
+ * versions with the names given, as the screen that asks for the comparison shows them.
  */
 export const openVersionsCompareWindow = (
     projectId: string,
     moduleName: string,
     first: string,
-    second: string
+    second: string,
+    names: { first: string; second: string }
 ): void => {
-    openCompare(new URLSearchParams({ projectId, module: moduleName, first, second }).toString())
+    openCompare(new URLSearchParams({
+        projectId,
+        module: moduleName,
+        first,
+        second,
+        firstName: names.first,
+        secondName: names.second,
+    }).toString())
 }
 
 /**
