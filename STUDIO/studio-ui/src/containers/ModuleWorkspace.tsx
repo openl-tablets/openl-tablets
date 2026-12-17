@@ -690,11 +690,13 @@ export const ModuleWorkspace = () => {
         return selectedId === null ? null : { tableId: selectedId, changed: false }
     }, [selectedId])
 
-    // A table opened puts the results of a search away: Back brings them again.
+    // A table opened puts the results of a search away: Back brings them again. The cell a message marked belongs to
+    // the table the message led to, so it is not marked in the table opened next.
     const openTableById = useCallback((picked: string) => {
         setSearch(params => {
             const next = withoutResults(params)
             next.set('table', picked)
+            next.delete('errorCell')
             return next
         })
     }, [setSearch])
