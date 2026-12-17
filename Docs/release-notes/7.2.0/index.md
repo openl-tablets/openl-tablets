@@ -1069,6 +1069,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the cell a problem message leads to staying marked in every table opened after it from the tree.
 * Fixed text pasted into a project file open for viewing being taken into the file and offered for saving after
   **Edit**.
+* Fixed the **Cancel** button touching the **Copy** or **Create** button of the table dialogs once a new module is
+  named.
 
 ### OpenL Rule Services
 

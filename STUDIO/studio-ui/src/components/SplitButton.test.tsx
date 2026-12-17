@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { Button } from 'antd'
 import { SplitButton } from './SplitButton'
 
 describe('SplitButton', () => {
@@ -38,5 +39,18 @@ describe('SplitButton', () => {
 
         expect(onMenuClick).toHaveBeenCalledWith(expect.objectContaining({ key: 'revision' }))
         expect(onClick).not.toHaveBeenCalled()
+    })
+
+    it('stands apart from the button before it in a dialog footer as two buttons do (EPBDS-17404)', () => {
+        render(
+            <div className="ant-modal-footer">
+                <Button>Cancel</Button>
+                <SplitButton arrowTestId="copy-more" menu={{ items: [] }}>Copy</SplitButton>
+            </div>
+        )
+
+        const pair = screen.getByTestId('copy-more').closest('.ant-space-compact')
+        expect(pair).not.toBeNull()
+        expect(getComputedStyle(pair!).marginInlineStart).toBe('8px')
     })
 })
