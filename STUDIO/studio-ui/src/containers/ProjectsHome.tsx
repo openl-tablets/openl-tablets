@@ -361,6 +361,7 @@ export const ProjectsHome = () => {
             setReloadToken(token => token + 1)
             void load(true, { silent: true })
         },
+        deleted: () => void load(true, { silent: true }),
     }), [load])
 
     useEffect(() => {

@@ -364,6 +364,24 @@ export const ProjectWorkspace = () => {
         onChanged: () => void load(),
     })
 
+    // The files of the project changed and not saved yet, which the tree beside it marks.
+    const pendingFileChanges = project?.compileStatus?.pendingChanges?.files ?? NO_FILE_CHANGES
+    const fileChanges = useMemo(
+        () => buildFileChangeMap(pendingFileChanges, project?.path, project?.name),
+        [pendingFileChanges, project?.name, project?.path]
+    )
+
+    // The tree beside the page belongs to the Projects screen, which keeps it while the reader steps from the list to a
+    // project and from one project to another. Until the project is read, the tree marks the one the address names.
+    const rail = useReportProjectRail({
+        address: projectId,
+        // Until the project is read its changes are not known: the tree keeps the ones it read with the files, rather
+        // than marks of the project before or none at all.
+        currentFileChanges: project ? fileChanges : undefined,
+        currentFolders: virtualFolders,
+        currentProjectId: project?.id ?? projectId,
+    }, reloadToken)
+
     const handlers: ProjectActionHandlers = useMemo(() => {
         if (!project) {
             // The action bar is only rendered with a project; the handlers are never reached without one.
@@ -407,32 +425,17 @@ export const ProjectWorkspace = () => {
                     projectName: project.name,
                     repositoryInfo: project.repositoryInfo,
                     localOnly: project.status === ProjectStatus.Local,
-                    onSuccess: () => navigate('/projects'),
+                    onSuccess: () => {
+                        rail?.deleted()
+                        void navigate('/projects')
+                    },
                 },
             })),
             unlock: () => runAction('unlock', () => unlockProject(project.id), 'browser.unlock_failed'),
             deploy: projectActions.deploy,
             compare: () => openCompareWindow(project),
         }
-    }, [busyWhile, closeProject, load, navigate, project, runAction])
-
-    // The files of the project changed and not saved yet, which the tree beside it marks.
-    const pendingFileChanges = project?.compileStatus?.pendingChanges?.files ?? NO_FILE_CHANGES
-    const fileChanges = useMemo(
-        () => buildFileChangeMap(pendingFileChanges, project?.path, project?.name),
-        [pendingFileChanges, project?.name, project?.path]
-    )
-
-    // The tree beside the page belongs to the Projects screen, which keeps it while the reader steps from the list to a
-    // project and from one project to another. Until the project is read, the tree marks the one the address names.
-    useReportProjectRail({
-        address: projectId,
-        // Until the project is read its changes are not known: the tree keeps the ones it read with the files, rather
-        // than marks of the project before or none at all.
-        currentFileChanges: project ? fileChanges : undefined,
-        currentFolders: virtualFolders,
-        currentProjectId: project?.id ?? projectId,
-    }, reloadToken)
+    }, [busyWhile, closeProject, load, navigate, project, rail, runAction])
 
     return (
         <div className={styles.page} data-testid="project-workspace">

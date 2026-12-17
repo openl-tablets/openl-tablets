@@ -31,7 +31,7 @@ const { copyModalMock, navigateMock, overviewMock, railReporter, searchParamsMoc
     copyModalMock: vi.fn(),
     overviewMock: vi.fn(),
     // Where the page tells the tree of the Projects screen what it shows.
-    railReporter: { report: vi.fn(), reloaded: vi.fn() },
+    railReporter: { report: vi.fn(), reloaded: vi.fn(), deleted: vi.fn() },
     navigateMock: vi.fn(),
     searchParamsMock: new URLSearchParams(),
     setSearchParamsMock: vi.fn(),
@@ -845,6 +845,8 @@ describe('ProjectWorkspace', () => {
 
         event.detail.onSuccess()
 
+        // The list beside the page reads the projects again, so the deleted one leaves it.
+        expect(railReporter.deleted).toHaveBeenCalledOnce()
         expect(navigateMock).toHaveBeenCalledWith('/projects')
         window.removeEventListener('openDeleteProjectModal', listener as EventListener)
     })

@@ -1047,6 +1047,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   of the server repository.
 * Fixed a new branch such as `foo/bar` being accepted while a branch `Foo` existed, or `foo` while `Foo/Bar` existed,
   although branch names are compared without the letter case.
+* Fixed a project deleted from its own page staying in the Projects list and tree until the page was reloaded.
 
 ### OpenL Rule Services
 
