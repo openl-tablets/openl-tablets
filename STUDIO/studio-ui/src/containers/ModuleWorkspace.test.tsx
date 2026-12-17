@@ -877,6 +877,16 @@ describe('ModuleWorkspace', () => {
         return update(new URLSearchParams(from)).toString()
     }
 
+    it('drops the cell a message marked when another table is opened', async () => {
+        workspace.opened = true
+        render(<ModuleWorkspace />)
+        await screen.findByTestId('table-toolbar')
+
+        await userEvent.click(screen.getByTestId('tables-pick'))
+
+        expect(addressAfter('table=t-9&errorCell=C6')).toBe('table=t-1')
+    })
+
     it('searches every cell of the project on Enter, in the address so Back returns to the table', async () => {
         workspace.opened = true
         render(<ModuleWorkspace />)
