@@ -129,6 +129,8 @@ const groupKeys = (nodes: TableNode[]): string[] =>
 interface ModuleTablesTreeProps {
     /** The tables of the module, or null while they have not been read — a closed project, or a compile still running. */
     tables: ModuleTable[] | null
+    /** Whether the project is closed: its tables are not read until it is opened. */
+    closed?: boolean
     /** The table shown beside the tree, so the tree marks where the reader is. */
     selectedTableId?: string | undefined
     onSelectTable: (table: ModuleTable) => void
@@ -177,6 +179,7 @@ interface ModuleTablesTreeProps {
  */
 export const ModuleTablesTree = ({
     tables,
+    closed = false,
     selectedTableId,
     onSelectTable,
     filterResets = 0,
@@ -351,6 +354,15 @@ export const ModuleTablesTree = ({
     }
 
     const listBody = (room: { height: number, width: number }) => {
+        if (tables === null && closed) {
+            return (
+                <Empty
+                    className={styles.state}
+                    data-testid="module-tables-closed"
+                    description={t('browser.module.tables_closed')}
+                />
+            )
+        }
         if (tables === null) {
             return (
                 <Skeleton active className={styles.state} paragraph={{ rows: 8 }} title={false} />

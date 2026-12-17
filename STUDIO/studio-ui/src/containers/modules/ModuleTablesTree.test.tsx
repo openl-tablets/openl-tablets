@@ -220,6 +220,14 @@ describe('ModuleTablesTree', () => {
         expect(screen.getByTestId('module-tables-filter')).toBeDisabled()
     })
 
+    it('tells to open a closed project instead of drawing a list that never comes', () => {
+        rail({ closed: true, tables: null })
+
+        expect(screen.getByTestId('module-tables-closed')).toHaveTextContent('browser.module.tables_closed')
+        expect(document.querySelector('.ant-skeleton')).toBeNull()
+        expect(screen.getByTestId('module-tables-filter')).toBeDisabled()
+    })
+
     it('keeps the list on screen, dimmed, while the one asked for is on its way, and holds the choice', () => {
         rail({ reloading: true, selectedTableId: 'one', showOther: true })
 

@@ -1171,6 +1171,7 @@ export const ModuleWorkspace = () => {
             <div className={shared.workspaceBody}>
                 <ModuleTablesTree
                     cellScope={cellScope}
+                    closed={closed}
                     filterResets={filterResets}
                     onCellScope={chooseCellScope}
                     onFindAll={findAllTables}
