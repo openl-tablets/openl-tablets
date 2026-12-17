@@ -73,7 +73,7 @@ vi.mock('antd', async () => {
         onOpenChange?: (open: boolean) => void
         allowClear?: boolean
         mode?: 'multiple'
-        showSearch?: boolean
+        showSearch?: boolean | { optionFilterProp?: string }
         'aria-label'?: string
         'data-testid'?: string
     }) => (
@@ -81,6 +81,7 @@ vi.mock('antd', async () => {
             aria-label={props['aria-label']}
             className={mode === 'multiple' ? 'ant-select ant-select-multiple' : 'ant-select'}
             data-mode={mode ?? 'single'}
+            data-search-by={typeof showSearch === 'object' ? showSearch.optionFilterProp : undefined}
             data-searchable={String(Boolean(showSearch))}
             data-testid={props['data-testid']}
             id={id}
@@ -1437,6 +1438,17 @@ describe('CreateTableModal', () => {
         await user.click(targetSelect)
 
         expect(mockGetTables).toHaveBeenCalledTimes(1)
+    })
+
+    it('searches the tested tables by the names it lists, not by their ids', async () => {
+        render(<CreateTableModal />)
+        await openModal({ sourceTableId: 'source-table-id' })
+        const targetSelect = screen.getByTestId('create-table-target')
+        await waitFor(() => expect(targetSelect).toHaveValue('source-table-id'))
+
+        expect(within(targetSelect).getByRole('option', { name: 'Eligibility' })).toHaveValue('source-table-id')
+        expect(targetSelect).toHaveAttribute('data-searchable', 'true')
+        expect(targetSelect).toHaveAttribute('data-search-by', 'label')
     })
 
     it('offers a void method to Run but not to Test', async () => {
