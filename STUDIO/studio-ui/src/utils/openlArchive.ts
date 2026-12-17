@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync, zip } from 'fflate'
+import { childValue } from '../services/xmlDescriptor'
 
 /** Result of inspecting an uploaded archive to pre-fill the project name and flag non-OpenL content. */
 export interface OpenLArchiveInfo {
@@ -65,8 +66,8 @@ const readProjectName = (xml: string): string | null => {
         if (root?.tagName !== 'project') {
             return null
         }
-        const name = root.getElementsByTagName('name')[0]?.textContent?.trim()
-        return name || null
+        // Only the project's own name: a dependency or a module lists a <name> of its own, possibly before it.
+        return childValue(root, 'name') || null
     } catch {
         return null
     }

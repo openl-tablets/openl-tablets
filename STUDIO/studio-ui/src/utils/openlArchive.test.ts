@@ -27,6 +27,24 @@ describe('inspectOpenLArchive', () => {
         expect(info).toEqual({ readable: true, isOpenLProject: true, name: 'My Project' })
     })
 
+    it('takes the name of the project, not of a dependency or a module listed before it', async () => {
+        const info = await inspectOpenLArchive(zipFile('archive.zip', {
+            'rules.xml': '<project><dependencies><dependency><name>Shared Types</name></dependency></dependencies>'
+                + '<modules><module><name>Main</name></module></modules><name>Main Project</name></project>',
+            'Main.xlsx': 'x',
+        }))
+
+        expect(info).toEqual({ readable: true, isOpenLProject: true, name: 'Main Project' })
+    })
+
+    it('falls back to the file name when only a dependency of rules.xml has a name', async () => {
+        const info = await inspectOpenLArchive(zipFile('Archived.zip', {
+            'rules.xml': '<project><dependencies><dependency><name>Shared Types</name></dependency></dependencies></project>',
+        }))
+
+        expect(info).toEqual({ readable: true, isOpenLProject: true, name: 'Archived' })
+    })
+
     it('falls back to the file name when rules.xml has no project name', async () => {
         const info = await inspectOpenLArchive(zipFile('Archived.zip', { 'rules.xml': RULES_XML() }))
 
