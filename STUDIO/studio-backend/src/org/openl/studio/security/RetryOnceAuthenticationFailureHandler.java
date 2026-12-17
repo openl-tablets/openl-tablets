@@ -14,9 +14,10 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationFa
 /**
  * Starts the single sign-on again when the answer of the identity provider is refused.
  *
- * <p>A session keeps one pending sign-in. The answer to another one is refused: a sign-in started in a second
- * browser tab, or before the application was restarted. The user is signed in at the identity provider by then, so
- * a second attempt passes without asking anything.
+ * <p>The answer to a sign-in the session does not know is refused. It may have been started before the
+ * application was restarted, or before the last sign-ins a SAML session keeps. An OAuth2 session keeps one sign-in,
+ * so the answer to one started in another browser tab is refused too. The user is signed in at the identity provider
+ * by then, so a second attempt passes without asking anything.
  *
  * <p>Only one attempt is repeated. A sign-in that is refused again is answered {@code 401}, so a wrong setting
  * cannot send the browser round in circles. The reason of every refusal is logged.
