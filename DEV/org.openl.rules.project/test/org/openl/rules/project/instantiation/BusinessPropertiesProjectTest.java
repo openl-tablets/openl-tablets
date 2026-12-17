@@ -583,6 +583,18 @@ class BusinessPropertiesProjectTest {
                 + "'org.openl.generated.beans.Channel'."), warnings(factory));
     }
 
+    /** The list belongs to the project: its modules and the project as a whole tell the warning once. */
+    @Test
+    void listHiddenByAnImportedClassIsWarnedOnceForTheProject() throws Exception {
+        write("main/business-properties/currency.properties", "USD=Dollar\nEUR=Euro\n");
+        writeWorkbook("main", "welcome", "description", "first", "second");
+        Files.move(workspace.resolve("main/rules.xlsx"), workspace.resolve("main/other.xlsx"));
+        writeWorkbook("main", "greet", "description", "first", "second");
+
+        assertEquals(List.of("The list of values 'Currency' has no name in the rules: the name stands for the type "
+                + "'java.util.Currency'."), warnings(factory(false)));
+    }
+
     @Test
     void textThatDoesNotMatchThePatternIsAnErrorOfTheTable() throws Exception {
         write("main/business-properties/product.properties", "@in=product\n@pattern=[A-Z]{2}-[0-9]{4}\n");
