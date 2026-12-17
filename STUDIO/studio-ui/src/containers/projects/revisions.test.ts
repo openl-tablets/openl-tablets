@@ -26,6 +26,17 @@ describe('shortRevision', () => {
         expect(shortRevision('1000123')).toBe('1000123')
         expect(shortRevision('1000124')).not.toBe(shortRevision('1000123'))
     })
+
+    it('keeps the leading characters of a SHA-256 commit hash', () => {
+        expect(shortRevision('00f5781f0a32b2ab7f779d305795f20a257a6c1a00f5781f0a32b2ab7f779d30')).toBe('00f578')
+    })
+
+    // With a tag prefix a save is named by its tag, and every tag starts with the prefix: cut, all of them read
+    // the same. See EPBDS-17411.
+    it('keeps the name of a tag whole', () => {
+        expect(shortRevision('Rules_2')).toBe('Rules_2')
+        expect(shortRevision('Rules_12')).not.toBe(shortRevision('Rules_1'))
+    })
 })
 
 describe('revisionLabel', () => {
@@ -40,6 +51,10 @@ describe('revisionLabel', () => {
         const other = revisionLabel(revision({ revisionNo: 'bbbbbb22222' }))
 
         expect(one).not.toBe(other)
+    })
+
+    it('shows the name of a tag whole', () => {
+        expect(revisionLabel(revision({ revisionNo: 'Rules_2' }))).toMatch(/^Rules_2 · /)
     })
 
     it('shows a counted revision whole, however long it grows', () => {

@@ -635,7 +635,7 @@ The right part shows the properties of the project:
 -   **Status** — one of the statuses described in [Browsing Projects](#browsing-projects).
 -   **Repository** and **Path** — the repository and the folder where the project is stored.
 -   **Branch** — the branch the project is on. The branch is a switcher, as described in [Working with Project Branches](project-branches.md#working-with-branches).
--   **Revision ID** — the short ID of the revision the project is based on. The copy icon copies the full revision ID.
+-   **Revision ID** — the ID of the revision the project is based on, a commit hash shortened to its first six characters. A revision numbered by a database repository or named by a tag is shown whole. The copy icon copies the full revision ID.
 -   **Modified** — who modified the project last and when. For a Git repository, the display name of the user is shown.
 -   **Comment** — the comment of the last revision.
 -   **Tags** — the tags of the project. See [Tagging a Project](#tagging-a-project).

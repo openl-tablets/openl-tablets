@@ -1050,6 +1050,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a project deleted from its own page staying in the Projects list and tree until the page was reloaded.
 * Fixed the Tables panel of a module of a closed project showing a loading animation that never ended; it now says to
   open the project.
+* Fixed every revision of a repository with a tag prefix shown as the prefix alone, such as Rules_, in Revision ID, on
+  the Revisions tab and in Open Revision; a revision named by a tag is shown whole.
 
 ### OpenL Rule Services
 

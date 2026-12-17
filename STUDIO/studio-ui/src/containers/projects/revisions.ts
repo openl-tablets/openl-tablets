@@ -11,17 +11,23 @@ const SHORT_REVISION_LENGTH = 6
 /** A revision a repository counts rather than hashes, such as the row id a database repository assigns. */
 const NUMBERED_REVISION = /^-?\d+$/
 
+/** A revision a repository hashes, such as a Git commit: hexadecimal digits only. */
+const HASHED_REVISION = /^[0-9a-f]+$/i
+
 /**
- * The technical revision as it is shown: a hash cut to its leading characters, a counted revision whole.
+ * The technical revision as it is shown: a hash cut to its leading characters, any other revision whole.
  *
- * Cutting a counted revision would name a different one — revision 1000123 shown as 100012 — and give
- * the same name to its nine neighbours, so only a hash is shortened.
+ * Only a hash is shortened. Any other revision is a name its leading characters do not stand for: the number a
+ * database repository counts (1000123 cut to 100012 would name a different revision and the same one as its nine
+ * neighbours), or the tag a save is named by when the repository has a tag prefix (Rules_12 cut to Rules_ would name
+ * every revision alike).
  *
  * The full value stays in the model — it is what the server is asked about and what a user copies.
  */
-export const shortRevision = (revision: string): string => NUMBERED_REVISION.test(revision)
-    ? revision
-    : revision.slice(0, SHORT_REVISION_LENGTH)
+export const shortRevision = (revision: string): string =>
+    HASHED_REVISION.test(revision) && !NUMBERED_REVISION.test(revision)
+        ? revision.slice(0, SHORT_REVISION_LENGTH)
+        : revision
 
 /**
  * The revisions of a page read next, after those already listed.
