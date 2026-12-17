@@ -14,7 +14,11 @@ const directChild = (parent: Element, tag: string): Element | null =>
 const valueOf = (element: Element | null, attribute?: string): string =>
     (attribute ? element?.getAttribute(attribute) : element?.textContent)?.trim() ?? ''
 
-const childValue = (parent: Element, tag: string, attribute?: string): string =>
+/**
+ * The value the first direct child with the given tag carries: the trimmed text of one of its attributes, or of the
+ * child itself. Empty when there is no such child.
+ */
+export const childValue = (parent: Element, tag: string, attribute?: string): string =>
     valueOf(directChild(parent, tag), attribute)
 
 /**

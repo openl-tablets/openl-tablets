@@ -416,6 +416,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed a new project from an archive suggesting the name of a dependency when its `rules.xml` lists the
+  dependencies before the name of the project.
 * Fixed typing a part of a name into **Tested Table** of a new Test or Run table finding no table.
 * Fixed a merge of branches with no commit in common failing instead of showing the conflicts.
 * Fixed the workbooks of the other branch and of the base left open after a merge that had nothing to combine.
