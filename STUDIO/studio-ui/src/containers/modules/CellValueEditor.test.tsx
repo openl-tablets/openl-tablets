@@ -73,4 +73,24 @@ describe('CellValueEditor', () => {
         expect(screen.getByTestId('table-cell-input')).toBeChecked()
         expect(container.querySelector('.field')).toBeNull()
     })
+
+    it('wraps a long formula over the lines of its field, and keeps it on Enter (EPBDS-17432)', () => {
+        const onCommit = vi.fn()
+        render(
+            <CellValueEditor
+                asked={undefined}
+                kind="formula"
+                onCancel={vi.fn()}
+                onChange={vi.fn()}
+                onCommit={onCommit}
+                value='= region == "North" ? $Base * 0.1 : (age < 25 ? $Base * 0.05 : 0.0)'
+            />
+        )
+
+        const field = screen.getByTestId('table-cell-input')
+        expect(field.tagName).toBe('TEXTAREA')
+        // Enter keeps the formula rather than writing a line break into it.
+        expect(fireEvent.keyDown(field, { key: 'Enter' })).toBe(false)
+        expect(onCommit).toHaveBeenCalledOnce()
+    })
 })
