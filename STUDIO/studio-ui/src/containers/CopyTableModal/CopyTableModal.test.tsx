@@ -633,6 +633,20 @@ describe('CopyTableModal', () => {
         })
     })
 
+    it('stands the split Copy button of a new module right after Cancel (EPBDS-17404)', async () => {
+        const user = userEvent.setup({ delay: null })
+        render(<CopyTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('copy-table-module')).toHaveValue('Main'))
+
+        await user.clear(screen.getByTestId('copy-table-module'))
+        await user.type(screen.getByTestId('copy-table-module'), 'New Module')
+
+        // The split button keeps its gap after Cancel itself, as the next button of a dialog footer
+        const pair = screen.getByTestId('copy-table-more').closest('.ant-space-compact')
+        expect(pair?.previousElementSibling?.tagName).toBe('BUTTON')
+    })
+
     it('copies into a folder of Markdown files, its sheets being its folders', async () => {
         mockGetModules.mockResolvedValueOnce([
             { name: 'Main', path: 'rules/Main.xlsx' },
