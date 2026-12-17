@@ -184,6 +184,7 @@
     },
     {
       "role": "key",
+      "type": "string",
       "top": 1,
       "left": 2,
       "bottom": 1,

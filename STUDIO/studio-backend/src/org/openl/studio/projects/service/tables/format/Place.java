@@ -40,6 +40,17 @@ record Place(RawTableRole role, Typing typing, boolean byRow, boolean returned, 
     }
 
     /**
+     * A place of a role holding values typed as the compiler reads them, whatever the role, such as the keys of a Data
+     * table.
+     *
+     * @param role what the place means
+     * @return the place
+     */
+    static Place valued(RawTableRole role) {
+        return new Place(role, Typing.VALUE, false, false, false);
+    }
+
+    /**
      * A place of a role holding code, such as the body of a Method table.
      *
      * @param role what the place means

@@ -233,6 +233,8 @@ A body whose text tells none of its parts, such as a Rules table naming no kind 
 ### Value types
 
 The Studio look colours a body value by its type. The type comes from the compiler, never from a guess on the text.
+The keys of a Data, a Test and a Run table are typed as well: they keep the colour of a key, and a date key is
+written in the date format of the reader, as any other date.
 
 | Type | Values |
 |---|---|
