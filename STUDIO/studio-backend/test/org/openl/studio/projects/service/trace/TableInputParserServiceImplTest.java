@@ -94,6 +94,68 @@ class TableInputParserServiceImplTest {
         assertEquals("B", ((Policy) result.params()[1]).policyID);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"specie\":\"Cat\",\"gendr\":\"Female\"}",
+            "{\"Species\":\"Cat\",\"Gender\":\"Female\"}",
+            "{\"params\":{\"Species\":\"Cat\",\"Gender\":\"Female\"}}"})
+    void namesThatMatchNoParameterAreRefused(String inputJson) {
+        var method = method(new String[]{"species", "gender"}, new Class<?>[]{String.class, String.class});
+
+        var error = assertThrows(BadRequestException.class, () -> parser.parseInput(inputJson, method, mapper));
+
+        assertEquals("openl.error.400.table.input.unknown.message", error.getErrorCode());
+        assertEquals("species, gender", error.getArgs()[1]);
+    }
+
+    @Test
+    void anExtraNameBesideTheParametersIsRefused() {
+        var method = method(new String[]{"species", "gender"}, new Class<?>[]{String.class, String.class});
+
+        var error = assertThrows(BadRequestException.class, () -> parser.parseInput(
+                "{\"species\":\"Cat\",\"gender\":\"Female\",\"colour\":\"black\"}", method, mapper));
+
+        assertArrayEquals(new Object[]{"colour", "species, gender"}, error.getArgs());
+    }
+
+    @Test
+    void aLeftoverFieldReadAsTheRuntimeContextIsNoUnknownName() throws Exception {
+        var openlMapper = new JacksonObjectMapperFactoryBean().createJacksonObjectMapper();
+        var method = method(new String[]{"species", "gender"}, new Class<?>[]{String.class, String.class});
+
+        var result = parser.parseInput(
+                "{\"species\":\"Cat\",\"gender\":\"Female\",\"context\":{\"lob\":\"Auto\"}}",
+                method, openlMapper);
+
+        assertEquals("Auto", result.runtimeContext().getLob());
+        assertArrayEquals(new Object[]{"Cat", "Female"}, result.params());
+    }
+
+    @Test
+    void aLeftoverObjectWithKeysTheContextLacksIsAnUnknownName() throws Exception {
+        var openlMapper = new JacksonObjectMapperFactoryBean().createJacksonObjectMapper();
+        var method = method(new String[]{"species", "gender"}, new Class<?>[]{String.class, String.class});
+
+        var error = assertThrows(BadRequestException.class, () -> parser.parseInput(
+                "{\"species\":\"Cat\",\"gender\":\"Female\",\"Colour\":{\"shade\":\"black\"}}",
+                method, openlMapper));
+
+        assertArrayEquals(new Object[]{"Colour", "species, gender"}, error.getArgs());
+    }
+
+    @Test
+    void aMisspeltNameBesideTheRuntimeContextIsTheOnlyUnknownName() throws Exception {
+        var openlMapper = new JacksonObjectMapperFactoryBean().createJacksonObjectMapper();
+        var method = method(new String[]{"species", "gender"}, new Class<?>[]{String.class, String.class});
+
+        for (var input : List.of("{\"species\":\"Cat\",\"Gender\":\"Female\",\"context\":{\"lob\":\"Auto\"}}",
+                "{\"species\":\"Cat\",\"context\":{\"lob\":\"Auto\"},\"Gender\":\"Female\"}")) {
+            var error = assertThrows(BadRequestException.class, () -> parser.parseInput(input, method, openlMapper));
+
+            assertArrayEquals(new Object[]{"Gender", "species, gender"}, error.getArgs());
+        }
+    }
+
     @Test
     void structuredFormatFillsParamsByName() {
         var method = method(new String[]{"policy"}, new Class<?>[]{Policy.class});

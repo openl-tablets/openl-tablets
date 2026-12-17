@@ -4,11 +4,15 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.util.TokenBuffer;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +29,7 @@ import org.openl.rules.vm.SimpleRulesVM;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.utils.SpreadsheetResultBean;
 import org.openl.studio.projects.service.DispatchedVersionCheck;
+import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
 import org.openl.util.StringUtils;
@@ -36,6 +41,10 @@ import org.openl.util.StringUtils;
  * method parameters and runtime context. Supports both structured format
  * (with explicit "params" and "runtimeContext" fields) and raw user input.
  * Parameters can be matched by name or by their position in the method signature.
+ * </p>
+ * <p>
+ * A name matches a parameter exactly, letter case included. A name that matches no parameter, and is not the runtime
+ * context, is refused rather than ignored: the table would run with that parameter empty.
  * </p>
  *
  */
@@ -132,8 +141,7 @@ public class TableInputParserServiceImpl implements TableInputParserService {
                                               ObjectMapper mapper,
                                               BeanClassRegistry beanClasses) throws IOException {
         var signature = method.getSignature();
-        var paramCount = signature.getNumberOfParameters();
-        Object[] params = new Object[paramCount];
+        Object[] params;
         IRulesRuntimeContext runtimeContext = null;
 
         var paramsValue = fieldMap.get(PARAMS_FIELD);
@@ -141,12 +149,8 @@ public class TableInputParserServiceImpl implements TableInputParserService {
             params = parsePositionalParameters(paramsValue, method, mapper, beanClasses);
         } else {
             var namedValues = fieldsOf(paramsValue);
-            for (var i = 0; i < paramCount; i++) {
-                var paramValue = namedValues.get(signature.getParameterName(i));
-                if (paramValue != null) {
-                    params[i] = parseParameter(paramValue, signature.getParameterType(i), mapper, beanClasses);
-                }
-            }
+            params = parseNamedParameters(namedValues, signature, mapper, beanClasses);
+            requireNoOtherFields(namedValues, signature);
         }
 
         var contextValue = fieldMap.get(RUNTIME_CONTEXT);
@@ -213,39 +217,82 @@ public class TableInputParserServiceImpl implements TableInputParserService {
             return new ParseResult(params, null);
         }
 
-        // Match fields by parameter name
-        for (var i = 0; i < paramCount; i++) {
-            var paramName = signature.getParameterName(i);
-            var fieldValue = fieldMap.remove(paramName);
+        params = parseNamedParameters(fieldMap, signature, mapper, beanClasses);
+        var runtimeContext = readRuntimeContext(fieldMap, mapper);
+        requireNoOtherFields(fieldMap, signature);
+        return new ParseResult(params, runtimeContext);
+    }
+
+    /**
+     * Reads the parameters named by the fields. A field that names a parameter is taken out of the fields; a
+     * parameter no field names stays empty.
+     */
+    private Object[] parseNamedParameters(Map<String, TokenBuffer> fieldMap,
+                                          IMethodSignature signature,
+                                          ObjectMapper mapper,
+                                          BeanClassRegistry beanClasses) throws IOException {
+        var params = new Object[signature.getNumberOfParameters()];
+        for (var i = 0; i < params.length; i++) {
+            var fieldValue = fieldMap.remove(signature.getParameterName(i));
             if (fieldValue != null) {
                 params[i] = parseParameter(fieldValue, signature.getParameterType(i), mapper, beanClasses);
             }
         }
-
-        return new ParseResult(params, readRuntimeContext(fieldMap, mapper));
+        return params;
     }
 
     /**
      * Reads the runtime context from the fields left after the parameters are matched: the explicit
-     * runtimeContext field, or else a leftover field that can be read as one.
+     * runtimeContext field, or else a leftover field that can be read as one. The field read as the context is
+     * taken out of the fields.
+     *
+     * <p>A leftover field is read as the context only when every key of its value names an attribute of the
+     * context, so a misspelt parameter holding an object is refused as an unknown name instead of being taken for
+     * an empty context. Any leftover field may be the context, so one beside a misspelt name is not refused with it.
      */
     private static @Nullable IRulesRuntimeContext readRuntimeContext(Map<String, TokenBuffer> fieldMap,
                                                                      ObjectMapper mapper) throws IOException {
-        // Check for explicit runtimeContext field first
-        IRulesRuntimeContext runtimeContext = null;
         var contextValue = fieldMap.remove(RUNTIME_CONTEXT);
         if (contextValue != null) {
-            runtimeContext = mapper.readValue(contextValue.asParser(), IRulesRuntimeContext.class);
-        } else if (!fieldMap.isEmpty()) {
-            // Leftover field = runtime context (InputArgsBean behavior)
-            try {
-                runtimeContext = mapper.readValue(fieldMap.values().iterator().next().asParser(),
-                        IRulesRuntimeContext.class);
-            } catch (Exception ignored) {
-                // If it can't be parsed as runtime context, ignore
+            return mapper.readValue(contextValue.asParser(), IRulesRuntimeContext.class);
+        }
+        // Leftover field = runtime context (InputArgsBean behavior)
+        for (var leftover : List.copyOf(fieldMap.entrySet())) {
+            var runtimeContext = contextOf(leftover.getValue(), mapper);
+            if (runtimeContext != null) {
+                fieldMap.remove(leftover.getKey());
+                return runtimeContext;
             }
         }
-        return runtimeContext;
+        return null;
+    }
+
+    /**
+     * The runtime context the value reads as, or {@code null} when it is an input the table does not take.
+     */
+    private static @Nullable IRulesRuntimeContext contextOf(TokenBuffer value, ObjectMapper mapper) {
+        try {
+            return mapper.readerFor(IRulesRuntimeContext.class)
+                    .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .readValue(value.asParser());
+        } catch (IOException | RuntimeException notContext) {
+            return null;
+        }
+    }
+
+    /**
+     * Refuses the fields that name no parameter of the table, such as a misspelt name or a name in another letter
+     * case: the table would run with the parameter it meant left empty, and answer as if the input were given.
+     */
+    private static void requireNoOtherFields(Map<String, TokenBuffer> fieldMap, IMethodSignature signature) {
+        if (fieldMap.isEmpty()) {
+            return;
+        }
+        var taken = IntStream.range(0, signature.getNumberOfParameters())
+                .mapToObj(signature::getParameterName)
+                .collect(Collectors.joining(", "));
+        var unknown = fieldMap.keySet().stream().sorted().collect(Collectors.joining(", "));
+        throw new BadRequestException("table.input.unknown.message", new Object[]{unknown, taken});
     }
 
     private Object[] parsePositionalParameters(TokenBuffer array,
