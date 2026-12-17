@@ -73,8 +73,8 @@ const CHANGED_FILES_LISTED = 50
 /**
  * The status with its first {@link CHANGED_FILES_LISTED} pending changes, named by their paths in the project, which
  * the file tools take, and, when they are asked for, the tables each of these changed workbooks holds otherwise than
- * the saved revision: the pending changes name files only. Studio holds one comparison per client, so the workbooks
- * are compared one by one; a workbook whose comparison fails is named without its tables.
+ * the saved revision: the pending changes name files only. A comparison keeps its two workbooks open in Studio, so the
+ * workbooks are compared one by one; a workbook whose comparison fails is named without its tables.
  */
 async function withChangedTables(
     client: OpenLClient,
@@ -93,7 +93,7 @@ async function withChangedTables(
         return { ...status, pendingChanges: { ...pendingChanges, files: inProject } }
     }
     const files = []
-    // One workbook after another: Studio keeps one comparison per client, and a second one cancels the first
+    // One workbook after another: each comparison keeps two workbooks open in Studio until it is dropped
     for (const file of inProject) {
         if (file.type !== 'modified' || !isWorkbook(file.path)) {
             files.push(file)

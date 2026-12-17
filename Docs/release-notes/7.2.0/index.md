@@ -1088,6 +1088,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed `openl_open_project` of the built-in MCP server leaving the dependencies of the project closed, so their
   names read as unknown: they now open with it unless `openDependencies` is false, and `openl_project_status` names a
   dependency closed or missing.
+* Fixed a comparison open in one tab answering **No such comparison found.** once another tab or request of the same
+  user started a comparison: a session now holds up to 4 comparisons at once.
 
 ### OpenL Rule Services
 

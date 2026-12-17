@@ -47,8 +47,9 @@ import org.openl.studio.compare.service.ComparisonRegistry;
  * finished. Its progress is pushed to the topic {@code /topic/compare/{id}/status} of the user who
  * asked for it, which the client listens to as {@code /user/topic/compare/{id}/status}.
  *
- * <p>A session holds one comparison at a time. Starting another one releases the previous, and so
- * does closing the screen that shows it.
+ * <p>A client holds a few comparisons at once, so a comparison open in one tab stays while another one
+ * is started. Starting one more than it holds releases the one started first, and closing the screen
+ * that shows a comparison releases that one.
  */
 @RequiredArgsConstructor
 @RestController

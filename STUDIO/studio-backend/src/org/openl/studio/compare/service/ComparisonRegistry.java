@@ -3,10 +3,11 @@ package org.openl.studio.compare.service;
 import java.io.Closeable;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
@@ -14,6 +15,7 @@ import jakarta.annotation.PreDestroy;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -22,11 +24,12 @@ import org.openl.studio.session.ClientSessionScope;
 import org.openl.util.RuntimeExceptionWrapper;
 
 /**
- * The comparison a client is working on: a browser session, or the credentials of a stateless client.
+ * The comparisons a client is working on: a browser session, or the credentials of a stateless client.
  *
- * <p>A client holds one comparison at a time: a comparison keeps both workbooks open, which a
- * screen showing one comparison does not need twice over. Starting another one releases the
- * previous, and so does the end of the client.
+ * <p>A client holds a few comparisons at once, so a comparison open in one tab, or read by one request of an agent,
+ * stays while another one is started. A comparison keeps both workbooks open, so their number is bounded: starting
+ * one more than {@value #HELD} releases the one started first. A comparison is released when the client drops it,
+ * and every one when the client ends.
  *
  * <p>A comparison is read while it is held only: a request reading it keeps its workbooks open until it is done, so a
  * comparison released meanwhile is closed after that request.
@@ -40,31 +43,44 @@ public class ComparisonRegistry {
     /** A comparison held, with the lease the requests reading it take and whether it was closed. */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class Entry {
-        private final String id;
         private final List<Path> files;
         private final CompletableFuture<? extends Closeable> task;
         private final ReadWriteLock lease = new ReentrantReadWriteLock();
         /** Whether the workbooks are closed; written and read under the lease. */
         private boolean closed;
-
-        private boolean is(String other) {
-            return id.equals(other);
-        }
     }
+
+    /** The most comparisons a client holds at once. */
+    static final int HELD = 4;
 
     private final ComparisonFileStore fileStore;
 
-    private final AtomicReference<Entry> current = new AtomicReference<>();
+    /** The comparisons held, the one started first at the head; read and written under its own lock. */
+    private final LinkedHashMap<String, Entry> entries = new LinkedHashMap<>();
 
     /**
-     * Takes a started comparison as the one of this session, releasing the previous one.
+     * Takes a started comparison as one of this session. When the session holds {@value #HELD} already, the one
+     * started first is released.
      *
      * @param id    identifier of the comparison
      * @param files the compared files, deleted when the comparison is released
      * @param task  the comparison itself: of two versions, or of the base and the two versions of a conflict
      */
     public void register(String id, List<Path> files, CompletableFuture<? extends Closeable> task) {
-        release(current.getAndSet(new Entry(id, List.copyOf(files), task)));
+        var released = new ArrayList<@Nullable Entry>();
+        synchronized (entries) {
+            released.add(entries.putLast(id, new Entry(List.copyOf(files), task)));
+            while (entries.size() > HELD) {
+                released.add(entries.pollFirstEntry().getValue());
+            }
+        }
+        // Released outside the lock: a release waits for the requests still reading the comparison
+        released.forEach(this::release);
+    }
+
+    @Synchronized("entries")
+    private @Nullable Entry entry(String id) {
+        return entries.get(id);
     }
 
     /**
@@ -74,8 +90,7 @@ public class ComparisonRegistry {
      * @return true when this session holds it
      */
     public boolean has(String id) {
-        var entry = current.get();
-        return entry != null && entry.is(id);
+        return entry(id) != null;
     }
 
     /**
@@ -85,8 +100,8 @@ public class ComparisonRegistry {
      * @return true when it is this session's comparison and it has finished
      */
     public boolean isDone(String id) {
-        var entry = current.get();
-        return entry != null && entry.is(id) && entry.task.isDone();
+        var entry = entry(id);
+        return entry != null && entry.task.isDone();
     }
 
     /**
@@ -99,8 +114,8 @@ public class ComparisonRegistry {
      * @throws RuntimeException what the comparison failed with
      */
     public <T> @Nullable T read(String id, Function<? super Closeable, T> reader) {
-        var entry = current.get();
-        if (entry == null || !entry.is(id)) {
+        var entry = entry(id);
+        if (entry == null) {
             return null;
         }
         var comparison = resultOf(entry);
@@ -139,15 +154,22 @@ public class ComparisonRegistry {
      * @param id identifier of the comparison
      */
     public void drop(String id) {
-        var entry = current.get();
-        if (entry != null && entry.is(id) && current.compareAndSet(entry, null)) {
-            release(entry);
-        }
+        release(take(id));
+    }
+
+    @Synchronized("entries")
+    private @Nullable Entry take(String id) {
+        return entries.remove(id);
     }
 
     @PreDestroy
     void clear() {
-        release(current.getAndSet(null));
+        List<Entry> dropped;
+        synchronized (entries) {
+            dropped = List.copyOf(entries.values());
+            entries.clear();
+        }
+        dropped.forEach(this::release);
     }
 
     /**
