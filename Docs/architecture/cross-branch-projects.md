@@ -108,9 +108,11 @@ The effective branch is user-specific and must be selected from readable members
 2. a durable closed-project preference;
 3. the readable home branch.
 
-The preference key must be `(user, repositoryId, external project name)`. A preference is workspace state, not
-repository membership. It must be removed when the selected branch no longer contains the project or is not readable
-by the user.
+The preference key must be `(user, repositoryId, external project name)`, the name the home branch gives the project,
+which is the name the project is listed by. A branch may name the project differently in its `rules.xml`, so a switch
+made while the project is on such a branch must still write the preference under the listed name, or the listing would
+never read it back. A preference is workspace state, not repository membership. It must be removed when the selected
+branch no longer contains the project or is not readable by the user.
 
 Only a branch switch writes the preference. A workspace refresh reads it and must never write back the branch a
 replaced project holds: another request may be switching that project at the same moment, and writing its old branch
