@@ -554,6 +554,30 @@ describe('ComparisonPanes', () => {
             expect(pane).toHaveTextContent('quote.planName → quote.planCode')
         })
 
+        it('tells the comment and the value type of a changed cell that reads alike (EPBDS-17406)', () => {
+            const side = (cell: object) => ({
+                source: [[{ cell: 'A1', value: 'Constants' }], [{ cell: 'A2', ...cell }]],
+                changedCells: ['A2'],
+            })
+            combined({
+                ...TABLE,
+                first: side({ value: 5000 }),
+                second: side({ value: '5000', comment: 'Checked with the risk team' }),
+            })
+
+            expect(screen.getByTestId('compare-pane-combined')).toHaveTextContent('5000 → 5000')
+            expect(screen.getByTestId('compare-changed-comment'))
+                .toHaveTextContent('changed_comment: no_comment → Checked with the risk team')
+            expect(screen.getByTestId('compare-changed-type')).toHaveTextContent('changed_type: value_number → value_string')
+        })
+
+        it('tells no value type of a cell whose value changed', () => {
+            combined(TABLE)
+
+            expect(screen.queryByTestId('compare-changed-type')).toBeNull()
+            expect(screen.queryByTestId('compare-changed-comment')).toBeNull()
+        })
+
         it('leads every row with the sign it is read by', () => {
             combined(TABLE)
 

@@ -1075,6 +1075,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   versions picked.
 * Fixed opening the **Sync** or the **Save** dialog of a project with no merge in progress logging a `404` error in
   the browser; `GET /merge/conflicts?optional=true` answers `204` for such a project.
+* Fixed a compared cell whose comment or value type changed reading the same value twice, such as **R3 → R3**; the
+  cell now tells the old and the new comment or value type.
 
 ### OpenL Rule Services
 
