@@ -1073,6 +1073,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   named.
 * Fixed the comparison of two local changes of a module naming them **File 1** and **File 2** instead of the
   versions picked.
+* Fixed opening the **Sync** or the **Save** dialog of a project with no merge in progress logging a `404` error in
+  the browser; `GET /merge/conflicts?optional=true` answers `204` for such a project.
 
 ### OpenL Rule Services
 

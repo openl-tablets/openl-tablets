@@ -489,6 +489,10 @@ conflicts.
 **Path Parameters**:
 - `projectId` (string, required): Project identifier
 
+**Query Parameters**:
+- `optional` (boolean, default `false`): when `true`, a project with no conflict in the session is answered with
+  `204 No Content` instead of `404`, for a client that only looks whether there is a merge to resume
+
 **Response**: `200 OK`
 ```json
 {
@@ -564,7 +568,8 @@ branch.
 - Other files sorted alphabetically (case-insensitive)
 
 **Errors**:
-- `404 Not Found`: No conflict information found in session
+- `404 Not Found`: No conflict information found in session, unless `optional` is `true`, which answers
+  `204 No Content`
 
 ---
 

@@ -16,6 +16,14 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) }
 })
 
+// One request mock behind both the services index and services/apiCall, which the conflicts read goes through
+const { apiCall: sharedApiCall } = vi.hoisted(() => ({ apiCall: vi.fn() }))
+
+vi.mock('../../services/apiCall', async importOriginal => ({
+    ...await importOriginal<typeof import('../../services/apiCall')>(),
+    default: sharedApiCall,
+}))
+
 vi.mock('../../services', () => {
     class ApiHttpError extends Error {
         status: number
@@ -25,7 +33,7 @@ vi.mock('../../services', () => {
         }
     }
     return {
-        apiCall: vi.fn(),
+        apiCall: sharedApiCall,
         ApiHttpError,
         isApiHttpError: (e: unknown) => e instanceof ApiHttpError,
     }

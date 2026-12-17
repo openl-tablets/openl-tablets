@@ -111,13 +111,27 @@ public class ProjectsMergeController {
         return mergeService.checkMerge(project, request.otherBranch(), request.mode());
     }
 
+    /**
+     * Gives the conflicts the merge of the project left. With no merge in progress it refuses with 404, or, when asked
+     * with {@code optional}, answers 204 with no body, so a client that only looks whether a merge is to be resumed
+     * meets no error.
+     */
     @Operation(summary = "projects.merge.get-conflicts.summary", description = "projects.merge.get-conflicts.desc")
     @ApiResponse(responseCode = "200", description = "projects.merge.get-conflicts.200.desc")
+    @ApiResponse(responseCode = "204", description = "projects.merge.get-conflicts.204.desc")
     @GetMapping("/conflicts")
-    public ConflictDetailsResponse getMergeConflictInfo(@ProjectId @PathVariable("projectId") RulesProject project)
-            throws IOException {
-        var conflictInfo = getMergeConflictInfo0(project);
-        return mergeConflictsService.getConflictDetails(conflictInfo);
+    public ResponseEntity<ConflictDetailsResponse> getMergeConflictInfo(
+            @ProjectId @PathVariable("projectId") RulesProject project,
+            @Parameter(description = "projects.merge.get-conflicts.param.optional.desc")
+            @RequestParam(value = "optional", defaultValue = "false") boolean optional) throws IOException {
+        var conflictInfo = findMergeConflictInfo(project);
+        if (conflictInfo == null) {
+            if (optional) {
+                return ResponseEntity.noContent().build();
+            }
+            throw mergeNotFound();
+        }
+        return ResponseEntity.ok(mergeConflictsService.getConflictDetails(conflictInfo));
     }
 
     @Operation(summary = "projects.merge.get-conflict-file.summary", description = "projects.merge.get-conflict-file.desc")
@@ -265,12 +279,23 @@ public class ProjectsMergeController {
     }
 
     private MergeConflictInfo getMergeConflictInfo0(RulesProject project) {
-        // read once: another request of the session may resolve the conflict meanwhile
-        var conflictInfo = conflictsSessionHolder.getConflictInfo(project.getProjectId());
+        var conflictInfo = findMergeConflictInfo(project);
         if (conflictInfo == null) {
-            throw new NotFoundException("project.merge.result.not.found.message");
+            throw mergeNotFound();
         }
         return conflictInfo;
+    }
+
+    /**
+     * Reads the conflicts the merge of the project left. A request reads them once: another request of the session
+     * may resolve the conflict meanwhile.
+     */
+    private @Nullable MergeConflictInfo findMergeConflictInfo(RulesProject project) {
+        return conflictsSessionHolder.getConflictInfo(project.getProjectId());
+    }
+
+    private static NotFoundException mergeNotFound() {
+        return new NotFoundException("project.merge.result.not.found.message");
     }
 
     @Operation(summary = "projects.merge.merge.summary", description = "projects.merge.merge.desc")

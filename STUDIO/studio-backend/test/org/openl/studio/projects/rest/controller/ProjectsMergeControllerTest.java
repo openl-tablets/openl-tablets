@@ -425,9 +425,21 @@ class ProjectsMergeControllerTest {
         var response = controller.cancelMergeConflicts(project);
 
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
-        assertThrows(NotFoundException.class, () -> controller.getMergeConflictInfo(project));
+        assertThrows(NotFoundException.class, () -> controller.getMergeConflictInfo(project, false));
         // The merge has nothing left to report once its conflicts are cancelled.
         verify(mergeLauncher).forget(project.getProjectId());
+    }
+
+    /** A client that only looks for a merge to resume meets no error when there is none (EPBDS-17409). */
+    @Test
+    void answersNoContentWhenAskedForTheConflictsOfNoMergeOptionally() throws Exception {
+        when(project.getProjectId()).thenReturn(ProjectIds.of("design", "RateCalculator"));
+
+        var response = controller.getMergeConflictInfo(project, true);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        assertNull(response.getBody());
+        assertThrows(NotFoundException.class, () -> controller.getMergeConflictInfo(project, false));
     }
 
     /** A merge that ends just after the request was let in keeps its conflicts once it reaches the editor. */
@@ -443,7 +455,7 @@ class ProjectsMergeControllerTest {
         var response = controller.cancelMergeConflicts(project);
 
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
-        assertThrows(NotFoundException.class, () -> controller.getMergeConflictInfo(project));
+        assertThrows(NotFoundException.class, () -> controller.getMergeConflictInfo(project, false));
     }
 
     @Test

@@ -10,6 +10,9 @@ import type { MockedFunction, Mock } from 'vitest'
 
 // --- Mocks ---
 
+// One request mock behind both the services index and services/apiCall, which the conflicts read goes through
+const { apiCall } = vi.hoisted(() => ({ apiCall: vi.fn() }))
+
 vi.mock('services', () => {
     class MockNotFoundError extends Error {
         status = 404
@@ -19,7 +22,7 @@ vi.mock('services', () => {
         }
     }
     return {
-        apiCall: vi.fn(),
+        apiCall,
         NotFoundError: MockNotFoundError,
     }
 })
@@ -74,6 +77,7 @@ vi.mock('antd', async () => {
 // A failed discard is told by the request layer; the options are the ones of a request a dialog reports itself.
 vi.mock('services/apiCall', async () => ({
     ...await vi.importActual<typeof import('services/apiCall')>('services/apiCall'),
+    default: apiCall,
     notifyLoadFailure: vi.fn(),
 }))
 
@@ -250,15 +254,16 @@ describe('MergeModal', () => {
         })
     })
 
-    it('checks for existing conflicts when modal opens', async () => {
-        mockApiCall.mockRejectedValue(new MockNotFoundError())
+    it('checks for existing conflicts when modal opens, asking optionally so no merge is no error (EPBDS-17409)', async () => {
+        // No merge in progress: the server answers with no content
+        mockApiCall.mockResolvedValue(true)
 
         render(<MergeModal />)
         await dispatchOpenModal(createDetail())
 
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
-                '/projects/proj-1/merge/conflicts',
+                '/projects/proj-1/merge/conflicts?optional=true',
                 { method: 'GET' },
                 { throwError: true, suppressErrorPages: true }
             )

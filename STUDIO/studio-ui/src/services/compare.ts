@@ -1,4 +1,4 @@
-import apiCall, { readTaskResult } from './apiCall'
+import apiCall, { LOCAL_LOAD_API_OPTIONS, readTaskResult } from './apiCall'
 import { decodeText } from '../utils/decodeText'
 import { expandCells } from './rawTables'
 import type {
@@ -11,6 +11,7 @@ import type {
     ConflictComparisonTableData,
 } from 'types/compare'
 import type { RawTableCell, RawTableCellData, RawTableCellStyle } from 'types/tables'
+import type { ConflictDetails, ConflictGroup } from '../containers/MergeModal/types'
 import { jsonRequest } from './requests'
 
 // No request here changes the workspace, not even one that starts or releases a comparison, so none announces a change
@@ -130,6 +131,25 @@ export const startConflictComparison = async (
 
 /** What the merge did to a conflicted file: changed on both sides, or gone from one of them. */
 export type ConflictFileStatus = 'modified' | 'deleted'
+
+/**
+ * The conflict groups a merge of the project left unresolved, or none. A failed read finds none.
+ *
+ * The conflicts are asked for optionally: with no merge in progress the server answers with no content, not with an
+ * error the browser would log.
+ */
+export const readExistingConflicts = async (projectId: string): Promise<ConflictGroup[]> => {
+    try {
+        const conflictDetails: ConflictDetails | true = await apiCall(
+            `/projects/${encodeURIComponent(projectId)}/merge/conflicts?optional=true`,
+            { method: 'GET' },
+            LOCAL_LOAD_API_OPTIONS
+        )
+        return conflictDetails === true ? [] : conflictDetails.conflictGroups ?? []
+    } catch {
+        return []
+    }
+}
 
 /** Which versions of a conflicted file hold it. */
 export type ConflictFileVersions = Record<ConflictSide, boolean>
