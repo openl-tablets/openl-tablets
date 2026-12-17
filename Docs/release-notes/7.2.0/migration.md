@@ -2,7 +2,9 @@
 title: "OpenL Tablets 7.2.0 Migration Notes"
 ---
 
-Upgrading to OpenL Tablets 7.2.0 requires no database changes and no Java version change. Fixes of the rules engine
+Upgrading to OpenL Tablets 7.2.0 requires no Java version change, and no database change made by hand: on MySQL, OpenL
+Studio changes the table `acl_object_identity` at its first start, so that the access rights of a project with a path
+longer than 766 characters can be kept, as described for the administrators. Fixes of the rules engine
 change how an existing project names its modules and how it runs, and the business properties a project now declares
 as text files give the built-in lists of values type names and read the folder `business-properties`, and a pattern
 written as text in a rule is checked when the module compiles, as listed for the rules authors.
@@ -57,6 +59,14 @@ their own, as listed for the developers.
   arguments alone, such as `round`. One that fails, such as `10 % 0`, is reported with the warning
   `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula. A function
   that does more, such as `error`, is neither computed nor reported.
+
+## Administrators
+
+- **Access rights of long project paths on MySQL** — the column `object_id_identity` of `acl_object_identity` holds the
+  whole path of a project now, compared as written, and its unique key is built on a hash of the path, kept in the new
+  column `object_id_hash`. OpenL Studio changes the table at its first start; a database user that cannot alter the
+  table must have it changed by a database administrator before the upgrade, with the statements of
+  `db/flyway/mysql/V18.1__ACL_long_object_identity.sql`.
 
 ## Developers
 
