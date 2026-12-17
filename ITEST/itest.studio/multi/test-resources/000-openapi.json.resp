@@ -14141,6 +14141,15 @@ Content-Type: application/json
           {
             "description": "***",
             "in": "query",
+            "name": "optional",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "description": "***",
+            "in": "query",
             "name": "fields",
             "required": false,
             "schema": {
@@ -14157,6 +14166,9 @@ Content-Type: application/json
                 }
               }
             },
+            "description": "***"
+          },
+          "204": {
             "description": "***"
           },
           "400": {

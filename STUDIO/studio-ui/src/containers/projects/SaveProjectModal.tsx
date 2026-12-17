@@ -3,8 +3,9 @@ import { errorMessage } from '../../utils/errorMessage'
 import { useTranslation } from 'react-i18next'
 import { App, Collapse, Flex, Modal, Typography } from 'antd'
 import { SaveOutlined } from '@ant-design/icons'
-import { apiCall, isApiHttpError } from '../../services'
+import { isApiHttpError } from '../../services'
 import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
+import { readExistingConflicts } from '../../services/compare'
 import { getProject, saveProject } from '../../services/repositories'
 import { useCommitInfoGuard, useRepositoryConfig } from '../../hooks'
 import { errorHandler } from '../../utils/errorHandling'
@@ -26,18 +27,8 @@ interface SaveProjectModalProps {
 }
 
 /** Returns true when the project currently has unresolved merge conflicts on the server. */
-const hasMergeConflicts = async (projectId: string): Promise<boolean> => {
-    try {
-        const details = await apiCall(
-            `/projects/${encodeURIComponent(projectId)}/merge/conflicts`,
-            { method: 'GET' },
-            LOCAL_LOAD_API_OPTIONS
-        )
-        return Array.isArray(details?.conflictGroups) && details.conflictGroups.length > 0
-    } catch {
-        return false
-    }
-}
+const hasMergeConflicts = async (projectId: string): Promise<boolean> =>
+    (await readExistingConflicts(projectId)).length > 0
 
 /** The files a save commits, and where the copy they were changed in was taken from. */
 interface PendingSave {

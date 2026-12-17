@@ -357,7 +357,9 @@ session or the state kept for a credential (see [Client Sessions](../architectur
   `GET /merge/conflicts`: the versions of a stored conflict do not change, so each file is read once. A conflict
   stored anew starts with no file read, and a conflict that is not the stored one keeps nothing.
 - The reads are by project: asking for another project than the stored one finds nothing, so a client sees
-  `404 Not Found` with `project.merge.result.not.found.message`.
+  `404 Not Found` with `project.merge.result.not.found.message`. `GET /merge/conflicts?optional=true` answers
+  `204 No Content` instead: the Sync and Save dialogs ask so whether a merge is to be resumed, and the browser logs
+  no error when none is.
 - `check` and `merge` refuse with `409` while the conflict of the project is stored.
 - A conflict ends when it is resolved, when `DELETE /merge/conflicts` cancels it, or with the client, after the idle
   time of its session (`session-timeout` in `web.xml`, 30 minutes).

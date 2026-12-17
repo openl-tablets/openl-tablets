@@ -10,7 +10,6 @@ import { ConflictResolutionStep } from './ConflictResolutionStep'
 import { MergeSummaryStep } from './MergeSummaryStep'
 import {
     BranchInfo,
-    ConflictDetails,
     ConflictGroup,
     MergeModalDetail,
     MergeResultResponse,
@@ -18,24 +17,7 @@ import {
     MergeSummary,
 } from './types'
 import { openConflictCompareWindow } from '../projects/compare'
-
-/**
- * The conflict groups a merge of the project left unresolved, or none. A failed read finds none: the dialog stays on
- * the choice of the branches.
- */
-const readExistingConflicts = async (projectId: string): Promise<ConflictGroup[]> => {
-    try {
-        // 404 means no conflicts, which is expected, so no error page is shown
-        const conflictDetails: ConflictDetails = await apiCall(
-            `/projects/${projectId}/merge/conflicts`,
-            { method: 'GET' },
-            LOCAL_LOAD_API_OPTIONS
-        )
-        return conflictDetails?.conflictGroups ?? []
-    } catch {
-        return []
-    }
-}
+import { readExistingConflicts } from '../../services/compare'
 
 /**
  * MergeModal component
@@ -78,8 +60,9 @@ export const MergeModal: React.FC = () => {
         setCurrentStep('branches')
         setConflictGroups([])
         setBranches(detail.branches)
-        // The conflicts a merge left unresolved open the dialog on them. A read answering after the dialog was
-        // closed or opened for another project is of no use.
+        // The conflicts a merge left unresolved open the dialog on them; with none, or a failed read, it stays on the
+        // choice of the branches. A read answering after the dialog was closed or opened for another project is of
+        // no use.
         let current = true
         void readExistingConflicts(detail.projectId).then(groups => {
             if (!current) {
