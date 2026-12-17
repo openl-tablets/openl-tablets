@@ -1060,6 +1060,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   over as many lines as it takes.
 * Fixed a date in the key column of a Data table, such as its first column, shown as stored instead of in the Date
   Format of the user.
+* Fixed a table created through the API or the MCP server in a module the project does not have being refused as an
+  invalid project identifier; the refusal now names the module and asks for the path of a new one.
 
 ### OpenL Rule Services
 

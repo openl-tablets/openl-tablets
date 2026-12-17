@@ -2379,6 +2379,50 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
+    void create_new_table_names_a_module_the_project_does_not_declare() {
+        var acl = mock(RepositoryAclService.class);
+        var webStudio = mock(WebStudio.class);
+        var tableCreatorService = mock(TableCreatorService.class);
+        var service = newService(
+                acl,
+                mock(ProtectedBranchBypassService.class),
+                null,
+                mock(ProjectStateValidator.class),
+                webStudio,
+                mock(AclProjectsHelper.class),
+                tableCreatorService);
+        var project = openedProject(webStudio, mock(ProjectModel.class), "Pricing", "Claims");
+        when(acl.isGranted(project, List.of(BasePermission.WRITE))).thenReturn(true);
+        var request = new CreateNewTableRequest("Rules", null, null, rawTable("Factor"), null);
+
+        var error = assertThrows(NotFoundException.class, () -> service.createNewTable(project, request));
+
+        // The module is named, and so is the way to a new one: the project itself is found.
+        assertEquals("openl.error.404.table.module.not-found.message", error.getErrorCode());
+        assertArrayEquals(new Object[]{"Rules"}, error.getArgs());
+        verify(webStudio, never()).init(any(), any(), any(), any());
+        verifyNoInteractions(tableCreatorService);
+    }
+
+    @Test
+    void opening_an_unknown_module_is_not_found_as_a_module() {
+        var webStudio = mock(WebStudio.class);
+        var service = newService(
+                mock(RepositoryAclService.class),
+                mock(ProtectedBranchBypassService.class),
+                null,
+                mock(ProjectStateValidator.class),
+                webStudio,
+                mock(AclProjectsHelper.class),
+                mock(TableCreatorService.class));
+        var project = openedProject(webStudio, mock(ProjectModel.class), "Pricing", "Claims");
+
+        var error = assertThrows(NotFoundException.class, () -> service.openProject(project, "Absent"));
+
+        assertEquals("openl.error.404.project.module.identifier.message", error.getErrorCode());
+    }
+
+    @Test
     void create_new_table_locks_the_target_project_when_the_session_has_none_open() throws Exception {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);

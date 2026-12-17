@@ -223,6 +223,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
 
     /** Answered when a project does not declare the module a request names. */
     private static final String NO_SUCH_MODULE = "project.module.identifier.message";
+    /** Answered when a table is written into a module the project does not declare, with no path for a new one. */
+    private static final String NO_MODULE_FOR_TABLE = "table.module.not-found.message";
     private static final Set<ProjectStatus> ALLOWED_STATUSES = EnumSet.of(ProjectStatus.CLOSED, ProjectStatus.VIEWING);
     /** The mark {@link TableSyntaxNodeUtils} appends to a display name it had to shorten. */
     private static final String SHORTENED_NAME_MARK = "...";
@@ -2297,6 +2299,18 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * @return handle exposing the project model and its compilation job
      */
     public ProjectHandle openProject(RulesProject project, @Nullable String moduleName) {
+        return openProject(project, moduleName, () -> new NotFoundException(NO_SUCH_MODULE));
+    }
+
+    /**
+     * Opens a specific module of the given project, refusing a module the project does not declare in the words of
+     * the request.
+     *
+     * @param notFound the refusal of a module name the project does not declare
+     */
+    private ProjectHandle openProject(RulesProject project,
+                                      @Nullable String moduleName,
+                                      Supplier<NotFoundException> notFound) {
         var projectDescriptor = getProjectDescriptor(project);
         var asked = moduleName == null ? moduleAlreadyOpen(projectDescriptor) : moduleName;
         var moduleSelector = projectDescriptor.getModules().stream();
@@ -2304,6 +2318,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             moduleSelector = moduleSelector.filter(module -> asked.equals(module.getName()));
         }
         var module = moduleSelector.findFirst().orElse(null);
+        if (module == null && moduleName != null) {
+            throw notFound.get();
+        }
         return openProject(projectDescriptor, project, module);
     }
 
@@ -3442,6 +3459,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * <p>A new module has no compiled table identifier until the project is reopened. Its table is found after the
      * write by name instead.
      *
+     * <p>A table is written into a module of the project, or into a new module given by the path of its file. A module
+     * name the project does not declare, given without a path, is refused as not found.
+     *
      * @return created table identifier, or {@code null} for a newly created module
      */
     @LockForEditing
@@ -3451,7 +3471,11 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             createTableInNewModule(project, createTableRequest);
             return null;
         }
-        var projectModel = openProject(project, createTableRequest.moduleName()).awaitCompiled();
+        var moduleName = createTableRequest.moduleName();
+        // A module of another name is not made up: a new module is created only from the path of its file.
+        var projectModel = openProject(project,
+                moduleName,
+                () -> new NotFoundException(NO_MODULE_FOR_TABLE, moduleName)).awaitCompiled();
         return writing(() -> tableCreatorService.createTable(createTableRequest, projectModel));
     }
 

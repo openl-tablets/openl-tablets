@@ -2,6 +2,6 @@ HTTP/1.1 404
 Content-Type: application/json
 
 {
-  "code": "openl.error.404.project.identifier.message",
-  "message": "The project identifier is invalid or not found."
+  "code": "openl.error.404.table.module.not-found.message",
+  "message": "The project has no module 'UNKNOWN_MODULE'. To write the table into a new module, give the path of its file in modulePath."
 }
