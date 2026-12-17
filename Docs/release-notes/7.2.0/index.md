@@ -1054,6 +1054,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the Revisions tab and in Open Revision; a revision named by a tag is shown whole.
 * Fixed a cell of an array of dates, such as Date[], shown in the table as ISO date-times instead of in the Date Format
   of the user.
+* Fixed a right-click beside the checkbox of a Boolean cell being edited closing the cell instead of opening the
+  **Switch to** list.
 
 ### OpenL Rule Services
 

@@ -310,6 +310,9 @@ export const OpenCell: React.FC<OpenCellProps> = ({
                 data-testid="table-cell-switch"
                 // The bounds are entered in the panel, which the field the reader goes to drops.
                 onClick={kind === 'range' ? () => setRangeOpen(true) : undefined}
+                // A frame around the field, which is what the reader works with: its handlers hear what reaches the field
+                // and the margin beside it, so the frame itself is no control and takes no focus.
+                role="presentation"
                 // The field of a range is read-only, so the panel also opens from the keyboard, with
                 // the arrow that opens a list of choices everywhere else.
                 onKeyDown={kind === 'range'
@@ -320,6 +323,14 @@ export const OpenCell: React.FC<OpenCellProps> = ({
                         }
                     }
                     : undefined}
+                // The right button opens the menu anywhere in the cell. Pressed beside a field narrower than the cell,
+                // such as the checkbox of a yes-or-no value, it would take the focus off the field, and the cell would
+                // close before the menu opens.
+                onMouseDown={event => {
+                    if (event.button === 2) {
+                        event.preventDefault()
+                    }
+                }}
             >
                 {marked && marks.length > 0 ? (
                     <MarkedTextField
