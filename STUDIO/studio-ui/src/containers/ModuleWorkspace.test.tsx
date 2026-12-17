@@ -30,6 +30,7 @@ const { navigateMock, routeParams, searchParams, setSearchParamsMock, workspace 
         verifyNeeded: false,
         changedOnDisk: false,
         gone: false,
+        compilationsEnded: 0,
     },
 }))
 
@@ -110,6 +111,7 @@ vi.mock('./modules/useModuleCompilation', () => ({
         status: null,
         verifyNeeded: workspace.verifyNeeded,
         changedOnDisk: workspace.changedOnDisk,
+        compilationsEnded: workspace.compilationsEnded,
     }),
 }))
 
@@ -322,6 +324,7 @@ describe('ModuleWorkspace', () => {
         workspace.verifyNeeded = false
         workspace.changedOnDisk = false
         workspace.gone = false
+        workspace.compilationsEnded = 0
         routeParams.projectId = 'p1'
         searchParams.set('table', 't-1')
         searchParams.delete('errorCell')
@@ -1687,6 +1690,24 @@ describe('ModuleWorkspace', () => {
         expect(screen.getByTestId('table-toolbar')).toHaveAttribute('data-compiled', 'true')
         // The messages of the table are asked again at the same time, in a read of their own
         expect(getRawTable).toHaveBeenCalledWith('p1', 't-1', { module: 'Bank Rating', maxRows: 1, runState: true })
+    })
+
+    it('takes the project as compiled again after a refresh whose compilation never read as running', async () => {
+        workspace.opened = true
+        workspace.state = 'ok'
+        vi.mocked(getRawTable).mockResolvedValue({ id: 't-1', name: 'BankRating', source: [], runState: 'can-run' } as never)
+        const { rerender } = render(<ModuleWorkspace />)
+        await waitFor(() => expect(screen.getByTestId('table-toolbar')).toHaveAttribute('data-compiled', 'true'))
+
+        await userEvent.click(screen.getByTestId('module-refresh'))
+        await waitFor(() => expect(screen.getByTestId('table-toolbar')).toHaveAttribute('data-compiled', 'false'))
+
+        // On a busy page the status that the compilation started and the one that it ended arrive as one: the state
+        // reads as compiled throughout, and only the count of compilations ended moves.
+        workspace.compilationsEnded += 1
+        rerender(<ModuleWorkspace />)
+
+        await waitFor(() => expect(screen.getByTestId('table-toolbar')).toHaveAttribute('data-compiled', 'true'))
     })
 
     it('asks again about a table read during the build whose answer arrives after the build ended', async () => {

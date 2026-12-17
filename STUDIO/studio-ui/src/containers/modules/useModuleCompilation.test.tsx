@@ -96,6 +96,31 @@ describe('useModuleCompilation', () => {
         expect(getByTestId('state').textContent?.trim()).toEqual('waiting 3/12 - tests:0')
     })
 
+    it('counts a compilation that started and ended between two renders', () => {
+        const push = captureUpdates()
+        const { result } = renderHook(() => useModuleCompilation({
+            projectId: 'p1',
+            branch: 'main',
+            moduleName: 'Claims',
+            initial: null,
+        }))
+        const ok = { ...compiling(1, 1, 'Claims'), compileState: 'ok' as const }
+        push(ok)
+        expect(result.current.compilationsEnded).toBe(0)
+
+        // Both statuses reach the screen as one: the state reads as compiled before and after.
+        const listener = vi.mocked(subscribeProjectStatus).mock.lastCall![2]
+        const states: string[] = []
+        act(() => {
+            listener(compiling(0, 1))
+            listener(ok)
+            states.push(result.current.state)
+        })
+        expect(states).toEqual(['ok'])
+        expect(result.current.state).toBe('ok')
+        expect(result.current.compilationsEnded).toBe(1)
+    })
+
     it('keeps the number of tests a full status reported while the compilation goes on reporting progress', () => {
         const push = captureUpdates()
         const { getByTestId } = render(<Probe />)

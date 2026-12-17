@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { isPushFresherThanRead, subscribeProjectStatus, type ProjectCompileStatus } from '../services/projectStatus'
 import { getProject } from '../services/repositories'
@@ -51,6 +51,10 @@ const sameStatus = (one: ProjectCompileStatus | null, other: ProjectCompileStatu
  *
  * A status equal to the one already shown keeps its object, so a re-read that changed nothing costs
  * the callers nothing — their message lists and paging are derived from that object.
+ *
+ * {@code onPushed} hears every status the channel pushes, as it arrives. What is shown is the latest status at the
+ * next render only: on a busy page several pushes reach the screen as one, so a caller that must not miss a step —
+ * a compilation that starts and ends between two renders — follows the pushes themselves.
  */
 export function useLiveProjectStatus(
     projectId: string,
@@ -58,9 +62,13 @@ export function useLiveProjectStatus(
     enabled: boolean,
     initial: ProjectCompileStatus | null,
     initialReadAt = 0,
-    waiting = false
+    waiting = false,
+    onPushed?: (update: ProjectCompileStatus) => void
 ): ProjectCompileStatus | null {
     const [pushed, setPushed] = useState<PushedStatus | null>(null)
+    // Hears with the latest listener, so a caller handing a new function on every render does not join the channel
+    // again.
+    const hearPushed = useEffectEvent((update: ProjectCompileStatus) => onPushed?.(update))
     // Counts the reads that ended, so a read that failed or told no status starts the next quiet spell too
     const [readsEnded, setReadsEnded] = useState(0)
     const shown = useRef<ShownStatus>({ from: null, status: null })
@@ -94,6 +102,7 @@ export function useLiveProjectStatus(
         const subscription = subscribeProjectStatus(projectId, branch, update => {
             if (!cancelled) {
                 setPushed({ update, at: Date.now(), projectId, branch })
+                hearPushed(update)
             }
         })
         const stopListening = webSocketService.onReconnect(readAfresh)

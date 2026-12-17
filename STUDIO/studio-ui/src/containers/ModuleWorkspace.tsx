@@ -651,6 +651,9 @@ export const ModuleWorkspace = () => {
     //
     // A module switched to that is compiled already, of a project built already, is answered as it stands: no
     // compilation is asked for it, so no status will come to say so.
+    //
+    // A compilation that ended counts even when the state never read as compiling: on a busy page the status that
+    // it started and the one that it ended reach the screen as one, and the state reads as compiled throughout.
     useEffect(() => {
         setProjectCompiled(compilation.ready && isCompiled(compilation.state))
     }, [branch, moduleName])
@@ -659,7 +662,7 @@ export const ModuleWorkspace = () => {
         if (isCompiled(compilation.state)) {
             setProjectCompiled(true)
         }
-    }, [compilation.state])
+    }, [compilation.state, compilation.compilationsEnded])
 
     // A table that is gone leaves the screen on the module it was written in, which opens on its first table.
     const tableRemoved = useCallback(() => {
