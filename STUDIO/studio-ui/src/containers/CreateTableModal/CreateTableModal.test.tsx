@@ -747,6 +747,27 @@ describe('CreateTableModal', () => {
         await user.selectOptions(screen.getByTestId('create-table-cell-0-0'), 'FALSE')
         expect(screen.getByTestId('create-table-cell-0-0')).toHaveValue('FALSE')
     })
+    it('fills a Data table with example values of whichever datatype is picked for it', async () => {
+        mockGetTypes.mockResolvedValue([...projectTypes, datatype('Policy', [field('approved', 'Boolean')])])
+        const user = userEvent.setup({ delay: null })
+        render(<CreateTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('create-table-type')).toHaveValue('datatype'))
+
+        await user.selectOptions(screen.getByTestId('create-table-type'), 'data')
+        const datatypeName = screen.getByTestId<HTMLSelectElement>('create-table-datatype').value
+        const firstRow = () => Array.from({ length: 2 }, (_, column) =>
+            screen.getByTestId<HTMLInputElement>(`create-table-cell-0-${column}`).value)
+        const example = firstRow()
+        expect(example.every(value => value !== '')).toBe(true)
+
+        await user.selectOptions(screen.getByTestId('create-table-datatype'), 'Policy')
+        expect(screen.getByTestId('create-table-cell-0-0')).toHaveValue('TRUE')
+
+        // Back on the first datatype, its example comes back rather than an empty row.
+        await user.selectOptions(screen.getByTestId('create-table-datatype'), datatypeName)
+        expect(firstRow()).toEqual(example)
+    })
     it('lets a Spreadsheet name its own columns and add more of them', async () => {
         const user = userEvent.setup({ delay: null })
         render(<CreateTableModal />)

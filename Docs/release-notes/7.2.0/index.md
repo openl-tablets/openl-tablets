@@ -416,6 +416,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed the example values of a new Data table cleared when another **Datatype** was selected for it.
 * Fixed a new project from an archive suggesting the name of a dependency when its `rules.xml` lists the
   dependencies before the name of the project.
 * Fixed typing a part of a name into **Tested Table** of a new Test or Run table finding no table.

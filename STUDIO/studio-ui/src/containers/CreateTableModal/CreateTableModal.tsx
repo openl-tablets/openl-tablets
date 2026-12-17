@@ -691,7 +691,8 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
 
     const handleDatatypeChange = (value: string) => {
         setDatatypeName(value)
-        resizeRows('data', { ...context, datatypeName: value, dataFields: typeIndex.fieldsOf(value) ?? [] }, [])
+        const nextContext = { ...context, datatypeName: value, dataFields: typeIndex.fieldsOf(value) ?? [] }
+        resizeRows('data', nextContext, initialRows('data', nextContext))
     }
 
     const handleVocabularyTypeChange = (value: string) => {
