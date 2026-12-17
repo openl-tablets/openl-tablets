@@ -1064,6 +1064,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   invalid project identifier; the refusal now names the module and asks for the path of a new one.
 * Fixed removing the value of a language that does not give the key being refused as if no localization file had the
   key; the refusal now says that the key has no value in that language.
+* Fixed a table run or traced with an input name that matches no parameter, such as a misspelt name or one in other
+  letter case, running with the parameter empty; the input is now refused with the names of the parameters.
 
 ### OpenL Rule Services
 

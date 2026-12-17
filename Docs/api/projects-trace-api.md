@@ -147,7 +147,10 @@ whose `params` is either a named object or a positional array (`{ "runtimeContex
 a raw named-parameter object, or a raw positional array. Positional values are matched in method signature order.
 For a method whose only parameter is an array, a raw array remains that parameter's value; use the structured form
 to express positional input unambiguously. A positional array cannot contain more values than the method declares;
-missing trailing values remain unset. The body is parsed by `TableInputParserService`.
+missing trailing values remain unset. A name matches a parameter exactly, letter case included: a name that matches
+none, and is not the runtime context, is refused with `400` `openl.error.400.table.input.unknown.message`, which
+names the parameters. A raw object takes the runtime context under any name left over, but only when every key of
+its value is an attribute of the context. The body is parsed by `TableInputParserService`.
 
 > [!Note]
 > The client remembers the last input of each table, for the 16 tables launched last. A restart of a table that
