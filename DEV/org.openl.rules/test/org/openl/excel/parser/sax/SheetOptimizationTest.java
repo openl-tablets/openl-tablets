@@ -50,4 +50,38 @@ class SheetOptimizationTest {
         assertEquals(MergedCell.MERGE_WITH_LEFT, sheet3[5][19]);
         assertNull(sheet3[9][19]);
     }
+
+    @Test
+    void emptyCellsFarAwayDoNotStretchTheSheet() {
+        try (var reader = ExcelReaderFactory.sequentialFactory()
+                .create(FolderUtils.getResourcesFolder() + "empty-cells-far-away.xlsx")) {
+            List<? extends SheetDescriptor> sheets = reader.getSheets();
+            assertEquals(List.of("Dimension", "Blank", "Merge", "Origin", "Below", "Order"),
+                    sheets.stream().map(SheetDescriptor::getName).toList());
+
+            for (var sheet : sheets.subList(0, 5)) {
+                var name = sheet.getName();
+                var cells = reader.getCells(sheet);
+                assertEquals(3, cells.length, name);
+                assertEquals(2, cells[0].length, name);
+                assertEquals("Title", cells[0][0], name);
+                assertEquals("d", cells[2][1], name);
+                // The grid starts at the first value, wherever the used range the sheet records starts
+                var below = "Below".equals(name);
+                assertEquals(below ? 1_047_999 : 0, sheet.getFirstRowNum(), name);
+                assertEquals(below ? 16_380 : 0, sheet.getFirstColNum(), name);
+                // A merged region starting with a value still spans its cells
+                assertEquals("Merge".equals(name) ? MergedCell.MERGE_WITH_LEFT : null, cells[0][1], name);
+            }
+
+            // An empty merged region is marked where a merged region starting with a value stretched the grid over it
+            var order = reader.getCells(sheets.get(5));
+            assertEquals(12, order.length);
+            assertEquals(5, order[0].length);
+            assertEquals(MergedCell.MERGE_WITH_LEFT, order[0][4]);
+            assertNull(order[9][2]);
+            assertEquals(MergedCell.MERGE_WITH_LEFT, order[9][3]);
+            assertEquals("e", order[11][0]);
+        }
+    }
 }
