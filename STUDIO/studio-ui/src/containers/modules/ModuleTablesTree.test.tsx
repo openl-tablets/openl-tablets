@@ -20,6 +20,7 @@ const rail = (over: Partial<ComponentProps<typeof ModuleTablesTree>> = {}) => {
     const onShowOther = vi.fn()
     const props = {
         cellScope: 'project' as const,
+        module: 'Main',
         onCellScope: vi.fn(),
         onSearchCells: vi.fn(),
         onSelectTable: vi.fn(),
@@ -35,6 +36,10 @@ const rail = (over: Partial<ComponentProps<typeof ModuleTablesTree>> = {}) => {
     return onShowOther
 }
 rail.rerender = (_next: Partial<ComponentProps<typeof ModuleTablesTree>>): void => undefined
+
+/** The handle that opens or folds the group of the given name. */
+const switcherOf = (group: string) =>
+    screen.getByText(group).closest('.ant-tree-treenode')!.querySelector('.ant-tree-switcher')!
 
 describe('ModuleTablesTree', () => {
     beforeEach(() => localStorage.clear())
@@ -106,15 +111,14 @@ describe('ModuleTablesTree', () => {
         expect(screen.getByText('Premium')).toBeInTheDocument()
     })
 
-    it('keeps the groups the reader opened when the list is read again, and folds them for another table', async () => {
+    it('keeps the groups the reader opened when the list is read again, and when another table is opened', async () => {
         const shown: ModuleTable[] = [
             { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetA' },
             { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
-            { id: 'three', name: 'Discount', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+            { id: 'three', name: 'Discount', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetC' },
         ]
         rail({ selectedTableId: 'two', tables: shown })
-        const switcher = screen.getByText('SheetA').closest('.ant-tree-treenode')!.querySelector('.ant-tree-switcher')!
-        await userEvent.click(switcher)
+        await userEvent.click(switcherOf('SheetA'))
         expect(screen.getByText('Greeting')).toBeInTheDocument()
 
         // A save, a live change or Refresh hands the rail the same tables anew.
@@ -122,11 +126,53 @@ describe('ModuleTablesTree', () => {
 
         expect(screen.getByText('Greeting')).toBeInTheDocument()
 
-        // Opening another table stands open only its branch, as before.
+        // Opening a table of another group opens its branch beside the ones that stood open (GitHub #2729).
         rail.rerender({ selectedTableId: 'three', tables: shown })
 
-        expect(screen.queryByText('Greeting')).toBeNull()
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
         expect(screen.getByText('Discount')).toBeInTheDocument()
+
+        // A group the reader folds stays folded while they open other tables.
+        await userEvent.click(switcherOf('SheetA'))
+        rail.rerender({ selectedTableId: 'two', tables: shown })
+
+        expect(screen.queryByText('Greeting')).toBeNull()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
+        expect(screen.getByText('Discount')).toBeInTheDocument()
+    })
+
+    it('opens only the branch of the open table in another module', async () => {
+        const shown: ModuleTable[] = [
+            { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetA' },
+            { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+        ]
+        rail({ selectedTableId: 'two', tables: shown })
+        await userEvent.click(switcherOf('SheetA'))
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+
+        // Another module of the same sheets does not inherit what stood open in this one.
+        rail.rerender({ module: 'Other', selectedTableId: 'two', tables: shown })
+
+        expect(screen.queryByText('Greeting')).toBeNull()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
+    })
+
+    it('opens only the branch of the open table on coming back before the list of another module arrived', async () => {
+        const shown: ModuleTable[] = [
+            { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetA' },
+            { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+        ]
+        rail({ selectedTableId: 'two', tables: shown })
+        await userEvent.click(switcherOf('SheetA'))
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+
+        // The reader leaves for another module, and comes back while its list is still on its way.
+        rail.rerender({ module: 'Other', selectedTableId: undefined, tables: null })
+        rail.rerender({ selectedTableId: 'two', tables: shown })
+
+        expect(screen.queryByText('Greeting')).toBeNull()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
     })
 
     it('keeps the groups the reader opened while Refresh reads the list again', async () => {
@@ -135,8 +181,7 @@ describe('ModuleTablesTree', () => {
             { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
         ]
         rail({ selectedTableId: 'two', tables: shown })
-        const switcher = screen.getByText('SheetA').closest('.ant-tree-treenode')!.querySelector('.ant-tree-switcher')!
-        await userEvent.click(switcher)
+        await userEvent.click(switcherOf('SheetA'))
 
         // Refresh drops the list, and the table open with it, until both are read again.
         rail.rerender({ selectedTableId: undefined, tables: null })

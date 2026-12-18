@@ -108,7 +108,7 @@ const toTreeNode = (node: TableNode, styles: TreeStyles): TreeDataNode => {
     }
 }
 
-/** The keys of the groups on the way down to the given table, so only that branch stands open. */
+/** The keys of the groups on the way down to the given table, so its branch stands open. */
 const pathTo = (nodes: TableNode[], tableId: string, trail: string[] = []): string[] | null => {
     for (const node of nodes) {
         if (node.table?.id === tableId) {
@@ -129,6 +129,11 @@ const groupKeys = (nodes: TableNode[]): string[] =>
 interface ModuleTablesTreeProps {
     /** The tables of the module, or null while they have not been read — a closed project, or a compile still running. */
     tables: ModuleTable[] | null
+    /**
+     * Names the module the tables belong to, of its project and branch: the groups opened in one module are not
+     * carried over to another.
+     */
+    module: string
     /** Whether the project is closed: its tables are not read until it is opened. */
     closed?: boolean
     /** The table shown beside the tree, so the tree marks where the reader is. */
@@ -170,8 +175,8 @@ interface ModuleTablesTreeProps {
  * by, so changing the view rearranges what the browser already holds and costs no request. The chosen view is
  * remembered in this browser; until one is chosen, the tree opens by Excel sheet.
  *
- * The tree stands closed except along the way down to the table being read, so a module of hundreds of tables
- * opens as a short list rather than as everything at once.
+ * The tree opens only the way down to the table being read, so a module of hundreds of tables opens as a short
+ * list rather than as everything at once. The groups the reader opens stay open while they open other tables.
  *
  * The free-form tables are not in the list unless asked for, as the Editor's tree hid its utility tables until
  * its filter dialog said otherwise; the rail keeps that dialog behind the sliders beside the grouping, and the
@@ -179,6 +184,7 @@ interface ModuleTablesTreeProps {
  */
 export const ModuleTablesTree = ({
     tables,
+    module,
     closed = false,
     selectedTableId,
     onSelectTable,
@@ -278,29 +284,37 @@ export const ModuleTablesTree = ({
 
     const nodes = useMemo(() => treeOf(shown, view, t, dateFormats), [shown, view, t, dateFormats])
 
-    // A filter opens every group, so each table it matched is seen. Otherwise only the branch holding the open table
-    // stands open; the user opens the rest themselves, and the groups they opened stay open while the same list is
-    // read again — after a save, a live change or Refresh. Refresh drops the list, and the open table with it, while
-    // it reads them again: what stood open is kept for the list that comes back.
+    // A filter opens every group, so each table it matched is seen. Otherwise the branch holding the open table is
+    // opened, and the groups the user opened stay open beside it: while they open other tables, and while the same
+    // list is read again — after a save, a live change or Refresh. Refresh drops the list, and the open table with
+    // it, while it reads them again: what stood open is kept for the list that comes back. Another module, another
+    // view, or a filter cleared, opens only the branch of the open table again — also when the reader comes back to
+    // a module before the list of the one they left for arrived.
     const filtering = wanted !== ''
-    const expandedFor = useRef<{ selectedTableId?: string | undefined, view: string } | null>(null)
+    const scope = `${module}\n${view}`
+    const expandedFor = useRef<string | null>(null)
     useEffect(() => {
         if (tables === null) {
+            if (expandedFor.current !== scope) {
+                expandedFor.current = null
+            }
             return
         }
         const last = expandedFor.current
-        expandedFor.current = filtering ? null : { selectedTableId, view }
+        expandedFor.current = filtering ? null : scope
         if (filtering) {
             setExpanded(groupKeys(nodes))
             return
         }
         const path = selectedTableId ? pathTo(nodes, selectedTableId) ?? [] : []
-        if (last !== null && last.selectedTableId === selectedTableId && last.view === view) {
-            setExpanded(open => [...new Set([...open, ...path])])
+        if (last === scope) {
+            // The same list when every group on the way is already open: a click on a table of an open group
+            // redraws nothing.
+            setExpanded(open => path.every(key => open.includes(key)) ? open : [...new Set([...open, ...path])])
         } else {
             setExpanded(path)
         }
-    }, [filtering, nodes, selectedTableId, tables, view])
+    }, [filtering, nodes, scope, selectedTableId, tables])
 
     const viewOptions = useMemo(
         () => TABLE_VIEWS.map(name => ({ value: name, label: t(`browser.module.view_${name}`) })),
