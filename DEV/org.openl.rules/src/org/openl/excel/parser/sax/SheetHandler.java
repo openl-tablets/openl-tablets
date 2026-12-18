@@ -24,10 +24,15 @@ import org.openl.excel.parser.ParserDateUtil;
 import org.openl.util.NumberUtils;
 import org.openl.util.StringUtils;
 
+/**
+ * Reads the cells of one sheet of an {@code .xlsx} workbook into a grid that spans only the cells holding a value.
+ *
+ * <p>The grid starts at the first value, grows for a value, and spans a merged region starting with a value. An empty
+ * cell, one holding only spaces, an empty merged region and the used range the sheet records add nothing, wherever
+ * they stand: Excel often keeps such cells, or a stale used range, long after their content is gone.
+ */
 @Slf4j
 public class SheetHandler extends DefaultHandler {
-    private static final int MAX_ESTIMATED_CELLS_COUNT = 10_000 * 256;
-
 
     private final SharedStrings sharedStringsTable;
     private final ParserDateUtil parserDateUtil;
@@ -80,10 +85,7 @@ public class SheetHandler extends DefaultHandler {
             return;
         }
 
-        if ("dimension".equals(name)) {
-            // According to specification "dimension" is optional and is not required
-            initializeCells(attributes.getValue("ref"));
-        } else if (isTextTag(localName)) {
+        if (isTextTag(localName)) {
             vIsOpen = true;
             // Clear contents cache
             value.setLength(0);
@@ -133,28 +135,34 @@ public class SheetHandler extends DefaultHandler {
     }
 
     private void addMergedCell(Attributes attributes) {
-        var ref = attributes.getValue("ref");
-        var cellsRefs = ref.split(":");
+        var region = CellRangeAddress.valueOf(attributes.getValue("ref"));
         // No need to mark the cell as merged if it's merged with itself.
-        if (cellsRefs.length > 1) {
-            mergedCells.add(CellRangeAddress.valueOf(ref));
-            var from = new CellAddress(cellsRefs[0]);
-            var to = new CellAddress(cellsRefs[1]);
+        if (region.getFirstRow() != region.getLastRow() || region.getFirstColumn() != region.getLastColumn()) {
+            mergedCells.add(region);
+        }
+    }
 
-            var firstMergeRow = from.getRow();
-            var firstMergeCol = from.getColumn();
-            var lastMergeRow = to.getRow();
-            var lastMergeCol = to.getColumn();
-            // Mark cells merged with Left. Don't include first column.
-            for (var row = firstMergeRow; row <= lastMergeRow; row++) {
-                for (var col = firstMergeCol + 1; col <= lastMergeCol; col++) {
-                    setCell(row - start.getRow(), col - start.getColumn(), MergedCell.MERGE_WITH_LEFT);
-                }
+    private boolean startsWithValue(CellRangeAddress region) {
+        var row = region.getFirstRow() - start.getRow();
+        var col = region.getFirstColumn() - start.getColumn();
+        return row >= 0 && col >= 0 && row < cells.length && col < cells[row].length && cells[row][col] != null;
+    }
+
+    /**
+     * Marks the cells of a merged region that are in the grid: those of its first column as merged with the cell
+     * above, the others as merged with the cell on their left.
+     */
+    private void markMerged(CellRangeAddress region) {
+        var top = region.getFirstRow() - start.getRow();
+        var left = region.getFirstColumn() - start.getColumn();
+        var bottom = Math.min(region.getLastRow() - start.getRow(), cells.length - 1);
+        var right = Math.min(region.getLastColumn() - start.getColumn(), cells[0].length - 1);
+        for (var row = Math.max(top, 0); row <= bottom; row++) {
+            for (var col = Math.max(left + 1, 0); col <= right; col++) {
+                cells[row][col] = MergedCell.MERGE_WITH_LEFT;
             }
-
-            // Mark cells merged with Up. Only first column starting from second row.
-            for (var row = firstMergeRow + 1; row <= lastMergeRow; row++) {
-                setCell(row - start.getRow(), firstMergeCol - start.getColumn(), MergedCell.MERGE_WITH_UP);
+            if (row > top && left >= 0 && left <= right) {
+                cells[row][left] = MergedCell.MERGE_WITH_UP;
             }
         }
     }
@@ -181,10 +189,10 @@ public class SheetHandler extends DefaultHandler {
             var row = current.getRow() - start.getRow();
             var col = current.getColumn() - start.getColumn();
 
-            if (indent != null && indent != 0) {
-                parsedValue = new AlignedValue(parsedValue, indent);
+            // An empty cell is empty already: it must not stretch the grid
+            if (parsedValue != null) {
+                setCell(row, col, indent != null && indent != 0 ? new AlignedValue(parsedValue, indent) : parsedValue);
             }
-            setCell(row, col, parsedValue);
         } else if ("is".equals(localName)) {
             isInlineStringOpen = false;
         }
@@ -223,8 +231,13 @@ public class SheetHandler extends DefaultHandler {
     }
 
     private void setCell(int row, int col, Object parsedValue) {
-        // Sometimes sheet dimension is defined like C1:E63 but exists cell in B65 in same sheet. It's a strange case
-        // but we must support it too.
+        if (cells.length == 0) {
+            // The grid starts at the first value: the rows come in order, so no value lies above it
+            start = new CellAddress(row + start.getRow(), col + start.getColumn());
+            row = 0;
+            col = 0;
+        }
+        // A value left of those read so far shifts the grid
         var rowShift = 0;
         var colShift = 0;
 
@@ -238,8 +251,7 @@ public class SheetHandler extends DefaultHandler {
             col = 0;
         }
 
-        // According to specification "dimension" is optional and is not required. We must expand array if it's too
-        // small
+        // The grid grows with the values read, from nothing
         var rowCount = cells.length;
         var maxRows = Math.max(row + 1, rowCount + rowShift);
 
@@ -262,13 +274,7 @@ public class SheetHandler extends DefaultHandler {
         }
 
         cells[row][col] = parsedValue;
-
-        if (parsedValue != null && !(parsedValue instanceof MergedCell)) {
-            var curRow = row + start.getRow();
-            var curCol = col + start.getColumn();
-
-            expandEffectiveArea(curRow, curCol);
-        }
+        expandEffectiveArea(row + start.getRow(), col + start.getColumn());
     }
 
     private void expandEffectiveArea(int curRow, int curCol) {
@@ -302,69 +308,35 @@ public class SheetHandler extends DefaultHandler {
 
     @Override
     public void endDocument() {
-        var rowCount = cells.length;
-        if (rowCount == 0 || cells[0].length == 0) {
-            // No need to optimize cells[][] size
-            return;
-        }
-
-        if (effectiveStart == null || effectiveEnd == null) {
+        if (effectiveStart == null) {
             cells = new Object[0][];
             return;
         }
 
-        for (CellRangeAddress mergedCell : mergedCells) {
-            var r = mergedCell.getFirstRow() - start.getRow();
-            var c = mergedCell.getFirstColumn() - start.getColumn();
-            if (r >= 0 && c >= 0 && cells[r][c] != null
-                    && (mergedCell.getLastRow() > effectiveEnd.getRow() || mergedCell.getLastColumn() > effectiveEnd
-                    .getColumn())) {
-                var maxRow = Math.max(mergedCell.getLastRow(), effectiveEnd.getRow());
-                var maxCol = Math.max(mergedCell.getLastColumn(), effectiveEnd.getColumn());
-                effectiveEnd = new CellAddress(maxRow, maxCol);
-            }
-        }
+        // A merged region starting with a value spans its cells
+        mergedCells.stream()
+                .filter(this::startsWithValue)
+                .forEach(region -> expandEffectiveArea(region.getLastRow(), region.getLastColumn()));
 
         var rows = effectiveEnd.getRow() - effectiveStart.getRow() + 1;
         var cols = effectiveEnd.getColumn() - effectiveStart.getColumn() + 1;
-
-        var columnCount = cells[0].length;
-        if (rows < rowCount || cols < columnCount) {
-            log.debug("Optimize cells array. Current: {}:{}, new: {}:{}", rowCount, columnCount, rows, cols);
-            var fromRow = effectiveStart.getRow() - start.getRow();
-            var fromCol = effectiveStart.getColumn() - start.getColumn();
-            Object[][] copy = new Object[rows][cols];
-            for (var i = 0; i < copy.length; i++) {
-                System.arraycopy(cells[fromRow + i], fromCol, copy[i], 0, cols);
+        var fromRow = effectiveStart.getRow() - start.getRow();
+        var fromCol = effectiveStart.getColumn() - start.getColumn();
+        if (fromRow != 0 || fromCol != 0 || rows != cells.length || cols != cells[0].length) {
+            log.debug("Optimize cells array. Current: {}:{}, new: {}:{}", cells.length, cells[0].length, rows, cols);
+            var copy = new Object[rows][cols];
+            // A merged region can reach past the cells read
+            var copiedRows = Math.min(rows, cells.length - fromRow);
+            var copiedCols = Math.min(cols, cells[0].length - fromCol);
+            for (var i = 0; i < copiedRows; i++) {
+                System.arraycopy(cells[fromRow + i], fromCol, copy[i], 0, copiedCols);
             }
             cells = copy;
             start = effectiveStart;
         }
-    }
 
-    private void initializeCells(String dimension) {
-        var cellsRefs = dimension.split(":");
-        start = new CellAddress(cellsRefs[0]);
-        if (cellsRefs.length == 1) {
-            log.debug("Array size: 1:1");
-            cells = new Object[1][1];
-        } else {
-            var startRow = start.getRow();
-            var startColumn = start.getColumn();
-
-            var end = new CellAddress(cellsRefs[1]);
-            var endRow = end.getRow();
-            var endColumn = end.getColumn();
-
-            var rows = endRow - startRow + 1;
-            var cols = endColumn - startColumn + 1;
-            if (rows * cols > MAX_ESTIMATED_CELLS_COUNT) {
-                // Can consume too much memory. Restrict initial size and increment it on demand.
-                rows = Math.max(1, MAX_ESTIMATED_CELLS_COUNT / cols);
-            }
-            log.debug("Array size: {}:{}", rows, cols);
-            cells = new Object[rows][cols];
-        }
+        // Only the part of a merged region inside the grid is marked: an empty one far away adds nothing
+        mergedCells.forEach(this::markMerged);
     }
 
     private void arrayCopy(Object[][] from, Object[][] to, int toRow, int toCol) {

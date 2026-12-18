@@ -237,6 +237,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the code excerpt of an error underlining a later line when the code has blank lines.
 * Fixed a number outside the values of an alias Datatype reported three times instead of once.
 * Fixed reading a large workbook failing when a cell uses the last cell style of the workbook.
+* Fixed an `.xlsx` workbook running out of memory when a sheet keeps empty cells far below or to the right of its
+  tables — spaces, an empty merged region, or a used range Excel stretched to the whole sheet.
 * Fixed reading a large workbook written by a tool other than Excel failing with `Cannot parse null string` on a style
   without a number format.
 * Fixed the default value of a date or time field of a Datatype losing its fractions of a second.
