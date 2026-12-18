@@ -93,6 +93,7 @@ i18next.addResourceBundle('en', 'project', {
             target: 'Choose the table to test.',
             body: 'Fill in the table below: it needs at least one row of values.',
             values: 'Correct the highlighted cells: a value does not match the type its column declares.',
+            property_values: 'Correct the highlighted values: a property does not accept them.',
         },
     },
     copy_table_modal: {

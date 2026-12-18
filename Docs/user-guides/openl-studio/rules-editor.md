@@ -1107,9 +1107,10 @@ To create a table:
      table. Its value uses the editor declared for that property: text, date picker, Boolean check box, or enum
      dropdown. Single-value enum dropdowns do not accept typed text. Enum lists show display values and write their
      codes. Multiple selected values wrap onto additional lines within the value column. Dates follow the user's
-     locale in the date picker and are written as ISO 8601 `yyyy-MM-dd`. The skeleton starts with the mandatory
-     `scope` property set to `Module`; change it to `Global` or to `Category` — adding a `category` row to name the
-     category — as required. A Properties table carries no name of its own.
+     locale in the date picker and are written as ISO 8601 `yyyy-MM-dd`. A value the property does not accept, such
+     as the **Datatype Package** `org.enum.beans`, is outlined in red and keeps **Create** unavailable. The skeleton
+     starts with the mandatory `scope` property set to `Module`; change it to `Global` or to `Category` — adding a
+     `category` row to name the category — as required. A Properties table carries no name of its own.
    - **Free Form Table** — a plain grid, with the sheet's own column letters over it and nothing else. It has no
      header cell and no name: OpenL does not recognize such a table, and names it after whatever its first cell
      says. It is written exactly as it stands. Only that first cell is required — OpenL reads a table from it.

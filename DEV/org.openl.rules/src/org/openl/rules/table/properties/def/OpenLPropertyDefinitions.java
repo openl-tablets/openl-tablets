@@ -23,6 +23,25 @@ public final class OpenLPropertyDefinitions {
     private static final String VERSION = "Version";
     private static final String FALSE_VALUE = "false";
 
+    /** The words Java reserves: no part of the name of a package may be one of them. */
+    private static final String RESERVED_WORDS = String.join("|",
+            "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue",
+            "default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "goto", "if",
+            "implements", "import", "instanceof", "int", "interface", "long", "native", "new", "package", "private",
+            "protected", "public", "return", "short", "static", "strictfp", "super", "switch", "synchronized", "this",
+            "throw", "throws", "transient", "try", "void", "volatile", "while", "_", "true", "false", "null");
+
+    /** One part of the name of a package: Latin letters, digits and {@code _}, not starting with a digit. */
+    private static final String PACKAGE_PART = "(?!(?:" + RESERVED_WORDS + ")\\b)[a-zA-Z_][a-zA-Z0-9_]*";
+
+    /**
+     * The constraint of a property naming the Java package of generated classes.
+     *
+     * <p>The name is parts separated by dots. A part is not a word Java reserves, such as {@code enum}, {@code class}
+     * or {@code true}, even though the generated classes would load: Java code could not refer to them.
+     */
+    public static final String JAVA_PACKAGE = "regexp:" + PACKAGE_PART + "(?:\\." + PACKAGE_PART + ")*";
+
     private static final XlsNodeTypes[] METHODS = { XlsNodeTypes.XLS_DT,
             XlsNodeTypes.XLS_SPREADSHEET,
             XlsNodeTypes.XLS_TBASIC,
@@ -132,14 +151,14 @@ public final class OpenLPropertyDefinitions {
                     "The name of the package for datatype generation")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.TABLE)
                 .tables(XlsNodeTypes.XLS_DATATYPE, XlsNodeTypes.XLS_PROPERTIES)
-                .constraints("regexp:([a-zA-Z_]{1}[a-zA-Z0-9_]*(\\.[a-zA-Z_]{1}[a-zA-Z0-9_]*)*)")
+                .constraints(JAVA_PACKAGE)
                 .defaultValue("org.openl.generated.beans")
                 .build(),
             new Definition("spreadsheetResultPackage", "Spreadsheet Result Package", "Dev", String.class,
                     "The name of the package for spreadsheet result beans generation")
                 .levels(InheritanceLevel.GLOBAL)
                 .tables(XlsNodeTypes.XLS_PROPERTIES)
-                .constraints("regexp:([a-zA-Z_]{1}[a-zA-Z0-9_]*(\\.[a-zA-Z_]{1}[a-zA-Z0-9_]*)*)")
+                .constraints(JAVA_PACKAGE)
                 .defaultValue("org.openl.generated.spreadsheetresults")
                 .build(),
             new Definition("cacheable", "Cacheable", "Dev", Boolean.class,
