@@ -240,7 +240,7 @@ public class DesignTimeRepositoryController {
             var lock = getLock(repository, model);
             // Only a lock taken here is released: the lock of another user stays where it is.
             if (!lock.tryLock(getUserName(), 15, TimeUnit.SECONDS)) {
-                // Another user writes the same project, and goes on longer than the wait
+                // Another user writes into the same folder, and goes on longer than the wait
                 throw new ConflictException("project.locked.message");
             }
             try {
@@ -375,15 +375,17 @@ public class DesignTimeRepositoryController {
                 : Comments.createProject(projectName);
     }
 
+    /**
+     * The lock of the folder the archive is saved to, on the branch it is written to.
+     *
+     * <p>Uploads into the same folder share the lock whatever project name they carry.
+     */
     private Lock getLock(Repository repository, CreateUpdateProjectModel model) {
-        var lockId = new StringBuilder(model.getRepoName());
+        var lockId = new StringBuilder(model.getRepoName()).append('/');
         if (repository.supports().branches()) {
-            lockId.append("/[branches]/").append(((BranchRepository) repository).getBranch()).append('/');
+            lockId.append("[branches]/").append(((BranchRepository) repository).getBranch()).append('/');
         }
-        if (repository.supports().mappedFolders() && StringUtils.isNotEmpty(model.getPath())) {
-            lockId.append(model.getPath());
-        }
-        lockId.append(model.getProjectName());
+        lockId.append(zipProjectSaveStrategy.folderOf(repository, model));
         return lockManager.getLock(lockId.toString());
     }
 

@@ -131,10 +131,13 @@ class ZipProjectSaveStrategyTest {
         mockDesignRepository(MappedRepository.class, "design1", builder -> builder.setVersions(true));
         mockDesignRepository(Repository.class, "design2", builder -> builder.setVersions(true));
         var mapped = new CreateUpdateProjectModel("design1", "jsmith", "Project 1", "foo/Project 1", "Bar", false);
+        var mappedNoPath = new CreateUpdateProjectModel("design1", "jsmith", "Project 1", null, "Bar", false);
         var flat = new CreateUpdateProjectModel("design2", "jsmith", "Project 1", null, "Bar", false);
 
         // The folder an access list is kept at is the folder the project is saved to.
         assertEquals("foo/Project 1", saveStrategy.folderOf(designTimeRepositoryMock.getRepository("design1"), mapped));
+        assertEquals("Project 1",
+                saveStrategy.folderOf(designTimeRepositoryMock.getRepository("design1"), mappedNoPath));
         assertEquals(BASE_RULES_LOCATION + "Project 1",
                 saveStrategy.folderOf(designTimeRepositoryMock.getRepository("design2"), flat));
     }

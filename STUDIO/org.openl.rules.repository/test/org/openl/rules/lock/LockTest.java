@@ -198,6 +198,21 @@ class LockTest {
         assertFalse(lockInfo.isLocked());
     }
 
+    /** A lock held for an id nested in the id of the lock leaves the lock free to take. */
+    @Test
+    void lockOfANestedIdLeavesTheLockFree() {
+        var nested = new Lock(tempDirectoryPath, "my/lock/id/nested");
+        assertTrue(nested.tryLock("user2"));
+        try {
+            assertTrue(lock.tryLock("user1"));
+            assertEquals("user1", lock.info().getLockedBy());
+            assertEquals("user2", nested.info().getLockedBy());
+        } finally {
+            lock.unlock();
+            nested.unlock();
+        }
+    }
+
     /**
      * A lock file that another thread of the same user is still creating keeps the lock untaken. The attempt does not
      * fail and leaves that lock file in place.

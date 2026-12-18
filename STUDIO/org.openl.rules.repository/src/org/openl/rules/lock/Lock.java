@@ -246,7 +246,8 @@ public class Lock {
     // Two lockers that both pass need an atomic lock protocol on the file system to tell them apart.
     @SuppressWarnings("java:S1134")
     boolean finishLockCreating(Path lock) throws IOException {
-        var files = lockPath.toFile().listFiles();
+        // A subfolder keeps the lock of a nested id, not a rival lock file of this one
+        var files = lockPath.toFile().listFiles(File::isFile);
         if (CollectionUtils.isEmpty(files)) {
             // We assume that at this step we must have one current lock file in the folder at least.
             // So, if there is an empty folder, then unlock is happened, and the lock file has been deleted.
