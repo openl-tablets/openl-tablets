@@ -25,6 +25,9 @@ ${user.workspace.home}/
 - Top-level folders of a user workspace whose name starts with `.` are service folders. Listings of the
   local repository skip them by this single rule; project names cannot start with a dot (`NameChecker`).
 - The record file name equals the project folder name, so the mapping needs no extra key.
+- The `{userId}` folder exists only while it holds something, normally an opened copy. Signing in creates nothing;
+  the first open creates it. Closing or deleting a copy, and the [reconciliation](#reconciliation), delete the
+  service folders left empty, and then the `{userId}` folder when nothing is left in it.
 
 ## Record Format
 
@@ -149,7 +152,8 @@ The outcomes are the same in both cases:
 - a project folder without a record is deleted;
 - an unreadable or unparseable record is dropped together with its folder;
 - a leftover of an interrupted record write is deleted;
-- the local-changes state of every remaining project is recomputed from the baselines.
+- the local-changes state of every remaining project is recomputed from the baselines;
+- the service folders left empty are deleted, and then the `{userId}` folder when nothing is left in it.
 
 Every state has exactly one outcome, so a damaged entry cannot break or pollute the workspace load.
 

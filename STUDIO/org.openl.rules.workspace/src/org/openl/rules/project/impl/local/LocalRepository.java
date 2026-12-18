@@ -132,11 +132,15 @@ public class LocalRepository extends FileSystemRepository {
     /**
      * Forgets a project whose folder was deleted: its record and its local edit history go with it.
      *
+     * <p>A user without opened projects has no folder in the workspace home: when the last project goes, the
+     * folder of the user goes too.
+     *
      * @param projectName the folder of the project
      */
     protected void forgetProject(String projectName) {
         registry.remove(projectName);
         FileUtils.deleteQuietly(getRoot().resolve(FolderHelper.HISTORY_FOLDER).resolve(projectName).toFile());
+        registry.deleteEmptyFolders();
     }
 
     /**
