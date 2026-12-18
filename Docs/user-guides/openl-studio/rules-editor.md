@@ -614,6 +614,11 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
     from a calendar, a value of a known set is chosen from a list — and it keeps that way of writing wherever a
     row or a column laid down since has moved it.
 
+    A Boolean cell is a check box with three states: selected for `true`, cleared for `false`, and partly selected
+    for an empty cell, such as a condition that matches any value. A click moves the check box to the next state —
+    from empty to `true`, from `true` to `false`, and from `false` back to empty — and **Delete** or **Backspace**
+    empties the cell at once.
+
     A number cell of a module that has constants of its type, written in a Constants table, also takes the name
     of one of them, such as `Noon` for a constant `Integer Noon 12`: the cell is written as text, and the names
     of the constants are offered as you type.
