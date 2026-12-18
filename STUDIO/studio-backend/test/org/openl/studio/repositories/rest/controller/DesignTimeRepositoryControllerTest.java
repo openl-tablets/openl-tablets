@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.validation.Valid;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.openl.rules.lock.Lock;
 import org.openl.rules.lock.LockManager;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.ProjectStatus;
@@ -420,8 +422,9 @@ class DesignTimeRepositoryControllerTest {
     /** A failed upload leaves alone the lock of the project that another user holds. */
     @Test
     void failedArchiveUploadKeepsTheLockOfAnotherUser() throws Exception {
-        var lock = new LockManager(Path.of("target", "locks", "api"))
-                .getLock(REPOSITORY_ID + "/[branches]/" + BRANCH + "/Project");
+        when(zipProjectSaveStrategy.folderOf(eq(repository), any(CreateUpdateProjectModel.class)))
+                .thenReturn("DESIGN/rules/Project");
+        var lock = folderLock("DESIGN/rules/Project");
         assertTrue(lock.tryLock("other"));
         try {
             var archive = mock(MultipartFile.class);
@@ -443,8 +446,19 @@ class DesignTimeRepositoryControllerTest {
     /** An archive of a project another user uploads meanwhile is refused as a conflict once the wait ends. */
     @Test
     void anArchiveUploadWaitingInVainForTheLockIsAConflict() throws Exception {
-        var lock = new LockManager(Path.of("target", "locks", "api"))
-                .getLock(REPOSITORY_ID + "/[branches]/" + BRANCH + "/Project");
+        assertUploadRefusedWhileFolderLocked("DESIGN/rules/Project", "Project", null);
+    }
+
+    /** Uploads into one folder exclude each other even when they name the project differently. */
+    @Test
+    void anArchiveUploadIntoAFolderAnotherUserWritesIsAConflict() throws Exception {
+        assertUploadRefusedWhileFolderLocked("rules/Shared", "Other", "rules/Shared");
+    }
+
+    private void assertUploadRefusedWhileFolderLocked(String folder, String projectName, @Nullable String path)
+            throws Exception {
+        when(zipProjectSaveStrategy.folderOf(eq(repository), any(CreateUpdateProjectModel.class))).thenReturn(folder);
+        var lock = folderLock(folder);
         assertTrue(lock.tryLock("other"));
         try {
             var archive = mock(MultipartFile.class);
@@ -457,7 +471,7 @@ class DesignTimeRepositoryControllerTest {
             var archives = List.of(archive);
 
             var refused = assertThrows(ConflictException.class,
-                    () -> controller.createProject(repository, "Project", null, "comment", archives, null,
+                    () -> controller.createProject(repository, projectName, path, "comment", archives, null,
                             null, null, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx",
                             false, null, null, false));
 
@@ -467,6 +481,12 @@ class DesignTimeRepositoryControllerTest {
             Thread.interrupted();
             lock.forceUnlock();
         }
+    }
+
+    /** The lock the controller takes for an archive saved to the folder on the branch under test. */
+    private static Lock folderLock(String folder) {
+        return new LockManager(Path.of("target", "locks", "api"))
+                .getLock(REPOSITORY_ID + "/[branches]/" + BRANCH + "/" + folder);
     }
 
     @Test
