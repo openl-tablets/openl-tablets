@@ -1178,6 +1178,7 @@ export const ModuleWorkspace = () => {
                     cellScope={cellScope}
                     closed={closed}
                     filterResets={filterResets}
+                    module={here}
                     onCellScope={chooseCellScope}
                     onFindAll={findAllTables}
                     onSearchCells={searchCells}

@@ -164,6 +164,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Previewing and filling project tags from the name templates is faster for many projects.
 * A Boolean cell being edited can be emptied: its check box shows an empty cell partly selected, a click goes from
   `true` to `false` to empty, and **Delete** or **Backspace** empties the cell.
+* The module tree of Rules Editor keeps the groups the user unfolded when another table is opened, instead of folding
+  every group but the ones holding the open table.
 
 ### OpenL Rule Services
 

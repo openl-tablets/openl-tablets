@@ -423,6 +423,8 @@ The tables that correspond to none of these types — the utility tables — are
 
 To view contents of a particular table, in the module tree, select the table. The table is displayed in the middle pane. If the project is closed or locked by another user, the table can be viewed but cannot be modified. Modifying a table of an open project changes its status to **In Editing**.
 
+The module tree unfolds the groups holding the open table. The groups the user unfolds stay unfolded while other tables are opened, so tables of different groups can be compared without unfolding their groups again. Opening another module, selecting another sorting mode or clearing a search by table name unfolds only the groups holding the open table again.
+
 OpenL Studio draws a table in one of two looks, selected by the **Excel Formatting** switch of **My Settings**, as
 described in [Modifying My Settings](getting-started.md#modifying-my-settings). The switch is offered only while
 **Format tables on save** is cleared in [System Settings](administration/02-system-settings.md); while it is
