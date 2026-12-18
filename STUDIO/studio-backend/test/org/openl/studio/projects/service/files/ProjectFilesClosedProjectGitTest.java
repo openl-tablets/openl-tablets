@@ -93,6 +93,9 @@ class ProjectFilesClosedProjectGitTest {
     Path userDir;
     @TempDir
     File workspacesRoot;
+    /** Scratch space of the test: the workspace of the user goes away once it holds no project. */
+    @TempDir
+    Path scratch;
 
     private Repository design;
     private LocalRepository localRepository;
@@ -437,7 +440,7 @@ class ProjectFilesClosedProjectGitTest {
 
     /** The style the header of the Datatype has in the workbook the design repository holds. */
     private String headerStyle() throws IOException {
-        var committed = userDir.resolve("committed.xlsx");
+        var committed = scratch.resolve("committed.xlsx");
         try (var item = design.read(PROJECT + "/Rules.xlsx")) {
             Files.write(committed, item.getStream().readAllBytes());
         }

@@ -4,6 +4,7 @@ import static org.openl.rules.common.impl.ArtefactPathImpl.SEGMENT_DELIMITER;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -41,8 +42,10 @@ import org.openl.util.PropertiesUtils;
  *
  * <p>The registry is authoritative. On load it reconciles the disk state: a record without a project
  * folder is dropped, a project folder without a record is deleted, an unreadable record is dropped
- * together with its folder, and a leftover of an interrupted record write is deleted. The same
- * reconciliation can be re-run on a live registry with {@link #refresh()}, for example on user sign-in.
+ * together with its folder, and a leftover of an interrupted record write is deleted. The service folders left
+ * empty are deleted, and then the user workspace directory when nothing is left in it: a user without opened
+ * projects has no folder. The same reconciliation can be re-run on a live registry with {@link #refresh()}, for
+ * example on user sign-in.
  *
  * <p>All records are cached in memory and written through. The local-changes state is not stored:
  * it is reconstructed on load by comparing project files against the recorded baselines and then
@@ -463,6 +466,25 @@ public final class MetainfoRegistry {
         names.addAll(listRecordNames());
         names.addAll(listProjectFolders());
         names.forEach(this::refreshProject);
+        deleteEmptyFolders();
+    }
+
+    /**
+     * Deletes the service folders that hold nothing, and then the user workspace directory when it is empty.
+     *
+     * <p>A user without opened projects has no folder in the workspace home. A folder that still holds anything,
+     * such as the edit history of a project edited in place, is kept.
+     */
+    public void deleteEmptyFolders() {
+        for (var folder : List.of(userDir.resolve(FolderHelper.HISTORY_FOLDER), metainfoDir, userDir)) {
+            try {
+                Files.deleteIfExists(folder);
+            } catch (DirectoryNotEmptyException e) {
+                log.trace("The '{}' folder is in use and is kept.", folder);
+            } catch (IOException e) {
+                log.warn("Cannot delete the empty '{}' folder.", folder, e);
+            }
+        }
     }
 
     private void refreshProject(String projectName) {
