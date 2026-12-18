@@ -364,6 +364,15 @@ describe('table workflow handlers', () => {
         expect(harness.mockHttp.requests).toHaveLength(0)
     })
 
+    it('refuses a copy into a module of Markdown files while the experimental Markdown tables are off', async () => {
+        harness.mockHttp.onGet('/projects/p1/modules').reply(200, [{ name: 'Rating', path: 'rules/Rating' }])
+        harness.mockHttp.onGet('/settings').reply(200, {})
+
+        await expect(executeTool('copy_table', { projectId: 'p1', tableId: 't1', module: 'Rating', name: 'Copy' }, harness.client))
+            .rejects.toMatchObject({ code: ProtocolErrorCode.InvalidParams, message: expect.stringMatching(/folder of Markdown files/) })
+        expect(harness.mockHttp.history.post).toHaveLength(0)
+    })
+
     it('copies a table server-side with the exact current request shape', async () => {
         harness.mockHttp.onPost('/projects/p1/tables/source%231/copy').reply(201, {
             id: 'copy-1',

@@ -3,6 +3,11 @@
 Rules written in Markdown files instead of Excel workbooks. The project rates the yearly premium of a car insurance
 policy.
 
+> [!Note]
+> Markdown tables are an internal format of OpenL Tablets, kept for its own tests and evaluations, and they may
+> change without notice. Do not create rules in this format: create Excel tables in OpenL Studio and through its MCP
+> server. This example shows how such a project is read, run and edited.
+
 - `rules/Model` — the datatypes of a policy, a driver and a vehicle.
 - `rules/Rating` — the rating factors in `Factors`, the premium calculation and the premium level in `Premium`.
 - `tests` — the policies to rate in `Policies`, and the tests of the rules.

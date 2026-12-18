@@ -1517,6 +1517,10 @@ export interface StartTraceRequest {
 /** The public settings of OpenL Studio, `GET /settings`: a Studio in single-user mode names no `userMode`. */
 export interface StudioSettings {
     userMode?: string
+    supportedFeatures?: {
+        /** Whether new tables may be created in modules of Markdown files, an experimental feature. */
+        markdownTables?: boolean
+    }
 }
 
 /** What a transfer link is asked to move, `POST /transfer-links`. */

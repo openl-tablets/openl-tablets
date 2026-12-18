@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useContext, useState, type ReactNode } from 'react'
 import type { ConfirmDiscard } from './useDiscardConfirm'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Modal, Tooltip } from 'antd'
@@ -24,6 +24,7 @@ import { ACTION_ICONS } from '../projects/projectActionIcons'
 import { useProjectDialogs, type ProjectDialogActions } from '../projects/useProjectDialogs'
 import { ReformatExcelFilesModal } from './ReformatExcelFilesModal'
 import { useOverwriteConfirm } from './useOverwriteConfirm'
+import { SystemContext } from '../../contexts'
 import { isMarkdownPath, isWorkbookPath } from '../../utils/workbooks'
 import { CollapsingActionBar, type ActionMenu } from '../../components/CollapsingActionBar'
 
@@ -96,15 +97,20 @@ interface ModuleActionBarProps {
     confirmDiscard?: ConfirmDiscard | undefined
 }
 
-/** What the file of a module, by its path, lets the row offer; a module whose path is not known yet is none of these. */
-const moduleFileOf = (modulePath: string | undefined) => {
+/**
+ * What the file of a module, by its path, lets the row offer; a module whose path is not known yet is none of these.
+ *
+ * @param markdownTables whether a table may be written into Markdown files, an experimental feature
+ */
+const moduleFileOf = (modulePath: string | undefined, markdownTables: boolean) => {
     const workbook = !!modulePath && isWorkbookPath(modulePath)
     const markdown = isMarkdownPath(modulePath)
     return {
         workbook,
         // A module of a single Markdown file holds its one table and takes no other. A folder of Markdown files takes
-        // a table as a file of its own, and a module whose path is not known yet may still take one.
-        singleFile: markdown,
+        // a table as a file of its own while the experimental feature is on, and a module whose path is not known
+        // yet may still take one.
+        takesTables: !modulePath || workbook || (markdownTables && !markdown),
         // Only a module of a single file is downloaded from here: a folder is downloaded with the project.
         exportable: workbook || markdown,
         exportHint: modulePath ? 'browser.module.export_folder' : 'browser.module.export_unavailable',
@@ -151,7 +157,9 @@ export const ModuleActionBar = ({
     // The old Editor let a module's workbook be replaced from this row; the dialog it opens is the one the
     // Add menu of a project uses, restricted to Excel. A Markdown module is changed as text in the file editor: no workbook
     // replaces it.
-    const { workbook, singleFile, exportable, exportHint, keepsVersions } = moduleFileOf(modulePath)
+    const { isMarkdownTablesEnabled = false } = useContext(SystemContext)
+    const { workbook, takesTables, exportable, exportHint, keepsVersions } = moduleFileOf(modulePath,
+        isMarkdownTablesEnabled)
     const canUpdateModule = ofModule && !!project.capabilities?.canWrite && workbook
     // A read-only project shows it, disabled, so the reader sees why no table is written into it.
     const readOnly = project.readOnly === true
@@ -238,7 +246,7 @@ export const ModuleActionBar = ({
                 detail: { projectId: project.id, modulePath, onSuccess: () => onProjectChanged?.() },
             })),
         }] : []),
-        ...((canWrite || readOnly) && ofModule && !singleFile ? [{
+        ...((canWrite || readOnly) && ofModule && takesTables ? [{
             key: 'createTable',
             label: t('browser.module.createTable'),
             icon: <PlusOutlined />,

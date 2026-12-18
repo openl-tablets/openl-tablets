@@ -10,6 +10,8 @@ type SystemContextType = {
     isGroupsManagementEnabled: boolean
     isPersonalAccessTokenEnabled: boolean
     isAuditLogEnabled: boolean
+    /** Whether a table may be created or copied into Markdown files, an experimental feature off by default. */
+    isMarkdownTablesEnabled?: boolean
 }
 
 export const SystemContext = createContext<SystemContextType>({
@@ -18,4 +20,5 @@ export const SystemContext = createContext<SystemContextType>({
     isGroupsManagementEnabled: false,
     isPersonalAccessTokenEnabled: false,
     isAuditLogEnabled: false,
+    isMarkdownTablesEnabled: false,
 })

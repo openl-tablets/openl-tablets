@@ -85,6 +85,7 @@ describe('System', () => {
                 url: 'jdbc:h2:mem:users-db',
                 user: '',
             },
+            experimental: { markdownTables: false },
         })
     })
 
@@ -123,6 +124,17 @@ describe('System', () => {
         expect(format.closest('label')).toHaveAttribute('title', 'system:format_tables_on_save_info')
         const update = screen.getByRole('checkbox', { name: 'system:update_table_properties' })
         expect(format.compareDocumentPosition(update) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('offers the experimental Markdown tables before the database and says what they are', async () => {
+        render(<System />)
+
+        const markdown = await screen.findByRole('checkbox', { name: 'system:markdown_tables' })
+        expect(markdown).toHaveAttribute('name', 'experimental,markdownTables')
+        expect(markdown.closest('label')).toHaveAttribute('title', 'system:markdown_tables_info')
+        expect(screen.getByText('system:experimental_info')).toBeInTheDocument()
+        const database = screen.getByText('system:database_configuration')
+        expect(markdown.compareDocumentPosition(database) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
     it('keeps the test threads as typed and says when they are not a whole number of one at least', async () => {

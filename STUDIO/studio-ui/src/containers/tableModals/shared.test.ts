@@ -31,18 +31,28 @@ describe('shared', () => {
     })
 
     describe('toModuleOptions', () => {
-        it('offers the workbooks and the folders of Markdown files, which take a table as a file of its own', () => {
-            const options = toModuleOptions([
-                { name: 'Rates', path: 'rules/Rates.xlsx' },
-                { name: 'Greetings', path: 'rules/Greetings.md' },
-                { name: 'Rating', path: 'rules/Rating' },
-                { path: 'rules/Unnamed.xlsx' },
-            ])
+        const modules = [
+            { name: 'Rates', path: 'rules/Rates.xlsx' },
+            { name: 'Greetings', path: 'rules/Greetings.md' },
+            { name: 'Rating', path: 'rules/Rating' },
+            { name: 'Declared' },
+            { path: 'rules/Unnamed.xlsx' },
+        ]
 
+        it('offers the workbooks and the folders of Markdown files, which take a table as a file of its own', () => {
             // A module of a single Markdown file holds its one table
-            expect(options).toEqual([
+            expect(toModuleOptions(modules, true)).toEqual([
                 { name: 'Rates', path: 'rules/Rates.xlsx' },
                 { name: 'Rating', path: 'rules/Rating' },
+                { name: 'Declared' },
+            ])
+        })
+
+        it('offers the workbooks only while the experimental Markdown tables are off', () => {
+            // A module whose path is not known yet may still take a table
+            expect(toModuleOptions(modules, false)).toEqual([
+                { name: 'Rates', path: 'rules/Rates.xlsx' },
+                { name: 'Declared' },
             ])
         })
     })

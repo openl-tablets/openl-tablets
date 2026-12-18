@@ -10,6 +10,7 @@ import { queryClient } from 'services/queryClient'
 import { copyTable, getTableCopyInfo } from 'services/tables'
 import type { TableCopyInfo } from 'types/tables'
 import { property } from '../tableModals/propertyFixture'
+import { withMarkdownTables } from 'testing/markdownTables'
 import { CopyTableModal, type CopyTableModalDetail } from './CopyTableModal'
 
 vi.mock('services/modules', async importOriginal => ({
@@ -609,9 +610,28 @@ describe('CopyTableModal', () => {
         expect(mockGetSheets).toHaveBeenCalledTimes(1)
     })
 
-    it('copies into a new module of Markdown files from the arrow of the Copy button', async () => {
+    it('copies into a new workbook only while the experimental Markdown tables are off', async () => {
+        mockGetModules.mockResolvedValueOnce([
+            { name: 'Main', path: 'rules/Main.xlsx' },
+            { name: 'Rating', path: 'rules/Rating' },
+        ])
         const user = userEvent.setup({ delay: null })
         render(<CopyTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('copy-table-module')).toHaveValue('Main'))
+
+        await user.clear(screen.getByTestId('copy-table-module'))
+        await user.type(screen.getByTestId('copy-table-module'), 'Eligibility')
+
+        // No arrow offers a Markdown module, and a folder of Markdown files is no destination
+        expect(screen.getByRole('button', { name: 'project:copy_table_modal.copy' })).toBeInTheDocument()
+        expect(screen.queryByTestId('copy-table-more')).toBeNull()
+        expect(screen.queryByRole('option', { name: 'Rating' })).toBeNull()
+    })
+
+    it('copies into a new module of Markdown files from the arrow of the Copy button', async () => {
+        const user = userEvent.setup({ delay: null })
+        render(withMarkdownTables(<CopyTableModal />))
         await openModal()
         await waitFor(() => expect(screen.getByTestId('copy-table-module')).toHaveValue('Main'))
 
@@ -635,7 +655,7 @@ describe('CopyTableModal', () => {
 
     it('stands the split Copy button of a new module right after Cancel (EPBDS-17404)', async () => {
         const user = userEvent.setup({ delay: null })
-        render(<CopyTableModal />)
+        render(withMarkdownTables(<CopyTableModal />))
         await openModal()
         await waitFor(() => expect(screen.getByTestId('copy-table-module')).toHaveValue('Main'))
 
@@ -653,7 +673,7 @@ describe('CopyTableModal', () => {
             { name: 'Rating', path: 'rules/Rating' },
         ])
         const user = userEvent.setup({ delay: null })
-        render(<CopyTableModal />)
+        render(withMarkdownTables(<CopyTableModal />))
         await openModal()
         await waitFor(() => expect(screen.getByTestId('copy-table-module')).toHaveValue('Main'))
 

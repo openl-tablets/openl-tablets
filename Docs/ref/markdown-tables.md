@@ -1,5 +1,12 @@
 # OpenL Tablets — Markdown Tables
 
+> [!Note]
+> Do not use this format to create rules. Markdown tables are an internal format of OpenL Tablets, allowed only in the
+> source code of OpenL Tablets for its tests and evaluations, and they may change without notice. Users of OpenL Studio
+> and of its MCP server create Excel tables only: the UI and the MCP server create and copy a table into a Markdown
+> file only while the administrator turns on the experimental **Create tables in Markdown files** setting
+> (`experimental.markdown-tables`). The tables a project already keeps in Markdown files are edited either way.
+
 A module can be a folder of Markdown files instead of an Excel workbook: one table per file. The engine reads it into
 the same tables a workbook gives, so the tables compile, run, test and trace alike, with the same messages.
 
@@ -236,8 +243,8 @@ table: Data Policy policies
 | Merge cells of a Data, Test or Run table | Refused: a record is one row; a workbook merges them as before |
 | Merge a row of a Spreadsheet across the table, or unmerge it | The table is split into parts at the caption, or its parts are joined |
 | Change the description | The text above the table is written where its first block stood; the comments stay |
-| Create a table | A new file named after the table, in the folder of its category |
-| Copy a table | Between workbooks and Markdown modules, both ways: the table and its description, without the comments and the text after it; a Data, Test or Run table gets a row for each record |
+| Create a table | A new file named after the table, in the folder of its category; the UI and the MCP server offer it only while `experimental.markdown-tables` is on |
+| Copy a table | Between workbooks and Markdown modules, both ways: the table and its description, without the comments and the text after it; a Data, Test or Run table gets a row for each record. The UI and the MCP server copy into a Markdown module only while `experimental.markdown-tables` is on |
 | Remove a table | The file is deleted; the last table of a module stays |
 | Change the look | Refused: a file keeps no formatting; OpenL Studio draws the table in the OpenL table style |
 | Write an Excel formula | Refused: a text starting with `=` is an OpenL formula, written as it is |

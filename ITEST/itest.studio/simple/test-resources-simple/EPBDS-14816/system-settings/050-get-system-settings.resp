@@ -17,5 +17,8 @@ Content-Type: application/json
     "user": "",
     "password": "",
     "maximumPoolSize": 10
+  },
+  "experimental": {
+    "markdownTables": false
   }
 }

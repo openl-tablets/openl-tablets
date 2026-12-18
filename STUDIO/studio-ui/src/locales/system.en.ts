@@ -32,6 +32,14 @@ i18next.addResourceBundle('en', 'system', {
     audit_outputs_console: 'Copy events to the server log',
     audit_outputs_console_info: 'Writes every event to the server log as well, by the OpenL.audit logger, for a '
         + 'log collector to pick up.',
+    experimental: 'Experimental',
+    experimental_info: 'Features that are not finished yet. Each is off by default, and may change or go away in a '
+        + 'later release.',
+    markdown_tables: 'Create tables in Markdown files',
+    markdown_tables_info: 'Lets Create Table and Copy, and the MCP server, write a table into a Markdown file, a table '
+        + 'to a file. Markdown modules are an internal format of OpenL Tablets for its own tests: while this is off, '
+        + 'they create tables in Excel modules only. The tables a project already keeps in Markdown files are read '
+        + 'and edited either way.',
     database_configuration: 'Database Configuration',
     database_configuration_info: 'Set up a database to be used for managing users in OpenL Studio. Please contact your System Administrator for this information if necessary.',
     update_table_properties: 'Update table properties (\'createdOn\', \'modifiedBy\' etc.) on editing',

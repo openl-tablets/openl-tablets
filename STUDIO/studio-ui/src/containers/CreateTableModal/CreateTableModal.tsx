@@ -1,4 +1,4 @@
-import React, { type SetStateAction, useCallback, useMemo, useRef, useState } from 'react'
+import React, { type SetStateAction, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { App, Alert, Checkbox, Input, Modal, Select, Space, Spin, Tooltip } from 'antd'
 import type { ModalProps } from 'antd'
 import {
@@ -7,6 +7,7 @@ import {
     TableOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { SystemContext } from 'contexts'
 import { FieldRow } from 'components/FieldRow'
 import { IconAction } from 'components/IconAction'
 import { LineActions } from './LineActions'
@@ -113,6 +114,8 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
     const { t } = useTranslation()
     const { styles: shared } = useSharedStyles()
     const { styles, cx } = useStyles()
+    // A table goes into Markdown files only while the administrator has turned the experimental feature on
+    const { isMarkdownTablesEnabled = false } = useContext(SystemContext)
     const [modules, setModules] = useState<ModuleOption[]>([])
     // What the project holds. Each is asked for once: only the sheets belong to a module rather than to the project.
     // The types are read whole, every field and every value of each, so nothing is read again while the dialog is open.
@@ -375,7 +378,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                 if (!active) {
                     return
                 }
-                const available = toModuleOptions(loadedModules)
+                const available = toModuleOptions(loadedModules, isMarkdownTablesEnabled)
                 const current = available.find(module => module.name === detail.currentModuleName)
                 const resolvedModule = current?.name ?? available[0]?.name ?? ''
                 setModules(available)
@@ -426,7 +429,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         return () => {
             active = false
         }
-    }, [detail])
+    }, [detail, isMarkdownTablesEnabled])
 
     const moduleName = selectedModule.trim()
     // Whatever the project does not already declare is a new module, written to the folder its table

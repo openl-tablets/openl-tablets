@@ -143,6 +143,7 @@ Described in [Managing System Settings][system].
 | Other                  | Update table properties                                      | `update.system.properties`      |
 | Audit Log              | Keep events for                                              | `audit.retention`               |
 | Audit Log              | Copy events to the server log                                | `audit.outputs.console`         |
+| Experimental           | Create tables in Markdown files                              | `experimental.markdown-tables`  |
 | Database Configuration | Database URL                                                 | `db.url`                        |
 | Database Configuration | Login                                                        | `db.user`                       |
 | Database Configuration | Password                                                     | `db.password`                   |

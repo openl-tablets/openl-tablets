@@ -28,6 +28,10 @@ interface SystemSettings {
         url: string
         user: string
     }
+    /** The experimental features, each off by default. */
+    experimental: {
+        markdownTables: boolean
+    }
 }
 
 /**
@@ -208,6 +212,15 @@ export const System: React.FC = () => {
                     />
                 </>
             )}
+            <Divider titlePlacement="start">{t('system:experimental')}</Divider>
+            <Typography.Paragraph>
+                {t('system:experimental_info')}
+            </Typography.Paragraph>
+            <Checkbox
+                label={t('system:markdown_tables')}
+                name={['experimental', 'markdownTables']}
+                tooltip={t('system:markdown_tables_info')}
+            />
             <Divider titlePlacement="start">{t('system:database_configuration')}</Divider>
             <Typography.Paragraph>
                 {t('system:database_configuration_info')}

@@ -12,6 +12,7 @@ import { cellText, fitLines, formatListOf } from '../markdown-list.js'
 import { formatCount, tableLabel } from '../text.js'
 import { waitForResult } from './wait.js'
 import { finishTableEdit } from './table-edit.js'
+import { checkNewTableDestination } from './markdown-destination.js'
 import type { OpenLClient } from '../client.js'
 import type * as Types from '../types.js'
 
@@ -226,7 +227,7 @@ export function registerTableWorkflowHandlers(): void {
         compiled: true,
         title: 'Copy Table',
         description:
-            "Copy a table within its project, with its formatting, merges and comments, under a new name into a module, or into a new module at modulePath. Example: {\"tableId\":\"AgeFactor\",\"module\":\"Rules\",\"name\":\"AgeFactorNY\",\"properties\":{\"state\":\"NY\"}}. Answers the 'tableId' and 'version' of the copy.",
+            "Copy a table within its project, with its formatting, merges and comments, under a new name into an Excel module, or into a new .xlsx module at modulePath. Example: {\"tableId\":\"AgeFactor\",\"module\":\"Rules\",\"name\":\"AgeFactorNY\",\"properties\":{\"state\":\"NY\"}}. Answers the 'tableId' and 'version' of the copy.",
         schema: schemas.copyTableSchema,
         aliases: TABLE_ID_ALIAS,
         annotations: {
@@ -234,6 +235,7 @@ export function registerTableWorkflowHandlers(): void {
             openWorldHint: true,
         },
         handler: async (args, client): Promise<ToolResponse> => {
+            await checkNewTableDestination(client, args.projectId, args.module, args.modulePath)
             const copied = await client.copyTable(args.projectId, args.tableId, {
                 moduleName: args.module,
                 modulePath: args.modulePath,

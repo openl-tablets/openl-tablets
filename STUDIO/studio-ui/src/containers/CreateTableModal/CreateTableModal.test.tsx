@@ -11,6 +11,7 @@ import { queryClient } from 'services/queryClient'
 import { createTable, getProjectTables, getProjectTypes } from 'services/tables'
 import type { CreateTableRequest, ProjectProperty, ProjectTable, ProjectType } from 'types/tables'
 import { property } from '../tableModals/propertyFixture'
+import { withMarkdownTables } from 'testing/markdownTables'
 import { defaultModulePath } from '../tableModals/shared'
 import { CreateTableModal } from './CreateTableModal'
 import type { CreateTableModalDetail } from './tableDraft'
@@ -1006,9 +1007,33 @@ describe('CreateTableModal', () => {
         } satisfies Partial<CreateTableRequest>)
     })
 
-    it('creates a module of Markdown files from the arrow of the Create button', async () => {
+    it('creates a workbook only while the experimental Markdown tables are off', async () => {
+        mockGetModules.mockResolvedValueOnce([
+            { name: 'Main', path: 'rules/Main.xlsx' },
+            { name: 'Greetings', path: 'rules/Greetings' },
+        ])
         const user = userEvent.setup({ delay: null })
         render(<CreateTableModal />)
+        // The author looks at a folder of Markdown files, which takes no table: the table goes into a workbook
+        await openModal({ currentModuleName: 'Greetings' })
+
+        await waitFor(() => expect(screen.getByTestId('create-table-module')).toHaveValue('Main'))
+        await enterTableName(user)
+        await user.clear(screen.getByTestId('create-table-module'))
+        await user.type(screen.getByTestId('create-table-module'), 'Pricing')
+
+        expect(screen.queryByTestId('create-table-more')).toBeNull()
+        await user.click(createButton())
+        await waitFor(() => expect(mockCreateTable).toHaveBeenCalledTimes(1))
+        expect(mockCreateTable.mock.calls[0]![1]).toMatchObject({
+            moduleName: 'Pricing',
+            modulePath: defaultModulePath('Pricing'),
+        } satisfies Partial<CreateTableRequest>)
+    })
+
+    it('creates a module of Markdown files from the arrow of the Create button', async () => {
+        const user = userEvent.setup({ delay: null })
+        render(withMarkdownTables(<CreateTableModal />))
         await openModal()
         await waitFor(() => expect(screen.getByTestId('create-table-module')).toHaveValue('Main'))
         await enterTableName(user)
@@ -1036,7 +1061,7 @@ describe('CreateTableModal', () => {
         ])
         mockGetSheets.mockResolvedValue(['Greetings', 'rates'])
         const user = userEvent.setup({ delay: null })
-        render(<CreateTableModal />)
+        render(withMarkdownTables(<CreateTableModal />))
         await openModal({ currentModuleName: 'Greetings' })
 
         await waitFor(() => expect(screen.getByTestId('create-table-module')).toHaveValue('Greetings'))

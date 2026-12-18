@@ -10,7 +10,8 @@ Content-Type: application/json
     "userManagement": false,
     "emailVerification": false,
     "personalAccessToken": false,
-    "auditLog": false
+    "auditLog": false,
+    "markdownTables": false
   },
   "formatTablesOnSave": true
 }

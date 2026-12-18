@@ -19,6 +19,11 @@ Jekyll 3.10 + Minimal Mistakes 4.28.0 remote theme on GitHub Pages.
   the format; it is not listed in `ref/index.md`.
 - To announce the feature, revert the commit that took it off the site: it puts back the pages and the passages the
   feature commits wrote, then describe what changed since.
+- **Users create Excel tables only.** Markdown tables are an internal format, allowed only in the source code of OpenL
+  Tablets for its tests and evaluations. The UI and the MCP server of OpenL Studio create a table in a Markdown module
+  only while the experimental `experimental.markdown-tables` is on; the REST API does not depend on it. The only
+  published mentions are that setting, in the system settings guide and the configuration reference, and their note
+  not to create rules in Markdown. Keep every other page silent about the format.
 
 ## Key Files
 

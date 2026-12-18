@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { CopyOutlined, DeleteRowOutlined } from '@ant-design/icons'
 import { App, Input, Modal, Select, Space, Spin } from 'antd'
 import type { ModalProps } from 'antd'
 import { useTranslation } from 'react-i18next'
+import { SystemContext } from 'contexts'
 import { FieldRow } from 'components/FieldRow'
 import { IconAction } from 'components/IconAction'
 import { EXERCISING_KINDS } from 'constants/tableKinds'
@@ -91,6 +92,8 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void 
     const { t } = useTranslation()
     const { styles: shared } = useSharedStyles()
     const { styles, cx } = useStyles()
+    // A table goes into Markdown files only while the administrator has turned the experimental feature on
+    const { isMarkdownTablesEnabled = false } = useContext(SystemContext)
     const [sourceInfo, setSourceInfo] = useState<TableCopyInfo | null>(null)
     const [modules, setModules] = useState<ModuleOption[]>([])
     const [projectProperties, setProjectProperties] = useState<ProjectProperty[]>([])
@@ -120,7 +123,7 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void 
                 if (!active) {
                     return
                 }
-                const available = toModuleOptions(loadedModules)
+                const available = toModuleOptions(loadedModules, isMarkdownTablesEnabled)
                 const current = available.find(module => module.name === detail.currentModuleName)
                 const destination = current?.name ?? available[0]?.name ?? ''
                 setSourceInfo(info)
@@ -164,7 +167,7 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void 
         return () => {
             active = false
         }
-    }, [detail])
+    }, [detail, isMarkdownTablesEnabled])
 
     const moduleName = selectedModule.trim()
     const isNewModule = Boolean(moduleName) && !modules.some(module => module.name === moduleName)

@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
+import { withMarkdownTables } from 'testing/markdownTables'
 import type { Project } from '../../types/projects'
 import { ModuleActionBar } from './ModuleActionBar'
 
@@ -297,7 +298,7 @@ describe('ModuleActionBar', () => {
         expect(screen.queryByTestId('module-createTable')).toBeNull()
     })
 
-    it('offers a new table but no new workbook for a folder of Markdown files', async () => {
+    it('offers no new table for a folder of Markdown files while the experimental feature is off', async () => {
         render(
             <ModuleActionBar
                 moduleName="Greetings"
@@ -305,6 +306,23 @@ describe('ModuleActionBar', () => {
                 project={project({ canWrite: true })}
             />
         )
+        await act(async () => {
+            await Promise.resolve()
+        })
+
+        // Tables are created in Excel modules only
+        expect(screen.queryByTestId('module-createTable')).toBeNull()
+        expect(screen.getByTestId('module-test')).toBeInTheDocument()
+    })
+
+    it('offers a new table but no new workbook for a folder of Markdown files', async () => {
+        render(withMarkdownTables(
+            <ModuleActionBar
+                moduleName="Greetings"
+                modulePath="rules/Greetings"
+                project={project({ canWrite: true })}
+            />
+        ))
         await act(async () => {
             await Promise.resolve()
         })

@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
+import org.openl.rules.webstudio.web.admin.ExperimentalSettings;
 import org.openl.studio.projects.service.tables.TableFormatting;
 import org.openl.studio.settings.model.SupportedFeaturesModel;
 
@@ -23,6 +24,10 @@ class SettingsControllerTest {
 
     private static final BooleanSupplier MAIL_DISABLED = () -> false;
 
+    private static SettingsController controller(MockEnvironment environment) {
+        return new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment));
+    }
+
     private boolean isPersonalAccessTokenEnabled(String userMode) {
         return supportedFeatures(userMode).personalAccessToken();
     }
@@ -32,7 +37,7 @@ class SettingsControllerTest {
         if (userMode != null) {
             environment.setProperty("user.mode", userMode);
         }
-        return new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment))
+        return controller(environment)
                 .getSettings()
                 .supportedFeatures();
     }
@@ -40,12 +45,23 @@ class SettingsControllerTest {
     @Test
     void tellsWhetherTablesAreFormattedOnSave() {
         var environment = new MockEnvironment();
-        var controller = new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment));
+        var controller = controller(environment);
 
         assertTrue(controller.getSettings().formatTablesOnSave(), "On by default");
 
         environment.setProperty("table.format-on-save", "false");
         assertFalse(controller.getSettings().formatTablesOnSave(), "Read on every request");
+    }
+
+    @Test
+    void tellsWhetherNewTablesMayBeWrittenIntoMarkdownFiles() {
+        var environment = new MockEnvironment();
+        var controller = controller(environment);
+
+        assertFalse(controller.getSettings().supportedFeatures().markdownTables(), "Off by default");
+
+        environment.setProperty(ExperimentalSettings.MARKDOWN_TABLES, "true");
+        assertTrue(controller.getSettings().supportedFeatures().markdownTables(), "Read on every request");
     }
 
     @Test
@@ -77,12 +93,12 @@ class SettingsControllerTest {
         var environment = new MockEnvironment();
         environment.setProperty("user.mode", "multi");
         environment.setProperty("webstudio.javascript.url", "https://example.com/extra.js");
-        var settings = new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment))
+        var settings = controller(environment)
                 .getSettings();
 
         assertEquals("""
                 {"userMode":"INTERNAL","supportedFeatures":{"groupsManagement":false,"userManagement":true,\
-                "emailVerification":false,"personalAccessToken":true,"auditLog":true},\
+                "emailVerification":false,"personalAccessToken":true,"auditLog":true,"markdownTables":false},\
                 "scripts":["https://example.com/extra.js"],"formatTablesOnSave":true}""",
                 new ObjectMapper().writeValueAsString(settings));
     }

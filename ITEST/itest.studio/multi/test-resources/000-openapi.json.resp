@@ -28859,6 +28859,9 @@ Content-Type: application/json
             "type": "boolean",
             "description": "***"
           },
+          "experimental": {
+            "$ref": "#/components/schemas/ExperimentalSettings"
+          },
           "formatTablesOnSave": {
             "type": "boolean",
             "description": "***"
@@ -28885,7 +28888,8 @@ Content-Type: application/json
           }
         },
         "required": [
-          "db"
+          "db",
+          "experimental"
         ]
       },
       "Append": {
@@ -32397,6 +32401,15 @@ Content-Type: application/json
           }
         ],
         "description": "***"
+      },
+      "ExperimentalSettings": {
+        "type": "object",
+        "properties": {
+          "markdownTables": {
+            "type": "boolean",
+            "description": "***"
+          }
+        }
       },
       "FacetCount": {
         "type": "object",
@@ -38535,6 +38548,10 @@ Content-Type: application/json
             "description": "***"
           },
           "groupsManagement": {
+            "type": "boolean",
+            "description": "***"
+          },
+          "markdownTables": {
             "type": "boolean",
             "description": "***"
           },

@@ -7,6 +7,8 @@ export interface SystemSettings {
         userManagement: boolean
         personalAccessToken: boolean
         auditLog: boolean
+        /** Whether new tables may be written into Markdown files, an experimental feature */
+        markdownTables?: boolean
     },
     userMode?: SystemUserMode,
     scripts?: string | string[]

@@ -42,6 +42,7 @@ export const SecurityProvider: FC<PropsWithChildren> = ({ children }) => {
             isGroupsManagementEnabled: features?.groupsManagement || false,
             isPersonalAccessTokenEnabled: features?.personalAccessToken || false,
             isAuditLogEnabled: features?.auditLog || false,
+            isMarkdownTablesEnabled: features?.markdownTables || false,
             openlInfo,
             // A snapshot is told from the others of its version by its build number.
             appVersion: (openlInfo?.['openl.version'] || '')

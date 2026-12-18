@@ -271,7 +271,9 @@ everybody else with the sheet as it was parsed; Studio queues the writes of one 
 
 A module can be a folder of Markdown files, one table per file. The format is specified in
 [Markdown Tables](../Docs/ref/markdown-tables.md), the design in
-[Markdown Modules](../Docs/architecture/markdown-modules.md).
+[Markdown Modules](../Docs/architecture/markdown-modules.md). It is an internal format, for the tests and the
+evaluations of this repository: users create Excel tables, and the UI and the MCP server of OpenL Studio create a
+Markdown table only while `experimental.markdown-tables` is on.
 
 **Rules**: a file reads as a workbook of one sheet, laid out as Excel holds the table, so nothing above the reader
 knows about Markdown — keep it so. A save writes only the keys, the description and the rows that changed

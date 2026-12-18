@@ -206,6 +206,13 @@ The converter leaves such a table in its workbook. OpenL Studio shows the reason
   copy before anything is written; the copy is written before the source, so a copy that cannot be written leaves the
   source the active version, and a source that cannot stand down after it takes the new file of the copy back
   (`MarkdownTableFiles.takeBack`). Remove deletes the file; the last table of a module stays. Files are written through the files of the project, so the project is marked modified.
+- **An experimental feature** — Markdown modules are an internal format of OpenL Tablets, for its own tests and
+  evaluations: users create Excel tables. The UI and the MCP server create a table in a Markdown module only while
+  `experimental.markdown-tables` is on — the **Create tables in Markdown files** setting of the **Experimental**
+  section of the system settings, off by default. `GET /settings` tells them (`supportedFeatures.markdownTables`): the
+  UI offers a Markdown destination and **Create as Markdown** only then, and the MCP server refuses a create or a copy
+  into a module of Markdown files (`markdown-destination.ts`). The REST API creates either way, and the tables a
+  project keeps in Markdown files are read, edited and removed either way.
 - **Ids** — the id of a table depends on the module folder, not on the file: see
   [Stable Table Ids](table-ids.md).
 - **A file of the project** — Open in Editor opens the table of a Markdown file; the text marks the lines that break

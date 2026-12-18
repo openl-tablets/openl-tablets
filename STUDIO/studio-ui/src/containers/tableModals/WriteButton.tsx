@@ -1,5 +1,7 @@
+import { useContext } from 'react'
 import { Button } from 'antd'
 import { SplitButton } from 'components/SplitButton'
+import { SystemContext } from 'contexts'
 import type { Destination, ModuleFormat } from './shared'
 
 interface WriteButtonProps {
@@ -21,6 +23,9 @@ interface WriteButtonProps {
  * <p>A module the project has takes the table in its own format: a workbook on a sheet, a folder of Markdown files
  * as a file, which the button names. A new module is a workbook, or a folder of Markdown files, which the menu of the
  * button offers.
+ *
+ * <p>Markdown modules are an internal format: the button offers them only while the administrator has turned the
+ * experimental feature on. Otherwise every table is written into a workbook.
  */
 export const WriteButton = ({
     destination,
@@ -31,8 +36,9 @@ export const WriteButton = ({
     testId,
     onWrite,
 }: WriteButtonProps) => {
+    const { isMarkdownTablesEnabled = false } = useContext(SystemContext)
     const button = { disabled, loading, type: 'primary' as const, onClick: () => onWrite() }
-    if (destination === 'workbook') {
+    if (destination === 'workbook' || !isMarkdownTablesEnabled) {
         return <Button {...button}>{label}</Button>
     }
     if (destination === 'markdown') {

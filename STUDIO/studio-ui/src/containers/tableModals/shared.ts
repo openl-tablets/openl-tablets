@@ -138,10 +138,15 @@ export const destinationOf = (modules: ModuleOption[], moduleName: string): Dest
  * The named modules of a project a table can be written to, in the shape the destination field works with.
  *
  * <p>A workbook takes a table on a sheet. A module written as a folder of Markdown files takes it as a file of its
- * own. A module of a single Markdown file holds its one table and takes no other, so it is left out.
+ * own, but only while the experimental feature is on: Markdown modules are an internal format, so a table is written
+ * into a workbook otherwise. A module of a single Markdown file holds its one table and takes no other, so it is left
+ * out.
+ *
+ * @param markdownTables whether a table may be written into Markdown files
  */
-export const toModuleOptions = (modules: ProjectModule[]): ModuleOption[] => modules
-    .filter(module => module.name && !isMarkdownPath(module.path))
+export const toModuleOptions = (modules: ProjectModule[], markdownTables: boolean): ModuleOption[] => modules
+    .filter(module => module.name && !isMarkdownPath(module.path)
+        && (markdownTables || !module.path || isWorkbookPath(module.path)))
     .map(module => ({ name: module.name ?? '', ...(module.path ? { path: module.path } : {}) }))
 
 /** The destination list, in alphabetical order: a project declares its modules in no particular one. */

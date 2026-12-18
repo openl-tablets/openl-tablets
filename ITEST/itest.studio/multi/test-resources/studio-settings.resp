@@ -8,7 +8,8 @@ Content-Type: application/json
     "userManagement": true,
     "emailVerification": false,
     "personalAccessToken": true,
-    "auditLog": true
+    "auditLog": true,
+    "markdownTables": false
   },
   "formatTablesOnSave": true
 }

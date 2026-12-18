@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.openl.rules.webstudio.web.admin.ExperimentalSettings;
 import org.openl.studio.projects.service.tables.TableFormatting;
 import org.openl.studio.settings.model.SettingsModel;
 import org.openl.studio.settings.model.SupportedFeaturesModel;
@@ -44,6 +45,8 @@ public class SettingsController {
                         .emailVerification(mailSenderFeature.getAsBoolean())
                         .personalAccessToken(userManagementMode != null)
                         .auditLog(userManagementMode != null)
+                        .markdownTables(
+                                environment.getProperty(ExperimentalSettings.MARKDOWN_TABLES, Boolean.class, false))
                         .build())
                 .scripts(Stream.of(environment.getProperty("webstudio.javascript.url"))
                         .filter(StringUtils::isNotBlank)

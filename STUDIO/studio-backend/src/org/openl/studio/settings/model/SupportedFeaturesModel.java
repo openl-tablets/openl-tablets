@@ -18,5 +18,8 @@ public record SupportedFeaturesModel(
         boolean personalAccessToken,
 
         @Parameter(description = "If the audit log is kept or not")
-        boolean auditLog) {
+        boolean auditLog,
+
+        @Parameter(description = "If the UI and MCP offer to create tables in Markdown files, an experimental feature")
+        boolean markdownTables) {
 }

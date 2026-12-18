@@ -3,7 +3,7 @@
  * replacing or appending to its raw source, and deleting it.
  */
 
-import { describe, it, expect } from 'vitest'
+import { beforeEach, describe, it, expect } from 'vitest'
 import { ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { executeTool } from './index.js'
 import { bodyOf } from '../testing/mock-http.js'
@@ -314,6 +314,48 @@ describe('openl_get_table find', () => {
 })
 
 describe('openl_create_project_table', () => {
+    beforeEach(() => {
+        harness.mockHttp.onGet('/projects/p1/modules').reply(200, [
+            { name: 'Main', path: 'rules/Main.xlsx' },
+            { name: 'Rating', path: 'rules/Rating' },
+        ])
+    })
+
+    const ratingTable = { projectId: 'p1', module: 'Rating', name: 'X', rows: [['Datatype X']] }
+
+    it.each([
+        ['a module of Markdown files', ratingTable],
+        ['a new module of Markdown files', { ...ratingTable, module: 'Model', modulePath: 'rules/Model' }],
+    ])('refuses a table of %s while the experimental Markdown tables are off', async (_case, args) => {
+        harness.mockHttp.onGet('/settings').reply(200, { supportedFeatures: { markdownTables: false } })
+
+        await expect(executeTool('create_project_table', args, harness.client)).rejects.toMatchObject({
+            code: ProtocolErrorCode.InvalidParams,
+            message: expect.stringMatching(new RegExp(`Module '${args.module}' is a folder of Markdown files`)),
+        })
+        expect(harness.mockHttp.history.post).toHaveLength(0)
+    })
+
+    it('creates a table of a module of Markdown files while the experimental Markdown tables are on', async () => {
+        harness.mockHttp.onGet('/settings').reply(200, { supportedFeatures: { markdownTables: true } })
+        harness.mockHttp.onPost(tablesPath).reply(201, { id: 't1' })
+        harness.mockHttp.onGet(tablePath('t1')).reply(200, rawTable('t1'))
+
+        await executeTool('create_project_table', ratingTable, harness.client)
+
+        expect(bodyOf(harness.mockHttp.history.post[0]).moduleName).toBe('Rating')
+    })
+
+    it('asks Studio for no setting to create a table of an Excel module', async () => {
+        harness.mockHttp.onPost(tablesPath).reply(201, { id: 't1' })
+        harness.mockHttp.onGet(tablePath('t1')).reply(200, rawTable('t1'))
+
+        await executeTool('create_project_table', { ...ratingTable, module: 'Main' }, harness.client)
+
+        expect(harness.mockHttp.history.get.map(({ url }) => url)).not.toContain('/settings')
+        expect(harness.mockHttp.history.post).toHaveLength(1)
+    })
+
     it("writes the rows, merges and formulas as Studio's cells and answers the version of the new table", async () => {
         // A merge is taken named, as openl_edit_table names it, too, a span left out being 1
         harness.mockHttp.onPost(tablesPath).reply(201, { id: 't1', name: 'MinimumPremium', tableType: 'RawSource', file: 'Main.xlsx' })

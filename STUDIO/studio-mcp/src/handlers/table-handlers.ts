@@ -13,6 +13,7 @@ import { cellText, formatStudioPage } from '../markdown-list.js'
 import { tableLabel } from '../text.js'
 import type * as Types from '../types.js'
 import { finishTableEdit } from './table-edit.js'
+import { checkNewTableDestination } from './markdown-destination.js'
 
 /**
  * Refuse a whole-table replacement that would remove rows: a table read in slices and written back from one of them
@@ -257,13 +258,14 @@ export function registerTableHandlers(): void {
         compiled: true,
         title: 'Create New Table',
         description:
-            'Create a table in a module, or in a new module at modulePath, its rows, merges and formulas as openl_get_table answers a table like it. Example: {"module":"Rules","name":"rates","rows":[["Data Rate rates",null],["code","rate"],["Code","Rate"],["A",1.5]],"merges":[[0,0,1,2]]}.',
+            'Create a table in an Excel module, or in a new .xlsx module at modulePath, its rows, merges and formulas as openl_get_table answers a table like it. Example: {"module":"Rules","name":"rates","rows":[["Data Rate rates",null],["code","rate"],["Code","Rate"],["A",1.5]],"merges":[[0,0,1,2]]}.',
         schema: schemas.createProjectTableSchema,
         annotations: {
             destructiveHint: false,
             openWorldHint: true,
         },
         handler: async (args, client): Promise<ToolResponse> => {
+            await checkNewTableDestination(client, args.projectId, args.module, args.modulePath)
             const createdTable = await client.createProjectTable(args.projectId, {
                 moduleName: args.module,
                 modulePath: args.modulePath,

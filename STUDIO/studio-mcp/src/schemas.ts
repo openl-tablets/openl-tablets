@@ -308,12 +308,13 @@ export const listTablePropertyDefinitionsSchema = z.strictObject({
 
 /** Where a table copied or created goes when it is not in a module of the project yet, and its sheet. */
 const newModuleParams = {
-    // As the REST API takes it: a workbook, or a folder named with no dot, as a path with a dot names a file
+    // As the REST API takes it: a workbook, or a folder named with no dot, as a path with a dot names a file. A folder
+    // of Markdown files is refused while the experimental Markdown tables of Studio are off (markdown-destination.ts).
     modulePath: z
         .string()
         .regex(/^(.+\.xlsx|\/*[^./][^.]*)$/i)
         .optional()
-        .describe('A new module: an .xlsx path or a Markdown folder.'),
+        .describe('The project-relative .xlsx path of a new module.'),
     sheetName: z.string().optional().describe('The sheet; the table name by default.'),
 }
 

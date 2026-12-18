@@ -104,8 +104,15 @@ public final class AdministrationSettings implements SettingsHolder {
     @JsonMerge
     private DBSettings db;
 
+    @Getter
+    @Valid
+    @NotNull
+    @JsonMerge
+    private ExperimentalSettings experimental;
+
     public AdministrationSettings() {
         db = new DBSettings();
+        experimental = new ExperimentalSettings();
     }
 
     @Override
@@ -122,6 +129,7 @@ public final class AdministrationSettings implements SettingsHolder {
         auditRetention = properties.getProperty(AUDIT_RETENTION);
         auditOutputsConsole = PropertiesHolder.booleanOf(properties, AUDIT_OUTPUTS_CONSOLE);
         db.load(properties);
+        experimental.load(properties);
     }
 
     @Override
@@ -137,6 +145,7 @@ public final class AdministrationSettings implements SettingsHolder {
         properties.setProperty(AUDIT_RETENTION, auditRetention);
         properties.setProperty(AUDIT_OUTPUTS_CONSOLE, auditOutputsConsole);
         db.store(properties);
+        experimental.store(properties);
     }
 
     @Override
@@ -153,6 +162,7 @@ public final class AdministrationSettings implements SettingsHolder {
                 AUDIT_RETENTION,
                 AUDIT_OUTPUTS_CONSOLE);
         db.revert(properties);
+        experimental.revert(properties);
         load(properties);
     }
 }
