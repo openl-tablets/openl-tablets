@@ -215,6 +215,11 @@ const projectProperties: ProjectProperty[] = [
     property({ name: 'category', displayName: 'Category', group: 'Info' }),
     property({ name: 'scope', displayName: 'Scope' }),
     property({
+        name: 'datatypePackage',
+        displayName: 'Datatype Package',
+        pattern: String.raw`(?!(?:enum|class)\b)[a-z]+(?:\.(?!(?:enum|class)\b)[a-z]+)*`,
+    }),
+    property({
         name: 'state',
         displayName: 'US States',
         group: 'Business Dimension',
@@ -1118,6 +1123,33 @@ describe('CreateTableModal', () => {
             ['scope', 'Module'],
             ['myCustomProperty', 'on'],
         ])
+    })
+
+    it('writes no property value its property does not accept', async () => {
+        const user = userEvent.setup({ delay: null })
+        render(<CreateTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('create-table-module')).toHaveValue('Main'))
+
+        await user.selectOptions(screen.getByTestId('create-table-type'), 'properties')
+        await user.type(screen.getByTestId('create-table-cell-1-0'), 'datatypePackage')
+        const value = screen.getByTestId('create-table-cell-1-1')
+        await user.type(value, 'org.enum.beans')
+
+        expect(value).toHaveClass('ant-input-status-error')
+        expect(createButton()).toBeDisabled()
+        expect(screen.getByTestId('create-table-blocked'))
+            .toHaveTextContent('project:create_table_modal.blocked.property_values')
+
+        await user.clear(value)
+        await user.type(value, 'org.enumeration')
+        await waitFor(() => expect(createButton()).toBeEnabled())
+        expect(value).not.toHaveClass('ant-input-status-error')
+        await user.click(createButton())
+
+        await waitFor(() => expect(mockCreateTable).toHaveBeenCalledTimes(1))
+        expect(mockCreateTable.mock.calls[0]![1].table.source[2]?.map(cell => cell.value))
+            .toEqual(['datatypePackage', 'org.enumeration'])
     })
 
     it('uses typed property editors and writes enum codes in a Properties table', async () => {

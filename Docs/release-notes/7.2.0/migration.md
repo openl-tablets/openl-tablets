@@ -7,7 +7,8 @@ Studio changes the table `acl_object_identity` at its first start, so that the a
 longer than 766 characters can be kept, as described for the administrators. Fixes of the rules engine
 change how an existing project names its modules and how it runs, and the business properties a project now declares
 as text files give the built-in lists of values type names and read the folder `business-properties`, and a pattern
-written as text in a rule is checked when the module compiles, as listed for the rules authors.
+written as text in a rule and a Datatype Package with a word Java reserves are checked when the module
+compiles, as listed for the rules authors.
 The table properties that rules read through `$properties` and `$dispatchingProperties` have an
 interface type now, the Java API of table properties and dispatching follows the text files, and the projects API of
 OpenL Studio filters by the exact name of a branch, and the rules functions take a pattern as a type of
@@ -59,6 +60,10 @@ their own, as listed for the developers.
   arguments alone, such as `round`. One that fails, such as `10 % 0`, is reported with the warning
   `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula. A function
   that does more, such as `error`, is neither computed nor reported.
+* **A Datatype Package with a word Java reserves does not compile.** A `datatypePackage` such as `org.enum.beans`,
+  where a part is a word Java reserves, such as `enum`, `class` or `true`, stops the module with
+  `Incorrect value 'org.enum.beans' for property 'Datatype Package'`. Before, the classes were generated in that
+  package, and Java code could not refer to them. Rename the part, such as `org.enums.beans`.
 
 ## Administrators
 

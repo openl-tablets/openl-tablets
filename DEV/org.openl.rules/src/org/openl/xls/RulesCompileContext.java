@@ -1,6 +1,7 @@
 package org.openl.xls;
 
 import org.openl.impl.DefaultCompileContext;
+import org.openl.rules.table.properties.def.OpenLPropertyDefinitions;
 import org.openl.rules.validation.DimensionalPropertyValidator;
 import org.openl.rules.validation.GapOverlapValidator;
 import org.openl.rules.validation.MethodUnreachableStatementValidator;
@@ -17,8 +18,8 @@ public class RulesCompileContext extends DefaultCompileContext {
         addValidator(new org.openl.rules.validation.ActivePropertyValidator());
         addValidator(new org.openl.rules.validation.UniquePropertyValueValidator("id"));
         addValidator(new org.openl.rules.validation.RegexpPropertyValidator("id", "regexp:([a-zA-Z_][a-zA-Z0-9_]*)"));
-        addValidator(new org.openl.rules.validation.RegexpPropertyValidator("datatypePackage", "regexp:([a-zA-Z_]{1}[a-zA-Z0-9_]*(\\.[a-zA-Z_]{1}[a-zA-Z0-9_]*)*)"));
-        addValidator(new org.openl.rules.validation.RegexpPropertyValidator("spreadsheetResultPackage", "regexp:([a-zA-Z_]{1}[a-zA-Z0-9_]*(\\.[a-zA-Z_]{1}[a-zA-Z0-9_]*)*)"));
+        addValidator(new org.openl.rules.validation.RegexpPropertyValidator("datatypePackage", OpenLPropertyDefinitions.JAVA_PACKAGE));
+        addValidator(new org.openl.rules.validation.RegexpPropertyValidator("spreadsheetResultPackage", OpenLPropertyDefinitions.JAVA_PACKAGE));
         addValidator(new org.openl.rules.validation.RegexpPropertyValidator("precision", "regexp:(-?[0-9][0-9]?|([1-9][0-9]?)?sf)"));
 
         // implicit validators

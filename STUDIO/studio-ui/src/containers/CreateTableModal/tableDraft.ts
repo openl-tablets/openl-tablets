@@ -150,6 +150,7 @@ interface TableDraft {
     bodyValid: boolean
     submittedName: string
     typedValuesValid: boolean
+    propertyValuesValid: boolean
 }
 
 /**
@@ -176,4 +177,5 @@ export const blockingOf = (draft: TableDraft) => ([
     // A Free Form table is named after its first cell, so an empty grid leaves it nameless.
     [!draft.submittedName, 'body'],
     [!draft.typedValuesValid, 'values'],
+    [!draft.propertyValuesValid, 'property_values'],
 ] as const).find(([blocked]) => blocked)?.[1]

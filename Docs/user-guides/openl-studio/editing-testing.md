@@ -79,6 +79,9 @@ Default properties can be overridden at the table level; in other words, a defau
 
 1.  Select or deselect the check box as needed and click the **Save** button.
 
+    A value the property does not accept is outlined in red, and **Save** stays unavailable until it is corrected.
+    For example, the **Datatype Package** `org.enum.beans` is refused, since `enum` is a word Java reserves.
+
     The property appears in the **Table Properties** pane with its new value and is written to the table.
 
     ![](images/default-property-updated.png)

@@ -329,7 +329,8 @@ With more than two columns the roles are named in a header row:
 ```
 
 > [!Note] Generated classes are placed in the package defined by the `datatypePackage` property, by default
-> `org.openl.generated.beans`.
+> `org.openl.generated.beans`. Each part of the package is Latin letters, digits and `_`, does not start with a digit
+> and is not a word Java reserves, such as `enum`, `class` or `true`; another value does not compile.
 
 ### Vocabulary (`Datatype` with a base type)
 

@@ -18,7 +18,7 @@ import { notifyLoadFailure } from '../../services/apiCall'
 import { booleanText, storedSetting } from '../../utils/localStore'
 import { ResizeHandle, useDragSize } from '../../components/ResizeHandle'
 import { initialPropertyValue, PropertyValueInput } from '../tableModals/PropertyValueInput'
-import { PROPERTY_SEARCH, toPropertyGroups } from '../tableModals/shared'
+import { isValidPropertyValue, PROPERTY_SEARCH, toPropertyGroups } from '../tableModals/shared'
 import type { Written } from './TableEditor'
 import type { ConfirmWrite } from './useOverwriteConfirm'
 import { formatLocalDateTime, useDateFormats } from '../../utils/dateFormat'
@@ -223,6 +223,15 @@ export const TableDetailsPanel = ({
         [dictionary, details, draft]
     )
 
+    /**
+     * Whether the reader wrote the property a value it does not accept, such as a Datatype Package with a word Java
+     * reserves. Such a value is marked and keeps the properties from being saved. A blank one takes the property away.
+     */
+    const rejected = (name: string) => {
+        const value = draft[name]
+        return !!value?.trim() && !isValidPropertyValue(definitionOf(name), value)
+    }
+
     const save = async () => {
         if (tableId === null) {
             return
@@ -273,6 +282,7 @@ export const TableDetailsPanel = ({
                 definition={definitionOf(property.name)}
                 onChange={value => setDraft(current => ({ ...current, [property.name]: String(value) }))}
                 placeholder={property.displayName}
+                status={rejected(property.name) ? 'error' : ''}
                 value={property.value}
             />
             <Tooltip title={t('browser.module.details_remove')}>
@@ -398,7 +408,7 @@ export const TableDetailsPanel = ({
                         </Button>
                         <Button
                             data-testid="table-details-save"
-                            disabled={Object.keys(draft).length === 0}
+                            disabled={Object.keys(draft).length === 0 || Object.keys(draft).some(rejected)}
                             loading={saving}
                             onClick={save}
                             size="small"

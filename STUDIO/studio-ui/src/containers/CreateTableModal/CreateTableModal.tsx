@@ -74,6 +74,7 @@ import {
     insertAt,
     type ModuleFormat,
     type ModuleOption,
+    isValidPropertyValue,
     preferredModule,
     PROPERTY_SEARCH,
     sheetNameFrom,
@@ -450,6 +451,14 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
             return tableValueIsValid(declaredType, row[columnIndex] ?? '', context.vocabularyValues,
                 cellHoldsCondition(preset, context, rowIndex, columnIndex))
         })), [columns, context, preset, rows])
+    // A Properties row whose value the property's own pattern refuses, such as a Datatype Package with a word Java
+    // reserves: the module would not compile with it. A blank value is no refusal, the row is dropped.
+    const rejectedPropertyValue = (row: TableCellValue[] | undefined) => {
+        const value = String(row?.[1] ?? '').trim()
+        const definition = properties.find(property => property.name === String(row?.[0] ?? ''))
+        return !!value && !isValidPropertyValue(definition, value)
+    }
+    const propertyValuesValid = preset !== 'properties' || !rows.some(rejectedPropertyValue)
     // The table exactly as it will be written: the editor always keeps a blank row (and a blank Free Form column)
     // for input, and OpenL reads a blank line as a table boundary, so none of them may be submitted.
     const submittedBody = useMemo(() => {
@@ -481,6 +490,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         bodyValid,
         submittedName,
         typedValuesValid,
+        propertyValuesValid,
     })
     const valid = !blocking
     const blockingReason = blocking && t(`project:create_table_modal.blocked.${blocking}`)
@@ -777,6 +787,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                         definition={definition}
                         onChange={next => updateCell(rowIndex, columnIndex, next)}
                         placeholder=""
+                        status={rejectedPropertyValue(rows[rowIndex]) ? 'error' : ''}
                         value={value}
                     />
                 )

@@ -347,6 +347,39 @@ describe('TableDetailsPanel', () => {
             [{ name: 'lob', value: 'Insurance' }], 'Claims', undefined)
     })
 
+    it('saves no value its property does not accept', async () => {
+        vi.mocked(getTableDetails).mockResolvedValue({ ...DETAILS, available: ['datatypePackage'] })
+        vi.mocked(getProjectProperties).mockResolvedValue([
+            ...DICTIONARY,
+            property({
+                name: 'datatypePackage',
+                displayName: 'Datatype Package',
+                group: 'Dev',
+                defaultValue: 'org.openl.generated.beans',
+                pattern: '(?!(?:enum|class)\\b)[a-z]+(?:\\.(?!(?:enum|class)\\b)[a-z]+)*',
+            }),
+        ])
+        await edit()
+        await userEvent.click(screen.getByTestId('table-details-add'))
+        await userEvent.click(await screen.findByTitle('Datatype Package'))
+        const input = screen.getByTestId('table-details-input-datatypePackage')
+
+        await userEvent.clear(input)
+        await userEvent.type(input, 'org.enum.beans')
+
+        // The module would not compile with it: the value is marked, and nothing is written.
+        expect(input).toHaveClass('ant-input-status-error')
+        expect(screen.getByTestId('table-details-save')).toBeDisabled()
+
+        await userEvent.clear(input)
+        await userEvent.type(input, 'org.enumeration')
+
+        expect(input).not.toHaveClass('ant-input-status-error')
+        await userEvent.click(screen.getByTestId('table-details-save'))
+        expect(updateTableProperties).toHaveBeenCalledWith('p1', 'table-1',
+            [{ name: 'datatypePackage', value: 'org.enumeration' }], 'Claims', undefined)
+    })
+
     it('takes a property away by writing it with no value', async () => {
         await edit()
 
