@@ -11,17 +11,22 @@ vi.mock('react-i18next', () => {
  * @author Yury Molchan
  */
 describe('CellValueEditor', () => {
-    const editor = (kind: 'boolean' | 'text') => render(
-        <CellValueEditor
-            asked={undefined}
-            className="field"
-            kind={kind}
-            onCancel={vi.fn()}
-            onChange={vi.fn()}
-            onCommit={vi.fn()}
-            value="true"
-        />
-    )
+    /** Draws the editor of the given kind holding the given value, and hands back what it reports a change to. */
+    const editor = (kind: 'boolean' | 'text', value = 'true') => {
+        const onChange = vi.fn()
+        const { container } = render(
+            <CellValueEditor
+                asked={undefined}
+                className="field"
+                kind={kind}
+                onCancel={vi.fn()}
+                onChange={onChange}
+                onCommit={vi.fn()}
+                value={value}
+            />
+        )
+        return { container, onChange }
+    }
 
     it('gives the class of a field to a field to write in', () => {
         const { container } = editor('text')
@@ -72,6 +77,32 @@ describe('CellValueEditor', () => {
 
         expect(screen.getByTestId('table-cell-input')).toBeChecked()
         expect(container.querySelector('.field')).toBeNull()
+    })
+
+    it('shows an empty yes-or-no cell partly ticked, as neither yes nor no (EPBDS-2254)', () => {
+        editor('boolean', '')
+
+        expect(screen.getByTestId('table-cell-input')).toBePartiallyChecked()
+    })
+
+    it.each([
+        ['', 'true'],
+        ['true', 'false'],
+        ['false', ''],
+        ['no', ''],
+    ])('brings a yes-or-no cell holding "%s" round to "%s" on a click (EPBDS-2254)', (held, written) => {
+        const { onChange } = editor('boolean', held)
+
+        fireEvent.click(screen.getByTestId('table-cell-input'))
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(written)
+    })
+
+    it.each(['Backspace', 'Delete'])('empties a yes-or-no cell on %s (EPBDS-2254)', key => {
+        const { onChange } = editor('boolean')
+
+        expect(fireEvent.keyDown(screen.getByTestId('table-cell-input'), { key })).toBe(false)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith('')
     })
 
     it('wraps a long formula over the lines of its field, and keeps it on Enter (EPBDS-17432)', () => {

@@ -1230,18 +1230,24 @@ describe('TableEditor', () => {
         ], 'Claims', undefined))
     })
 
-    it('opens a yes-or-no cell ticked on any of the words OpenL reads as true', async () => {
-        const said: RawTableCell[][] = [
-            [{ cell: 'B4', value: 'Rules String Greeting(Boolean on)', colspan: 2 }, { covered: true }],
-            [{ cell: 'B5', value: 'yes' }, { cell: 'C5', value: 'Good Morning' }],
-        ]
+    /** Draws a table whose first value is a yes-or-no cell holding the given word, with the editors read. */
+    const drawYesOrNo = async (held: string) => {
         vi.mocked(getTableEditors).mockResolvedValue({
             ...NO_EDITORS,
             editors: [{ editor: 'boolean' }],
             cells: [{ row: 1, column: 0, editor: 0 }],
         })
-        draw({ rows: said })
+        draw({
+            rows: [
+                [{ cell: 'B4', value: 'Rules String Greeting(Boolean on)', colspan: 2 }, { covered: true }],
+                [{ cell: 'B5', value: held }, { cell: 'C5', value: 'Good Morning' }],
+            ],
+        })
         await waitFor(() => expect(getTableEditors).toHaveBeenCalledTimes(1))
+    }
+
+    it('opens a yes-or-no cell ticked on any of the words OpenL reads as true', async () => {
+        await drawYesOrNo('yes')
 
         await userEvent.dblClick(screen.getByText('yes'))
 
@@ -1250,17 +1256,7 @@ describe('TableEditor', () => {
     })
 
     it('writes a yes-or-no cell as the word OpenL writes, whatever word it held', async () => {
-        const said: RawTableCell[][] = [
-            [{ cell: 'B4', value: 'Rules String Greeting(Boolean on)', colspan: 2 }, { covered: true }],
-            [{ cell: 'B5', value: 'yes' }, { cell: 'C5', value: 'Good Morning' }],
-        ]
-        vi.mocked(getTableEditors).mockResolvedValue({
-            ...NO_EDITORS,
-            editors: [{ editor: 'boolean' }],
-            cells: [{ row: 1, column: 0, editor: 0 }],
-        })
-        draw({ rows: said })
-        await waitFor(() => expect(getTableEditors).toHaveBeenCalledTimes(1))
+        await drawYesOrNo('yes')
 
         await userEvent.dblClick(screen.getByText('yes'))
         await userEvent.click(screen.getByTestId('table-cell-input'))
@@ -1271,19 +1267,22 @@ describe('TableEditor', () => {
         ], 'Claims', undefined))
     })
 
+    it('empties a yes-or-no cell, which a click comes round to after false (EPBDS-2254)', async () => {
+        await drawYesOrNo('false')
+
+        await userEvent.dblClick(screen.getByText('false'))
+        await userEvent.click(screen.getByTestId('table-cell-input'))
+        // Neither yes nor no now, which the check box shows partly ticked.
+        expect(screen.getByTestId('table-cell-input')).toBePartiallyChecked()
+        await userEvent.click(screen.getByTestId('table-edit-save'))
+
+        await waitFor(() => expect(applyTableActions).toHaveBeenCalledWith('repo:Rating', 'table-1', [
+            { operation: 'update', target: { type: 'cell', row: 1, column: 0, value: '' } },
+        ], 'Claims', undefined))
+    })
+
     it('keeps a yes-or-no cell open for its menu when the right button is pressed beside the checkbox', async () => {
-        vi.mocked(getTableEditors).mockResolvedValue({
-            ...NO_EDITORS,
-            editors: [{ editor: 'boolean' }],
-            cells: [{ row: 1, column: 0, editor: 0 }],
-        })
-        draw({
-            rows: [
-                [{ cell: 'B4', value: 'Rules String Greeting(Boolean on)', colspan: 2 }, { covered: true }],
-                [{ cell: 'B5', value: 'yes' }, { cell: 'C5', value: 'Good Morning' }],
-            ],
-        })
-        await waitFor(() => expect(getTableEditors).toHaveBeenCalledTimes(1))
+        await drawYesOrNo('yes')
         await userEvent.dblClick(screen.getByText('yes'))
 
         // The press beside the checkbox leaves the focus in it, so the cell stays open for the menu.

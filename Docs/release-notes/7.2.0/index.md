@@ -162,6 +162,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   warning instead of being skipped silently.
 * The Create Table and Copy Table dialogs open without asking the server again for the modules of the project.
 * Previewing and filling project tags from the name templates is faster for many projects.
+* A Boolean cell being edited can be emptied: its check box shows an empty cell partly selected, a click goes from
+  `true` to `false` to empty, and **Delete** or **Backspace** empties the cell.
 
 ### OpenL Rule Services
 

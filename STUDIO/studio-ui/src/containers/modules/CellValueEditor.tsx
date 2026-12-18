@@ -102,6 +102,20 @@ const TRUE_VALUES = new Set(['true', 'on', 'yes', 't', 'y'])
 
 const ticked = (text: string) => TRUE_VALUES.has(text.trim().toLowerCase())
 
+/** Whether a yes-or-no cell holds nothing, which is neither yes nor no: a condition left empty matches any value. */
+const blank = (text: string) => text.trim() === ''
+
+/**
+ * What a click on the check box of a yes-or-no cell writes: `true` after an empty cell, `false` after `true`, and an
+ * empty cell after anything else, so the three values come round in turn.
+ */
+const nextBoolean = (text: string) => {
+    if (blank(text)) {
+        return 'true'
+    }
+    return ticked(text) ? 'false' : ''
+}
+
 /** The values to choose from, shown by whatever wording the domain gives them. */
 const choicesOf = (asked: TableCellEditor | undefined) =>
     (asked?.choices ?? []).map((choice, index) => ({
@@ -180,6 +194,16 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
         }
     }
 
+    /** The keys of a field that is not typed into: Backspace and Delete empty the cell, the others act as anywhere. */
+    const emptying = (event: React.KeyboardEvent) => {
+        if (event.key === 'Backspace' || event.key === 'Delete') {
+            event.preventDefault()
+            onChange('')
+        } else {
+            keys(event)
+        }
+    }
+
     const shared = {
         autoFocus: true,
         className: className ?? '',
@@ -252,15 +276,18 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
         case 'boolean':
             // Ticked or not, as the Editor asked it — a cell holding one of two values is not worth a list. The
             // class of a field is not given to it: a box as wide as the cell, filled white, is no field to write
-            // in, and would lie beside the tick over the colour of the cell (EPBDS-17251).
+            // in, and would lie beside the tick over the colour of the cell (EPBDS-17251). An empty cell is a third
+            // value, shown partly ticked, which the clicks come round to; Backspace and Delete empty the cell at once,
+            // as they empty a date (EPBDS-2254).
             return (
                 <Checkbox
                     autoFocus
                     checked={ticked(value)}
                     data-testid="table-cell-input"
+                    indeterminate={blank(value)}
                     onBlur={() => onCommit()}
-                    onChange={event => onChange(String(event.target.checked))}
-                    onKeyDown={keys}
+                    onChange={() => onChange(nextBoolean(value))}
+                    onKeyDown={emptying}
                 />
             )
         case 'numeric':
@@ -314,6 +341,8 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
                     // Shown in the formats of the reader, and read from anything OpenL would read, so a date
                     // typed in another of its formats is understood rather than thrown away.
                     format={[shown, ...DATE_FORMATS]}
+                    // Backspace and Delete empty the cell, which is how the Editor cleared a date.
+                    onKeyDown={emptying}
                     // A time is offered only where the cell already carries one: picking a day must neither
                     // invent a time nor drop the one its author wrote.
                     showTime={timed}
@@ -330,15 +359,6 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
                         const written = picked ? formatDateValue(picked) : ''
                         onChange(written)
                         onCommit(written)
-                    }}
-                    // Backspace and Delete empty the cell, which is how the Editor cleared a date.
-                    onKeyDown={event => {
-                        if (event.key === 'Backspace' || event.key === 'Delete') {
-                            event.preventDefault()
-                            onChange('')
-                        } else {
-                            keys(event)
-                        }
                     }}
                     // The calendar closes when a date is picked and when the reader clicks away from it; both
                     // leave the cell, as leaving the field did in the old editor.
