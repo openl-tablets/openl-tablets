@@ -20,6 +20,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A value of an alias type is checked once per execution also when it passes a chain of casts or goes into a one-element
   array.
 * A two-dimensional decision table with a single vertical rule is indexed now, so it runs faster.
+* The `getValues` function gathers the values of a vocabulary once instead of on every call, so it runs faster.
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
 * A decision table where many rules leave a condition blank runs many times faster.
 * Rules with many versions overloaded by business dimension properties compile faster.
