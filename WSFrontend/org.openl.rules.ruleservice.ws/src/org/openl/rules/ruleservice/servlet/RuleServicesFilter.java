@@ -156,8 +156,8 @@ public class RuleServicesFilter implements Filter {
             return;
         }
         var lock = RuleServiceRedeployLock.getInstance().getReadLock();
+        lock.lock();
         try {
-            lock.lock();
             chain.doFilter(request, response);
         } finally {
             lock.unlock();

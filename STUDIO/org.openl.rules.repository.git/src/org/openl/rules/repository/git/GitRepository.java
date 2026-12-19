@@ -283,9 +283,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         initializeGit(true);
 
         var writeLock = repositoryLock.writeLock();
+        log.debug("save(data, stream): lock");
+        writeLock.lock();
         try {
-            log.debug("save(data, stream): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             saveSingleFile(data, stream);
@@ -315,9 +315,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         var result = new ArrayList<FileData>();
         var writeLock = repositoryLock.writeLock();
         String firstCommitId = null;
+        log.debug("save(multipleFiles): lock");
+        writeLock.lock();
         try {
-            log.debug("save(multipleFiles): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             checkoutForcedOrReset(branch);
@@ -402,9 +402,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         String commitId = null;
 
         var writeLock = repositoryLock.writeLock();
+        log.debug("delete(): lock");
+        writeLock.lock();
         try {
-            log.debug("delete(): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             checkoutForcedOrReset(branch);
@@ -463,9 +463,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         String commitId = null;
 
         var writeLock = repositoryLock.writeLock();
+        log.debug("copy(): lock");
+        writeLock.lock();
         try {
-            log.debug("copy(): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             checkoutForcedOrReset(branch);
@@ -571,9 +571,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
 
         var writeLock = repositoryLock.writeLock();
+        log.debug("copyHistory(): lock");
+        writeLock.lock();
         try {
-            log.debug("copyHistory(): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             checkoutForcedOrReset(branch);
@@ -1102,8 +1102,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         var readLock = repositoryLock.readLock();
 
         if (remote) {
+            readLock.lock();
             try {
-                readLock.lock();
                 initLfsCredentials();
 
                 var remoteLocked = remoteRepoLock.tryLock();
@@ -1130,9 +1130,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         // of a large repository, holds up every reader that comes after it.
         if (fetchResult != null) {
             var writeLock = repositoryLock.writeLock();
+            log.debug("getLastRevision(): lock write");
+            writeLock.lock();
             try {
-                log.debug("getLastRevision(): lock write");
-                writeLock.lock();
                 initLfsCredentials();
 
                 branchesChanged = doFastForward(fetchResult);
@@ -1942,9 +1942,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private <T> T iterate(String path, WalkCommand<T> command) throws IOException {
         var readLock = repositoryLock.readLock();
+        log.debug("iterate(): lock");
+        readLock.lock();
         try {
-            log.debug("iterate(): lock");
-            readLock.lock();
             initLfsCredentials();
 
             var repository = git().getRepository();
@@ -1999,9 +1999,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                                  boolean techRevs,
                                  Pageable page) throws IOException {
         var readLock = repositoryLock.readLock();
+        log.debug("iterateHistory(): lock");
+        readLock.lock();
         try {
-            log.debug("iterateHistory(): lock");
-            readLock.lock();
             initLfsCredentials();
 
             // A branch another user has deleted has no history
@@ -2120,9 +2120,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private <T> T parseHistory(String name, String version, HistoryVisitor<T> historyVisitor) throws IOException {
         var readLock = repositoryLock.readLock();
+        log.debug("parseHistory(): lock");
+        readLock.lock();
         try {
-            log.debug("parseHistory(): lock");
-            readLock.lock();
             initLfsCredentials();
 
             return parseHistory0(name, version, historyVisitor);
@@ -2740,9 +2740,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
         var writeLock = repositoryLock.writeLock();
         String commitId;
+        log.debug("save(folderData, files, changesetType): lock");
+        writeLock.lock();
         try {
-            log.debug("save(folderData, files, changesetType): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             commitId = saveMultipleFiles(folderData, files, changesetType);
@@ -2783,9 +2783,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
 
         var writeLock = repositoryLock.writeLock();
+        log.debug("pull(author): lock");
+        writeLock.lock();
         try {
-            log.debug("pull(author): lock");
-            writeLock.lock();
             initLfsCredentials();
 
             checkoutForcedOrReset(branch);
@@ -3108,9 +3108,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         initializeGit(true);
 
         var readLock = repositoryLock.readLock();
+        log.debug("isMergedInto(): lock");
+        readLock.lock();
         try {
-            log.debug("isMergedInto(): lock");
-            readLock.lock();
             initLfsCredentials();
             var repository = git().getRepository();
             return isMergedInto(repository.resolve(from), repository.resolve(to), true);
@@ -3496,9 +3496,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
         var branchAbsentBefore = false;
         var writeLock = repositoryLock.writeLock();
+        log.debug("createRepositoryBranch(): lock");
+        writeLock.lock();
         try {
-            log.debug("createRepositoryBranch(): lock");
-            writeLock.lock();
             initLfsCredentials();
             reset();
 
@@ -3553,9 +3553,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         initializeGit(true);
 
         var writeLock = repositoryLock.writeLock();
+        log.debug("deleteRepositoryBranch(): lock");
+        writeLock.lock();
         try {
-            log.debug("deleteRepositoryBranch(): lock");
-            writeLock.lock();
             initLfsCredentials();
             reset();
             deleteGitBranch(branch);
@@ -3638,8 +3638,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         initializeGit(true);
 
         var readLock = repositoryLock.readLock();
+        readLock.lock();
         try {
-            readLock.lock();
             var repository = git().getRepository();
             var result = new HashMap<String, T>();
             try (var walk = new RevWalk(repository)) {
@@ -3668,9 +3668,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         initializeGit(true);
 
         var readLock = repositoryLock.readLock();
+        log.debug("{}(): lock", operation);
+        readLock.lock();
         try {
-            log.debug("{}(): lock", operation);
-            readLock.lock();
             return reading.call();
         } finally {
             readLock.unlock();
@@ -3950,9 +3950,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
         // A local tracking branch must be created for the requested branch, which is a write.
         var writeLock = repositoryLock.writeLock();
+        log.debug("forBranch(): write: lock");
+        writeLock.lock();
         try {
-            log.debug("forBranch(): write: lock");
-            writeLock.lock();
             initLfsCredentials();
 
             return createRepository(branch);
