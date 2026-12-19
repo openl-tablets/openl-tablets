@@ -1,10 +1,15 @@
 package org.openl.binding;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.reflect.MethodUtils;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.base.INamedThing;
 import org.openl.types.IOpenClass;
@@ -19,6 +24,21 @@ import org.openl.util.print.DefaultFormat;
 public final class MethodUtil {
 
     private static final Function<IOpenClass, String> DEFAULT_TYPE_CONVERTER = MethodUtil::printType;
+
+    /**
+     * The methods found for the calls of each class. They live as long as the class, so a redeployed service does not
+     * keep its old classes.
+     */
+    private static final ClassValue<Map<MethodCall, Optional<Method>>> MATCHING_METHODS = new ClassValue<>() {
+        @Override
+        protected Map<MethodCall, Optional<Method>> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+
+    /** A call by name with arguments of the types given, any of which may be {@code null} for an unknown type. */
+    private record MethodCall(String name, List<Class<?>> argTypes) {
+    }
 
     private MethodUtil() {
         // Hidden constructor
@@ -187,7 +207,55 @@ public final class MethodUtil {
         buf.append(')');
     }
 
-    public static Method getMatchingAccessibleMethod(Class<?> methodOwner, String methodName, Class<?>[] argTypes) {
+    /**
+     * Finds the public method of a class that a call with arguments of the types given reaches.
+     *
+     * <p>Among the methods the arguments can be passed to, the one needing the fewest conversions wins. A {@code null}
+     * type stands for an argument of any reference type.
+     *
+     * <p>The method found for a call is kept for the class, so the next same call does not look through the methods
+     * again. A call is kept only when the classes of its arguments live as long as the class, so a kept call never
+     * holds the classes of a service that is redeployed apart from it.
+     *
+     * @return the method, or {@code null} if no method of the class takes such arguments
+     */
+    public static @Nullable Method getMatchingAccessibleMethod(Class<?> methodOwner,
+                                                               String methodName,
+                                                               Class<?>[] argTypes) {
+        if (!outlive(argTypes, methodOwner)) {
+            return findMatchingAccessibleMethod(methodOwner, methodName, argTypes);
+        }
+        return MATCHING_METHODS.get(methodOwner)
+                .computeIfAbsent(new MethodCall(methodName, Arrays.asList(argTypes.clone())),
+                        call -> Optional.ofNullable(findMatchingAccessibleMethod(methodOwner, methodName, argTypes)))
+                .orElse(null);
+    }
+
+    /**
+     * Tells whether the types given stay loaded as long as the class given: each is a type of its class loader or of
+     * a parent of it. A {@code null} type counts as one that does.
+     */
+    static boolean outlive(@Nullable Class<?>[] types, Class<?> owner) {
+        for (var type : types) {
+            if (type != null && !isLoaderOrParent(type.getClassLoader(), owner.getClassLoader())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isLoaderOrParent(@Nullable ClassLoader candidate, @Nullable ClassLoader loader) {
+        for (var current = loader; current != null; current = current.getParent()) {
+            if (current == candidate) {
+                return true;
+            }
+        }
+        return candidate == null;
+    }
+
+    private static @Nullable Method findMatchingAccessibleMethod(Class<?> methodOwner,
+                                                                 String methodName,
+                                                                 Class<?>[] argTypes) {
         Method resultMethod = null;
         var methods = methodOwner.getMethods();
         for (Method method : methods) {
