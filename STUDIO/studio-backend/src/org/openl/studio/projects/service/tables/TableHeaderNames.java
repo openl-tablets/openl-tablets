@@ -32,9 +32,6 @@ import org.openl.util.RuntimeExceptionWrapper;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TableHeaderNames {
 
-    /** What parts the words of a header, as OpenL parts them. */
-    private static final String SPACES = " \n\r";
-
     /**
      * Whether the header of the table leaves its name out, such as a Conditions table headed by its keyword alone or a
      * Test table that names only the table it calls. A table that carries its name in a signature is never unnamed.
@@ -93,7 +90,7 @@ public final class TableHeaderNames {
 
     private static IdentifierNode[] wordsOf(TableSyntaxNode node) {
         try {
-            return Tokenizer.tokenize(node.getHeader().getModule(), SPACES);
+            return Tokenizer.headerTokens(node.getHeader().getModule());
         } catch (OpenLCompilationException e) {
             throw RuntimeExceptionWrapper.wrap(e);
         }

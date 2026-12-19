@@ -125,7 +125,7 @@ public class TestMethodNodeBinder extends DataNodeBinder {
 
         IOpenSourceCodeModule source = new GridCellSourceCodeModule(table.getSource(), bindingContext);
 
-        IdentifierNode[] parsedHeader = Tokenizer.tokenize(source, " \n\r");
+        IdentifierNode[] parsedHeader = Tokenizer.headerTokens(source);
 
         if (parsedHeader.length < 2) {
             throw SyntaxNodeExceptionUtils.createError("Test table format: Test <methodname> <testname>", source);

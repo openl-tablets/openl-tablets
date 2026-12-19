@@ -39,7 +39,7 @@ public class ConstantsTableBinder extends AXlsTableBinder {
 
         var source = new GridCellSourceCodeModule(table.getSource(), bindingContext);
 
-        IdentifierNode[] parsedHeader = Tokenizer.tokenize(source, " \n\r");
+        IdentifierNode[] parsedHeader = Tokenizer.headerTokens(source);
         // table name can be not presented
         if (parsedHeader.length > 1) {
             var constantsTableName = parsedHeader[CONSTANTS_TABLE_NAME_INDEX].getIdentifier();

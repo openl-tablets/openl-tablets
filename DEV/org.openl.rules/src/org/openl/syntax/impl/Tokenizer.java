@@ -33,6 +33,8 @@ public final class Tokenizer {
 
     private static final int EOF = -1;
     private static final String TOKEN_TYPE = "token";
+    /** The characters that separate the words of a table header. */
+    private static final String HEADER_DELIMITERS = " \n\r";
 
     private static final Map<String, Tokenizer> tokenizers = new ConcurrentHashMap<>();
 
@@ -149,6 +151,25 @@ public final class Tokenizer {
                 break;
             }
         }
+    }
+
+    /**
+     * Splits the header of a table, such as {@code Data Policy policies} or {@code Test premium premiumTest}, into its
+     * words. The words are separated by spaces and line breaks.
+     *
+     * <p>Every reader of a table header takes its words here, so that all of them split a header alike.
+     */
+    public static IdentifierNode[] headerTokens(IOpenSourceCodeModule header) throws OpenLCompilationException {
+        return tokenize(header, HEADER_DELIMITERS);
+    }
+
+    /**
+     * Gives the first word of the header of a table: the keyword that tells the type of the table.
+     *
+     * @see #headerTokens(IOpenSourceCodeModule)
+     */
+    public static IdentifierNode firstHeaderToken(IOpenSourceCodeModule header) throws OpenLCompilationException {
+        return firstToken(header, HEADER_DELIMITERS);
     }
 
     public static IdentifierNode firstToken(IOpenSourceCodeModule source,

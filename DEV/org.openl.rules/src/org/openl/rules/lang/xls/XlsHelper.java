@@ -36,9 +36,6 @@ public final class XlsHelper {
      */
     public static final String VIRTUAL_WORKBOOK_URI_PREFIX = "VIRTUAL_WORKBOOK@";
 
-    /** Delimiters that split a table header into tokens: space, newline and carriage return. */
-    private static final String TOKEN_DELIMITERS = " \n\r";
-
     private static final Map<String, String> TABLE_HEADERS;
 
     static {
@@ -111,7 +108,7 @@ public final class XlsHelper {
             return null;
         }
         try {
-            IdentifierNode token = Tokenizer.firstToken(new StringSourceCodeModule(header, null), TOKEN_DELIMITERS);
+            IdentifierNode token = Tokenizer.firstHeaderToken(new StringSourceCodeModule(header, null));
             return TABLE_HEADERS.get(token.getIdentifier());
         } catch (OpenLCompilationException e) {
             return null;
@@ -151,9 +148,9 @@ public final class XlsHelper {
     public static TableSyntaxNode createTableSyntaxNode(IGridTable table,
                                                         XlsSheetSourceCodeModule source) throws OpenLCompilationException {
         var src = new GridCellSourceCodeModule(table);
-        IdentifierNode[] headerTokens = Tokenizer.tokenize(src, TOKEN_DELIMITERS);
+        IdentifierNode[] headerTokens = Tokenizer.headerTokens(src);
         if (headerTokens.length == 0) {
-            headerTokens = new IdentifierNode[]{Tokenizer.firstToken(src, TOKEN_DELIMITERS)};
+            headerTokens = new IdentifierNode[]{Tokenizer.firstHeaderToken(src)};
         }
         var headerToken = headerTokens[0];
         var header = headerTokens[0].getIdentifier();

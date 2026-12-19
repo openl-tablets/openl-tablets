@@ -513,7 +513,7 @@ public class XlsBinder implements IOpenBinder {
     private static @Nullable String datatypeJavaName(TableSyntaxNode node) {
         IdentifierNode[] tokens;
         try {
-            tokens = Tokenizer.tokenize(node.getHeader().getModule(), " \n\r");
+            tokens = Tokenizer.headerTokens(node.getHeader().getModule());
         } catch (OpenLCompilationException e) {
             return null;
         }
