@@ -179,11 +179,11 @@ public class ActionInvoker implements Invokable {
                     f = newFlagsIfAbsent(f, rules.length);
                 }
                 executeActionAndWriteValues(target, params, env, keyValues, f, action, rules);
-            } else {
-                var actionResult = executeAction(action, target, params, env);
-                if (retVal == null) {
-                    retVal = actionResult;
-                }
+            } else if (!action.isReturnAction()) {
+                executeAction(action, target, params, env);
+            } else if (retVal == null) {
+                // a return column after the one that gave the result is not calculated: its value is never used
+                retVal = executeAction(action, target, params, env);
             }
         }
         if (isCollectReturn) {

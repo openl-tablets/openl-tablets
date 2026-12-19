@@ -89,7 +89,14 @@ of indexes. For the cost of a call it matters that:
 - a condition that holds a formula in some of its cells is still indexed by its value rules and by its bounds;
 - a range index keeps the rules of all its bounds in one array and the blank rules of an equality condition as a
   set of bits;
-- a call makes no map and no array it does not use.
+- a call makes no map and no array it does not use;
+- a table of several return columns calculates no return column after the one that gave the result
+  (`ActionInvoker`). When no action column follows it either, no rule after the one that returned is checked; an
+  action column still runs for every rule that matches, and so checks the rest of the rules.
+
+The conditions of a rule are checked when an action first asks for that rule, not before the first action runs. A
+condition must therefore not read what an action of the same table changes: which rules such a table matches is not
+defined.
 
 ### What a compiled module keeps
 
