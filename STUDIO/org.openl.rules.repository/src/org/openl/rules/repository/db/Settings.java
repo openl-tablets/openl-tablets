@@ -4,15 +4,19 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Properties;
-import java.util.Set;
 import java.util.TreeMap;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.text.StrSubstitutor;
+import org.springframework.util.PropertyPlaceholderHelper;
 
 @Slf4j
 final class Settings {
     private static final String QUERIES_PREFIX = "/openl-db-repository-";
+    private static final PropertyPlaceholderHelper PLACEHOLDERS = new PropertyPlaceholderHelper("${",
+            "}",
+            ":-",
+            '$',
+            true);
 
     Collection<String> initStatements;
     String selectAllMetaInfo;
@@ -78,10 +82,7 @@ final class Settings {
         return value;
     }
 
-    private void resolve(Map<String, String> queries) {
-        Set<String> keys = queries.keySet();
-        for (String key : keys) {
-            queries.computeIfPresent(key, (k, value) -> new StrSubstitutor(queries).replace(value));
-        }
+    static void resolve(Map<String, String> queries) {
+        queries.replaceAll((key, value) -> PLACEHOLDERS.replacePlaceholders(value, queries::get));
     }
 }
