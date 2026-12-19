@@ -190,7 +190,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   garbage collection pauses are shorter.
 * Sending a large response takes less memory when a request log is stored synchronously.
 * A rule called through the Java API of `RulesFrontend` or `OpenLService` no longer looks through the methods of the
-  service on every call.
+  service on every call, the JSON calls of `OpenLService` included.
 * A log storage converter is created without looking for its constructor again for every value it converts: a request
   log entity with converted values is filled fifteen times faster.
 * A service argument converted from a bean to a spreadsheet result reads each field of the bean without searching
