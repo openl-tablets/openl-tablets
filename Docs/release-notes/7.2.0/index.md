@@ -187,6 +187,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Sending a large response takes less memory when a request log is stored synchronously.
 * A rule called through the Java API of `RulesFrontend` or `OpenLService` no longer looks through the methods of the
   service on every call.
+* A log storage converter is created without looking for its constructor again for every value it converts: a request
+  log entity with converted values is filled fifteen times faster.
 
 ### OpenL Maven Plugin
 
