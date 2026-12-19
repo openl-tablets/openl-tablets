@@ -84,23 +84,47 @@ public class JavaOpenMethod implements IOpenMethod, IMethodSignature {
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         try {
-            var methodInvoker = invoker;
-            if (methodInvoker == null) {
-                methodInvoker = new MethodInvoker(method);
-                invoker = methodInvoker;
-            }
-            return methodInvoker.invoke(target, params);
-        } catch (InvocationTargetException t) {
-            var targetException = t.getTargetException();
-            if (targetException instanceof OpenLRuntimeException exception) {
-                throw exception;
-            }
-            var msg = getMessage(targetException);
-            throw new OpenLRuntimeException(msg, targetException);
+            return invoker().invoke(target, params);
         } catch (Exception t) {
-            var msg = getMessage(t);
-            throw new OpenLRuntimeException(msg, t);
+            throw failure(t);
         }
+    }
+
+    /**
+     * Calls this static method of two parameters with the two arguments, as
+     * {@link #invoke(Object, Object[], IRuntimeEnv)} does with an array of them, which is not made here.
+     */
+    public Object invokeStatic(Object first, Object second) {
+        try {
+            return invoker().invokeStatic(first, second);
+        } catch (Exception t) {
+            throw failure(t);
+        }
+    }
+
+    /** Whether {@link #invokeStatic(Object, Object)} calls this method: a static one of two parameters. */
+    public boolean isStaticOfTwo() {
+        return isStatic() && method.getParameterCount() == 2;
+    }
+
+    private MethodInvoker invoker() {
+        var methodInvoker = invoker;
+        if (methodInvoker == null) {
+            methodInvoker = new MethodInvoker(method);
+            invoker = methodInvoker;
+        }
+        return methodInvoker;
+    }
+
+    private OpenLRuntimeException failure(Exception e) {
+        Throwable cause = e;
+        if (e instanceof InvocationTargetException t) {
+            cause = t.getTargetException();
+            if (cause instanceof OpenLRuntimeException exception) {
+                return exception;
+            }
+        }
+        return new OpenLRuntimeException(getMessage(cause), cause);
     }
 
     private String getMessage(Throwable exception) {

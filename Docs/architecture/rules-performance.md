@@ -110,6 +110,9 @@ of indexes. For the cost of a call it matters that:
   `MethodBoundNode.invokeWithOwnArguments`, and `CastingMethodCaller` converts them in that array, not in a copy.
 - **Direct calls** — Java methods are called through `org.openl.types.java.MethodInvoker`. A method called often
   gets a generated class that calls it directly (`DirectCalls`), so the JIT inlines an operator into the formula.
+- **Conversions** — a conversion of an argument that is a static Java method, such as `Integer` to `Double`, takes
+  its two arguments themselves (`MethodInvoker.invokeStatic`), so a converted argument makes no array. An operator
+  needs no such call: the JIT already removes the array of its operands.
 - **Array elements** — code on the path of a call reads and writes elements through `org.openl.util.ArrayElements`,
   never `java.lang.reflect.Array`.
 - **Return** — the `return` that ends a method body gives its value without an exception.
