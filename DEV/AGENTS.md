@@ -76,7 +76,12 @@ Key implementations:
     - **JSON** — a Datatype field of an interface type is written as the class of its value. `POJOByteCodeGenerator`
       sets the `XmlElement` type of such a field only for an interface with an `@XmlJavaTypeAdapter`, such as
       `IRulesRuntimeContext`: a type the value cannot widen to, such as `Object`, fails Jackson
-- `JavaOpenClassCache` — caches Java-to-OpenL type mappings
+- `JavaOpenClassCache` — keeps the OpenL type of each Java class where neither keeps the other in memory: in a
+  `ClassValue` for a class of the engine or of a project, so that the type is collected with the class loader of its
+  class; in a map of the engine for a class the engine depends on (the JDK, the parents of the class loader of the
+  engine), which would keep the engine in memory otherwise; softly for a class of any other class loader
+  (`JavaOpenInterface.mayOutliveEngine`). A lookup of a known class of the first two kinds takes no lock; the first
+  lookup of a class may wait for a reset
 
 **Rules**: Never change method signatures on `IOpenClass`/`IOpenMethod`/`IOpenField`. Add new capabilities via new interfaces.
 
@@ -341,7 +346,6 @@ Verify downstream modules still build:
 
 ## Known Technical Debt
 
-- `JavaOpenClassCache` (`types/java/`) — potential memory leak (needs review)
 - `RuleRowHelper` (`rules/binding/`) — string interning may cause memory issues
 - `ComponentOpenClass` (`binding/impl/component/`) — calls methods in constructor
 - `TypeBoundNode` (`binding/impl/`) — static method access design issue

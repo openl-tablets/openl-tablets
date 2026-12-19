@@ -86,24 +86,21 @@ public class JavaOpenClass extends AOpenClass {
 
     public static JavaOpenClass getOpenClass(Class<?> c) {
         Objects.requireNonNull(c, "c cannot be null");
-        var res = JavaOpenClassCache.getInstance().get(c);
-        if (res == null) {
-            if (c.isInterface()) {
-                res = new JavaOpenInterface(c);
-            } else if (c.isEnum()) {
-                res = new JavaOpenEnum(c);
-            } else {
-                var annotation = c.getAnnotation(CustomJavaOpenClass.class);
-                if (annotation != null) {
-                    res = createOpenClass(c, annotation);
-                } else {
-                    res = new JavaOpenClass(c);
-                }
-            }
-            return JavaOpenClassCache.getInstance().put(c, res);
-        }
+        return JavaOpenClassCache.getInstance().get(c);
+    }
 
-        return res;
+    /**
+     * Makes the type of a Java class. Only the cache calls it: every other code takes the type the cache keeps.
+     */
+    static JavaOpenClass newOpenClass(Class<?> c) {
+        if (c.isInterface()) {
+            return new JavaOpenInterface(c);
+        }
+        if (c.isEnum()) {
+            return new JavaOpenEnum(c);
+        }
+        var annotation = c.getAnnotation(CustomJavaOpenClass.class);
+        return annotation != null ? createOpenClass(c, annotation) : new JavaOpenClass(c);
     }
 
     private static JavaOpenClass createOpenClass(Class<?> c, CustomJavaOpenClass annotation) {

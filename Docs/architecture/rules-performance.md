@@ -122,6 +122,16 @@ defined.
 - **Return** — the `return` that ends a method body gives its value without an exception.
 - **Callers, not methods** — an operator is bound to a `MethodCaller`, also when no conversion is left: a call
   through the method object itself measured about 12 ns slower per operator.
+- **Types of Java classes** — `JavaOpenClass.getOpenClass` reads the type of a class it has met before without a
+  lock: such a lookup takes 10 to 15 ns from any number of threads. The first lookup of a class registers it for a
+  reset and may wait for one that is running. Where a type is kept depends on how long its class lives:
+    - a class of the engine or of a project — in a `ClassValue`, collected with the class loader of the class;
+    - a class the engine depends on, such as one of the JDK or of a library of the server — in a map of the engine:
+      kept with the class, the type would keep the engine in memory after an undeploy;
+    - a class of any other class loader, which may be closed before the engine or stay after it — softly, behind a
+      lock, so that neither keeps the other in memory.
+
+  `JavaOpenClassCache.resetClassloader` drops the types of a class loader earlier.
 
 ### Environment of a call
 
