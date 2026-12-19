@@ -139,7 +139,7 @@ public class DataTableMetaInfoReader extends BaseMetaInfoReader<DataTableBoundNo
         var typeMeta = boundNode.getType().getMetaInfo();
         if (typeMeta != null) {
             try {
-                IdentifierNode[] parsedHeader = Tokenizer.tokenize(source, " \n\r");
+                IdentifierNode[] parsedHeader = Tokenizer.headerTokens(source);
                 return RuleRowHelper
                         .createCellMetaInfo(parsedHeader[DataNodeBinder.TYPE_INDEX], typeMeta, NodeType.DATATYPE);
             } catch (OpenLCompilationException e) {

@@ -130,12 +130,12 @@ public class DataNodeBinder extends AXlsTableBinder {
      */
     protected static IdentifierNode parseTableName(TableSyntaxNode tsn) throws OpenLCompilationException {
         var src = tsn.getHeader().getModule();
-        IdentifierNode[] parsedHeader = Tokenizer.tokenize(src, " \n\r");
+        IdentifierNode[] parsedHeader = Tokenizer.headerTokens(src);
         return parsedHeader.length > 1 ? parsedHeader[1] : null;
     }
 
     private static IdentifierNode[] parseHeader(GridCellSourceCodeModule source) throws OpenLCompilationException {
-        IdentifierNode[] parsedHeader = Tokenizer.tokenize(source, " \n\r");
+        IdentifierNode[] parsedHeader = Tokenizer.headerTokens(source);
 
         if (parsedHeader.length < 3) {
             throw SyntaxNodeExceptionUtils.createError("Data table format: Data <typename> <tablename>", source);

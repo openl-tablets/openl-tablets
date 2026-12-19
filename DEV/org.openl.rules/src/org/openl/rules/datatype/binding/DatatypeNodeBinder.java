@@ -64,7 +64,7 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
         ILogicalTable table = tsn.getTable();
         IOpenSourceCodeModule tableSource = tsn.getHeader().getModule();
 
-        IdentifierNode[] parsedHeader = Tokenizer.tokenize(tableSource, " \n\r");
+        IdentifierNode[] parsedHeader = Tokenizer.headerTokens(tableSource);
         if (parsedHeader.length < 2) {
             throw SyntaxNodeExceptionUtils.createError(HEADER_FORMATS, null, null, tableSource);
         }
