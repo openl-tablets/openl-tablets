@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -822,10 +823,8 @@ public class SpreadsheetResult implements Serializable {
 
         var that = (SpreadsheetResult) o;
 
-        if (rowNames.length != that.rowNames.length) {
-            return false;
-        }
-        if (columnNames.length != that.columnNames.length) {
+        // A name the other result lacks reads as null there, so the names are compared first
+        if (!sameNames(rowNames, that.rowNames) || !sameNames(columnNames, that.columnNames)) {
             return false;
         }
         for (var row = 0; row < rowNames.length; row++) {
@@ -840,15 +839,17 @@ public class SpreadsheetResult implements Serializable {
         return true;
     }
 
+    private static boolean sameNames(String[] names, String[] other) {
+        return names.length == other.length && distinct(names).equals(distinct(other));
+    }
+
+    private static Set<String> distinct(String[] names) {
+        return new HashSet<>(Arrays.asList(names));
+    }
+
+    /** The hash of the names only, which equal results share whatever the order and the repeats of their names. */
     @Override
     public int hashCode() {
-        var hashCode = 0;
-        for (var row : rowNames) {
-            hashCode += Objects.hashCode(row);
-        }
-        for (var column : columnNames) {
-            hashCode += Objects.hashCode(column);
-        }
-        return hashCode;
+        return distinct(rowNames).hashCode() + distinct(columnNames).hashCode();
     }
 }
