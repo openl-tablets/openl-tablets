@@ -115,6 +115,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `MONTHS > 6 ? a + 1 : b + 1`.
 * The like, format, toString and toDate functions read a pattern written as text in the call once, when the module
   compiles, instead of on every call.
+* The copy function no longer makes concurrent calls wait for each other: eight threads copy beans three times
+  faster.
 
 ### OpenL Studio
 
