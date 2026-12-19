@@ -1,10 +1,13 @@
 package org.openl.rules.repository.folder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -86,6 +89,51 @@ class FileChangesFromFolderTest {
 
         assertEquals(List.of("DESIGN/Project/rules.xml", "DESIGN/Project/rules/Main.xlsx"), names.stream().sorted()
                 .toList());
+    }
+
+    @Test
+    void closesTheStreamOfEachFileOnceTheNextIsTakenOrTheChangesAreClosed(@TempDir Path folder) throws IOException {
+        Files.writeString(folder.resolve("a.txt"), "a");
+        Files.writeString(folder.resolve("b.txt"), "b");
+        var opened = new ArrayList<ClosingStream>();
+        FileAdaptor recording = new FileAdaptor() {
+            @Override
+            public boolean accept(Path path) {
+                return true;
+            }
+
+            @Override
+            public InputStream apply(InputStream inputStream) {
+                var stream = new ClosingStream(inputStream);
+                opened.add(stream);
+                return stream;
+            }
+        };
+
+        try (var changes = new FileChangesFromFolder(folder, "", path -> true, recording)) {
+            var items = changes.iterator();
+            items.next();
+            items.next();
+            assertTrue(opened.getFirst().closed);
+            assertFalse(opened.getLast().closed);
+        }
+
+        assertEquals(2, opened.size());
+        assertTrue(opened.getLast().closed);
+    }
+
+    private static final class ClosingStream extends FilterInputStream {
+        private boolean closed;
+
+        private ClosingStream(InputStream in) {
+            super(in);
+        }
+
+        @Override
+        public void close() throws IOException {
+            closed = true;
+            super.close();
+        }
     }
 
     private static void assertSizeEquals(int expectedSize, byte[] arr) {

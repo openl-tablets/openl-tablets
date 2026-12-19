@@ -905,6 +905,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   as "Bank Rating 2" with "Bank Rating".
 * Fixed saving or deploying a project kept as an archive to an Azure Blob repository failing with "Stream closed"
   after its first file.
+* Fixed saving a project from a folder, as an uploaded project whose tables are formatted, keeping every file of it
+  open until the memory is freed, which left the temporary folder behind on Windows.
 * Fixed the search in the project history failing with an error when the searched text is no regular expression and
   holds "\E", such as "Fix \E(".
 * Fixed a user or a group saved twice, with a "username already exists" error for a new user, when Save was pressed
