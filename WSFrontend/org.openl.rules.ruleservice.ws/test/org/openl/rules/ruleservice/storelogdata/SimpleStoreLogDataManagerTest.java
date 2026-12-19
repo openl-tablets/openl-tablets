@@ -80,6 +80,17 @@ class SimpleStoreLogDataManagerTest {
     }
 
     @Test
+    void storesTheSuccessOfAServiceThatSkipsFaults() throws Exception {
+        for (var service : List.of(SkippingFaults.class, SkippingFaultsOfOneMethod.class)) {
+            var data = data(service);
+
+            manager.store(data);
+
+            verify(first).save(data);
+        }
+    }
+
+    @Test
     void passesTheFailureOfAStorage() throws StoreLogDataException {
         var data = data(Plain.class);
         var failure = new StoreLogDataException("database is down");

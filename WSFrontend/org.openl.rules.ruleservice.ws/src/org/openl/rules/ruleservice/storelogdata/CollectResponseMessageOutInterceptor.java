@@ -133,15 +133,19 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
                 w2 = (StringWriter) out;
             }
             buffer.getPayload().append(w2.getBuffer());
-            handleMessage(buffer);
+            handleMessage(message, buffer);
             message.setContent(Writer.class, out);
             super.close();
         }
     }
 
-    private void handleMessage(LoggingMessage loggingMessage) throws Fault {
+    private void handleMessage(Message message, LoggingMessage loggingMessage) throws Fault {
         final StoreLogData storeLogData = StoreLogDataHolder.get();
         try {
+            // An exception mapped to an error response never reaches handleFault
+            if (message.get(Message.RESPONSE_CODE) instanceof Integer code && code >= 400) {
+                storeLogData.fault();
+            }
             storeLogData.setResponseMessage(loggingMessage);
             storeLogData.setOutcomingMessageTime(ZonedDateTime.now(ZoneId.systemDefault()));
             getStoreLoggingManager().store(storeLogData);
@@ -187,7 +191,7 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             }
             Fault fault = null;
             try {
-                handleMessage(buffer);
+                handleMessage(message, buffer);
             } catch (Fault f) {
                 fault = f;
             }
