@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import lombok.Getter;
@@ -304,17 +305,19 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
         updateValueDependency((FunctionalRow) condition, dependencies);
     }
 
+    /**
+     * Adds what the formulas among the values of the row depend on. A parameter without formulas adds nothing, so its
+     * values are not read.
+     */
     protected void updateValueDependency(FunctionalRow frow, BindingDependencies dependencies) {
+        var formulaParams = IntStream.range(0, frow.getNumberOfParams()).filter(frow::hasFormulaValues).toArray();
+        if (formulaParams.length == 0) {
+            return;
+        }
 
         var len = frow.getNumberOfRules();
-        var np = frow.getNumberOfParams();
         for (var ruleN = 0; ruleN < len; ruleN++) {
-
-            if (frow.isEmpty(ruleN)) {
-                continue;
-            }
-
-            for (var paramIndex = 0; paramIndex < np; paramIndex++) {
+            for (var paramIndex : formulaParams) {
                 var value = frow.getParamValue(paramIndex, ruleN);
 
                 if (value instanceof CompositeMethod method) {
