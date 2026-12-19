@@ -58,8 +58,9 @@ rules projects.
 
 The readiness probe answers:
 
-- **`503`** — while the deployer of the JAR files in the classpath has not finished, while no service is deployed and
-  the service manager has not started, or when any service has the status `FAILED`.
+- **`503`** — while the deployer of the JAR files in the classpath has not finished, while the services found at the
+  start are still deployed in the background (`ruleservice.deploy.background = true`), while no service is deployed
+  and the service manager has not started, or when any service has the status `FAILED`.
 - **`200` with `EMPTY`** — nothing is deployed, and the service manager has started.
 - **`200` with `READY`** — every deployed service started.
 

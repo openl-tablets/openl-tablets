@@ -42,6 +42,18 @@ class AdminRestControllerTest {
     }
 
     @Test
+    void isNotReadyWhileTheServicesFoundAtTheStartAreDeployedInTheBackground() {
+        when(services.getServicesInfo()).thenReturn(List.of(service("a", false, Map.of())));
+        when(services.isStarting()).thenReturn(true);
+
+        assertEquals(503, controller.readiness().getStatus());
+        assertEquals(200, controller.startup().getStatus());
+
+        when(services.isStarting()).thenReturn(false);
+        assertEquals(200, controller.readiness().getStatus());
+    }
+
+    @Test
     void isReadyWithoutServicesOnceTheDeploymentsAreRead() {
         when(services.getServicesInfo()).thenReturn(List.of());
 

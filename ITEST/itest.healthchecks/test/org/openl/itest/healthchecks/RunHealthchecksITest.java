@@ -15,4 +15,9 @@ class RunHealthchecksITest {
     void incorrectConfiguration() throws Exception {
         JettyServer.test("incorrect");
     }
+
+    @Test
+    void servicesDeployedInTheBackground() throws Exception {
+        JettyServer.test("background");
+    }
 }
