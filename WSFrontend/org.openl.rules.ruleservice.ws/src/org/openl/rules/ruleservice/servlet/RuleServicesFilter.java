@@ -1,9 +1,12 @@
 package org.openl.rules.ruleservice.servlet;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.FileNameMap;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -18,6 +21,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import de.qaware.xff.filter.ForwardedHeaderFilter;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.MDC;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotationAwareOrderComparator;
@@ -46,6 +50,14 @@ public class RuleServicesFilter implements Filter {
 
     private static final Pattern ALLOWED_PATH = Pattern.compile("/[a-zA-Z0-9_-]++([./][a-zA-Z0-9_-]++)*+");
     private static final String WELCOME_PAGE = "/index.html";
+    /** The most paths kept as having no static resource; more start the set over, whatever paths are asked. */
+    static final int MAX_ABSENT_STATIC_PATHS = 10_000;
+
+    /**
+     * The paths that have no static resource. A rule called by GET is not looked for on the class path again, which
+     * costs a search through every library.
+     */
+    final Set<String> absentStaticPaths = ConcurrentHashMap.newKeySet();
 
     private Filter xForwardedFilter;
     // Mapping from the file extension to the MIME type.
@@ -171,7 +183,7 @@ public class RuleServicesFilter implements Filter {
      * @return true if the resource is sent, false if there is no resource with such path
      */
     private boolean sendStaticResource(String path, HttpServletResponse response) throws IOException {
-        try (var resourceStream = getClass().getClassLoader().getResourceAsStream("static" + path)) {
+        try (var resourceStream = openStaticResource(path)) {
             if (resourceStream == null) {
                 return false;
             }
@@ -182,6 +194,21 @@ public class RuleServicesFilter implements Filter {
             resourceStream.transferTo(response.getOutputStream());
             return true;
         }
+    }
+
+    /** The static resource of the path, or null when there is none. */
+    @Nullable InputStream openStaticResource(String path) {
+        if (absentStaticPaths.contains(path)) {
+            return null;
+        }
+        var resourceStream = getClass().getClassLoader().getResourceAsStream("static" + path);
+        if (resourceStream == null) {
+            if (absentStaticPaths.size() >= MAX_ABSENT_STATIC_PATHS) {
+                absentStaticPaths.clear();
+            }
+            absentStaticPaths.add(path);
+        }
+        return resourceStream;
     }
 
     private boolean isAuthorized(HttpServletRequest request) {
