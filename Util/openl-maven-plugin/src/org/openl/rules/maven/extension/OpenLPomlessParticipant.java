@@ -84,7 +84,7 @@ public class OpenLPomlessParticipant extends AbstractMavenLifecycleParticipant {
         if (sessionData.get(SESSION_DONE_KEY) != null) {
             return;
         }
-        sessionData.set(SESSION_DONE_KEY, Boolean.TRUE);
+        sessionData.set(SESSION_DONE_KEY, true);
 
         var anchors = findAnchors(session);
         if (anchors.isEmpty()) {

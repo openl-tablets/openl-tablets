@@ -3,6 +3,7 @@ package org.openl.rules.maven;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.jar.JarFile;
@@ -32,7 +33,7 @@ class JarArchiverTest {
 
         try (var jarFile = new JarFile(jar.toFile())) {
             assertEquals("rules", jarFile.getManifest().getMainAttributes().getValue("Implementation-Title"));
-            assertEquals("a", new String(jarFile.getInputStream(jarFile.getEntry("a.txt")).readAllBytes()));
+            assertEquals("a", new String(jarFile.getInputStream(jarFile.getEntry("a.txt")).readAllBytes(), StandardCharsets.UTF_8));
         }
     }
 }

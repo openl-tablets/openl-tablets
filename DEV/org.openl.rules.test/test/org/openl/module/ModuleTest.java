@@ -116,7 +116,7 @@ class ModuleTest {
     /**
      * Execute boolean OpenL expression
      *
-     * @return
+     * @return the value of the expression
      */
     private boolean executeBooleanOpenLExprression(Object context, String expr) {
         var retType = JavaOpenClass.BOOLEAN;
@@ -130,7 +130,7 @@ class ModuleTest {
      * @param context context obj
      * @param expr    expression string
      * @param retType OpenL return type of expression
-     * @return
+     * @return the value of the expression
      */
     private Object executeOpenLExprression(Object context, String expr, IOpenClass retType) {
         var src = new StringSourceCodeModule(expr, null);
@@ -153,7 +153,7 @@ class ModuleTest {
     /**
      * Execute OpenL expression which returns object
      *
-     * @return
+     * @return the value of the expression
      */
     private Object executeOpenLGetExpression(Object context, String expr) {
         var retType = JavaOpenClass.OBJECT;
@@ -262,7 +262,7 @@ class ModuleTest {
         var run = (double) (end - start) / iterations;
 
         log.info("TestModule: Result: {}. Elapsed time = {}.", res, run);
-        assertEquals(Boolean.TRUE, res);
+        assertEquals(true, res);
 
     }
 

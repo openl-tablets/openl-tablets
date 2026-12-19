@@ -180,15 +180,15 @@ class RunTest {
 
                 // Testing new implementation of s1 == s2 for Strings. To achieve old
                 // identity test Strings must be upcasted to Object
-                arguments("String a=\"a\"; String b = \"b\"; a + b == a + 'b'", Boolean.TRUE),
-                arguments("String a=\"a\"; String b = \"b\"; a + b == a + 'c'", Boolean.FALSE),
-                arguments("String a=\"a\"; String b = \"b\"; a + b != a + 'b'", Boolean.FALSE),
-                arguments("String a=\"a\"; String b = \"b\"; a + b != a + 'c'", Boolean.TRUE),
-                arguments("String a=\"a\"; String b = \"b\"; (Object)(a + b) == (Object)(a + 'b')", Boolean.TRUE),
-                arguments("String a=\"a\"; String b = \"b\"; (Object)(a + b) ==== (Object)(a + 'b')", Boolean.FALSE),
+                arguments("String a=\"a\"; String b = \"b\"; a + b == a + 'b'", true),
+                arguments("String a=\"a\"; String b = \"b\"; a + b == a + 'c'", false),
+                arguments("String a=\"a\"; String b = \"b\"; a + b != a + 'b'", false),
+                arguments("String a=\"a\"; String b = \"b\"; a + b != a + 'c'", true),
+                arguments("String a=\"a\"; String b = \"b\"; (Object)(a + b) == (Object)(a + 'b')", true),
+                arguments("String a=\"a\"; String b = \"b\"; (Object)(a + b) ==== (Object)(a + 'b')", false),
 
-                arguments("boolean a=true; boolean b = false; a == !b", Boolean.TRUE),
-                arguments("boolean a=true; boolean b = false; a != b", Boolean.TRUE),
+                arguments("boolean a=true; boolean b = false; a == !b", true),
+                arguments("boolean a=true; boolean b = false; a != b", true),
 
                 arguments("Integer x = 1; \"aaa\".substring(x)", "aaa".substring(1)),
 

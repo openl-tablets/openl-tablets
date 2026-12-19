@@ -162,6 +162,19 @@ class RulesDeployerServiceTest {
     }
 
     @Test
+    void deploymentThatWasDeletedIsDeployedAgainWhenNotOverridable() throws Exception {
+        init(false);
+        var deleted = new FileData();
+        deleted.setName(DEPLOY_PATH + "project2/project2");
+        deleted.setDeleted(true);
+        when(mockedDeployRepo.list(DEPLOY_PATH + "project2/")).thenReturn(List.of(deleted));
+        try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
+            deployer.deploy(is, false);
+        }
+        assertSingleDeployment(DEPLOY_PATH + "project2/project2");
+    }
+
+    @Test
     void test_deploy_singleDeployment_whenOverridableAndDeployedAlready() throws Exception {
         init(false);
         when(mockedDeployRepo.list(DEPLOY_PATH + "project2/")).thenReturn(List.of(new FileData()));

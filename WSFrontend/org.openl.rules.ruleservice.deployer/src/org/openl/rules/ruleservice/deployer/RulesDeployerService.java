@@ -448,9 +448,9 @@ public class RulesDeployerService implements Closeable {
         }
     }
 
+    /** Whether the deployment has a file that is not deleted: a repository may list the files it deleted. */
     private boolean isRulesDeployed(String deploymentName) throws IOException {
-        var deployments = deployRepo.list(baseDeployPath + deploymentName + "/");
-        return !deployments.isEmpty();
+        return deployRepo.list(baseDeployPath + deploymentName + "/").stream().anyMatch(file -> !file.isDeleted());
     }
 
     private static void validateSignature(Path path) {

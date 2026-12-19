@@ -91,8 +91,8 @@ final class ReactorReaderInjector {
     }
 
     /**
-     * Walks Aether's {@code ChainedWorkspaceReader} (and any other workspace reader exposing a
-     * {@code readers} list field) so we still find a wrapped {@code ReactorReader}. Returns
+     * Walks Aether's {@code ChainedWorkspaceReader} (and any other workspace reader keeping a list of
+     * the readers it wraps in a field) so we still find a wrapped {@code ReactorReader}. Returns
      * {@code null} when the field is absent or empty.
      */
     // ChainedWorkspaceReader keeps the readers it wraps in a private field without an accessor.

@@ -14,6 +14,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A rule called through a module that does not define it no longer searches for it on every call.
 * A project whose dependencies hold many Data tables and constants compiles faster.
 * A project of many Datatypes compiles faster.
+* A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
+  merged region four times faster.
+* A large decision table compiles faster: when it finds the rules its values depend on, it reads only the columns that
+  hold formulas. A table of 786,368 rules takes 0.01 ms for it instead of 50 ms.
 * A decision table whose column titles are matched to input fields compiles faster.
 * A Simple or Smart rules table of many merged cells compiles faster.
 * A call of a function taking a variable number of generic arguments compiles faster.
@@ -115,6 +119,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `MONTHS > 6 ? a + 1 : b + 1`.
 * The like, format, toString and toDate functions read a pattern written as text in the call once, when the module
   compiles, instead of on every call.
+* The copy function no longer makes concurrent calls wait for each other: eight threads copy beans three times
+  faster.
 
 ### OpenL Studio
 
@@ -167,6 +173,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `true` to `false` to empty, and **Delete** or **Backspace** empties the cell.
 * The module tree of Rules Editor keeps the groups the user unfolded when another table is opened, instead of folding
   every group but the ones holding the open table.
+* Running the tests of a project without errors no longer looks through all its tables for the errors of each tested
+  table: finding the errors of 3,000 tables takes 1.5 ms instead of 38 ms.
 
 ### OpenL Rule Services
 
@@ -186,7 +194,13 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   garbage collection pauses are shorter.
 * Sending a large response takes less memory when a request log is stored synchronously.
 * A rule called through the Java API of `RulesFrontend` or `OpenLService` no longer looks through the methods of the
-  service on every call.
+  service on every call, the JSON calls of `OpenLService` included.
+* A log storage converter is created without looking for its constructor again for every value it converts: a request
+  log entity with converted values is filled fifteen times faster.
+* A service argument converted from a bean to a spreadsheet result reads each field of the bean without searching
+  the bean class again: a field is read eighty times faster.
+* A rule called by GET no longer searches every library for a static page of the same path after the first call, which
+  took 40 us for 120 libraries.
 
 ### OpenL Maven Plugin
 
@@ -416,6 +430,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the startup information log reporting more elements than shown for a list of exactly 10 items or listing 51
   entries of a map it says it cut at 50.
 * Fixed the startup information log with `OPENL_INFO=all` listing no libraries for the application class loader.
+* Fixed `toMap()` and the copy constructor of a SpreadsheetResult failing with a NullPointerException when the result
+  was built by its setters or read back by JAXB, Jackson or Java deserialization.
 
 ### Server Locale and Charset
 
@@ -891,6 +907,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   program had deleted already.
 * Fixed erasing a project from an Azure Blob repository erasing also the projects whose names start with its name, such
   as "Bank Rating 2" with "Bank Rating".
+* Fixed saving or deploying a project kept as an archive to an Azure Blob repository failing with "Stream closed"
+  after its first file.
+* Fixed saving a project from a folder, as an uploaded project whose tables are formatted, keeping every file of it
+  open until the memory is freed, which left the temporary folder behind on Windows.
 * Fixed the search in the project history failing with an error when the searched text is no regular expression and
   holds "\E", such as "Fix \E(".
 * Fixed a user or a group saved twice, with a "username already exists" error for a new user, when Save was pressed
@@ -1130,6 +1150,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a service deployment hanging in an endless loop when a method parameter without a JAX-RS annotation took a name
   that the annotated parameters used with an index already, and two parameters sharing one name.
 * Fixed an interrupted wait for a compilation raising the number of projects compiled at once above the limit.
+* Fixed a deployment deleted from an AWS S3 or JDBC production repository being taken as still deployed, so the
+  deployment of the classpath archives set to `IF_ABSENT` skipped it on the next start.
 * Fixed the OpenTelemetry agent extension raising and swallowing a `NullPointerException` on each rule call that no
   span covers.
 * Fixed the deployer reading the files or URLs that the external entities of `rules.xml` or `rules-deploy.xml` of an
@@ -1238,6 +1260,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   parameters.
 * Fixed the memory of a redeployed Kafka service not being released while other Kafka services keep receiving messages.
 * Fixed `@SkipFault` skipping every request instead of the failed ones only, so nothing of such a service was stored.
+* Fixed a Kafka message that failed while no dead-letter topic is set missing from the stored request logs.
 
 ### OpenL Maven Plugin
 

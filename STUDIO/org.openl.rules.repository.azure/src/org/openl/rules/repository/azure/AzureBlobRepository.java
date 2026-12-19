@@ -569,17 +569,18 @@ public class AzureBlobRepository implements Repository {
                 .toList();
     }
 
-    private Response<BlockBlobItem> saveFile(FileItem file) throws IOException {
+    /**
+     * Uploads the content of the file. The stream is left open: the files of a folder may all be read from one open
+     * archive, which the one who gives them closes.
+     */
+    private Response<BlockBlobItem> saveFile(FileItem file) {
         var data = file.getData();
         var blobClient = blobContainerClient.getBlobClient(CONTENT_PREFIX + data.getName());
 
         var blobRequestConditions = new BlobRequestConditions();
-        final Response<BlockBlobItem> response;
-        try (var stream = file.getStream()) {
-            response = blobClient.uploadWithResponse(new BlobParallelUploadOptions(BinaryData.fromStream(stream)).setRequestConditions(blobRequestConditions),
-                    null, Context.NONE);
-        }
-        return response;
+        var options = new BlobParallelUploadOptions(BinaryData.fromStream(file.getStream()))
+                .setRequestConditions(blobRequestConditions);
+        return blobClient.uploadWithResponse(options, null, Context.NONE);
     }
 
     private Object getLatestRevision() {

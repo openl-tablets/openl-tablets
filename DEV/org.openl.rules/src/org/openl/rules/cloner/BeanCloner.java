@@ -2,6 +2,7 @@ package org.openl.rules.cloner;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This cloner use Java Bean introspection to get public properties and fields, and using them to copy data to the
@@ -21,8 +23,11 @@ import lombok.RequiredArgsConstructor;
 class BeanCloner<T> implements ICloner<T> {
 
     private final Map<String, GetSetter> fields = new HashMap<>();
+    /** The constructor without parameters, or null when the class has none. */
+    private final @Nullable Constructor<T> constructor;
 
     BeanCloner(Class<T> clazz) {
+        constructor = defaultConstructor(clazz);
         var allFields = clazz.getFields();
         for (var field : allFields) {
             var modifiers = field.getModifiers();
@@ -62,13 +67,24 @@ class BeanCloner<T> implements ICloner<T> {
         }
     }
 
+    private static <T> @Nullable Constructor<T> defaultConstructor(Class<T> clazz) {
+        try {
+            return clazz.getDeclaredConstructor();
+        } catch (NoSuchMethodException e) {
+            return null;
+        }
+    }
+
     @Override
     public Object getInstance(Object source) {
+        var message = source.getClass().getName() + " bean is non-public or haven't the default constructor.";
+        if (constructor == null) {
+            throw new IllegalArgumentException(message);
+        }
         try {
-            return source.getClass().getDeclaredConstructor().newInstance();
-        } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
-                 NoSuchMethodException e) {
-            throw new IllegalArgumentException(source.getClass().getName() + " bean is non-public or haven't the default constructor.", e);
+            return constructor.newInstance();
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
+            throw new IllegalArgumentException(message, e);
         }
     }
 

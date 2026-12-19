@@ -800,6 +800,11 @@ public abstract class FunctionalRow implements IDecisionRow {
         return false;
     }
 
+    /** Whether a value of the parameter is a formula, or an array that holds one. */
+    public boolean hasFormulaValues(int paramIndex) {
+        return storage != null && storage[paramIndex].getInfo().getNumberOfFormulas() > 0;
+    }
+
     public Object getStorageValue(int paramNum, int ruleNum) {
         if (storage == null) {
             return null;

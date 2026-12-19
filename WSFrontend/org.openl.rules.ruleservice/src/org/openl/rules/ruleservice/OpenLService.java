@@ -4,6 +4,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -34,6 +36,14 @@ import org.openl.spring.env.PropertySourcesLoader;
 public final class OpenLService {
 
     private static final String SERVICE_NOT_FOUND = "Service '%s' is not found.";
+    /** The public methods of a service class by name, kept with the class to find a called rule at once. */
+    private static final ClassValue<Map<String, List<Method>>> METHODS_BY_NAME = new ClassValue<>() {
+        @Override
+        protected Map<String, List<Method>> computeValue(Class<?> type) {
+            return Arrays.stream(type.getMethods())
+                    .collect(Collectors.groupingBy(Method::getName, Collectors.toUnmodifiableList()));
+        }
+    };
 
     private OpenLService() {
         // Utility class
@@ -108,13 +118,15 @@ public final class OpenLService {
         }
     }
 
+    private static List<Method> methodsNamed(Object instance, String name) {
+        return METHODS_BY_NAME.get(instance.getClass()).getOrDefault(name, List.of());
+    }
+
     private static Invoker getInvoker(String serviceName, String ruleName, String json) throws Exception {
         var service = getDeployedService(serviceName);
         var instance = service.getServiceBean();
 
-        var methods = Arrays.stream(instance.getClass().getMethods())
-                .filter(method -> method.getName().equals(ruleName))
-                .toList();
+        var methods = methodsNamed(instance, ruleName);
         if (methods.isEmpty()) {
             throw new IllegalArgumentException("Method '%s' is not found in service '%s'.".formatted(ruleName, serviceName));
         }
@@ -213,8 +225,8 @@ public final class OpenLService {
         var instance = service.getServiceBean();
 
         int argsCount = json == null ? 0 : json.length;
-        var methods = Arrays.stream(instance.getClass().getMethods())
-                .filter(method -> method.getName().equals(ruleName) && method.getParameterCount() == argsCount)
+        var methods = methodsNamed(instance, ruleName).stream()
+                .filter(method -> method.getParameterCount() == argsCount)
                 .toList();
         if (methods.isEmpty()) {
             throw new IllegalArgumentException("Method '%s' with %d input arguments is not found in service '%s'.".formatted(ruleName, argsCount, serviceName));

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -99,8 +100,8 @@ class StoreLogDataMapperTest {
         final var publisher = PublisherType.RESTFUL;
         final String serviceName = RandomStringUtils.insecure().next(10);
 
-        final ZonedDateTime incomingMessageTime = ZonedDateTime.now();
-        final var outcomingMessageTime = ZonedDateTime.now().plus(1, ChronoUnit.MINUTES);
+        final ZonedDateTime incomingMessageTime = ZonedDateTime.now(ZoneId.systemDefault());
+        final var outcomingMessageTime = ZonedDateTime.now(ZoneId.systemDefault()).plus(1, ChronoUnit.MINUTES);
 
         storeLogData.setIncomingMessageTime(incomingMessageTime);
         storeLogData.setOutcomingMessageTime(outcomingMessageTime);
@@ -245,6 +246,46 @@ class StoreLogDataMapperTest {
         @Override
         public String apply(StoreLogData value) {
             return SOME_VALUE;
+        }
+    }
+
+    @Test
+    void createsAConverterWithTheLogDataWhenItsConstructorTakesThem() {
+        var storeLogData = new StoreLogData();
+        storeLogData.setServiceName("service");
+        storeLogData.getCustomValues().put("customString1", " value ");
+
+        for (var i = 0; i < 2; i++) {
+            // the second record takes the constructors found for the first one
+            var entity = new ConvertedEntity();
+            new StoreLogDataMapper().map(storeLogData, entity);
+
+            assertEquals("service: value ", entity.getWithLogData());
+            assertEquals("value", entity.getWithoutLogData());
+        }
+    }
+
+    public static class ConvertedEntity {
+        @Getter
+        @Setter
+        @Value(value = "customString1", converter = ServiceNameConvertor.class)
+        private String withLogData;
+        @Getter
+        @Setter
+        @Value(value = "customString1", converter = TrimConvertor.class)
+        private String withoutLogData;
+    }
+
+    public static class ServiceNameConvertor implements Converter<String, String> {
+        private final StoreLogData storeLogData;
+
+        public ServiceNameConvertor(StoreLogData storeLogData) {
+            this.storeLogData = storeLogData;
+        }
+
+        @Override
+        public String apply(String value) {
+            return storeLogData.getServiceName() + ":" + value;
         }
     }
 

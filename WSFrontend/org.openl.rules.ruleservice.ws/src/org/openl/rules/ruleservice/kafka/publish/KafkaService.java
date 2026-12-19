@@ -466,6 +466,12 @@ final class KafkaService implements Runnable {
                                 String requestIdHeader) {
         final var recordDltTopic = getDltTopic(consumerRecord);
         if (StringUtils.isEmpty(recordDltTopic)) {
+            // Nothing to send it to, so the failure is only stored
+            if (storeLogData != null) {
+                storeLogData.setOutcomingMessageTime(ZonedDateTime.now(ZoneId.systemDefault()));
+                storeLogData.fault();
+                store(storeLogData);
+            }
             return;
         }
         try {
@@ -529,11 +535,15 @@ final class KafkaService implements Runnable {
                     System.lineSeparator(),
                     payload(consumerRecord), exception);
         } else if (storeLogData != null) {
-            try {
-                storeLogDataManager.store(storeLogData);
-            } catch (StoreLogDataException e1) {
-                log.error("Failed on data store operation.", e1);
-            }
+            store(storeLogData);
+        }
+    }
+
+    private void store(StoreLogData storeLogData) {
+        try {
+            storeLogDataManager.store(storeLogData);
+        } catch (StoreLogDataException e) {
+            log.error("Failed on data store operation.", e);
         }
     }
 
