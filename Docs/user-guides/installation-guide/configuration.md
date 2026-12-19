@@ -418,6 +418,9 @@ driver-specific parameter such as `sslmode` for PostgreSQL, in the driver, or in
 | SSE algorithm               | `.sse-algorithm`         |
 | KMS key ID                  | `.sse-kms-key-id`        |
 
+OpenL reads every file at the version it listed, so the identity that accesses the bucket needs the
+`s3:GetObjectVersion` permission in addition to `s3:GetObject`.
+
 ##### Server-Side Encryption
 
 The **SSE algorithm** field sets the server-side encryption that OpenL requests for every object it writes to the

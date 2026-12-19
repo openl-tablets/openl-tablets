@@ -710,6 +710,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `rules-deploy.xml` names a data binding class that does not exist; the message now names the missing class.
 * Fixed other OpenL Studio nodes not noticing an S3 batch save or delete that failed part-way, though some files had
   already changed.
+* Fixed a file read from an AWS S3 repository returning the content of a version saved meanwhile, described as the
+  earlier version with its size and author.
 * Fixed false "Unexpected path parameter" and "Expected path parameter … is not found" errors of the OpenAPI check when
   a path parameter is not the first parameter of the method.
 * Fixed editing a date cell resetting its date format to m/d/yy and adding a new cell style to the workbook on every
@@ -1266,3 +1268,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed openl:pomless deleting the pom.xml of a project that declares dependency management, plugin management or build
   extensions, which the converted project lost.
 * Fixed the "Workspace is not a directory with projects" error not naming the workspace folder.
+
+## Breaking Changes
+
+This section summarizes changes that may require action before or after upgrading.
+
+* **Reading an AWS S3 repository needs `s3:GetObjectVersion`** — OpenL reads a file at the version it listed, so
+  credentials that allow `s3:GetObject` alone get `AccessDenied` on every file read from the bucket.

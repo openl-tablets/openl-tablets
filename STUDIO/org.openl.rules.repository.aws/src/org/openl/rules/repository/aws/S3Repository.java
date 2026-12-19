@@ -235,7 +235,7 @@ public class S3Repository implements Repository, Closeable {
             if (fileData == null || fileData.isDeleted()) {
                 return null;
             }
-            return new FileItem(fileData, new DrainableInputStream(doRead(name, null)));
+            return new FileItem(fileData, new DrainableInputStream(doRead(name, fileData.getVersion())));
         } catch (SdkClientException e) {
             throw new IOException(e);
         }

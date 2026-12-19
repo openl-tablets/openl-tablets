@@ -72,6 +72,9 @@ their own, as listed for the developers.
   column `object_id_hash`. OpenL Studio changes the table at its first start; a database user that cannot alter the
   table must have it changed by a database administrator before the upgrade, with the statements of
   `db/flyway/mysql/V18.1__ACL_long_object_identity.sql`.
+- **Reading an AWS S3 repository** — OpenL reads a file at the version it listed, so the identity that accesses the
+  bucket needs the `s3:GetObjectVersion` permission in addition to `s3:GetObject`. Without it, OpenL Studio and OpenL
+  Rule Services get `AccessDenied` on every file they read from the bucket.
 
 ## Developers
 
