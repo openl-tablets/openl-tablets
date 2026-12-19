@@ -222,6 +222,34 @@ class ClassUtilsTest {
     }
 
     @Test
+    void getReadsTheCurrentValuesOfEachBeanAgain() throws Exception {
+        var bean = new Bean();
+        var other = new Bean();
+        other.setA("other");
+        other.i = 5;
+
+        assertEquals("getter", ClassUtils.get(bean, "a"));
+        assertEquals(0, ClassUtils.get(bean, "i"));
+        assertEquals("other", ClassUtils.get(other, "a"));
+        assertEquals(5, ClassUtils.get(other, "i"));
+        assertThrows(IllegalAccessException.class, () -> ClassUtils.get(other, "b"));
+        assertThrows(IllegalAccessException.class, () -> ClassUtils.get(other, "b"));
+        assertEquals("public", ClassUtils.get(new Bean() {}, "c"));
+    }
+
+    @Test
+    void getRethrowsWhatTheGetterThrows() {
+        var bean = new Object() {
+            @SuppressWarnings("unused")
+            public String getBroken() {
+                throw new IllegalStateException("broken");
+            }
+        };
+
+        assertThrows(IllegalStateException.class, () -> ClassUtils.get(bean, "broken"));
+    }
+
+    @Test
     void testGetType() {
         var bean = new Bean();
         assertEquals(String.class, ClassUtils.getType(bean, "a"));

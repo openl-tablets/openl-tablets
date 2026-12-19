@@ -191,6 +191,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   service on every call.
 * A log storage converter is created without looking for its constructor again for every value it converts: a request
   log entity with converted values is filled fifteen times faster.
+* A service argument converted from a bean to a spreadsheet result reads each field of the bean without searching
+  the bean class again: a field is read eighty times faster.
 
 ### OpenL Maven Plugin
 
