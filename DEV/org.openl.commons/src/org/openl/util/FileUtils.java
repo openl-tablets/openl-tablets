@@ -7,6 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.channels.FileChannel;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -278,11 +279,7 @@ public final class FileUtils {
              var fos = new FileOutputStream(destFile);
              var input = fis.getChannel();
              var output = fos.getChannel()) {
-            var size = input.size();
-            var pos = 0L;
-            while (pos < size) {
-                pos += output.transferFrom(input, pos, DEFAULT_BUFFER_SIZE);
-            }
+            transfer(input, output, input.size());
         }
 
         if (srcFile.length() != destFile.length()) {
@@ -291,6 +288,29 @@ public final class FileUtils {
         // Try to preserve file date
         if (!destFile.setLastModified(srcFile.lastModified())) {
             log.warn("Failed to set modified time to file '{}'.", destFile);
+        }
+    }
+
+    /**
+     * Copies the bytes of a file into another one, up to the size given.
+     *
+     * <p>A source that shrank while it is copied fails the copy at its end, instead of waiting forever for the missing
+     * bytes or leaving a short copy that looks complete. Of a source that grew, only the size given is copied.
+     *
+     * @param input  the source, read from its current position
+     * @param output the target, written from its start
+     * @param size   the number of bytes the source had
+     * @throws IOException if an error occurs, or if the source ends before the size given
+     */
+    static void transfer(FileChannel input, FileChannel output, long size) throws IOException {
+        var pos = 0L;
+        var copied = -1L;
+        while (pos < size && copied != 0) {
+            copied = output.transferFrom(input, pos, Math.min(DEFAULT_BUFFER_SIZE, size - pos));
+            pos += copied;
+        }
+        if (pos != size) {
+            throw new IOException("The source ended after %d bytes of %d".formatted(pos, size));
         }
     }
 
