@@ -13,6 +13,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -26,6 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.Response;
@@ -48,6 +52,7 @@ import org.openl.rules.repository.api.ChangesetType;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.UserInfo;
+import org.openl.rules.repository.folder.FileChangesFromZip;
 import org.openl.util.IOUtils;
 
 class AzureBlobRepositoryTest {
@@ -173,6 +178,27 @@ class AzureBlobRepositoryTest {
         assertEquals(createFileContent(file1), readFile(file1));
         var file2 = "rules/project2/folder1/file23";
         assertEquals(createFileContent(file2), readFile(file2));
+    }
+
+    @Test
+    void saveFolderReadsEveryFileOfOneArchive() throws IOException {
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive)) {
+            for (var name : List.of("file1", "folder/file2")) {
+                zip.putNextEntry(new ZipEntry(name));
+                zip.write(("content of " + name).getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+            }
+        }
+
+        try (var zip = new ZipInputStream(new ByteArrayInputStream(archive.toByteArray()))) {
+            repo.save(createFileData("rules/zipped"),
+                    new FileChangesFromZip(zip, "rules/zipped"),
+                    ChangesetType.FULL);
+        }
+
+        assertEquals("content of file1", readFile("rules/zipped/file1"));
+        assertEquals("content of folder/file2", readFile("rules/zipped/folder/file2"));
     }
 
     private String readFile(String file1) throws IOException {
