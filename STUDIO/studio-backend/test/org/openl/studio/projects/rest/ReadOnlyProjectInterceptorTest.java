@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,6 +20,9 @@ import org.springframework.web.servlet.HandlerMapping;
 
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.studio.common.exception.ConflictException;
+import org.openl.studio.common.exception.NotFoundException;
+import org.openl.studio.dependencies.service.MavenCoordinates;
+import org.openl.studio.dependencies.service.MavenProjectViewer;
 import org.openl.studio.projects.rest.annotations.ChangesNothing;
 
 /**
@@ -28,9 +32,18 @@ import org.openl.studio.projects.rest.annotations.ChangesNothing;
  */
 class ReadOnlyProjectInterceptorTest {
 
-    private static final String MAVEN_ID = "maven:com.example:domain:1.0.0";
+    private static final MavenCoordinates MAVEN_COORDINATES = new MavenCoordinates("com.example",
+            "domain",
+            "1.0.0");
+    private static final String MAVEN_ID = MAVEN_COORDINATES.projectId();
 
-    private final ReadOnlyProjectInterceptor interceptor = new ReadOnlyProjectInterceptor();
+    private final MavenProjectViewer mavenProjectViewer = mock(MavenProjectViewer.class);
+    private final ReadOnlyProjectInterceptor interceptor = new ReadOnlyProjectInterceptor(mavenProjectViewer);
+
+    @BeforeEach
+    void setUp() {
+        when(mavenProjectViewer.dependsOn(MAVEN_COORDINATES)).thenReturn(true);
+    }
 
     private static MockHttpServletRequest request(String method, String projectId) {
         var request = new MockHttpServletRequest(method, "/projects/" + projectId);
@@ -72,6 +85,16 @@ class ReadOnlyProjectInterceptorTest {
     void refusesAWriteWhateverServesIt() {
         var handler = new Object();
         assertThrows(ConflictException.class, () -> preHandle("PUT", MAVEN_ID, handler));
+    }
+
+    @Test
+    void anUnauthorizedMavenIdIsAnsweredAsUnknown() {
+        when(mavenProjectViewer.dependsOn(MAVEN_COORDINATES)).thenReturn(false);
+
+        var refusal = assertThrows(NotFoundException.class,
+                () -> preHandle("DELETE", MAVEN_ID, mock(HandlerMethod.class)));
+
+        assertEquals("openl.error.404.project.identifier.message", refusal.getErrorCode());
     }
 
     @Test

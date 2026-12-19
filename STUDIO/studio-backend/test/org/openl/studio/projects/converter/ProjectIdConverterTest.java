@@ -39,6 +39,8 @@ import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.common.CurrentRequest;
 import org.openl.studio.common.exception.GoneException;
 import org.openl.studio.common.exception.NotFoundException;
+import org.openl.studio.dependencies.service.MavenCoordinates;
+import org.openl.studio.dependencies.service.MavenProjectViewer;
 
 class ProjectIdConverterTest {
 
@@ -46,13 +48,16 @@ class ProjectIdConverterTest {
     private static final String BUSINESS_NAME = "Bank";
     private static final ProjectId ID = ProjectIds.of(REPOSITORY_ID, "rules/Bank");
     private static final String ID_TEXT = ID.value();
+    private static final MavenCoordinates MAVEN_COORDINATES = new MavenCoordinates("org.example", "rating", "1.0");
+    private static final String MAVEN_ID = MAVEN_COORDINATES.projectId();
 
     private final RepositoryAclService aclService = mock(RepositoryAclService.class);
+    private final MavenProjectViewer mavenProjectViewer = mock(MavenProjectViewer.class);
     private final UserWorkspace workspace = mock(UserWorkspace.class);
     private final DesignTimeRepository designTimeRepository = mock(DesignTimeRepository.class);
     private final MetainfoRegistry metainfoRegistry = mock(MetainfoRegistry.class);
     private final WebStudio webStudio = mock(WebStudio.class);
-    private final ProjectIdConverter converter = new ProjectIdConverter(aclService) {
+    private final ProjectIdConverter converter = new ProjectIdConverter(aclService, mavenProjectViewer) {
         @Override
         public UserWorkspace getUserWorkspace() {
             return workspace;
@@ -217,21 +222,31 @@ class ProjectIdConverterTest {
     @Test
     void anIdOfMavenCoordinatesServesTheDownloadedProject() {
         var downloaded = mock(RulesProject.class);
-        when(webStudio.downloadedProject("maven:org.example:rating:1.0")).thenReturn(downloaded);
+        when(mavenProjectViewer.dependsOn(MAVEN_COORDINATES)).thenReturn(true);
+        when(webStudio.downloadedProject(MAVEN_ID)).thenReturn(downloaded);
         readable(downloaded);
 
-        assertSame(downloaded, converter.convert("maven:org.example:rating:1.0"));
+        assertSame(downloaded, converter.convert(MAVEN_ID));
         verify(workspace, never()).getProjectById(any(), anyBoolean());
     }
 
     @Test
     void aMavenProjectThatCannotBeDownloadedIsReportedAsTheSessionReportsIt() {
-        when(webStudio.downloadedProject("maven:org.example:rating:1.0"))
+        when(mavenProjectViewer.dependsOn(MAVEN_COORDINATES)).thenReturn(true);
+        when(webStudio.downloadedProject(MAVEN_ID))
                 .thenThrow(new NotFoundException("dependency.maven.not-downloaded.message", "x", "y"));
 
-        var ex = assertThrows(NotFoundException.class, () -> converter.convert("maven:org.example:rating:1.0"));
+        var ex = assertThrows(NotFoundException.class, () -> converter.convert(MAVEN_ID));
 
         assertEquals("openl.error.404.dependency.maven.not-downloaded.message", ex.getErrorCode());
+    }
+
+    @Test
+    void mavenCoordinatesOutsideTheWorkspaceDependencyClosureNameNoProject() {
+        var ex = assertThrows(NotFoundException.class, () -> converter.convert(MAVEN_ID));
+
+        assertEquals("openl.error.404.project.identifier.message", ex.getErrorCode());
+        verify(webStudio, never()).downloadedProject(any());
     }
 
     @Test
