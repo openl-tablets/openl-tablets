@@ -24,6 +24,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A value of an alias type is checked once per execution also when it passes a chain of casts or goes into a one-element
   array.
 * A two-dimensional decision table with a single vertical rule is indexed now, so it runs faster.
+* A decision table of several return columns no longer calculates the return columns after the one that gave the
+  result, so it runs faster. A formula in such a column that changed data or wrote a log no longer runs.
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
 * A decision table where many rules leave a condition blank runs many times faster.
 * Rules with many versions overloaded by business dimension properties compile faster.
@@ -1301,5 +1303,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 This section summarizes changes that may require action before or after upgrading.
 
+* **A return column after the one that gave the result is not calculated** — in a decision table of several return
+  columns, a formula of a later return column that changed data or wrote a log no longer runs once an earlier column
+  has returned.
 * **Reading an AWS S3 repository needs `s3:GetObjectVersion`** — OpenL reads a file at the version it listed, so
   credentials that allow `s3:GetObject` alone get `AccessDenied` on every file read from the bucket.

@@ -16,6 +16,12 @@ their own, as listed for the developers.
 
 ## Rules Authors
 
+* **A decision table calculates no return column after the one that gave the result.** In a table of several
+  return columns, the first column with a non-empty value gives the result, as before, and the columns after it are
+  no longer calculated for that call. Before, they were calculated and their values thrown away. The result of a
+  table does not change. A formula in a later return column that changes its arguments, fills a collection or writes
+  a log no longer runs when an earlier column returns: move such a step to an action column, which still runs for
+  every rule that matches, or to the rule that calls the table.
 * **Workbooks of one name in different folders are modules of their own.** When `rules/FL/calc.xlsx` and
   `rules/NY/calc.xlsx` are read as modules by a pattern, by default or without a declared name, they are `calc (FL)`
   and `calc (NY)`: the last folders of the path, as few as tell them apart, follow the name in brackets. Before, both
