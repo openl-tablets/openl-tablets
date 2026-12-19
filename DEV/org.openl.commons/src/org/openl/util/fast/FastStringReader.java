@@ -24,6 +24,13 @@ public class FastStringReader extends Reader {
     }
 
     /**
+     * Gives the length of the whole text, whatever part of it is read already.
+     */
+    public int length() {
+        return length;
+    }
+
+    /**
      * Check to make sure that the stream has not been closed
      */
     private void ensureOpen() throws IOException {

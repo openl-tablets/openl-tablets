@@ -21,4 +21,14 @@ class FastStringReaderTest {
             assertEquals(0, reader.skip(1));
         }
     }
+
+    @Test
+    void tellsTheLengthOfTheWholeTextWhateverIsRead() throws IOException {
+        try (var reader = new FastStringReader("abcdef")) {
+            assertEquals(6, reader.length());
+            assertEquals('a', reader.read());
+            assertEquals(6, reader.length());
+        }
+        assertEquals(0, new FastStringReader("").length());
+    }
 }

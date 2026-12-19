@@ -4,9 +4,12 @@
 
 package org.openl.grammar;
 
+import java.io.IOException;
 import java.io.Reader;
+import java.io.Serial;
 import java.util.LinkedList;
 
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import org.openl.source.IOpenSourceCodeModule;
@@ -21,6 +24,7 @@ import org.openl.syntax.impl.IdentifierNode;
 import org.openl.syntax.impl.LiteralNode;
 import org.openl.syntax.impl.NaryNode;
 import org.openl.syntax.impl.UnaryNode;
+import org.openl.util.fast.FastStringReader;
 import org.openl.util.text.IPosition;
 import org.openl.util.text.TextInterval;
 
@@ -42,35 +46,35 @@ public abstract class JavaCC30Grammar implements IGrammar {
     @Override
     public void parseAsMethod(Reader r) {
 
-        ReInit(r);
+        start(r);
         parseTopNode("method.body");
     }
 
     @Override
     public void parseAsMethodHeader(Reader r) {
 
-        ReInit(r);
+        start(r);
         parseTopNode("method.header");
     }
 
     @Override
     public void parseAsModule(Reader r) {
 
-        ReInit(r);
+        start(r);
         parseTopNode("module");
     }
 
     @Override
     public void parseAsType(Reader reader) {
 
-        ReInit(reader);
+        start(reader);
         parseTopNode("type");
     }
 
     @Override
     public void parseAsParamDeclaration(Reader reader) {
 
-        ReInit(reader);
+        start(reader);
         parseTopNode("param.declaration");
     }
 
@@ -84,6 +88,63 @@ public abstract class JavaCC30Grammar implements IGrammar {
     // JavaCC generates this method in the parser it builds and fixes its name.
     @SuppressWarnings("java:S100")
     public abstract void ReInit(Reader r);
+
+    /**
+     * Starts reading a text. The buffers for a text of a known length are as long as the text: the parser of JavaCC
+     * takes 4096 characters for any text, forty kilobytes for a formula of a few characters.
+     */
+    private void start(Reader reader) {
+        if (reader instanceof FastStringReader text) {
+            // one character more, so that the end of the text is met before the buffers are full
+            reInit(new EndingReader(text), text.length() + 1);
+        } else {
+            ReInit(reader);
+        }
+    }
+
+    /**
+     * Reads a text and ends it with an exception that has no stack trace.
+     *
+     * <p>The character stream of JavaCC throws an {@link IOException} of its own when the reader tells the end of the
+     * text, and fills in its stack trace, for every text parsed. An exception thrown by the reader goes the same way
+     * through the parser and costs nothing.
+     */
+    @RequiredArgsConstructor
+    private static final class EndingReader extends Reader {
+        private static final IOException END = new IOException("The end of the text") {
+            @Serial
+            private static final long serialVersionUID = 1L;
+
+            // One exception serves every text: a stack trace of the first one thrown would mislead
+            @Override
+            public synchronized Throwable fillInStackTrace() {
+                return this;
+            }
+        };
+
+        private final FastStringReader text;
+
+        @Override
+        public int read(char[] buffer, int offset, int length) throws IOException {
+            var count = text.read(buffer, offset, length);
+            if (count < 0) {
+                throw END;
+            }
+            return count;
+        }
+
+        @Override
+        public void close() {
+            text.close();
+        }
+    }
+
+    /**
+     * Starts reading a text with buffers of the given size. They grow when the text is longer.
+     */
+    protected void reInit(Reader reader, int bufferSize) {
+        ReInit(reader);
+    }
 
     private final LinkedList<ISyntaxNode> stack = new LinkedList<>();
 

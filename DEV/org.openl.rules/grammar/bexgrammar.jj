@@ -19,7 +19,23 @@ public class BExGrammar extends org.openl.grammar.JavaCC30Grammar
 {
   public BExGrammar()
   {
-    this (new java.io.StringReader(""));		
+    // No character stream yet: the text to parse brings one of its own size
+    this ((BExGrammarTokenManager) null);
+  }
+
+  @Override
+  protected void reInit(java.io.Reader stream, int bufferSize)
+  {
+    BExGrammarTokenManager tokens = new BExGrammarTokenManager(new SimpleCharStream(stream, 1, 1, bufferSize));
+    if (token_source == null)
+    {
+      // a parser that has read nothing yet is in its starting state
+      token_source = tokens;
+    }
+    else
+    {
+      ReInit(tokens);
+    }
   }
 
   protected org.openl.util.text.IPosition begin(Token t)

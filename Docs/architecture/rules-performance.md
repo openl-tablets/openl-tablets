@@ -80,6 +80,17 @@ A function that needs a value costly to build from a simpler one takes it as a t
   thread uses the same one. `DatePattern` holds `DateTimeFormatter`s; `NumberPattern` and `MessagePattern` keep
   their `java.text` formatter private and format on a copy.
 
+### Parsing of formulas
+
+Every formula, method header and type name of a table is parsed by the JavaCC parser `BExGrammar`, a new one for
+each text.
+
+- **Buffers of the text's size** — `JavaCC30Grammar` gives the parser a character stream whose buffers are as long
+  as the text. The stream JavaCC makes by default takes 4096 characters and two arrays of 4096 numbers, forty
+  kilobytes for a formula of a few characters; that was more than half of the memory a compilation allocated.
+- **End of the text** — the parser learns of the end by an `IOException`. The reader of the text throws one
+  shared exception without a stack trace, so the stream of JavaCC does not create one for every text.
+
 ### Indexes of decision tables
 
 A condition of a decision table is turned into a lookup structure when the table compiles, so a call does not
