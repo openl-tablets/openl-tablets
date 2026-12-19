@@ -1,6 +1,7 @@
 package org.openl.studio.tags.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -29,7 +30,8 @@ class TagTemplateServiceTest {
 
     private final TagTypeDao tagTypeDao = mock(TagTypeDao.class);
     private final TagTemplateDao tagTemplateDao = mock(TagTemplateDao.class);
-    private final TagTemplateService service = new TagTemplateService(tagTypeDao, mock(TagDao.class), tagTemplateDao,
+    private final TagDao tagDao = mock(TagDao.class);
+    private final TagTemplateService service = new TagTemplateService(tagTypeDao, tagDao, tagTemplateDao,
             mock(TagAuditor.class));
 
     @BeforeEach
@@ -76,6 +78,27 @@ class TagTemplateServiceTest {
 
         verify(tagTemplateDao, times(1)).getAll();
         verify(tagTypeDao, times(2)).getByName(anyString());
+    }
+
+    @Test
+    void readsTheSavedTagsOncePerDeriver() {
+        templates("%Domain%-*");
+        var type = new TagType();
+        type.setName("DOMAIN");
+        var saved = new Tag();
+        saved.setType(type);
+        saved.setName("Policy");
+        when(tagDao.getAll()).thenReturn(List.of(saved));
+
+        var deriver = service.tagDeriver();
+        for (var i = 0; i < 50; i++) {
+            // The tag saved is the tag of the value, whatever case the name spells it in
+            assertSame(saved, deriver.apply("policy-" + i).getFirst());
+            assertEquals(List.of("Domain:Claim"), deriver.apply("Claim-" + i).stream().map(TagTemplateServiceTest::text)
+                    .toList());
+        }
+
+        verify(tagDao, times(1)).getAll();
     }
 
     @Test
