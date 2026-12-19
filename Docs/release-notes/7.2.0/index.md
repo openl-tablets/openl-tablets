@@ -167,6 +167,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `true` to `false` to empty, and **Delete** or **Backspace** empties the cell.
 * The module tree of Rules Editor keeps the groups the user unfolded when another table is opened, instead of folding
   every group but the ones holding the open table.
+* Running the tests of a project without errors no longer looks through all its tables for the errors of each tested
+  table: finding the errors of 3,000 tables takes 1.5 ms instead of 38 ms.
 
 ### OpenL Rule Services
 

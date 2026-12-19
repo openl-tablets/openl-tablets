@@ -371,9 +371,16 @@ public class ProjectModel {
         return messages;
     }
 
+    /**
+     * The messages of one severity about the table of the URI. A project without a message of that severity answers
+     * without looking for the table.
+     */
     public List<OpenLMessage> getMessagesByTsn(String uri, Severity severity) {
-        var tableSyntaxNode = getTableByUri(uri);
-        return getMessagesByTsn(tableSyntaxNode, severity, messagesOf(getCompiledOpenClass(), severity));
+        var messages = messagesOf(getCompiledOpenClass(), severity);
+        if (messages.stream().noneMatch(message -> message.getSeverity() == severity)) {
+            return List.of();
+        }
+        return getMessagesByTsn(getTableByUri(uri), severity, messages);
     }
 
     public List<OpenLMessage> getOpenedModuleMessagesByTsn(String uri, Severity severity) {
