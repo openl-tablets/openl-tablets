@@ -11,7 +11,6 @@ import org.openl.vm.IRuntimeEnv;
 
 public class ConstantOpenField extends AOpenField {
 
-    private ModuleOpenClass declaringClass;
     @Getter
     private Object value;
     @Getter
@@ -30,16 +29,10 @@ public class ConstantOpenField extends AOpenField {
                              IOpenClass type,
                              ModuleOpenClass declaringClass,
                              IMemberMetaInfo memberMetaInfo) {
-        super(name, type);
-        this.declaringClass = declaringClass;
+        super(name, type, declaringClass);
         this.value = value;
         this.valueAsString = valueAsString;
         this.memberMetaInfo = memberMetaInfo;
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return declaringClass;
     }
 
     @Override

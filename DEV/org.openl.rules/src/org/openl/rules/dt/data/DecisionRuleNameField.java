@@ -4,19 +4,16 @@ import org.apache.commons.lang3.StringUtils;
 
 import org.openl.rules.calc.SpreadsheetStructureBuilder;
 import org.openl.rules.dt.element.RuleRow;
-import org.openl.types.IOpenClass;
 import org.openl.types.impl.AOpenField;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
 public class DecisionRuleNameField extends AOpenField {
 
-    private final DecisionTableDataType decisionTableDataType;
     private final RuleRow ruleRow;
 
     DecisionRuleNameField(DecisionTableDataType decisionTableDataType, RuleRow ruleRow) {
-        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + "Rule", JavaOpenClass.STRING);
-        this.decisionTableDataType = decisionTableDataType;
+        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + "Rule", JavaOpenClass.STRING, decisionTableDataType);
         this.ruleRow = ruleRow;
     }
 
@@ -30,11 +27,6 @@ public class DecisionRuleNameField extends AOpenField {
     @Override
     public boolean isConst() {
         return true;
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return decisionTableDataType;
     }
 
 }

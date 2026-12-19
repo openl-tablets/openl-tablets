@@ -13,8 +13,6 @@ import org.openl.vm.IRuntimeEnv;
 
 public class DTColumnsDefinitionField extends AOpenField {
 
-    @Getter
-    private final IOpenClass declaringClass;
     private final String title;
     @Getter
     private final DTColumnsDefinition dtColumnsDefinition;
@@ -25,8 +23,8 @@ public class DTColumnsDefinitionField extends AOpenField {
                              DTColumnsDefinition dtColumnsDefinition,
                              String title) {
         super(Objects.requireNonNull(name, "name cannot be null"),
-                Objects.requireNonNull(type, "type cannot be null"));
-        this.declaringClass = Objects.requireNonNull(declaringClass, "declaringClass cannot be null");
+                Objects.requireNonNull(type, "type cannot be null"),
+                Objects.requireNonNull(declaringClass, "declaringClass cannot be null"));
         this.dtColumnsDefinition = Objects.requireNonNull(dtColumnsDefinition, "dtColumnsDefinition cannot be null");
         this.title = title;
     }

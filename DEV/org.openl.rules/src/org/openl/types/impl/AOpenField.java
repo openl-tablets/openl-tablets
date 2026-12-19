@@ -22,8 +22,16 @@ public abstract class AOpenField extends ADefaultOpenField {
     @Setter
     private IOpenClass type = JavaOpenClass.OBJECT;
 
+    /** The type that declares this field, or {@code null} when no type does. */
+    private final IOpenClass declaringClass;
+
     protected AOpenField(String name, IOpenClass type) {
+        this(name, type, null);
+    }
+
+    protected AOpenField(String name, IOpenClass type, IOpenClass declaringClass) {
         this.name = name;
+        this.declaringClass = declaringClass;
         if (type != null) {
             this.type = type;
         }
