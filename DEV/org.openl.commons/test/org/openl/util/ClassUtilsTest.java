@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
+import java.util.TreeMap;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -219,6 +220,43 @@ class ClassUtilsTest {
         assertEquals(10, getFieldInBean("x"));
         assertThrows(IllegalAccessException.class, () -> getFieldInBean("y"));
         assertThrows(IllegalAccessException.class, () -> getFieldInBean("z"));
+    }
+
+    @Test
+    void getReadsTheCurrentValuesOfEachBeanAgain() throws Exception {
+        var bean = new Bean();
+        var other = new Bean();
+        other.setA("other");
+        other.i = 5;
+
+        assertEquals("getter", ClassUtils.get(bean, "a"));
+        assertEquals(0, ClassUtils.get(bean, "i"));
+        assertEquals("other", ClassUtils.get(other, "a"));
+        assertEquals(5, ClassUtils.get(other, "i"));
+        assertThrows(IllegalAccessException.class, () -> ClassUtils.get(other, "b"));
+        assertThrows(IllegalAccessException.class, () -> ClassUtils.get(other, "b"));
+        assertEquals("public", ClassUtils.get(new Bean() {}, "c"));
+    }
+
+    @Test
+    void getKeepsNoNameWithoutAReader() {
+        var map = new TreeMap<String, String>();
+
+        assertThrows(IllegalAccessException.class, () -> ClassUtils.get(map, "UniqueName"));
+
+        assertFalse(ClassUtils.READERS.get(TreeMap.class).containsKey("UniqueName"));
+    }
+
+    @Test
+    void getRethrowsWhatTheGetterThrows() {
+        var bean = new Object() {
+            @SuppressWarnings("unused")
+            public String getBroken() {
+                throw new IllegalStateException("broken");
+            }
+        };
+
+        assertThrows(IllegalStateException.class, () -> ClassUtils.get(bean, "broken"));
     }
 
     @Test
