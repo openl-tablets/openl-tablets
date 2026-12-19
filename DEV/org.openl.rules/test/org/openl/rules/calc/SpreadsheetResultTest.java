@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -20,6 +24,38 @@ class SpreadsheetResultTest {
         sr.setResults(new Object[][]{{1, "Text"}, {new int[]{2, 4}, new Double[]{3.3, 4.7}}});
         var text = sr.toString();
         assertEquals("-X- | A      | B         \nC   | 1      | Text      \nD   | [2, 4] | [3.3, 4.7]\n", text);
+    }
+
+    @Test
+    void resultBuiltBySettersReadsItsValuesByTheNamesOfItsSteps() {
+        // As JAXB and Jackson build a result they read, with the names of the steps only
+        var sr = new SpreadsheetResult();
+        sr.setColumnNames(new String[]{"Value"});
+        sr.setRowNames(new String[]{"Premium", "Tax"});
+        sr.setResults(new Object[][]{{100}, {7}});
+
+        assertEquals(Map.of("Premium", 100, "Tax", 7), sr.toMap(false, null));
+        assertEquals(100, sr.getModelValue("$Value$Premium"));
+        assertEquals(Map.of("Premium", 100, "Tax", 7), new SpreadsheetResult(sr).toMap(false, null));
+    }
+
+    @Test
+    void deserializedResultReadsItsValuesByTheNamesOfItsSteps() throws Exception {
+        var sr = new SpreadsheetResult(new Object[][]{{100}, {7}},
+                new String[]{"Premium", "Tax"},
+                new String[]{"Value"},
+                new String[]{"Premium", "Tax"},
+                new String[]{"Value"},
+                Map.of());
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new ObjectOutputStream(bytes)) {
+            out.writeObject(sr);
+        }
+        try (var in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            var read = (SpreadsheetResult) in.readObject();
+
+            assertEquals(Map.of("Premium", 100, "Tax", 7), read.toMap(false, null));
+        }
     }
 
     @Test

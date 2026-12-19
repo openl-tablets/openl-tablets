@@ -93,8 +93,8 @@ public class SpreadsheetResult implements Serializable {
         this(spr.results,
                 spr.rowNames,
                 spr.columnNames,
-                spr.rowNamesForResultModel,
-                spr.columnNamesForResultModel,
+                spr.rowNamesForResultModel(),
+                spr.columnNamesForResultModel(),
                 spr.fieldsCoordinates);
         this.customSpreadsheetResultOpenClass = spr.customSpreadsheetResultOpenClass;
     }
@@ -278,6 +278,19 @@ public class SpreadsheetResult implements Serializable {
         return fieldsCoordinates;
     }
 
+    /**
+     * The names of the rows that the result model shows. A result built without them, as one read by JAXB, Jackson or
+     * Java deserialization, shows every named step.
+     */
+    private String[] rowNamesForResultModel() {
+        return rowNamesForResultModel != null ? rowNamesForResultModel : rowNames;
+    }
+
+    /** The names of the columns that the result model shows, as {@link #rowNamesForResultModel()} tells. */
+    private String[] columnNamesForResultModel() {
+        return columnNamesForResultModel != null ? columnNamesForResultModel : columnNames;
+    }
+
     protected void setValue(int row, int column, Object value) {
         results[row][column] = value;
     }
@@ -306,8 +319,8 @@ public class SpreadsheetResult implements Serializable {
         var p = getPoint(name);
 
         if (p != null) {
-            var column = columnNamesForResultModel[p.getColumn()];
-            var row = rowNamesForResultModel[p.getRow()];
+            var column = columnNamesForResultModel()[p.getColumn()];
+            var row = rowNamesForResultModel()[p.getRow()];
             if (column != null && row != null) {
                 return getValue(p.getRow(), p.getColumn());
             }
@@ -432,8 +445,8 @@ public class SpreadsheetResult implements Serializable {
                                      SpreadsheetResultBeanPropertyNamingStrategy spreadsheetResultBeanPropertyNamingStrategy) {
         var values = new HashMap<String, Object>();
         if (columnNames != null && rowNames != null) {
-            var nonNullsColumnsCount = Arrays.stream(columnNamesForResultModel).filter(Objects::nonNull).count();
-            var nonNullsRowsCount = Arrays.stream(rowNamesForResultModel).filter(Objects::nonNull).count();
+            var nonNullsColumnsCount = Arrays.stream(columnNamesForResultModel()).filter(Objects::nonNull).count();
+            var nonNullsRowsCount = Arrays.stream(rowNamesForResultModel()).filter(Objects::nonNull).count();
             final var isSingleRow = nonNullsRowsCount == 1;
             final var isSingleColumn = nonNullsColumnsCount == 1;
             if (customSpreadsheetResultOpenClass != null) {
@@ -471,8 +484,8 @@ public class SpreadsheetResult implements Serializable {
         var points = new HashSet<Point>();
         for (IOpenField openField : openFields) {
             var p = getPoint(openField.getName());
-            if (p != null && !points.contains(p) && columnNamesForResultModel[p
-                    .getColumn()] != null && rowNamesForResultModel[p.getRow()] != null) {
+            if (p != null && !points.contains(p) && columnNamesForResultModel()[p
+                    .getColumn()] != null && rowNamesForResultModel()[p.getRow()] != null) {
                 var key = getKey(namingStrategy, xmlNamesMap, e, p);
                 p1.merge(key, 1, Integer::sum);
                 points.add(p);
@@ -480,7 +493,7 @@ public class SpreadsheetResult implements Serializable {
         }
         for (IOpenField openField : openFields) {
             var p = getPoint(openField.getName());
-            if (p != null && columnNamesForResultModel[p.getColumn()] != null && rowNamesForResultModel[p
+            if (p != null && columnNamesForResultModel()[p.getColumn()] != null && rowNamesForResultModel()[p
                     .getRow()] != null) {
                 var key = getKey(namingStrategy, xmlNamesMap, e, p);
                 String fName;
@@ -506,9 +519,9 @@ public class SpreadsheetResult implements Serializable {
                                boolean isSingleColumn,
                                boolean spreadsheetResultsToMap,
                                SpreadsheetResultBeanPropertyNamingStrategy namingStrategy) {
-        for (var i = 0; i < rowNamesForResultModel.length; i++) {
-            for (var j = 0; j < columnNamesForResultModel.length; j++) {
-                if (columnNamesForResultModel[j] != null && rowNamesForResultModel[i] != null) {
+        for (var i = 0; i < rowNamesForResultModel().length; i++) {
+            for (var j = 0; j < columnNamesForResultModel().length; j++) {
+                if (columnNamesForResultModel()[j] != null && rowNamesForResultModel()[i] != null) {
                     var fName = getCellValueName(i, j, isSingleRow, isSingleColumn, namingStrategy);
                     values.put(CustomSpreadsheetResultOpenClass.uniqueName(fName, values::containsKey),
                             convertSpreadsheetResult(getValue(i, j),
@@ -525,14 +538,14 @@ public class SpreadsheetResult implements Serializable {
                                     boolean isSingleColumn,
                                     SpreadsheetResultBeanPropertyNamingStrategy namingStrategy) {
         if (isSingleColumn) {
-            return namingStrategy == null ? rowNamesForResultModel[i]
-                    : namingStrategy.transform(rowNamesForResultModel[i]);
+            return namingStrategy == null ? rowNamesForResultModel()[i]
+                    : namingStrategy.transform(rowNamesForResultModel()[i]);
         } else if (isSingleRow) {
-            return namingStrategy == null ? columnNamesForResultModel[j]
-                    : namingStrategy.transform(columnNamesForResultModel[j]);
+            return namingStrategy == null ? columnNamesForResultModel()[j]
+                    : namingStrategy.transform(columnNamesForResultModel()[j]);
         }
-        return namingStrategy == null ? columnNamesForResultModel[j] + "_" + rowNamesForResultModel[i]
-                : namingStrategy.transform(columnNamesForResultModel[j], rowNamesForResultModel[i]);
+        return namingStrategy == null ? columnNamesForResultModel()[j] + "_" + rowNamesForResultModel()[i]
+                : namingStrategy.transform(columnNamesForResultModel()[j], rowNamesForResultModel()[i]);
     }
 
     private String getKey(SpreadsheetResultBeanPropertyNamingStrategy spreadsheetResultBeanPropertyNamingStrategy,
@@ -544,12 +557,12 @@ public class SpreadsheetResult implements Serializable {
             key = xmlNamesMap.get(e.getKey());
         } else {
             if (customSpreadsheetResultOpenClass.isSimpleRefByRow()) {
-                key = spreadsheetResultBeanPropertyNamingStrategy.transform(rowNamesForResultModel[p.getRow()]);
+                key = spreadsheetResultBeanPropertyNamingStrategy.transform(rowNamesForResultModel()[p.getRow()]);
             } else if (customSpreadsheetResultOpenClass.isSimpleRefByColumn()) {
-                key = spreadsheetResultBeanPropertyNamingStrategy.transform(columnNamesForResultModel[p.getColumn()]);
+                key = spreadsheetResultBeanPropertyNamingStrategy.transform(columnNamesForResultModel()[p.getColumn()]);
             } else {
-                key = spreadsheetResultBeanPropertyNamingStrategy.transform(columnNamesForResultModel[p.getColumn()],
-                        rowNamesForResultModel[p.getRow()]);
+                key = spreadsheetResultBeanPropertyNamingStrategy.transform(columnNamesForResultModel()[p.getColumn()],
+                        rowNamesForResultModel()[p.getRow()]);
             }
         }
         return key;
