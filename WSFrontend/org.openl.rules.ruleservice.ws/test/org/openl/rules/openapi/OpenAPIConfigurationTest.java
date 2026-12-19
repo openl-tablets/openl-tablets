@@ -2,6 +2,7 @@ package org.openl.rules.openapi;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.lang.ref.Reference;
@@ -12,6 +13,8 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.core.util.Json;
+import io.swagger.v3.core.util.Yaml;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -20,6 +23,22 @@ import org.junit.jupiter.api.Test;
  * @author Yury Molchan
  */
 class OpenAPIConfigurationTest {
+
+    @Test
+    void writesThePropertiesInAlphabeticalOrder() throws Exception {
+        OpenAPIConfiguration.configure();
+        var unsorted = new Unsorted("z", "a");
+
+        assertAlphabetical(Json.mapper().writeValueAsString(unsorted));
+        assertAlphabetical(Yaml.mapper().writeValueAsString(unsorted));
+    }
+
+    private static void assertAlphabetical(String written) {
+        assertTrue(written.indexOf("alpha") < written.indexOf("zeta"), written);
+    }
+
+    public record Unsorted(String zeta, String alpha) {
+    }
 
     @Test
     void letsTheClassLoaderOfAServiceGo() throws Exception {
