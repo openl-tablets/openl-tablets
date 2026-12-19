@@ -24,19 +24,21 @@ import org.openl.rules.ruleservice.management.ServiceManager;
 class JWTValidatorTest {
 
     @Test
-    void onlyTheOpenApiSchemaPassesWithoutAToken(@TempDir Path tempDir) throws Exception {
+    void onlyNonAdminOpenApiSchemaPassesWithoutAToken(@TempDir Path tempDir) throws Exception {
         var jwks = Files.writeString(tempDir.resolve("jwks.json"), "{\"keys\":[]}");
         var env = new MockEnvironment().withProperty("ruleservice.authentication.iss", "issuer")
                 .withProperty("ruleservice.authentication.aud", "audience")
                 .withProperty("ruleservice.authentication.jwks", jwks.toUri().toString());
-        var validator = new JWTValidator(env, servicesAt("REST/service", "REST/Auto%20Rating/Main%20Project", "REST/slash/"));
+        var validator = new JWTValidator(env,
+                servicesAt("REST/service", "REST/Auto%20Rating/Main%20Project", "REST/slash/", "admin/services"));
 
         assertTrue(validator.authorize(request("/REST/service/openapi.json")));
         assertTrue(validator.authorize(request("/REST/service/openapi.yaml")));
         assertTrue(validator.authorize(request("/REST/Auto Rating/Main Project/openapi.json")));
         assertTrue(validator.authorize(request("/REST/slash/openapi.json")));
         assertTrue(validator.authorize(request("/REST/slash//openapi.yaml")));
-        assertTrue(validator.authorize(request("/admin/services")));
+        assertFalse(validator.authorize(request("/admin/services")));
+        assertFalse(validator.authorize(request("/admin/services/openapi.json")));
         // A rule with a path parameter whose value ends like the schema file
         assertFalse(validator.authorize(request("/REST/service/getRate/xopenapi.json")));
         assertFalse(validator.authorize(request("/REST/service/getRate/x-openapi.yaml")));
