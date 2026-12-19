@@ -136,7 +136,7 @@ public class UndoableSetValueAction extends AUndoableCellAction {
         }
 
         var multiValue = false;
-        if (newType.getAggregateInfo().isAggregate(newType)) {
+        if (newType.isAggregate()) {
             newType = newType.getAggregateInfo().getComponentType(newType);
             multiValue = true;
         }

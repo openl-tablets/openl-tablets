@@ -88,6 +88,19 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
     boolean isSimple();
 
     /**
+     * Tells whether this type holds elements: an array, a collection, a map or a type with a list of its values.
+     *
+     * <p>It is wider than {@link #isArray()}, which is true for an array only. The elements are read by
+     * {@link #getAggregateInfo()}.
+     *
+     * @return {@code true} if a value of this type holds elements
+     */
+    default boolean isAggregate() {
+        var info = getAggregateInfo();
+        return info != null && info.isAggregate(this);
+    }
+
+    /**
      * Determines if this {@link IOpenClass} object represents an array class.
      *
      * @return <code>true</code> if this class represents an array class; <code>false</code> otherwise.

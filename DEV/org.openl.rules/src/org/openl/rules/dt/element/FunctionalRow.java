@@ -519,7 +519,7 @@ public abstract class FunctionalRow implements IDecisionRow {
     private boolean[] getParamIndexed(IParameterDeclaration[] paramDecl) {
         boolean[] paramIndexed = new boolean[paramDecl.length];
         for (var i = 0; i < paramIndexed.length; i++) {
-            paramIndexed[i] = paramDecl[i].getType().getAggregateInfo().isAggregate(paramDecl[i].getType());
+            paramIndexed[i] = paramDecl[i].getType().isAggregate();
         }
         return paramIndexed;
     }

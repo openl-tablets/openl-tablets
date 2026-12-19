@@ -7,7 +7,6 @@ import org.openl.base.INamedThing;
 import org.openl.binding.MethodUtil;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.studio.projects.model.trace.FrameKind;
-import org.openl.types.IAggregateInfo;
 import org.openl.types.IOpenClass;
 import org.openl.util.OpenClassUtils;
 
@@ -82,7 +81,7 @@ final class TraceTitleFormatter {
             // Scalar/array/date rendering is shared with the text (export) formatter; smart numbers on.
             return TraceTextFormatter.format(value, true);
         }
-        if (isCollection(type)) {
+        if (type.isAggregate()) {
             return isEmpty(type, value) ? "{}" : "Collection of " + componentName(type);
         }
         return type.getDisplayName(INamedThing.SHORT);
@@ -93,16 +92,11 @@ final class TraceTitleFormatter {
         if (type.isSimple() || isDate(type)) {
             return true;
         }
-        if (isCollection(type)) {
+        if (type.isAggregate()) {
             IOpenClass component = type.getComponentClass();
             return component != null && canBeFormatted(component);
         }
         return false;
-    }
-
-    private static boolean isCollection(IOpenClass type) {
-        IAggregateInfo aggregate = type.getAggregateInfo();
-        return aggregate != null && aggregate.isAggregate(type);
     }
 
     private static boolean isDate(IOpenClass type) {
