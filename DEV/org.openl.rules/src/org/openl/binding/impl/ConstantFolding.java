@@ -3,6 +3,7 @@ package org.openl.binding.impl;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Arrays;
 import java.util.Set;
 
 import lombok.AccessLevel;
@@ -143,12 +144,26 @@ final class ConstantFolding {
     }
 
     private static boolean isConstantArray(IBoundNode node) {
-        return node instanceof ArrayInitializerNode array && array.isConstant();
+        return node instanceof ArrayInitializerNode array && array.isConstant() || isArrayOfTypes(node);
+    }
+
+    /**
+     * Whether the node is a call of a pure function with types alone that gives an array, as
+     * {@code getValues(Colors)} is: such a call gives an equal array every time.
+     */
+    private static boolean isArrayOfTypes(IBoundNode node) {
+        if (node.getClass() != MethodBoundNode.class || !node.getType().isArray()) {
+            return false;
+        }
+        var arguments = node.getChildren();
+        return arguments.length > 0 && isPure(((MethodBoundNode) node).getMethodCaller())
+                && Arrays.stream(arguments).allMatch(TypeBoundNode.class::isInstance);
     }
 
     /**
      * Builds the arrays written with constants only among the arguments of a call once, so every run passes the same
-     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile.
+     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile. So is the
+     * array a pure function gives for types alone, as in {@code contains(getValues(Colors), code)}.
      *
      * <p>Only a pure function that gives a text, a number or a boolean takes a shared array: it changes no argument
      * and its result holds no part of one, so nothing can change the array. An array that a conversion of a project
