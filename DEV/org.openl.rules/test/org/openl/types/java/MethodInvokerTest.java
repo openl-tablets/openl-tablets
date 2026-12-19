@@ -165,6 +165,67 @@ class MethodInvokerTest {
         assertEquals(17, getter.invoke(bean, new Object[0]));
     }
 
+    @Test
+    void aStaticMethodOfTwoParametersTakesThemWithoutAnArray() throws Exception {
+        var invoker = invoker(Fixture.class, "sum", int.class, int.class);
+
+        assertEquals(5, invoker.invokeStatic(2, 3));
+        assertFalse(invoker.isPairDirect());
+
+        warmUpPair(invoker, 2, 3);
+        assertTrue(invoker.isPairDirect());
+        assertEquals(5, invoker.invokeStatic(2, 3));
+        // Reflection widens a short to an int and rejects the rest
+        assertEquals(5, invoker.invokeStatic((short) 2, 3));
+        assertThrows(IllegalArgumentException.class, () -> invoker.invokeStatic(2, null));
+        assertThrows(IllegalArgumentException.class, () -> invoker.invokeStatic("2", 3));
+    }
+
+    @Test
+    void twoArgumentsOfReferenceTypesMayBeNull() throws Exception {
+        var invoker = invoker(Fixture.class, "join", Object.class, CharSequence.class);
+
+        warmUpPair(invoker, 1, "a");
+        assertTrue(invoker.isPairDirect());
+        assertEquals("1a", invoker.invokeStatic(1, "a"));
+        assertEquals("nullnull", invoker.invokeStatic(null, null));
+        assertThrows(IllegalArgumentException.class, () -> invoker.invokeStatic(1, 2));
+    }
+
+    @Test
+    void whatAMethodOfTwoParametersThrowsIsTheCauseOfTheFailure() throws Exception {
+        var invoker = invoker(Fixture.class, "failBoth", String.class, String.class);
+
+        for (var i = 0; i <= MethodInvoker.HOT_CALLS; i++) {
+            var e = assertThrows(InvocationTargetException.class, () -> invoker.invokeStatic("Bo", "om"));
+            var cause = assertInstanceOf(IllegalStateException.class, e.getCause());
+            assertEquals("Boom", cause.getMessage());
+        }
+        assertTrue(invoker.isPairDirect());
+    }
+
+    @Test
+    void aMethodNoClassIsGeneratedForTakesItsTwoArgumentsByReflection() throws Exception {
+        var invoker = invoker(Internal.class, "two", int.class, int.class);
+
+        warmUpPair(invoker, 1, 1);
+        assertFalse(invoker.isPairDirect());
+        assertEquals(2, invoker.invokeStatic(1, 1));
+    }
+
+    @Test
+    void onlyAStaticMethodOfTwoParametersGetsACallOfTwo() throws Exception {
+        assertNull(DirectCalls.ofPair(Fixture.class.getMethod("greet", String.class)));
+        assertNull(DirectCalls.ofPair(Fixture.class.getMethod("widen", long.class)));
+        assertNull(DirectCalls.ofPair(Fixture.class.getMethod("pair", Object.class, Object.class)));
+    }
+
+    private static void warmUpPair(MethodInvoker invoker, Object first, Object second) throws Exception {
+        for (var i = 0; i < MethodInvoker.HOT_CALLS; i++) {
+            invoker.invokeStatic(first, second);
+        }
+    }
+
     private static MethodInvoker invoker(Class<?> type, String name, Class<?>... parameterTypes) throws Exception {
         return new MethodInvoker(type.getMethod(name, parameterTypes));
     }
@@ -182,6 +243,18 @@ class MethodInvokerTest {
 
         public static long widen(long value) {
             return value;
+        }
+
+        public static String join(Object first, CharSequence second) {
+            return String.valueOf(first) + second;
+        }
+
+        public static void failBoth(String first, String second) {
+            throw new IllegalStateException(first + second);
+        }
+
+        public String pair(Object first, Object second) {
+            return String.valueOf(first) + second;
         }
 
         public static void nothing() {
@@ -227,6 +300,10 @@ class MethodInvokerTest {
     static final class Internal {
         public static int one() {
             return 1;
+        }
+
+        public static int two(int a, int b) {
+            return a + b;
         }
     }
 }

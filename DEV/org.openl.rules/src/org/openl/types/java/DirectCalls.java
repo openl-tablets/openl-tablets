@@ -29,6 +29,10 @@ import org.openl.util.ClassUtils;
  * primitive among them, it calls nothing and answers the array of arguments itself, which no method it calls has
  * seen: the caller then calls the method by reflection, which converts or rejects such arguments.
  * <p>
+ * A static method of two parameters also gets a class that takes the two arguments themselves, so its caller makes
+ * no array for them. It is a {@link BiFunction} of the first and the second argument, and it answers itself when
+ * an argument does not fit.
+ * <p>
  * A method of a class this engine sees is called from a hidden class, which is unloaded together with its user. A
  * method of a class in an {@link OpenLClassLoader}, such as a datatype bean, is called from a class defined in that
  * class loader. No class is generated for a method that is not public, of a class that is not public, or of a JDK
@@ -54,8 +58,23 @@ final class DirectCalls {
     /**
      * A direct call of {@code method}, or {@code null} when none can be made.
      */
-    @SuppressWarnings("unchecked")
     static @Nullable BiFunction<Object, Object[], Object> of(Method method) {
+        return define(method, false);
+    }
+
+    /**
+     * A direct call of {@code method} that takes its two arguments without an array, or {@code null} when none can
+     * be made: the method is not static, takes another number of parameters or allows no direct call at all.
+     */
+    static @Nullable BiFunction<Object, Object, Object> ofPair(Method method) {
+        if (!Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 2) {
+            return null;
+        }
+        return define(method, true);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <A> @Nullable BiFunction<Object, A, Object> define(Method method, boolean pair) {
         if (!isCallable(method)) {
             return null;
         }
@@ -63,14 +82,14 @@ final class DirectCalls {
         try {
             Class<?> callClass;
             if (isVisible(method)) {
-                callClass = LOOKUP.defineHiddenClass(generate(method, HIDDEN_NAME), true).lookupClass();
+                callClass = LOOKUP.defineHiddenClass(generate(method, HIDDEN_NAME, pair), true).lookupClass();
             } else if (owner.getClassLoader() instanceof OpenLClassLoader loader) {
                 var name = owner.getName() + "$OpenLCall" + COUNTER.incrementAndGet();
-                callClass = ClassLoaderUtils.defineClass(name, generate(method, name.replace('.', '/')), loader);
+                callClass = ClassLoaderUtils.defineClass(name, generate(method, name.replace('.', '/'), pair), loader);
             } else {
                 return null;
             }
-            return (BiFunction<Object, Object[], Object>) callClass.getDeclaredConstructor().newInstance();
+            return (BiFunction<Object, A, Object>) callClass.getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             // Whatever fails here, the method can still be called by reflection
             log.debug("Method '{}' is called by reflection: no direct call can be made to it.", method, e);
@@ -117,7 +136,7 @@ final class DirectCalls {
         }
     }
 
-    private static byte[] generate(Method method, String internalName) {
+    private static byte[] generate(Method method, String internalName, boolean pair) {
         // The frames hold only this, the two Object parameters and an empty stack: no types to merge
         var writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES) {
             @Override
@@ -140,11 +159,15 @@ final class DirectCalls {
 
         var apply = new GeneratorAdapter(Opcodes.ACC_PUBLIC, APPLY, null, null, writer);
         var mismatch = apply.newLabel();
-        checkArguments(apply, method, mismatch);
-        callMethod(apply, method);
+        checkArguments(apply, method, mismatch, pair);
+        callMethod(apply, method, pair);
         apply.returnValue();
         apply.mark(mismatch);
-        apply.loadArg(1);
+        if (pair) {
+            apply.loadThis();
+        } else {
+            apply.loadArg(1);
+        }
         apply.returnValue();
         apply.endMethod();
         writer.visitEnd();
@@ -154,7 +177,7 @@ final class DirectCalls {
     /**
      * Jumps to {@code mismatch} unless the target and the arguments are of the types the call casts them to.
      */
-    private static void checkArguments(GeneratorAdapter apply, Method method, Label mismatch) {
+    private static void checkArguments(GeneratorAdapter apply, Method method, Label mismatch, boolean pair) {
         var owner = method.getDeclaringClass();
         if (!Modifier.isStatic(method.getModifiers())) {
             apply.loadArg(0);
@@ -162,19 +185,21 @@ final class DirectCalls {
             apply.ifZCmp(GeneratorAdapter.EQ, mismatch);
         }
         var parameterTypes = method.getParameterTypes();
-        loadArguments(apply);
-        apply.arrayLength();
-        apply.push(parameterTypes.length);
-        apply.ifICmp(GeneratorAdapter.NE, mismatch);
+        if (!pair) {
+            loadArguments(apply);
+            apply.arrayLength();
+            apply.push(parameterTypes.length);
+            apply.ifICmp(GeneratorAdapter.NE, mismatch);
+        }
         for (var i = 0; i < parameterTypes.length; i++) {
             var type = parameterTypes[i];
             if (type != Object.class) {
                 var next = apply.newLabel();
-                loadArgument(apply, i);
+                loadArgument(apply, i, pair);
                 if (!type.isPrimitive()) {
                     // A null fits a reference parameter; a primitive one takes no null
                     apply.ifNull(next);
-                    loadArgument(apply, i);
+                    loadArgument(apply, i, pair);
                 }
                 apply.instanceOf(Type.getType(ClassUtils.primitiveToWrapper(type)));
                 apply.ifZCmp(GeneratorAdapter.EQ, mismatch);
@@ -183,7 +208,7 @@ final class DirectCalls {
         }
     }
 
-    private static void callMethod(GeneratorAdapter apply, Method method) {
+    private static void callMethod(GeneratorAdapter apply, Method method, boolean pair) {
         var owner = method.getDeclaringClass();
         var ownerType = Type.getType(owner);
         var isStatic = Modifier.isStatic(method.getModifiers());
@@ -193,7 +218,7 @@ final class DirectCalls {
         }
         var parameterTypes = method.getParameterTypes();
         for (var i = 0; i < parameterTypes.length; i++) {
-            loadArgument(apply, i);
+            loadArgument(apply, i, pair);
             unbox(apply, parameterTypes[i]);
         }
         int opcode;
@@ -218,7 +243,11 @@ final class DirectCalls {
         apply.checkCast(OBJECT_ARRAY);
     }
 
-    private static void loadArgument(GeneratorAdapter apply, int i) {
+    private static void loadArgument(GeneratorAdapter apply, int i, boolean pair) {
+        if (pair) {
+            apply.loadArg(i);
+            return;
+        }
         loadArguments(apply);
         apply.push(i);
         apply.arrayLoad(OBJECT);

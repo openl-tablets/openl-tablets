@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
+import org.openl.types.impl.MethodCaller;
 import org.openl.types.java.JavaOpenMethod;
 
 @RequiredArgsConstructor
@@ -34,6 +35,11 @@ final class MethodBasedCast implements IOpenCast {
             // it's just temp result for CastOperators.autocast() methods
             // to avoid ambiguous method call and choose a right methods
             return destType.nullObject();
+        }
+        var plain = caller instanceof JavaOpenMethod || caller.getClass() == MethodCaller.class;
+        if (plain && caller.getMethod() instanceof JavaOpenMethod java && java.isStaticOfTwo()) {
+            // a conversion runs for every converted argument: its two arguments go without an array
+            return java.invokeStatic(from, nullObject);
         }
         Object[] params = {from, nullObject};
         return caller.invoke(null, params, null);
