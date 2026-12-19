@@ -7,12 +7,16 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import org.openl.message.Severity;
+import org.openl.rules.lang.xls.TableSyntaxNodeUtils;
 import org.openl.rules.project.resolving.ProjectResolver;
 
 class ProjectWithErrorsTest extends AbstractWorkbookGeneratingTest {
@@ -44,6 +48,19 @@ class ProjectWithErrorsTest extends AbstractWorkbookGeneratingTest {
 
         assertEquals(1, pm.getAllTestMethods().length);
         assertEquals(1, pm.getCompiledOpenClass().getOpenClassWithErrors().getTypes().size());
+    }
+
+    @Test
+    void errorsAreFoundForTheTablesThatHaveThem() {
+        var nodes = pm.getAllTableSyntaxNodes();
+        var withErrors = nodes.stream()
+                .filter(node -> !pm.getErrorsByUri(node.getUri()).isEmpty())
+                .map(TableSyntaxNodeUtils::getTableName)
+                .sorted()
+                .toList();
+
+        assertEquals(List.of("Incorrect", "getGreeting", "getGreetingTest"), withErrors);
+        assertTrue(pm.getMessagesByTsn(nodes.iterator().next().getUri(), Severity.INFO).isEmpty());
     }
 
     private void createMainModule() throws IOException {
