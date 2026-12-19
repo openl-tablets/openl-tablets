@@ -13,10 +13,10 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.inject.Inject;
 
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
@@ -124,7 +124,7 @@ public final class MigrateMojo extends BaseOpenLMojo {
     @Parameter(property = "openl.migrate.scmConnection", defaultValue = "${project.scm.developerConnection}")
     private String scmConnection;
 
-    @Component
+    @Inject
     private ScmManager scmManager;
 
     // OpenClassUtil releases the class loader and also clears the OpenL caches bound to it.

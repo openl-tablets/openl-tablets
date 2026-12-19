@@ -20,10 +20,10 @@ import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
+import javax.inject.Inject;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -76,7 +76,7 @@ public final class PackageMojo extends BaseOpenLMojo {
     @Parameter(defaultValue = "${project.packaging}", readonly = true)
     String packaging;
 
-    @Component
+    @Inject
     MavenProjectHelper projectHelper;
 
     /**
