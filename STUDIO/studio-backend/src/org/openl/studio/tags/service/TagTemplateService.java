@@ -2,7 +2,10 @@ package org.openl.studio.tags.service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -63,15 +66,22 @@ public class TagTemplateService {
     /**
      * Derives the tags of a project from its name by the project name templates.
      *
-     * <p>The templates are read when this method is called, so a deriver serves one request: deriving the tags of
-     * many projects reads them once. The first template the whole name matches gives the tags, sorted by tag type
-     * and value; a name no template matches gives none.
+     * <p>The templates and the saved tags are read when this method is called, so a deriver serves one request:
+     * deriving the tags of many projects reads them once. The first template the whole name matches gives the tags,
+     * sorted by tag type and value; a name no template matches gives none.
      *
-     * <p>A value with a tag of the database is that tag; any other value is a new tag not saved yet.
+     * <p>A value with a tag of the database is that tag, whatever case the type and the value are spelled in; any other
+     * value is a new tag not saved yet.
      */
     public Function<String, List<Tag>> tagDeriver() {
         var compiled = tagTemplateDao.getAll().stream().map(this::compile).flatMap(Optional::stream).toList();
-        return name -> derive(compiled, name);
+        var saved = new HashMap<String, Tag>();
+        tagDao.getAll().forEach(tag -> saved.putIfAbsent(key(tag.getType().getName(), tag.getName()), tag));
+        return name -> derive(compiled, saved, name);
+    }
+
+    private static String key(String tagType, String tagName) {
+        return tagType.toLowerCase(Locale.ROOT) + '\n' + tagName.toLowerCase(Locale.ROOT);
     }
 
     private Optional<CompiledTemplate> compile(TagTemplate template) {
@@ -84,22 +94,22 @@ public class TagTemplateService {
         return Optional.of(new CompiledTemplate(Pattern.compile(regexPattern), List.copyOf(tagTypes)));
     }
 
-    private List<Tag> derive(List<CompiledTemplate> templates, String name) {
+    private static List<Tag> derive(List<CompiledTemplate> templates, Map<String, Tag> saved, String name) {
         for (var template : templates) {
             var matcher = template.pattern().matcher(name);
             if (matcher.matches()) {
-                return tagsOf(template.tagTypes(), matcher);
+                return tagsOf(template.tagTypes(), saved, matcher);
             }
         }
         return List.of();
     }
 
-    private List<Tag> tagsOf(List<TagType> tagTypes, Matcher matcher) {
+    private static List<Tag> tagsOf(List<TagType> tagTypes, Map<String, Tag> saved, Matcher matcher) {
         var tags = new ArrayList<Tag>();
         for (var i = 0; i < tagTypes.size(); i++) {
             var tagType = tagTypes.get(i);
             final var tagValue = matcher.group(i + 1).trim();
-            var tag = tagDao.getByTagTypeAndName(tagType.getName(), tagValue);
+            var tag = saved.get(key(tagType.getName(), tagValue));
             if (tag == null) {
                 tag = new Tag();
                 tag.setType(tagType);

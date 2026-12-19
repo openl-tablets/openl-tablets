@@ -21,8 +21,5 @@ public interface TagDao extends Dao<Tag> {
     List<String> getNames(Long tagTypeId);
 
     @Transactional
-    Tag getByTagTypeAndName(String tagType, String tagName);
-
-    @Transactional
     boolean deleteById(Long id);
 }

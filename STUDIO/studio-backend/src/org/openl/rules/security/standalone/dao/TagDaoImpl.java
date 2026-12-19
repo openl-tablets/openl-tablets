@@ -53,19 +53,6 @@ public class TagDaoImpl extends BaseHibernateDao<Tag> implements TagDao {
         return getSession().createQuery(criteria).getResultList();
     }
 
-    @Override
-    @Transactional
-    public Tag getByTagTypeAndName(String tagType, String tagName) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(Tag.class);
-        var root = criteria.from(Tag.class);
-        criteria.select(root)
-                .where(builder.and(builder.equal(builder.lower(root.get("type").get("name")), tagType.toLowerCase(Locale.ROOT)),
-                        builder.equal(builder.lower(root.get("name")), tagName.toLowerCase(Locale.ROOT))));
-        final List<Tag> results = getSession().createQuery(criteria).getResultList();
-        return results.isEmpty() ? null : results.getFirst();
-    }
-
     @Transactional
     @Override
     public boolean deleteById(Long id) {
