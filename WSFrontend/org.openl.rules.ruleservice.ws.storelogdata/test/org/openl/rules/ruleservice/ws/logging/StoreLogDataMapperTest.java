@@ -248,6 +248,46 @@ class StoreLogDataMapperTest {
         }
     }
 
+    @Test
+    void createsAConverterWithTheLogDataWhenItsConstructorTakesThem() {
+        var storeLogData = new StoreLogData();
+        storeLogData.setServiceName("service");
+        storeLogData.getCustomValues().put("customString1", " value ");
+
+        for (var i = 0; i < 2; i++) {
+            // the second record takes the constructors found for the first one
+            var entity = new ConvertedEntity();
+            new StoreLogDataMapper().map(storeLogData, entity);
+
+            assertEquals("service: value ", entity.getWithLogData());
+            assertEquals("value", entity.getWithoutLogData());
+        }
+    }
+
+    public static class ConvertedEntity {
+        @Getter
+        @Setter
+        @Value(value = "customString1", converter = ServiceNameConvertor.class)
+        private String withLogData;
+        @Getter
+        @Setter
+        @Value(value = "customString1", converter = TrimConvertor.class)
+        private String withoutLogData;
+    }
+
+    public static class ServiceNameConvertor implements Converter<String, String> {
+        private final StoreLogData storeLogData;
+
+        public ServiceNameConvertor(StoreLogData storeLogData) {
+            this.storeLogData = storeLogData;
+        }
+
+        @Override
+        public String apply(String value) {
+            return storeLogData.getServiceName() + ":" + value;
+        }
+    }
+
     public static class TrimConvertor implements Converter<String, String> {
         @Override
         public String apply(String value) {

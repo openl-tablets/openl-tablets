@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.storelogdata;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -9,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +55,15 @@ public class StoreLogDataMapper {
         @Override
         protected List<Mapping> computeValue(Class<?> type) {
             return findMappings(type);
+        }
+    };
+
+    /** The constructor of each converter class that creates its instances, found once per class. */
+    private static final ClassValue<Optional<Constructor<?>>> CONVERTER_CONSTRUCTORS = new ClassValue<>() {
+        @Override
+        protected Optional<Constructor<?>> computeValue(Class<?> type) {
+            var constructors = type.getDeclaredConstructors();
+            return findConstructor(constructors, StoreLogData.class).or(() -> findConstructor(constructors));
         }
     };
 
@@ -386,24 +397,33 @@ public class StoreLogDataMapper {
         }
     }
 
+    /**
+     * Creates a converter with its constructor that takes the log data, or with the one without parameters when it
+     * has none. Returns {@code null} when the converter cannot be created.
+     */
     @SuppressWarnings("unchecked")
     private static @Nullable Converter<Object, Object> newConverter(StoreLogData storeLogData,
                                                                     Class<? extends Converter<?, ?>> converterClass) {
         try {
-            return (Converter<Object, Object>) converterClass.getDeclaredConstructor(StoreLogData.class)
-                    .newInstance(storeLogData);
+            var constructor = CONVERTER_CONSTRUCTORS.get(converterClass)
+                    .orElseThrow(() -> new NoSuchMethodException(converterClass.getTypeName() + ".<init>()"));
+            return (Converter<Object, Object>) (constructor.getParameterCount() == 0
+                    ? constructor.newInstance()
+                    : constructor.newInstance(storeLogData));
         } catch (Exception e) {
-            try {
-                return (Converter<Object, Object>) converterClass.getDeclaredConstructor().newInstance();
-            } catch (Exception e1) {
-                if (log.isErrorEnabled()) {
-                    log.error(
-                            "Converter class instantiation is failed. Please, check that class '{}' is not abstract and has a default constructor.",
-                            converterClass.getTypeName(), e1);
-                }
-                return null;
+            if (log.isErrorEnabled()) {
+                log.error(
+                        "Converter class instantiation is failed. Please, check that class '{}' is not abstract and has a default constructor.",
+                        converterClass.getTypeName(), e);
             }
+            return null;
         }
+    }
+
+    private static Optional<Constructor<?>> findConstructor(Constructor<?>[] constructors, Class<?>... parameterTypes) {
+        return Arrays.stream(constructors)
+                .filter(constructor -> Arrays.equals(constructor.getParameterTypes(), parameterTypes))
+                .findFirst();
     }
 
     private String getAnnotatedElementRef(AnnotatedElement annotatedElement) {
