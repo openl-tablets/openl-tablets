@@ -195,6 +195,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   log entity with converted values is filled fifteen times faster.
 * A service argument converted from a bean to a spreadsheet result reads each field of the bean without searching
   the bean class again: a field is read eighty times faster.
+* A rule called by GET no longer searches every library for a static page of the same path after the first call, which
+  took 40 us for 120 libraries.
 
 ### OpenL Maven Plugin
 
