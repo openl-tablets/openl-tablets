@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.File;
@@ -47,6 +48,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -97,6 +99,32 @@ class ClonerTest {
     @MethodSource
     void testCloneImmutableObjects(Object value) {
         assertNotCloned(value);
+    }
+
+    @Test
+    void beanWithoutDefaultConstructorIsNotCloned() {
+        var bean = new NoDefaultConstructor("value");
+
+        var e = assertThrows(IllegalArgumentException.class, () -> Cloner.clone(bean));
+        assertEquals(NoDefaultConstructor.class.getName() + " bean is non-public or haven't the default constructor.",
+                e.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> Cloner.clone(bean));
+    }
+
+    @Test
+    void beansAreClonedFromManyThreadsAtOnce() throws Exception {
+        var bean = new Beans();
+        bean.setStr("text");
+        bean.setBean(new Beans());
+        try (var pool = Executors.newFixedThreadPool(4)) {
+            var copies = pool.invokeAll(Collections.nCopies(8, () -> Cloner.clone(bean)));
+            for (var copy : copies) {
+                var cloned = (Beans) copy.get();
+                assertNotSame(bean, cloned);
+                assertEquals("text", cloned.getStr());
+                assertNotSame(bean.getBean(), cloned.getBean());
+            }
+        }
     }
 
     @Test
@@ -406,6 +434,15 @@ class ClonerTest {
     private static void assertNotCloned(Object obj) {
         Object cloned = Cloner.clone(obj);
         assertSame(obj, cloned);
+    }
+
+    public static class NoDefaultConstructor {
+        @Getter
+        private final String value;
+
+        public NoDefaultConstructor(String value) {
+            this.value = value;
+        }
     }
 
     public static class Fields {

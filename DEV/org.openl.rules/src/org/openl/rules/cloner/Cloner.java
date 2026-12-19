@@ -1,6 +1,5 @@
 package org.openl.rules.cloner;
 
-import java.lang.ref.WeakReference;
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationHandler;
 import java.math.BigDecimal;
@@ -48,7 +47,6 @@ import java.util.TimeZone;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.regex.Pattern;
@@ -93,7 +91,14 @@ public final class Cloner {
             Path.class, Enum.class, MetaObjectProtocol.class, IOpenClass.class, IOpenMember.class,
             InvocationHandler.class, ILogicalTable.class, Logger.class);
     private static final Map<Class<?>, ICloner<?>> cloners = new HashMap<>();
-    private static final Map<Class<?>, WeakReference<ICloner<?>>> cache = new WeakHashMap<>();
+    /** The cloners made for the classes without a registered one; each is kept with its class. */
+    private static final ClassValue<ICloner<?>> created = new ClassValue<>() {
+        @Override
+        protected ICloner<?> computeValue(Class<?> type) {
+            var cloner = ContainerCloners.of(type);
+            return cloner != null ? cloner : new BeanCloner<>(type);
+        }
+    };
 
     static {
         constants.add(Collections.emptySet());
@@ -249,26 +254,6 @@ public final class Cloner {
             return cloner;
         }
 
-        WeakReference<ICloner<?>> ref;
-        synchronized (cache) {
-            // A WeakHashMap drops the entries of unloaded classes on a read too, so a read takes the lock as well
-            ref = cache.get(clazz);
-        }
-        if (ref != null) {
-            cloner = ref.get();
-            if (cloner != null) {
-                return cloner;
-            }
-        }
-
-        cloner = ContainerCloners.of(clazz);
-        if (cloner == null) {
-            cloner = new BeanCloner<>(clazz);
-        }
-        synchronized (cache) {
-            // there is no problem if multiple instances of the same cloner will be instantiated and placed at the same time.
-            cache.put(clazz, new WeakReference<>(cloner));
-        }
-        return cloner;
+        return created.get(clazz);
     }
 }
