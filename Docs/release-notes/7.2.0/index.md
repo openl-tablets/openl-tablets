@@ -125,6 +125,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   compiles, instead of on every call.
 * The OpenL type of a Java class that was met before is found without a lock: threads that run or compile rules at
   once no longer wait for each other on it.
+* A project of many formulas compiles with less than half of the memory: the parser no longer takes forty kilobytes
+  of buffers for every formula, method header and type name it reads.
 * The copy function no longer makes concurrent calls wait for each other: eight threads copy beans three times
   faster.
 * Added a warning when an expression compares a variable, a field or a literal with itself. An example is
