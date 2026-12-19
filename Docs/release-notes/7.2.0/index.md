@@ -1146,6 +1146,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a service deployment hanging in an endless loop when a method parameter without a JAX-RS annotation took a name
   that the annotated parameters used with an index already, and two parameters sharing one name.
 * Fixed an interrupted wait for a compilation raising the number of projects compiled at once above the limit.
+* Fixed a deployment deleted from an AWS S3 or JDBC production repository being taken as still deployed, so the
+  deployment of the classpath archives set to `IF_ABSENT` skipped it on the next start.
 * Fixed the OpenTelemetry agent extension raising and swallowing a `NullPointerException` on each rule call that no
   span covers.
 * Fixed the deployer reading the files or URLs that the external entities of `rules.xml` or `rules-deploy.xml` of an
