@@ -55,6 +55,13 @@
             <artifactId>plexus-interactivity-api</artifactId>
             <version>1.6.1</version>
         </dependency>
+        <!-- JSR-330 injection of the Maven components into the mojos. Provided at runtime by Maven itself. -->
+        <dependency>
+            <groupId>javax.inject</groupId>
+            <artifactId>javax.inject</artifactId>
+            <version>1</version>
+            <scope>provided</scope>
+        </dependency>
         <!-- dependencies to annotations -->
         <dependency>
             <groupId>org.apache.maven.plugin-tools</groupId>
