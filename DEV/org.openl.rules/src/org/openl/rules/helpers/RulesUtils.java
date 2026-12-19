@@ -27,13 +27,13 @@ import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.cast.MethodDetailsMethodCaller;
 import org.openl.binding.impl.cast.MethodSearchTuner;
 import org.openl.binding.impl.cast.VOID;
-import org.openl.domain.IDomain;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.exception.OpenLUserRuntimeException;
 import org.openl.rules.annotations.ArrayResultType;
 import org.openl.rules.annotations.IgnoreNonVarargsMatching;
 import org.openl.rules.annotations.Pure;
 import org.openl.rules.cloner.Cloner;
+import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.impl.StaticDomainOpenClass;
 import org.openl.util.ArrayElements;
 import org.openl.util.ArrayTool;
@@ -1573,22 +1573,15 @@ public final class RulesUtils {
         return addAll(arrays);
     }
 
+    /**
+     * The values a vocabulary datatype allows, in the order it declares them, as an array of its base type.
+     *
+     * <p>Every call gives an array of its own, which the caller may change.
+     */
+    @Pure
     @MethodSearchTuner(wrapper = GetValuesMethodCallerWrapper.class)
     public static Object getValues(StaticDomainOpenClass staticDomainOpenClass) {
-        IDomain<?> domain = staticDomainOpenClass.getDomain();
-        var size = 0;
-        for (Object item : domain) {
-            size++;
-        }
-
-        Class<?> type = staticDomainOpenClass.getDelegate().getInstanceClass();
-        Object result = Array.newInstance(type, size);
-        var i = 0;
-        for (Object item : domain) {
-            ArrayElements.set(result, i, item);
-            i++;
-        }
-        return result;
+        return ((DomainOpenClass) staticDomainOpenClass.getDelegate()).newValuesArray();
     }
 
     public static boolean instanceOf(@Nullable Object o, @Nullable Class<?> clazz) {
