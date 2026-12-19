@@ -10,7 +10,10 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.repository.api.FileItem;
+import org.openl.util.IOUtils;
 import org.openl.util.RuntimeExceptionWrapper;
 import org.openl.util.StringUtils;
 
@@ -19,6 +22,9 @@ import org.openl.util.StringUtils;
  *
  * <p>Each file is named by its path under the folder walked, with {@code /} between the names, after the repository
  * folder it is written to. The folder walked may be the root of an archive or a folder of any file system.
+ *
+ * <p>The content of a file can be read only while it is the file at hand: taking the next file, or closing the changes,
+ * closes it.
  */
 public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable {
 
@@ -28,6 +34,8 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
     private final Stream<Path> stream;
     private final String folderTo;
     private final List<FileAdaptor> fileAdaptors;
+    /** The stream of the file taken last, closed once the next file is taken or the changes are closed. */
+    private @Nullable InputStream opened;
 
     public FileChangesFromFolder(Path walkRoot, String folderTo) throws IOException {
         this(walkRoot, folderTo, ACCEPT_ALL);
@@ -73,14 +81,21 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
         };
     }
 
-    /** Opens the file, as the first adaptor that accepts it changes it. */
+    /**
+     * Opens the file, as the first adaptor that accepts it changes it. The file taken before is closed: a file can be
+     * read only while it is the file at hand.
+     */
     private InputStream open(Path path) throws IOException {
-        var is = Files.newInputStream(path);
+        IOUtils.closeQuietly(opened);
+        opened = null;
+        InputStream is = Files.newInputStream(path);
         for (var adaptor : fileAdaptors) {
             if (adaptor.accept(path)) {
-                return adaptor.apply(is);
+                is = adaptor.apply(is);
+                break;
             }
         }
+        opened = is;
         return is;
     }
 
@@ -95,6 +110,8 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
 
     @Override
     public void close() {
+        IOUtils.closeQuietly(opened);
+        opened = null;
         stream.close();
     }
 }
