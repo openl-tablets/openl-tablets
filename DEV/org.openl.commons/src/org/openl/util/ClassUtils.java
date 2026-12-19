@@ -4,8 +4,12 @@ import static java.util.Locale.ENGLISH;
 
 import java.beans.Introspector;
 import java.lang.reflect.Array;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.jspecify.annotations.Nullable;
 
@@ -15,6 +19,17 @@ import org.jspecify.annotations.Nullable;
  * @author Yury Molchan
  */
 public final class ClassUtils {
+
+    /**
+     * The public fields and the getters of a class that {@link #get(Object, String)} found, by field name. A name
+     * without one is not kept: a map is read by any key, and the names would pile up.
+     */
+    static final ClassValue<Map<String, Member>> READERS = new ClassValue<>() {
+        @Override
+        protected Map<String, Member> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
 
     private ClassUtils() {
     }
@@ -400,21 +415,15 @@ public final class ClassUtils {
     @SuppressWarnings("java:S112")
     public static Object get(Object target, String fieldName) throws Exception {
         var clz = target.getClass();
-        try {
-            // Try direct access to the public fields
-            return clz.getField(fieldName).get(target);
-        } catch (NoSuchFieldException ignore) {
-            // Ignore attempt. No public field has been found.
-        }
-
-        var getter = findGetterMethod(target, fieldName);
-
-        if (getter == null) {
+        var reader = READERS.get(clz).computeIfAbsent(fieldName, name -> findReader(clz, name));
+        if (reader == null) {
             throw new IllegalAccessException("Field '" + fieldName + "' is not accessible in class " + clz.getName());
         }
-
+        if (reader instanceof Field field) {
+            return field.get(target);
+        }
         try {
-            return getter.invoke(target);
+            return ((Method) reader).invoke(target);
         } catch (InvocationTargetException ex) {
             var exception = ex.getTargetException();
             if (exception instanceof Exception exception1) {
@@ -424,22 +433,35 @@ public final class ClassUtils {
         }
     }
 
+    /**
+     * The public field of the name, else its getter. The search of a class is kept with the class, so the next read
+     * of the same name does not search again.
+     */
+    private static @Nullable Member findReader(Class<?> clz, String fieldName) {
+        try {
+            return clz.getField(fieldName);
+        } catch (NoSuchFieldException ignore) {
+            // No public field has been found.
+        }
+        return findGetterMethod(clz, fieldName);
+    }
+
     public static Class<?> getType(Object target, String fieldName) {
         try {
             return target.getClass().getDeclaredField(fieldName).getType();
         } catch (NoSuchFieldException ignore) {
-            var getterMethod = findGetterMethod(target, fieldName);
+            var getterMethod = findGetterMethod(target.getClass(), fieldName);
             return getterMethod != null ? getterMethod.getReturnType() : null;
         }
     }
 
-    private static Method findGetterMethod(Object target, String fieldName) {
+    private static @Nullable Method findGetterMethod(Class<?> clz, String fieldName) {
         try {
             // Try to find a getter method
-            return target.getClass().getMethod(getter(fieldName));
+            return clz.getMethod(getter(fieldName));
         } catch (NoSuchMethodException ignore) {
             try {
-                return target.getClass().getMethod("is" + capitalize(fieldName));
+                return clz.getMethod("is" + capitalize(fieldName));
             } catch (NoSuchMethodException ex) {
                 return null;
             }
