@@ -14,6 +14,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A rule called through a module that does not define it no longer searches for it on every call.
 * A project whose dependencies hold many Data tables and constants compiles faster.
 * A project of many Datatypes compiles faster.
+* A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
+  merged region four times faster.
 * A decision table whose column titles are matched to input fields compiles faster.
 * A Simple or Smart rules table of many merged cells compiles faster.
 * A call of a function taking a variable number of generic arguments compiles faster.
