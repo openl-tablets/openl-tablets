@@ -79,17 +79,22 @@ public final class OpenAPIConfiguration {
         Json.mapper().addMixIn(OpenAPI.class, SortedOpenAPIMixin.class);
         Yaml.mapper().addMixIn(OpenAPI.class, SortedOpenAPIMixin.class);
 
-        Json.mapper().enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
+        sortPropertiesAlphabetically(Json.mapper());
         Json.mapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         Json.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         Json.mapper().setTimeZone(TimeZone.getDefault());
 
-        Yaml.mapper().enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
+        sortPropertiesAlphabetically(Yaml.mapper());
         Yaml.mapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         Yaml.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         Yaml.mapper().setTimeZone(TimeZone.getDefault());
 
         ModelConverters.getInstance().addConverter(BinarySchemaConverter.INSTANCE);
+    }
+
+    private static void sortPropertiesAlphabetically(ObjectMapper mapper) {
+        mapper.setConfig(mapper.getSerializationConfig().with(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY));
+        mapper.setConfig(mapper.getDeserializationConfig().with(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY));
     }
 
     @JsonPropertyOrder(value = {"openapi", "info", "externalDocs", "servers", "security", "tags", "paths", "components"}, alphabetic = true)
