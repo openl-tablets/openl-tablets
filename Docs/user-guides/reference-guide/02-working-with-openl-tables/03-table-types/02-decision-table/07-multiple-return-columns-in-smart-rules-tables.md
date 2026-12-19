@@ -1,6 +1,6 @@
 ###### Multiple Return Columns in Smart Rules Tables
 
-A smart rules table can contain up to three return columns. If the first return column contains a non-empty result, it is returned, otherwise, the next return column is scanned until the non-empty result is found or the last return column is verified.
+A smart rules table can contain up to three return columns. If the first return column contains a non-empty result, it is returned, otherwise, the next return column is scanned until the non-empty result is found or the last return column is verified. A return column after the one that gave the result is not calculated, so a formula or a rule call in it does not run.
 
 The following example illustrates a table with multiple return columns.
 
