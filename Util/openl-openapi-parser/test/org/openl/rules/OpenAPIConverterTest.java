@@ -720,11 +720,8 @@ class OpenAPIConverterTest {
         return catOptional.get();
     }
 
-    private void validateTypeInfo(final String expectedClassname,
-                                  final String javaName,
-                                  final String expectedName,
-                                  final String simpleName) {
-        assertEquals(expectedClassname, javaName);
-        assertEquals(expectedName, simpleName);
+    private void validateTypeInfo(String expected, String actual, String otherExpected, String otherActual) {
+        assertEquals(expected, actual);
+        assertEquals(otherExpected, otherActual);
     }
 }
