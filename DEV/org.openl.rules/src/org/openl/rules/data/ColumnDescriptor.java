@@ -122,7 +122,7 @@ public class ColumnDescriptor {
      * @return true if paramType represents array
      */
     protected static boolean isValuesAnArray(IOpenClass paramType) {
-        return paramType.getAggregateInfo() != null && paramType.getAggregateInfo().isAggregate(paramType);
+        return paramType.isAggregate();
     }
 
     /**
@@ -397,8 +397,7 @@ public class ColumnDescriptor {
 
         for (IOpenField declaredField : declaredClass.getFields()) {
             var fieldType = declaredField.getType();
-            var info = fieldType.getAggregateInfo();
-            if (info != null && info.isAggregate(fieldType)) {
+            if (fieldType.isAggregate()) {
                 return true;
             }
         }

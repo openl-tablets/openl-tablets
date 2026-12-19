@@ -90,7 +90,7 @@ public class DatatypeTableMetaInfoReader extends BaseMetaInfoReader<DatatypeTabl
 
     private static CellMetaInfo getDefaultValueMetaInfo(IOpenField field) {
         var type = field.getType();
-        if (type.getAggregateInfo().isAggregate(type)) {
+        if (type.isAggregate()) {
             return new CellMetaInfo(type.getAggregateInfo().getComponentType(type), true);
         }
         return new CellMetaInfo(type, false);

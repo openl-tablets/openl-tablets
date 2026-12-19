@@ -37,7 +37,7 @@ public class ConstantsTableMetaInfoReader extends BaseMetaInfoReader<ConstantsTa
             for (ConstantOpenField field : boundNode.getConstantOpenFields()) {
                 if (field.getName().equals(constantName)) {
                     var type = field.getType();
-                    return new CellMetaInfo(type, type.getAggregateInfo().isAggregate(type));
+                    return new CellMetaInfo(type, type.isAggregate());
                 }
             }
         }
