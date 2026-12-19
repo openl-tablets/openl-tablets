@@ -403,15 +403,11 @@ public class OpenApiParameterServiceImpl implements DisposableBean {
      * @param cl class to resolve media types
      * @return found media types
      */
-    // The deprecated comparators decide which media types collapse into one; a replacement would change the
-    // published OpenAPI.
-    @SuppressWarnings("java:S5738")
     public String[] getMediaTypesForType(Class<?> cl) {
         if (cl == null) {
             cl = Object.class;
         }
-        var possibleMediaTypes = new TreeSet<>(
-                MediaType.SPECIFICITY_COMPARATOR.thenComparing(MediaType.QUALITY_VALUE_COMPARATOR));
+        var possibleMediaTypes = new TreeSet<>(OpenApiParameterServiceImpl::compareMediaTypes);
         for (var converter : mappingHandlerAdapter.getMessageConverters()) {
             possibleMediaTypes.addAll(converter.getSupportedMediaTypes(cl));
         }
@@ -419,6 +415,39 @@ public class OpenApiParameterServiceImpl implements DisposableBean {
             return new String[]{MediaType.ALL_VALUE};
         }
         return possibleMediaTypes.stream().map(Object::toString).toArray(String[]::new);
+    }
+
+    /**
+     * Orders media types from the most specific to the least, then by quality.
+     *
+     * <p>Media types the order cannot tell apart count as one, so the published OpenAPI lists one of them only: two
+     * types such as {@code application/json} and {@code text/plain}, or two subtypes of one type. This is the order
+     * of the specificity and the quality comparators that Spring removes.
+     */
+    static int compareMediaTypes(MediaType first, MediaType second) {
+        var bySpecificity = compareSpecificity(first, second);
+        return bySpecificity == 0
+                ? Double.compare(second.getQualityValue(), first.getQualityValue())
+                : bySpecificity;
+    }
+
+    private static int compareSpecificity(MediaType first, MediaType second) {
+        if (first.isWildcardType() != second.isWildcardType()) {
+            return first.isWildcardType() ? 1 : -1;
+        }
+        if (!first.getType().equals(second.getType())) {
+            return 0;
+        }
+        if (first.isWildcardSubtype() != second.isWildcardSubtype()) {
+            return first.isWildcardSubtype() ? 1 : -1;
+        }
+        if (!first.getSubtype().equals(second.getSubtype())) {
+            return 0;
+        }
+        var byQuality = Double.compare(second.getQualityValue(), first.getQualityValue());
+        return byQuality == 0
+                ? Integer.compare(second.getParameters().size(), first.getParameters().size())
+                : byQuality;
     }
 
     /**

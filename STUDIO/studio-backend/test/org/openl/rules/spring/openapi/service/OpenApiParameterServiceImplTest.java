@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeSet;
 
 import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverter;
@@ -17,6 +18,7 @@ import io.swagger.v3.core.converter.ModelConverterContext;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.media.Schema;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter;
 
 class OpenApiParameterServiceImplTest {
@@ -112,5 +114,17 @@ class OpenApiParameterServiceImplTest {
         } finally {
             service.destroy();
         }
+    }
+
+    @Test
+    void mediaTypesGoFromTheMostSpecificAndOnesTheOrderCannotTellApartCountAsOne() {
+        var types = new TreeSet<>(OpenApiParameterServiceImpl::compareMediaTypes);
+        for (var type : List.of("*/*", "application/*", "application/json", "application/xml", "text/plain",
+                "application/json;charset=UTF-8", "application/json;q=0.5")) {
+            types.add(MediaType.parseMediaType(type));
+        }
+
+        assertEquals(List.of("application/json;charset=UTF-8", "application/json", "application/json;q=0.5",
+                "application/*", "*/*"), types.stream().map(MediaType::toString).toList());
     }
 }
