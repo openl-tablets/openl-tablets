@@ -24,4 +24,14 @@ public interface ServiceInfoProvider {
      * Checks if service info provider is ready (there are no connection issues etc.).
      */
     boolean isReady();
+
+    /**
+     * Tells whether the services found at the start of the application are still being deployed.
+     *
+     * <p>It is so only when the services are deployed in the background; otherwise the application is not up
+     * before they are deployed.
+     */
+    default boolean isStarting() {
+        return false;
+    }
 }

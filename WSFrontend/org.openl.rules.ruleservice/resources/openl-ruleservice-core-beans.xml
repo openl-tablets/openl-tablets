@@ -28,6 +28,7 @@
         <property name="serviceConfigurer" ref="serviceConfigurer"/>
         <property name="ruleServiceInstantiationFactory" ref="ruleServiceInstantiationFactory"/>
         <property name="ruleServiceLoader" ref="ruleServiceLoader"/>
+        <property name="deployInBackground" value="${ruleservice.deploy.background}"/>
     </bean>
 
     <bean id="serviceDescriptionInProcess" factory-bean="serviceManager" factory-method="getServiceDescriptionInProcess"

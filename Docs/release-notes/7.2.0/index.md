@@ -201,6 +201,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the bean class again: a field is read eighty times faster.
 * A rule called by GET no longer searches every library for a static page of the same path after the first call, which
   took 40 us for 120 libraries.
+* OpenL Rule Services can deploy the services in the background, after the server is up: with
+  `ruleservice.deploy.background = true` the startup probe answers at once and the readiness probe fails until all
+  services are deployed. The setting is off by default.
 
 ### OpenL Maven Plugin
 

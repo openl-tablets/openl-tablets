@@ -93,6 +93,10 @@ public class AdminRestController {
         if (classpathJarsDeployer != null && !classpathJarsDeployer.isDone()) {
             return Response.status(Response.Status.SERVICE_UNAVAILABLE).build();
         }
+        if (serviceManager.isStarting()) {
+            // the services deployed so far are not all of them yet
+            return Response.status(Response.Status.SERVICE_UNAVAILABLE).build();
+        }
         Collection<ServiceInfo> servicesInfo = serviceManager.getServicesInfo();
         if (servicesInfo.isEmpty()) {
             return serviceManager.isReady() ? Response.ok("EMPTY", MediaType.TEXT_PLAIN_TYPE).build() : Response.status(Response.Status.SERVICE_UNAVAILABLE).build();

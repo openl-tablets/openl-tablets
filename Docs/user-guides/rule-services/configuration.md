@@ -673,6 +673,7 @@ Rules behavior in OpenL Tablets can be extended using one of the following optio
 
 -   [Table Dispatching Validation Mode](#table-dispatching-validation-mode)
 -   [Configuring a Number of Threads to Rules Compilation](#configuring-a-number-of-threads-to-rules-compilation)
+-   [Deploying Services in the Background](#deploying-services-in-the-background)
 -   [Enabling Logging to Console](#enabling-logging-to-console)
 
 These settings are defined in the `application.properties` configuration file.
@@ -711,6 +712,28 @@ For example, to permit only one thread to compile rules, set value to one as fol
 ```properties
 ruleservice.instantiation.strategy.maxthreadsforcompile = 1
 ```
+
+##### Deploying Services in the Background
+
+By default, the application deploys the services while it starts: the server accepts no request, the startup probe
+included, until the rules of all services are compiled or are ready to be compiled on the first call.
+
+To make the server answer before that, set the `ruleservice.deploy.background` property in the
+`application.properties` file:
+
+```properties
+ruleservice.deploy.background = true
+```
+
+The application then starts without the services and deploys them in a background thread:
+
+- **`/admin/healthcheck/startup`** answers `200` at once, so a long compilation no longer needs a long startup
+  timeout.
+- **`/admin/healthcheck/readiness`** answers `503` until all services found at the start are deployed, so the server
+  takes no traffic before that.
+- **A service** answers `404` until it is deployed.
+
+Use this setting only where requests are routed by the readiness probe.
 
 ##### Enabling Logging to Console
 

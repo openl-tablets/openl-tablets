@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.jar.Manifest;
 import java.util.stream.Collectors;
@@ -25,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 
 import org.openl.OpenClassUtil;
@@ -82,6 +84,17 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
     @Getter
     private ServiceDescription serviceDescriptionInProcess;
 
+    /**
+     * Whether the services found at the start are deployed in the background, once the application is up, and not
+     * while it starts.
+     */
+    @Setter
+    private boolean deployInBackground;
+    /** Set once the services found at the start are deployed, successfully or not. */
+    private volatile boolean started;
+    private boolean destroyed;
+    private final AtomicBoolean backgroundDeploymentRequested = new AtomicBoolean();
+
     public void setRuleServiceLoader(RuleServiceLoader ruleServiceLoader) {
         if (this.ruleServiceLoader != null) {
             this.ruleServiceLoader.setListener(null);
@@ -96,8 +109,38 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
      * Determine services to be deployed on start.
      */
     public void start() {
+        if (deployInBackground) {
+            log.info("The services are assembled in the background once the application is up.");
+            return;
+        }
         log.info("Assembling services after service manager start.");
         processServices();
+        started = true;
+    }
+
+    /**
+     * Deploys the services found at the start in a background thread, when the manager is set to do so.
+     *
+     * <p>The application is up by then, so the server answers the startup probe while the rules are compiled. The
+     * readiness probe fails until the deployment ends: see {@link #isStarting()}. The deployment runs once, however
+     * many contexts are refreshed.
+     */
+    @EventListener(ContextRefreshedEvent.class)
+    public void onContextRefreshed() {
+        if (deployInBackground && backgroundDeploymentRequested.compareAndSet(false, true)) {
+            Thread.ofPlatform().name("deploy-services").daemon().start(this::startInBackground);
+        }
+    }
+
+    private synchronized void startInBackground() {
+        try {
+            if (!destroyed) {
+                log.info("Assembling services in the background after the application start.");
+                processServices();
+            }
+        } finally {
+            started = true;
+        }
     }
 
     @Override
@@ -319,6 +362,11 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         return ruleServiceLoader.isReady();
     }
 
+    @Override
+    public boolean isStarting() {
+        return !started;
+    }
+
     private void setUrls(OpenLService service) {
         var result = new HashMap<String, String>();
         supportedPublishers.forEach(publisher -> {
@@ -501,7 +549,9 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
      * Undeploys all services once the service calls in progress end, and not while the services are redeployed.
      */
     @PreDestroy
-    public void destroy() {
+    public synchronized void destroy() {
+        // a deployment in the background that has not begun yet deploys nothing afterwards
+        destroyed = true;
         redeploy(Map.of());
     }
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -173,26 +175,8 @@ class ServiceManagerImplTest {
 
     @Test
     void undeploysTheServicesOnShutdownOnceTheCallsEnd() throws Exception {
-        var deployment = new DeploymentDescription("deployment", new CommonVersionImpl("1"));
-        var description = new ServiceDescription.ServiceDescriptionBuilder().setName("service")
-                .setServicePath(DEPLOY_PATH)
-                .setDeployment(deployment)
-                .setResourceLoader(mock(ResourceLoader.class))
-                .setModules(List.of())
-                .build();
-        var factory = mock(RuleServiceInstantiationFactory.class);
-        when(factory.createService(description)).thenAnswer(i -> new OpenLService.OpenLServiceBuilder()
-                .setName("service")
-                .setDeployPath(DEPLOY_PATH)
-                .setDeployment(deployment)
-                .build(service -> {
-                }));
         var publisher = new MapPublisher();
-        var manager = new ServiceManagerImpl();
-        manager.setServiceConfigurer(loader -> List.of(description));
-        manager.setRuleServiceInstantiationFactory(factory);
-        manager.setSupportedPublishers(List.of(publisher));
-        manager.setRuleServiceLoader(mock(RuleServiceLoader.class));
+        var manager = managerOfOneService(publisher);
         manager.start();
 
         var call = RuleServiceRedeployLock.getInstance().getReadLock();
@@ -210,11 +194,113 @@ class ServiceManagerImplTest {
         assertNull(publisher.getServiceByDeploy(DEPLOY_PATH));
     }
 
+    /** A manager of one service that the given publisher publishes. */
+    private static ServiceManagerImpl managerOfOneService(RuleServicePublisher publisher) throws Exception {
+        var deployment = new DeploymentDescription("deployment", new CommonVersionImpl("1"));
+        var description = new ServiceDescription.ServiceDescriptionBuilder().setName("service")
+                .setServicePath(DEPLOY_PATH)
+                .setDeployment(deployment)
+                .setResourceLoader(mock(ResourceLoader.class))
+                .setModules(List.of())
+                .build();
+        var configurer = mock(ServiceConfigurer.class);
+        when(configurer.getServicesToBeDeployed(any())).thenReturn(List.of(description));
+        var factory = mock(RuleServiceInstantiationFactory.class);
+        when(factory.createService(description)).thenAnswer(i -> new OpenLService.OpenLServiceBuilder()
+                .setName("service")
+                .setDeployPath(DEPLOY_PATH)
+                .setDeployment(deployment)
+                .build(service -> {
+                }));
+        var manager = new ServiceManagerImpl();
+        manager.setServiceConfigurer(configurer);
+        manager.setRuleServiceInstantiationFactory(factory);
+        manager.setSupportedPublishers(List.of(publisher));
+        manager.setRuleServiceLoader(mock(RuleServiceLoader.class));
+        return manager;
+    }
+
+    private static void awaitStarted(ServiceManagerImpl manager) {
+        var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (manager.isStarting() && System.nanoTime() < deadline) {
+            Thread.onSpinWait();
+        }
+        assertFalse(manager.isStarting());
+    }
+
+    @Test
+    void deploysTheServicesWhileTheApplicationStartsByDefault() throws Exception {
+        var publisher = new MapPublisher();
+        var manager = managerOfOneService(publisher);
+
+        assertTrue(manager.isStarting());
+        manager.start();
+
+        assertFalse(manager.isStarting());
+        assertEquals(1, publisher.services.size());
+
+        // nothing is left for the moment the application is up
+        publisher.services.clear();
+        manager.onContextRefreshed();
+        assertTrue(publisher.services.isEmpty());
+    }
+
+    @Test
+    void deploysTheServicesInTheBackgroundOnceTheApplicationIsUp() throws Exception {
+        var compiled = new CountDownLatch(1);
+        var deployments = new AtomicInteger();
+        var publisher = new MapPublisher() {
+            @Override
+            public void deploy(OpenLService service) throws RuleServiceDeployException {
+                try {
+                    // the rules are being compiled
+                    assertTrue(compiled.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                deployments.incrementAndGet();
+                super.deploy(service);
+            }
+        };
+        var manager = managerOfOneService(publisher);
+        manager.setDeployInBackground(true);
+
+        manager.start();
+        assertTrue(manager.isStarting());
+        assertTrue(publisher.services.isEmpty());
+
+        manager.onContextRefreshed();
+        // a context of its own, such as the one of a servlet, is refreshed too
+        manager.onContextRefreshed();
+        assertTrue(manager.isStarting());
+        assertTrue(publisher.services.isEmpty());
+
+        compiled.countDown();
+        awaitStarted(manager);
+        assertEquals(1, deployments.get());
+        assertEquals(1, manager.getServicesInfo().size());
+    }
+
+    @Test
+    void deploysNothingInTheBackgroundAfterTheManagerIsDestroyed() throws Exception {
+        var publisher = new MapPublisher();
+        var manager = managerOfOneService(publisher);
+        manager.setDeployInBackground(true);
+        manager.start();
+
+        manager.destroy();
+        manager.onContextRefreshed();
+
+        awaitStarted(manager);
+        assertTrue(publisher.services.isEmpty());
+        assertTrue(manager.getServicesInfo().isEmpty());
+    }
+
     /**
      * Publishes the services to a map, the way the publishers of OpenL Rule Services keep them.
      */
-    private static final class MapPublisher implements RuleServicePublisher {
-        private final Map<String, OpenLService> services = new ConcurrentHashMap<>();
+    private static class MapPublisher implements RuleServicePublisher {
+        final Map<String, OpenLService> services = new ConcurrentHashMap<>();
 
         @Override
         public void deploy(OpenLService service) throws RuleServiceDeployException {
