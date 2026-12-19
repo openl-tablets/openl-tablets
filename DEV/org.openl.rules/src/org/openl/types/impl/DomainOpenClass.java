@@ -1,10 +1,13 @@
 package org.openl.types.impl;
 
+import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Delegate;
@@ -21,6 +24,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethod;
 import org.openl.types.StaticOpenClass;
+import org.openl.util.ArrayElements;
 import org.openl.util.DomainUtils;
 
 /**
@@ -32,6 +36,11 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     // Never changes: the values found in it are remembered by executions, CheckedAliasValues
     @Getter
     private final IDomain<?> domain;
+
+    // The values in an array of the base type, gathered on the first call: the domain never changes. Never given
+    // away, as its taker could change it.
+    @Getter(value = AccessLevel.PRIVATE, lazy = true)
+    private final Object allValues = gatherValues();
 
     @Delegate
     @Getter
@@ -54,6 +63,32 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
         this.metaInfo = metaInfo;
         this.domain = domain;
         this.module = module;
+    }
+
+    /**
+     * The values the vocabulary allows, in the order it declares them, as a new array of its base type.
+     *
+     * <p>The values are gathered once and every call copies them, so the caller may change the array it gets.
+     */
+    public Object newValuesArray() {
+        var all = getAllValues();
+        if (all instanceof Object[] objects) {
+            return objects.clone();
+        }
+        var length = Array.getLength(all);
+        var copy = Array.newInstance(getInstanceClass(), length);
+        System.arraycopy(all, 0, copy, 0, length);
+        return copy;
+    }
+
+    private Object gatherValues() {
+        var gathered = new ArrayList<Object>();
+        domain.forEach(gathered::add);
+        var all = Array.newInstance(getInstanceClass(), gathered.size());
+        for (var i = 0; i < gathered.size(); i++) {
+            ArrayElements.set(all, i, gathered.get(i));
+        }
+        return all;
     }
 
     /**

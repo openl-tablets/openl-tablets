@@ -51,6 +51,10 @@ flowchart LR
 - **Arrays of constants** — an array written with constants and passed to a pure function that gives a text, a
   number or a boolean, as in `contains(new String[] {"A", "B"}, code)`, is built once (`ConstantFolding.share`).
   An array that a conversion of a project takes first is built on every call, since that conversion could change it.
+- **Values of a vocabulary** — `getValues(Colors)` gathers the values of the vocabulary once
+  (`DomainOpenClass.newValuesArray`) and gives every call a copy, as a rule may change the array it gets. Passed to
+  a pure function that gives a text, a number or a boolean, as in `contains(getValues(Colors), code)`, the array is
+  built once like an array of constants.
 - **Constant conditions** — in the execution mode an `if` or `? :` with a constant condition is replaced by the
   branch it takes (`ConstantFolding.branch`). A branch that is a variable stays under its condition: a variable
   can be assigned to and a condition cannot.

@@ -28,6 +28,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   result, so it runs faster. A formula in such a column that changed data or wrote a log no longer runs.
 * A call that converts its arguments to the types of the parameters, such as a whole number passed for a `Double`,
   allocates less memory.
+* The `getValues` function gathers the values of a vocabulary once instead of on every call, so it runs faster.
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
 * A decision table where many rules leave a condition blank runs many times faster.
 * Rules with many versions overloaded by business dimension properties compile faster.
