@@ -1,5 +1,7 @@
 package org.openl.util;
 
+import static java.nio.file.StandardOpenOption.CREATE;
+import static java.nio.file.StandardOpenOption.WRITE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -9,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -407,5 +410,28 @@ class FileUtilsTest {
         assertFalse(FileUtils.pathMatches("calc.premium", "calcXpremium"));
         assertTrue(FileUtils.pathMatches("method()", "method()"));
         assertFalse(FileUtils.pathMatches("method()", "methodXY"));
+    }
+
+    @Test
+    void testTransferFailsAtTheEndOfASourceThatShrank(@TempDir Path tempDir) throws IOException {
+        var src = Files.writeString(tempDir.resolve("src.txt"), "abc");
+        var dest = tempDir.resolve("dest.txt");
+        try (var input = FileChannel.open(src); var output = FileChannel.open(dest, CREATE, WRITE)) {
+            // The source had 10 bytes when its size was read, and has 3 now
+            var e = assertTimeoutPreemptively(Duration.ofSeconds(5),
+                    () -> assertThrows(IOException.class, () -> FileUtils.transfer(input, output, 10)));
+            assertEquals("The source ended after 3 bytes of 10", e.getMessage());
+        }
+    }
+
+    @Test
+    void testTransferCopiesOnlyTheSizeOfASourceThatGrew(@TempDir Path tempDir) throws IOException {
+        var src = Files.writeString(tempDir.resolve("src.txt"), "abcdef");
+        var dest = tempDir.resolve("dest.txt");
+        try (var input = FileChannel.open(src); var output = FileChannel.open(dest, CREATE, WRITE)) {
+            // The source had 3 bytes when its size was read, and has 6 now
+            FileUtils.transfer(input, output, 3);
+        }
+        assertEquals("abc", Files.readString(dest));
     }
 }
