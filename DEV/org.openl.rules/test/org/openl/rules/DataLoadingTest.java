@@ -2,6 +2,8 @@ package org.openl.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -17,7 +19,7 @@ class DataLoadingTest {
         ITestI instance = TestUtils.create(SRC, ITestI.class);
 
         var res = instance.getDateSet();
-        Date[] expected = {new Date("12/31/2010"), new Date("1/1/2012")};
+        Date[] expected = {date(2010, 12, 31), date(2012, 1, 1)};
 
         for (var i = 0; i < expected.length; i++) {
             assertEquals(expected[i], res[i]);
@@ -30,6 +32,10 @@ class DataLoadingTest {
             assertEquals(expectedCal[i], resCal[i]);
         }
 
+    }
+
+    private static Date date(int year, int month, int day) {
+        return Date.from(LocalDate.of(year, month, day).atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
     private Calendar cal(Date date) {

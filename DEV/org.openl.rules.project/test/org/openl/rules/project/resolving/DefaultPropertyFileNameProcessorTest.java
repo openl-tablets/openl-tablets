@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,8 +49,8 @@ class DefaultPropertyFileNameProcessorTest {
         assertArrayEquals(new String[]{"AL"}, props.getLob());
         assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, props.getState());
         assertEquals("BL-CL-GL", props.getNature());
-        assertEquals(new Date(118, 6, 1, 0, 0, 0), props.getEffectiveDate());
-        assertEquals(new Date(118, 4, 3, 0, 0, 0), props.getStartRequestDate());
+        assertEquals(date(2018, 7, 1), props.getEffectiveDate());
+        assertEquals(date(2018, 5, 3), props.getStartRequestDate());
 
         props = new DefaultPropertiesFileNameProcessor(
                 "%lob%-%nature%-%state%-%effectiveDate:yyyyMMdd%-%startRequestDate:yyyyMMdd%")
@@ -56,8 +58,8 @@ class DefaultPropertyFileNameProcessorTest {
         assertArrayEquals(new String[]{"AL", "BL"}, props.getLob());
         assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.DE, UsStatesEnum.OH}, props.getState());
         assertEquals("CL,GL", props.getNature());
-        assertEquals(new Date(118, 6, 1, 0, 0, 0), props.getEffectiveDate());
-        assertEquals(new Date(117, 5, 21, 0, 0, 0), props.getStartRequestDate());
+        assertEquals(date(2018, 7, 1), props.getEffectiveDate());
+        assertEquals(date(2017, 6, 21), props.getStartRequestDate());
 
         props = new DefaultPropertiesFileNameProcessor(
                 "%lob%-%state%-%effectiveDate:ddMMyyyy%-%startRequestDate:ddMMyyyy%")
@@ -65,8 +67,8 @@ class DefaultPropertyFileNameProcessorTest {
         assertArrayEquals(new String[]{"AL", "BL-CL", "GL"}, props.getLob());
         assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.CA}, props.getState());
         assertNull(props.getNature());
-        assertEquals(new Date(119, 6, 20, 0, 0, 0), props.getEffectiveDate());
-        assertEquals(new Date(120, 5, 21, 0, 0, 0), props.getStartRequestDate());
+        assertEquals(date(2019, 7, 20), props.getEffectiveDate());
+        assertEquals(date(2020, 6, 21), props.getStartRequestDate());
     }
 
     @Test
@@ -113,7 +115,7 @@ class DefaultPropertyFileNameProcessorTest {
                 .process("AUTO-20.06.2014");
 
         assertArrayEquals(new String[]{"AUTO"}, properties.getLob());
-        assertEquals(new Date(114, 5, 20, 0, 0, 0), properties.getEffectiveDate());
+        assertEquals(date(2014, 6, 20), properties.getEffectiveDate());
     }
 
     @Test
@@ -403,5 +405,9 @@ class DefaultPropertyFileNameProcessorTest {
         assertThrows(NoMatchFileNameException.class, () -> processor.process("WEB,FAX_18_2026-12-04_auto.xlsx"));
         assertThrows(InvalidFileNamePatternException.class,
             () -> new DefaultPropertiesFileNameProcessor("%channel%"));
+    }
+
+    private static Date date(int year, int month, int day) {
+        return Date.from(LocalDate.of(year, month, day).atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 }
