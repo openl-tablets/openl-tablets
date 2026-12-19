@@ -420,6 +420,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the startup information log reporting more elements than shown for a list of exactly 10 items or listing 51
   entries of a map it says it cut at 50.
 * Fixed the startup information log with `OPENL_INFO=all` listing no libraries for the application class loader.
+* Fixed `toMap()` and the copy constructor of a SpreadsheetResult failing with a NullPointerException when the result
+  was built by its setters or read back by JAXB, Jackson or Java deserialization.
 
 ### Server Locale and Charset
 
