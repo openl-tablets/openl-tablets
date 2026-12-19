@@ -50,6 +50,7 @@ import org.openl.rules.ruleservice.kafka.KafkaHeaders;
 import org.openl.rules.ruleservice.kafka.RequestMessage;
 import org.openl.rules.ruleservice.storelogdata.ObjectSerializer;
 import org.openl.rules.ruleservice.storelogdata.StoreLogData;
+import org.openl.rules.ruleservice.storelogdata.StoreLogDataException;
 import org.openl.rules.ruleservice.storelogdata.StoreLogDataManager;
 
 class KafkaServiceTest {
@@ -149,11 +150,29 @@ class KafkaServiceTest {
     }
 
     @Test
-    void failedMessageOfAServiceWithoutADeadLetterTopicSendsNothing() throws Exception {
+    void failedStoreOfAServiceWithoutADeadLetterTopicIsNotRepeated() throws Exception {
+        doThrow(new StoreLogDataException("second entity failed")).when(storeLogDataManager).store(any());
+        var message = new RequestMessage(Object.class.getMethod("toString"),
+                new Object[0],
+                new byte[0],
+                StandardCharsets.UTF_8);
+
+        newKafkaService(null, null, null)
+                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", message), ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
+
+        verify(storeLogDataManager).store(any());
+        verifyNoInteractions(producer, dltProducer);
+    }
+
+    @Test
+    void failedMessageOfAServiceWithoutADeadLetterTopicIsStoredAsAFault() throws Exception {
         newKafkaService(null, null, null)
                 .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", null), ZonedDateTime.now(), new CountDownLatch(1));
 
         verifyNoInteractions(producer, dltProducer);
+        var stored = ArgumentCaptor.forClass(StoreLogData.class);
+        verify(storeLogDataManager).store(stored.capture());
+        assertTrue(stored.getValue().isFault());
     }
 
     @Test
