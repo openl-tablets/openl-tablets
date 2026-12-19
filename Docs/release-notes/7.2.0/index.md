@@ -185,6 +185,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * The OpenL Studio and OpenL Rule Services Docker images run Java with compact object headers: the heap holds less and
   garbage collection pauses are shorter.
 * Sending a large response takes less memory when a request log is stored synchronously.
+* A rule called through the Java API of `RulesFrontend` or `OpenLService` no longer looks through the methods of the
+  service on every call.
 
 ### OpenL Maven Plugin
 
