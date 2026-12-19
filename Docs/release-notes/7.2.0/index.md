@@ -199,6 +199,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   names both rules and the parameter whose types clash.
 * Fixed `removeElement` returning an `Object[]` for an array of another type, which failed a Java caller with
   `ClassCastException`.
+* Fixed two spreadsheet results with different step names counting as equal, so a set or a map kept only one of them.
 * Fixed a Conditions, Actions or Returns definition dropped as a duplicate of another one that differs only in a later
   parameter or in its titles.
 * Fixed the read of a rule name of a decision table failing with `IllegalMonitorStateException`, which hid the cause.

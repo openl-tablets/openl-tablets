@@ -2,6 +2,7 @@ package org.openl.rules.calc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -51,5 +52,40 @@ class SpreadsheetResultTest {
         assertTrue(map.containsKey("Total"));
         assertNull(map.get("Total"));
         assertEquals(2, map.get("Total1"));
+    }
+
+    @Test
+    void equalResultsHaveTheSameNames() {
+        var a = result(new Object[][]{{null}}, "R1");
+        var b = result(new Object[][]{{null}}, "R2");
+        assertNotEquals(a, b);
+        assertNotEquals(b, a);
+    }
+
+    @Test
+    void equalityIsSymmetric() {
+        var a = result(new Object[][]{{1}, {null}}, "R1", "R2");
+        var b = result(new Object[][]{{1}, {7}}, "R1", "R3");
+        assertEquals(a.equals(b), b.equals(a));
+        assertNotEquals(a, b);
+    }
+
+    @Test
+    void equalResultsHaveEqualHashCodes() {
+        var a = result(new Object[][]{{1}, {2}}, "R1", "R2");
+        var b = result(new Object[][]{{2}, {1}}, "R2", "R1");
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+
+        var repeated = result(new Object[][]{{1}, {1}, {2}}, "R1", "R1", "R2");
+        var other = result(new Object[][]{{1}, {2}, {2}}, "R1", "R2", "R2");
+        if (repeated.equals(other)) {
+            assertEquals(repeated.hashCode(), other.hashCode());
+        }
+    }
+
+    private static SpreadsheetResult result(Object[][] values, String... rows) {
+        var columns = new String[]{"C"};
+        return new SpreadsheetResult(values, rows, columns, rows, columns, null);
     }
 }
