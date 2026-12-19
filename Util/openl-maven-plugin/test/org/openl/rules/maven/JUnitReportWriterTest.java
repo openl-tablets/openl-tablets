@@ -11,6 +11,7 @@ import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -39,9 +40,9 @@ class JUnitReportWriterTest {
         var result = mock(TestUnitsResults.class, RETURNS_DEEP_STUBS);
         when(result.getTestUnits()).thenReturn(List.of());
 
-        var before = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+        var before = LocalDateTime.now(ZoneId.systemDefault()).truncatedTo(ChronoUnit.SECONDS);
         new JUnitReportWriter(dir.toFile()).write("OpenL.Main.PremiumTest", result);
-        var after = LocalDateTime.now();
+        var after = LocalDateTime.now(ZoneId.systemDefault());
 
         var report = Files.readString(dir.resolve("TEST-OpenL.Main.PremiumTest.xml"));
         var matcher = TIMESTAMP.matcher(report);
