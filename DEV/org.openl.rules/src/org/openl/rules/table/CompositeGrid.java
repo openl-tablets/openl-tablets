@@ -33,6 +33,9 @@ public class CompositeGrid extends AGrid {
 
     private IGridRegion[] mergedRegions;
 
+    /** The merged regions by the cells they cover, so a cell finds its region without a look through all of them. */
+    private final RegionsPool mergedRegionsPool = new RegionsPool();
+
     /**
      * Indicates in which direction we are going to compose the tables. If true, we are going to compose up to down. If
      * false, we are going to compose from left to right.
@@ -78,6 +81,11 @@ public class CompositeGrid extends AGrid {
     @Override
     public IGridRegion getMergedRegion(int i) {
         return mergedRegions[i];
+    }
+
+    @Override
+    public IGridRegion getRegionContaining(int col, int row) {
+        return mergedRegionsPool.getRegionContaining(col, row);
     }
 
     @Override
@@ -172,6 +180,7 @@ public class CompositeGrid extends AGrid {
             }
         }
         mergedRegions = mergedRegionsList.toArray(IGridRegion.EMPTY_REGION);
+        mergedRegionsList.forEach(mergedRegionsPool::add);
     }
 
     /**

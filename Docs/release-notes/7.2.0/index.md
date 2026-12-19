@@ -15,6 +15,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A project whose dependencies hold many Data tables and constants compiles faster.
 * A project of many Datatypes compiles faster.
 * A decision table whose column titles are matched to input fields compiles faster.
+* A Simple or Smart rules table of many merged cells compiles faster.
 * A call of a function taking a variable number of generic arguments compiles faster.
 * A value of an alias type is checked once per execution also when it passes a chain of casts or goes into a one-element
   array.
