@@ -216,9 +216,14 @@ public class JavaOpenInterface extends JavaOpenClass {
      * another application.
      */
     static boolean mayOutliveEngine(Class<?> type) {
+        // A plain loop: the lookup of the type of every Java class asks this
         var engineLoader = JavaOpenInterface.class.getClassLoader();
-        return findLoader(type.getClassLoader(), loader -> loader == engineLoader || loader instanceof OpenLClassLoader)
-                .isEmpty();
+        for (var loader = type.getClassLoader(); loader != null; loader = loader.getParent()) {
+            if (loader == engineLoader || loader instanceof OpenLClassLoader) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
