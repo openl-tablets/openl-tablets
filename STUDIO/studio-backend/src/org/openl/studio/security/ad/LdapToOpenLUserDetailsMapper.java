@@ -24,7 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.PropertyResolver;
 import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
-import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.support.DefaultDirObjectFactory;
 import org.springframework.ldap.support.LdapUtils;
 import org.springframework.security.core.Authentication;
@@ -168,7 +167,7 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
                                                            String searchRoot) throws NamingException {
         var searchControls = new SearchControls();
         searchControls.setSearchScope(SearchControls.SUBTREE_SCOPE);
-        var searchBaseDn = new DistinguishedName(searchRoot);
+        var searchBaseDn = LdapUtils.newLdapName(searchRoot);
 
         // This search must be done using DirContext with java.naming.ldap.attributes.binary attribute is set to
         // "objectSid" because in current implementation of ActiveDirectoryLdapAuthenticationProvider the object
@@ -191,32 +190,39 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
                 searchControls);
         try {
             // Fill authorities using search result
-            return collectAuthorities(groupsSearch, searchRoot, searchBaseDn);
+            return collectAuthorities(groupsSearch, searchRoot);
         } finally {
             groupsSearch.close();
         }
     }
 
     private static Collection<GrantedAuthority> collectAuthorities(NamingEnumeration<SearchResult> groupsSearch,
-                                                                   String searchRoot,
-                                                                   DistinguishedName searchBaseDn)
+                                                                   String searchRoot)
             throws NamingException {
         var authorities = new ArrayList<GrantedAuthority>();
         try {
             while (groupsSearch.hasMore()) {
-                var searchResult = groupsSearch.next();
-                var dn = new DistinguishedName(new CompositeName(searchResult.getName()));
-
-                if (!searchRoot.isEmpty()) {
-                    dn.prepend(searchBaseDn);
-                }
-
-                authorities.add(new SimpleGrantedAuthority(dn.removeLast().getValue()));
+                authorities.add(new SimpleGrantedAuthority(groupName(groupsSearch.next().getName(), searchRoot)));
             }
         } catch (PartialResultException e) {
             log.info("Ignoring PartialResultException with message: {}", e.getMessage(), e);
         }
         return authorities;
+    }
+
+    /**
+     * The name of a group found: the value of the first part of its distinguished name.
+     *
+     * @param resultName the name of the group as the search found it, relative to the search root
+     * @param searchRoot the distinguished name the search starts from, which names the group the search found it
+     *                   at the root
+     */
+    static String groupName(String resultName, String searchRoot) throws NamingException {
+        var dn = LdapUtils.newLdapName(LdapUtils.convertCompositeNameToString(new CompositeName(resultName)));
+        if (!searchRoot.isEmpty()) {
+            dn.addAll(0, LdapUtils.newLdapName(searchRoot));
+        }
+        return String.valueOf(dn.getRdn(dn.size() - 1).getValue());
     }
 
     DirContext bindAsUser(String bindPrincipal, String password) throws NamingException {

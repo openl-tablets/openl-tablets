@@ -20,6 +20,8 @@ import javax.naming.directory.SearchResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.ldap.core.DirContextOperations;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -107,5 +109,18 @@ class LdapToOpenLUserDetailsMapperTest {
         var user = mapper.mapUserFromContext(userData, "ADMIN", List.of());
 
         assertEquals("admin", user.getUsername());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "CN=Admins,OU=Groups      | DC=example,DC=com             | Admins",
+            "cn=devs,ou=groups        | ``                            | devs",
+            "CN=Sales\\, East,OU=Groups | DC=example,DC=com             | Sales, East",
+            "`\"CN=R/D,OU=Groups\"`  | DC=example,DC=com             | R/D",
+            "CN=a\\2Bb,OU=Groups     | DC=example,DC=com             | a+b",
+            "CN= Spaced ,OU=Groups    | DC=example,DC=com             | Spaced"})
+    void namesTheGroupByTheFirstPartOfItsName(String resultName, String searchRoot, String group)
+            throws NamingException {
+        assertEquals(group, LdapToOpenLUserDetailsMapper.groupName(resultName, searchRoot));
     }
 }
