@@ -373,7 +373,7 @@ export const TableToolbar = ({
                             menu={{
                                 items: rest.map(item => ({
                                     key: item.id,
-                                    label: label(item as TableTest & TableTarget),
+                                    label: label(item),
                                     disabled: unreachable(item),
                                     onClick: () => openTable(item),
                                 })),
