@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -126,7 +127,7 @@ class KafkaServiceTest {
             consumerRecord.headers().add(key, null);
         }
 
-        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
 
         var result = sentResult();
         assertEquals("out", result.topic());
@@ -143,7 +144,7 @@ class KafkaServiceTest {
                 StandardCharsets.UTF_8);
 
         newKafkaService(null, null, null)
-                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", message), ZonedDateTime.now(), new CountDownLatch(1));
+                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", message), ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
 
         verify(storeLogDataManager).store(any());
         verifyNoInteractions(producer, dltProducer);
@@ -167,7 +168,7 @@ class KafkaServiceTest {
     @Test
     void failedMessageOfAServiceWithoutADeadLetterTopicIsStoredAsAFault() throws Exception {
         newKafkaService(null, null, null)
-                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", null), ZonedDateTime.now(), new CountDownLatch(1));
+                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", null), ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
 
         verifyNoInteractions(producer, dltProducer);
         var stored = ArgumentCaptor.forClass(StoreLogData.class);
@@ -180,7 +181,7 @@ class KafkaServiceTest {
         var consumerRecord = consumerRecord("key");
         consumerRecord.headers().add("X-Id", "Yetty".getBytes(StandardCharsets.UTF_8));
 
-        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
 
         assertEquals(List.of("Yetty"), headerValues(sentDeadLetter(), "X-Id"));
     }
@@ -189,7 +190,7 @@ class KafkaServiceTest {
     void deadLetterRecordGetsTheRequestIdGeneratedForAMessageWithoutOne() throws Exception {
         var consumerRecord = consumerRecord("key");
 
-        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
 
         var ids = headerValues(sentDeadLetter(), "X-Id");
         assertEquals(1, ids.size());
@@ -236,7 +237,7 @@ class KafkaServiceTest {
         // Kafka passes no value to the deserializer for a record without a value, such as a tombstone
         var consumerRecord = new ConsumerRecord<String, RequestMessage>("in", 0, 0L, "key", null);
 
-        kafkaService.processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+        kafkaService.processRecord(consumerRecord, ZonedDateTime.now(ZoneId.systemDefault()), new CountDownLatch(1));
 
         var dltRecord = sentDeadLetter();
         assertNull(dltRecord.value());

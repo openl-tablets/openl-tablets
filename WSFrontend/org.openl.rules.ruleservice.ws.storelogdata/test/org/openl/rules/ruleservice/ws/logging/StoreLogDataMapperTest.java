@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -99,8 +100,8 @@ class StoreLogDataMapperTest {
         final var publisher = PublisherType.RESTFUL;
         final String serviceName = RandomStringUtils.insecure().next(10);
 
-        final ZonedDateTime incomingMessageTime = ZonedDateTime.now();
-        final var outcomingMessageTime = ZonedDateTime.now().plus(1, ChronoUnit.MINUTES);
+        final ZonedDateTime incomingMessageTime = ZonedDateTime.now(ZoneId.systemDefault());
+        final var outcomingMessageTime = ZonedDateTime.now(ZoneId.systemDefault()).plus(1, ChronoUnit.MINUTES);
 
         storeLogData.setIncomingMessageTime(incomingMessageTime);
         storeLogData.setOutcomingMessageTime(outcomingMessageTime);
