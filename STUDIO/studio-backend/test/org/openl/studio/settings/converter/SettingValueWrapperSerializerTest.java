@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class SettingValueWrapperSerializerTest {
 
     private final ObjectMapper mapper = JsonMapper.builder()
-            .serializationInclusion(JsonInclude.Include.NON_NULL)
+            .defaultPropertyInclusion(JsonInclude.Value.construct(JsonInclude.Include.NON_NULL, JsonInclude.Include.NON_NULL))
             .build();
 
     static final class Settings {

@@ -19,12 +19,12 @@ class DatesTest {
     @Test
     void testDate() {
         assertNull(Dates.toString(null));
-        assertEquals(new Date(-1899, 0, 1), Dates.Date(1, 1, 1));
-        assertEquals(new Date(118, 6, 12), Dates.Date(2018, 7, 12));
-        assertEquals(new Date(80, 6, 12), Dates.Date(1980, 7, 12));
-        assertEquals(new Date(-1820, 6, 12), Dates.Date(80, 7, 12));
-        assertEquals(new Date(116, 1, 29), Dates.Date(2016, 2, 29));
-        assertEquals(new Date(116, 1, 29, 11, 11, 11), Dates.Date(2016, 2, 29, 11, 11, 11));
+        assertEquals(date(1, 1, 1), Dates.Date(1, 1, 1));
+        assertEquals(date(2018, 7, 12), Dates.Date(2018, 7, 12));
+        assertEquals(date(1980, 7, 12), Dates.Date(1980, 7, 12));
+        assertEquals(date(80, 7, 12), Dates.Date(80, 7, 12));
+        assertEquals(date(2016, 2, 29), Dates.Date(2016, 2, 29));
+        assertEquals(date(2016, 2, 29, 11, 11, 11), Dates.Date(2016, 2, 29, 11, 11, 11));
     }
 
     @Test
@@ -60,18 +60,18 @@ class DatesTest {
     @Test
     void testToString() {
         assertNull(Dates.toString(null));
-        assertEquals("07/12/1980", Dates.toString(new Date(80, 6, 12, 23, 59)));
-        assertEquals("07/12/1980", Dates.toString(new Date(80, 6, 12)));
-        assertEquals("12.07.1980", Dates.toString(new Date(80, 6, 12, 23, 59), DatePattern.of("dd.MM.yyyy")));
-        assertEquals("12-Jul-1980", Dates.toString(new Date(80, 6, 12), DatePattern.of("dd-MMM-yyyy")));
+        assertEquals("07/12/1980", Dates.toString(date(1980, 7, 12, 23, 59)));
+        assertEquals("07/12/1980", Dates.toString(date(1980, 7, 12)));
+        assertEquals("12.07.1980", Dates.toString(date(1980, 7, 12, 23, 59), DatePattern.of("dd.MM.yyyy")));
+        assertEquals("12-Jul-1980", Dates.toString(date(1980, 7, 12), DatePattern.of("dd-MMM-yyyy")));
     }
 
     @Test
     void testFormat() {
         assertNull(Dates.format(null));
         assertNull(Dates.format(null, DatePattern.of("dd.MM.yyyy")));
-        assertEquals("07/12/1980", Dates.format(new Date(80, 6, 12, 23, 59)));
-        assertEquals("12-Jul-1980", Dates.format(new Date(80, 6, 12), DatePattern.of("dd-MMM-yyyy")));
+        assertEquals("07/12/1980", Dates.format(date(1980, 7, 12, 23, 59)));
+        assertEquals("12-Jul-1980", Dates.format(date(1980, 7, 12), DatePattern.of("dd-MMM-yyyy")));
     }
 
     @Test
@@ -81,12 +81,12 @@ class DatesTest {
         assertNull(Dates.toDate(" "));
         assertNull(Dates.toDate("  \t  "));
 
-        assertEquals(new Date(50, 11, 31), Dates.toDate("12/31/50"));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("7/12/80"));
-        assertEquals(new Date(138, 6, 12), Dates.toDate("7/12/38"));
-        assertEquals(new Date(-1820, 6, 12), Dates.toDate("7/12/080"));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("07/12/1980"));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("1980-07-12"));
+        assertEquals(date(1950, 12, 31), Dates.toDate("12/31/50"));
+        assertEquals(date(1980, 7, 12), Dates.toDate("7/12/80"));
+        assertEquals(date(2038, 7, 12), Dates.toDate("7/12/38"));
+        assertEquals(date(80, 7, 12), Dates.toDate("7/12/080"));
+        assertEquals(date(1980, 7, 12), Dates.toDate("07/12/1980"));
+        assertEquals(date(1980, 7, 12), Dates.toDate("1980-07-12"));
         assertEquals(date(1980, 7, 12), Dates.toDate(" 1980-07-12\t"));
         assertEquals(date(1980, 7, 12), Dates.toDate("\n07/12/1980 "));
 
@@ -104,13 +104,13 @@ class DatesTest {
         assertNull(Dates.toDate(" ", DatePattern.of(" ")));
         assertNull(Dates.toDate("  \t  ", DatePattern.of("  \t")));
 
-        assertEquals(new Date(80, 6, 12), Dates.toDate("7/12/80", DatePattern.of("MM/dd/yy")));
-        assertEquals(new Date(-1820, 6, 12), Dates.toDate("7/12/80", DatePattern.of("M/d/yyyy")));
-        assertEquals(new Date(-1820, 6, 12), Dates.toDate("07/12/0080", DatePattern.of("M/d/yyyy")));
+        assertEquals(date(1980, 7, 12), Dates.toDate("7/12/80", DatePattern.of("MM/dd/yy")));
+        assertEquals(date(80, 7, 12), Dates.toDate("7/12/80", DatePattern.of("M/d/yyyy")));
+        assertEquals(date(80, 7, 12), Dates.toDate("07/12/0080", DatePattern.of("M/d/yyyy")));
         assertNull(Dates.toDate("Date is: 12 Jul 1980 [+]", DatePattern.of("'Date is: 'dd MMM yyyy")));
         assertEquals(date(1980, 7, 12), Dates.toDate("Date is: 12 Jul 1980", DatePattern.of("'Date is: 'dd MMM yyyy")));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("Date is: 12 Jul 1980 year", DatePattern.of("'Date is: 'dd MMM yyyy 'year'")));
-        assertEquals(new Date(80, 0, 1), Dates.toDate("Date: 1980 year", DatePattern.of("'Date: 'yyyy 'year'")));
+        assertEquals(date(1980, 7, 12), Dates.toDate("Date is: 12 Jul 1980 year", DatePattern.of("'Date is: 'dd MMM yyyy 'year'")));
+        assertEquals(date(1980, 1, 1), Dates.toDate("Date: 1980 year", DatePattern.of("'Date: 'yyyy 'year'")));
         assertNull(Dates.toDate("Date: 19 days from the 1th January 1970", DatePattern.of("'Date: 'd 'days'")));
         assertEquals(date(1970, 1, 19), Dates.toDate("Date: 19 days", DatePattern.of("'Date: 'd 'days'")));
         assertEquals(date(2024, 3, 15), Dates.toDate(" 15.03.2024 ", DatePattern.of("dd.MM.yyyy")));
@@ -123,10 +123,10 @@ class DatesTest {
 
     @Test
     void testToDateWithBlankFormat() {
-        assertEquals(new Date(80, 6, 12), Dates.toDate("07/12/1980", null));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("07/12/1980", DatePattern.of("")));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("07/12/1980", DatePattern.of(" ")));
-        assertEquals(new Date(80, 6, 12), Dates.toDate("07/12/1980", DatePattern.of("  \t")));
+        assertEquals(date(1980, 7, 12), Dates.toDate("07/12/1980", null));
+        assertEquals(date(1980, 7, 12), Dates.toDate("07/12/1980", DatePattern.of("")));
+        assertEquals(date(1980, 7, 12), Dates.toDate("07/12/1980", DatePattern.of(" ")));
+        assertEquals(date(1980, 7, 12), Dates.toDate("07/12/1980", DatePattern.of("  \t")));
         assertEquals(date(1980, 7, 12), Dates.toDate("1980-07-12", null));
         assertEquals(date(1980, 7, 12), Dates.toDate("1980-07-12", DatePattern.of("")));
         assertEquals(date(1980, 7, 12), Dates.toDate("1980-07-12", DatePattern.of(" ")));
@@ -138,7 +138,11 @@ class DatesTest {
     }
 
     private static Date date(int year, int month, int day, int hours, int minutes) {
-        return new GregorianCalendar(year, month - 1, day, hours, minutes).getTime();
+        return date(year, month, day, hours, minutes, 0);
+    }
+
+    private static Date date(int year, int month, int day, int hours, int minutes, int seconds) {
+        return new GregorianCalendar(year, month - 1, day, hours, minutes, seconds).getTime();
     }
 
     private static final Date DEF_DATE = new Date();
@@ -339,9 +343,9 @@ class DatesTest {
         assertNull(Dates.setTime(date, 2, 2, -1));
         assertNull(Dates.setTime(date, 2, 2, 1, 1000));
         assertNull(Dates.setTime(date, 2, 2, 1, -1));
-        assertEquals(new Date(122, 1, 3), Dates.setDate(date, 2022, 2, 3));
-        assertEquals(new Date(122, 0, 1, 11, 11, 11), Dates.setTime(date, 11, 11, 11));
-        var l = new Date(122, 0, 1, 11, 11, 11).getTime() + 11;
+        assertEquals(date(2022, 2, 3), Dates.setDate(date, 2022, 2, 3));
+        assertEquals(date(2022, 1, 1, 11, 11, 11), Dates.setTime(date, 11, 11, 11));
+        var l = date(2022, 1, 1, 11, 11, 11).getTime() + 11;
         assertEquals(l, Dates.setTime(date, 11, 11, 11, 11).getTime());
     }
 

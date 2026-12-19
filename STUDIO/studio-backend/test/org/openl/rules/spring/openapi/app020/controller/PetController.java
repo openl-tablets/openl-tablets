@@ -96,7 +96,6 @@ public class PetController {
      *
      * @param tags Tags to filter by (required)
      * @return successful operation (status code 200) or Invalid tag value (status code 400)
-     * @deprecated
      */
     @Operation(summary = "Finds Pets by tags", description = "Multiple tags can be provided with comma separated strings. Use tag1, tag2, tag3 for testing.", deprecated = true)
     @ApiResponses({
