@@ -1233,6 +1233,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Kafka message with an empty methodParameters header failing with 'Method ... is not found' for a rule without
   parameters.
 * Fixed the memory of a redeployed Kafka service not being released while other Kafka services keep receiving messages.
+* Fixed `@SkipFault` skipping every request instead of the failed ones only, so nothing of such a service was stored.
 
 ### OpenL Maven Plugin
 

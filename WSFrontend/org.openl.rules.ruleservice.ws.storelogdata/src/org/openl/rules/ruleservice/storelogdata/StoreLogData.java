@@ -79,7 +79,7 @@ public class StoreLogData {
 
     @Getter
     @Setter
-    private boolean fault = true;
+    private boolean fault;
 
     public boolean isIgnorable(Class<?> entityClass) {
         return ignorableByEntity != null && Boolean.TRUE.equals(ignorableByEntity.get(entityClass));

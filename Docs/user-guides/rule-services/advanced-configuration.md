@@ -433,7 +433,7 @@ The implementation class of this interface must be registered in the application
 
 Custom implementation of the StoreLogDataService interface supports all features described in this document.
 
-Annotation `@org.openl.rules.ruleservice.storelogdata.annotation.SkipFault` on the service class or on the called method instructs the system to skip storing fault requests and their responds in a storage.
+Annotation `@org.openl.rules.ruleservice.storelogdata.annotation.SkipFault` on the service class or on the called method instructs the system to skip storing fault requests and their responds in a storage. A request is a fault when its call fails or its response has an HTTP status of 400 or above; successful requests are stored.
 
 ##### Collecting Data from Requests and Their Responds and Populating Custom Values
 

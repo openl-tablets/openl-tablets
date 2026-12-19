@@ -139,6 +139,20 @@ class CollectResponseMessageOutInterceptorTest {
     }
 
     @Test
+    void marksAnErrorResponseAsAFault() throws Exception {
+        for (var code : List.of(200, 204, 400, 422, 500)) {
+            var manager = new Manager(false);
+            var message = message("application/json");
+            message.put(Message.RESPONSE_CODE, code);
+
+            new CollectResponseMessageOutInterceptor(manager).handleMessage(message);
+            write(message, BODY);
+
+            assertEquals(List.of(code >= 400), manager.faults, "response " + code);
+        }
+    }
+
+    @Test
     void ignoresAMessageWithoutBody() {
         var manager = new Manager(true);
         var message = message("application/json");
@@ -172,6 +186,7 @@ class CollectResponseMessageOutInterceptorTest {
     private static final class Manager implements StoreLogDataManager {
         private final boolean sync;
         private final List<LoggingMessage> stored = new ArrayList<>();
+        private final List<Boolean> faults = new ArrayList<>();
         private Runnable onStore = () -> {
         };
         private StoreLogDataException failure;
@@ -192,6 +207,7 @@ class CollectResponseMessageOutInterceptorTest {
                 throw failure;
             }
             stored.add(storeLogData.getResponseMessage());
+            faults.add(storeLogData.isFault());
         }
 
         @Override
