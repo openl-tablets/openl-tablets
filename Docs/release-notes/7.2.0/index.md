@@ -1238,6 +1238,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   parameters.
 * Fixed the memory of a redeployed Kafka service not being released while other Kafka services keep receiving messages.
 * Fixed `@SkipFault` skipping every request instead of the failed ones only, so nothing of such a service was stored.
+* Fixed a Kafka message that failed while no dead-letter topic is set missing from the stored request logs.
 
 ### OpenL Maven Plugin
 

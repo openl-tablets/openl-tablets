@@ -149,11 +149,14 @@ class KafkaServiceTest {
     }
 
     @Test
-    void failedMessageOfAServiceWithoutADeadLetterTopicSendsNothing() throws Exception {
+    void failedMessageOfAServiceWithoutADeadLetterTopicIsStoredAsAFault() throws Exception {
         newKafkaService(null, null, null)
                 .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", null), ZonedDateTime.now(), new CountDownLatch(1));
 
         verifyNoInteractions(producer, dltProducer);
+        var stored = ArgumentCaptor.forClass(StoreLogData.class);
+        verify(storeLogDataManager).store(stored.capture());
+        assertTrue(stored.getValue().isFault());
     }
 
     @Test
