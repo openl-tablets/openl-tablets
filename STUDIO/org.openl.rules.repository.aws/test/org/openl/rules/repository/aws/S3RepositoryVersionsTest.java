@@ -106,6 +106,22 @@ class S3RepositoryVersionsTest {
     }
 
     @Test
+    void readReadsTheContentOfTheVersionItDescribes() throws IOException {
+        var listings = s3.requests("GET").size();
+
+        var item = repository.read(NAME);
+
+        assertNotNull(item);
+        assertEquals("v2", item.getData().getVersion());
+        try (var stream = item.getStream()) {
+            assertEquals(FakeS3Server.CONTENT, new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+        }
+        // A version saved between the listing and the read must not be read under the data of the version listed
+        var gets = s3.requests("GET").subList(listings, s3.requests("GET").size());
+        assertTrue(gets.stream().anyMatch(request -> request.query().contains("versionId=v2")));
+    }
+
+    @Test
     void readHistoryOfADeletionReadsNothing() throws IOException {
         assertNull(repository.readHistory(NAME, "d1"));
         assertNull(repository.readHistory(NAME, "unknown"));
