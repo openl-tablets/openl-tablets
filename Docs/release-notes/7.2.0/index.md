@@ -16,6 +16,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A project of many Datatypes compiles faster.
 * A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
   merged region four times faster.
+* A large decision table compiles faster: when it finds the rules its values depend on, it reads only the columns that
+  hold formulas. A table of 786,368 rules takes 0.01 ms for it instead of 50 ms.
 * A decision table whose column titles are matched to input fields compiles faster.
 * A Simple or Smart rules table of many merged cells compiles faster.
 * A call of a function taking a variable number of generic arguments compiles faster.
