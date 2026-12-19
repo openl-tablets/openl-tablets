@@ -43,16 +43,13 @@ public class DatatypeOpenField extends AOpenField {
     }
 
     @Getter
-    private final IOpenClass declaringClass;
-    @Getter
     private final String contextProperty;
 
     public DatatypeOpenField(IOpenClass declaringClass,
                              String name,
                              IOpenClass type,
                              String contextProperty) {
-        super(name, type);
-        this.declaringClass = declaringClass;
+        super(name, type, declaringClass);
         this.contextProperty = contextProperty;
     }
 
@@ -77,7 +74,7 @@ public class DatatypeOpenField extends AOpenField {
     }
 
     private Accessors findAccessors() {
-        Class<?> instanceClass = declaringClass.getInstanceClass();
+        Class<?> instanceClass = getDeclaringClass().getInstanceClass();
         String name = ClassUtils.capitalize(getName()); // According to JavaBeans v1.01
         Method getter = null;
         try {

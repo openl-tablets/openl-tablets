@@ -1,7 +1,5 @@
 package org.openl.rules.calc;
 
-import lombok.Getter;
-
 import org.openl.base.INamedThing;
 import org.openl.binding.impl.NodeDescriptionHolder;
 import org.openl.exception.OpenLRuntimeException;
@@ -10,12 +8,9 @@ import org.openl.types.impl.AOpenField;
 import org.openl.vm.IRuntimeEnv;
 
 public class SpreadsheetResultField extends AOpenField implements NodeDescriptionHolder {
-    @Getter
-    private final IOpenClass declaringClass;
 
     public SpreadsheetResultField(IOpenClass declaringClass, String name, IOpenClass type) {
-        super(name, type);
-        this.declaringClass = declaringClass;
+        super(name, type, declaringClass);
     }
 
     @Override

@@ -75,16 +75,8 @@ public final class TablePropertiesOpenClass extends JavaOpenClass {
     /** A property a project declares: {@link TableProperties} has no getter and no setter for it. */
     private static final class PropertyField extends AOpenField {
 
-        private final IOpenClass declaringClass;
-
         PropertyField(IOpenClass declaringClass, String name, IOpenClass type) {
-            super(name, type);
-            this.declaringClass = declaringClass;
-        }
-
-        @Override
-        public IOpenClass getDeclaringClass() {
-            return declaringClass;
+            super(name, type, declaringClass);
         }
 
         @Override

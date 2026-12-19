@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.openl.rules.calc.SpreadsheetStructureBuilder;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.element.IDecisionRow;
-import org.openl.types.IOpenClass;
 import org.openl.types.impl.AOpenField;
 import org.openl.vm.IRuntimeEnv;
 
@@ -15,18 +14,16 @@ public class DecisionRowField extends AOpenField {
     private final int numberOfTableParameters;
     @Getter
     private final IDecisionRow conditionOrAction;
-    private final DecisionTableDataType decisionTableDataType;
     private final ConditionOrActionDataType dataType;
 
     DecisionRowField(DecisionTable decisionTable,
                      IDecisionRow condOrAction,
                      ConditionOrActionDataType dataType,
                      DecisionTableDataType decisionTableDataType) {
-        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + condOrAction.getName(), dataType);
+        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + condOrAction.getName(), dataType, decisionTableDataType);
         this.numberOfTableParameters = decisionTable.getSignature().getNumberOfParameters();
         this.conditionOrAction = condOrAction;
         this.dataType = dataType;
-        this.decisionTableDataType = decisionTableDataType;
     }
 
     @Override
@@ -62,11 +59,6 @@ public class DecisionRowField extends AOpenField {
         Object get(int paramNum) {
             return conditionOrAction.loadValue(paramNum, ruleNum, target, tableParams, env);
         }
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return decisionTableDataType;
     }
 
     @Override

@@ -33,16 +33,8 @@ final class RulePropertiesOpenClass {
     /** A property a project declares: {@link TableProperties} has no getter for it. Rules only read it. */
     private static final class PropertyField extends AOpenField {
 
-        private final IOpenClass declaringClass;
-
         PropertyField(IOpenClass declaringClass, String name, IOpenClass type) {
-            super(name, type);
-            this.declaringClass = declaringClass;
-        }
-
-        @Override
-        public IOpenClass getDeclaringClass() {
-            return declaringClass;
+            super(name, type, declaringClass);
         }
 
         @Override

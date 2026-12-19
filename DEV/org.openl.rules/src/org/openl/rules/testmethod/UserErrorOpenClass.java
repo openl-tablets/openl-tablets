@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.exception.OpenLRuntimeException;
@@ -70,12 +69,8 @@ public class UserErrorOpenClass extends ADynamicClass {
 
     private static class DynamicField extends AOpenField {
 
-        @Getter
-        private final IOpenClass declaringClass;
-
         public DynamicField(IOpenClass declaringClass, String name) {
-            super(name, new UserErrorOpenClass());
-            this.declaringClass = declaringClass;
+            super(name, new UserErrorOpenClass(), declaringClass);
         }
 
         @Override

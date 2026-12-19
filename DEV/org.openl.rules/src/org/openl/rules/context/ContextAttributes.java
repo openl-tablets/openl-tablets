@@ -112,7 +112,6 @@ public final class ContextAttributes {
         return dimension.type() == ValueType.ENUM && dimension.ownList();
     }
 
-
     private static final class ContextOpenClass extends JavaOpenClass {
 
         private final Map<String, IOpenField> fields;
@@ -157,16 +156,8 @@ public final class ContextAttributes {
     /** An attribute a project declares: the context has no getter and no setter for it. */
     private static final class AttributeField extends AOpenField {
 
-        private final IOpenClass declaringClass;
-
         AttributeField(IOpenClass declaringClass, String name, IOpenClass type) {
-            super(name, type);
-            this.declaringClass = declaringClass;
-        }
-
-        @Override
-        public IOpenClass getDeclaringClass() {
-            return declaringClass;
+            super(name, type, declaringClass);
         }
 
         @Override

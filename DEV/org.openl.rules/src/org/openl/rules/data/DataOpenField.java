@@ -17,7 +17,6 @@ public class DataOpenField extends AOpenField {
     private ITable table;
     @Getter
     private Object data;
-    private ModuleOpenClass declaringClass;
     @Getter
     private XlsNodeTypes nodeType;
     @Getter
@@ -33,10 +32,9 @@ public class DataOpenField extends AOpenField {
     }
 
     DataOpenField(String name, IOpenClass tableType, ITable table, ModuleOpenClass declaringClass) {
-        super(name, tableType.getAggregateInfo().getIndexedAggregateType(tableType));
+        super(name, tableType.getAggregateInfo().getIndexedAggregateType(tableType), declaringClass);
         this.table = table;
         this.nodeType = table.getTableSyntaxNode().getNodeType();
-        this.declaringClass = declaringClass;
         this.uri = table.getTableSyntaxNode().getUri();
     }
 
@@ -46,11 +44,6 @@ public class DataOpenField extends AOpenField {
         }
         data = boundTable.getDataArray();
         return true;
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return declaringClass;
     }
 
     @Override
