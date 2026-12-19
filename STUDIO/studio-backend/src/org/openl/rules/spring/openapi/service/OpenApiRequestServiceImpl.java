@@ -4,7 +4,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -496,7 +496,8 @@ public class OpenApiRequestServiceImpl {
             return;
         }
         if (annotation.allowableValues().length > 0) {
-            ((io.swagger.v3.oas.models.media.Schema<Object>) schema).setEnum(Arrays.asList(annotation.allowableValues()));
+            ((io.swagger.v3.oas.models.media.Schema<Object>) schema)
+                    .setEnum(new ArrayList<>(List.of(annotation.allowableValues())));
         }
         if (StringUtils.isNotBlank(annotation.defaultValue())) {
             schema.setDefault(annotation.defaultValue());
