@@ -6,28 +6,25 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.CompiledOpenClass;
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
 import org.openl.binding.impl.module.ArrayOpenField;
 import org.openl.binding.impl.module.RootDictionaryContext;
-import org.openl.dependency.CompiledDependency;
-import org.openl.dependency.DependencyType;
-import org.openl.main.SourceCodeURLTool;
 import org.openl.message.OpenLLintMessage;
 import org.openl.message.OpenLMessage;
+import org.openl.message.Severity;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetHeaderDefinition;
 import org.openl.rules.calc.element.SpreadsheetCell;
@@ -51,6 +48,7 @@ import org.openl.rules.lang.xls.types.meta.DatatypeTableMetaInfoReader;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.xls.XlsUrlParser;
 import org.openl.rules.testmethod.TestSuiteMethod;
+import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -64,7 +62,6 @@ import org.openl.types.java.JavaOpenClass;
 import org.openl.types.java.JavaOpenConstructor;
 import org.openl.types.java.JavaOpenMethod;
 import org.openl.util.OpenClassUtils;
-import org.openl.util.StringUtils;
 import org.openl.util.text.LocationUtils;
 
 /**
@@ -98,32 +95,24 @@ import org.openl.util.text.LocationUtils;
  * <p>A compilation in the execution mode is not checked: it keeps nothing of its tables.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class DatatypeUsageCheck {
+final class DatatypeUsageCheck implements LintCheck {
 
-    /**
-     * Checks the datatypes and the vocabularies of the modules of a project that the given test accepts.
-     *
-     * <p>A module it leaves out is neither checked nor read, and its errors stop nothing: a module of another project,
-     * which a module of this one depends on, holds no table of this one.
-     *
-     * @param project the compiled project, or one module of it with the modules it depends on
-     * @param checked whether a module is one of the project
-     * @return the messages, by the module that declares the type they are about
-     */
-    public static Map<XlsModuleOpenClass, List<OpenLMessage>> check(CompiledOpenClass project,
-                                                                    Predicate<XlsModuleOpenClass> checked) {
-        var compiled = ValidationUtils.modulesOf(project.getOpenClassWithErrors(), DatatypeUsageCheck::isModule);
-        var modules = compiled.stream().filter(checked).toList();
-        var errors = ownMessagesOf(project, compiled, modules)
-                .filter(message -> message.isError() && hasPlace(message))
-                .map(message -> new XlsUrlParser(message.getSourceLocation()))
-                .toList();
+    private static final DatatypeUsageCheck INSTANCE = new DatatypeUsageCheck();
+
+    static DatatypeUsageCheck getInstance() {
+        return INSTANCE;
+    }
+
+    @Override
+    public List<OpenLMessage> check(LintScope scope) {
+        var modules = scope.modules();
+        var errors = scope.errors().stream().map(message -> new XlsUrlParser(message.getSourceLocation())).toList();
         var tables = modules.stream().flatMap(DatatypeUsageCheck::tablesOf).toList();
         var typeTables = tables.stream().filter(table -> table.getNodeType() == XlsNodeTypes.XLS_DATATYPE).toList();
         if (errors.stream().anyMatch(error -> hidesUsages(error, typeTables))) {
-            return Map.of();
+            return List.of();
         }
-        var declared = new IdentityHashMap<XlsModuleOpenClass, List<TableSyntaxNode>>();
+        var declared = new LinkedHashMap<XlsModuleOpenClass, List<TableSyntaxNode>>();
         for (var module : modules) {
             var types = checkedTypeTables(module, errors);
             if (!types.isEmpty()) {
@@ -131,53 +120,27 @@ public final class DatatypeUsageCheck {
             }
         }
         if (declared.isEmpty()) {
-            return Map.of();
+            return List.of();
         }
         var usages = new Usages(modules, tables);
         modules.forEach(usages::collect);
         typeTables.forEach(usages::collectDeclaredTypes);
         tables.forEach(usages::collectConstants);
         declared.values().forEach(types -> types.forEach(usages::collectContextFields));
-        var messages = new IdentityHashMap<XlsModuleOpenClass, List<OpenLMessage>>();
+        var messages = new ArrayList<OpenLMessage>();
         declared.forEach((module, types) -> {
-            var found = new ArrayList<OpenLMessage>();
+            var found = new Findings(ValidationUtils.sourceOf(module), messages);
             types.forEach(table -> report(table, usages, found));
-            if (!found.isEmpty()) {
-                messages.put(module, List.copyOf(found));
-            }
         });
         return messages;
     }
 
-    /**
-     * Whether a message names a place in a file of the project. An error of the whole project, such as one of a check
-     * made after the compilation, names none, or names no module.
-     */
-    private static boolean hasPlace(OpenLMessage message) {
-        var place = message.getSourceLocation();
-        return StringUtils.isNotEmpty(place) && !SourceCodeURLTool.NO_MODULE.equals(place);
-    }
+    /** The messages found, to which those about the types of a module are added. The module is named by its source. */
+    private record Findings(@Nullable String module, List<OpenLMessage> messages) {
 
-    private static boolean isModule(CompiledDependency dependency) {
-        return dependency.getDependencyType() == DependencyType.MODULE;
-    }
-
-    /**
-     * The messages of the checked modules, each telling its own: the compiled project, when it is one of them, and the
-     * modules any compiled module depends on as modules, such as the modules a project of several compiles with. A
-     * project it depends on tells its messages to itself, and so does a module left out of the check.
-     */
-    private static Stream<OpenLMessage> ownMessagesOf(CompiledOpenClass project,
-                                                      List<XlsModuleOpenClass> compiled,
-                                                      List<XlsModuleOpenClass> checked) {
-        var dependencies = compiled.stream()
-                .flatMap(module -> module.getDependencies().stream())
-                .filter(DatatypeUsageCheck::isModule)
-                .map(CompiledDependency::getCompiledOpenClass);
-        return Stream.concat(Stream.of(project), dependencies)
-                .distinct()
-                .filter(module -> checked.stream().anyMatch(own -> own == module.getOpenClassWithErrors()))
-                .flatMap(module -> module.getMessages().stream());
+        void add(String summary, ISyntaxNode source) {
+            messages.add(new OpenLLintMessage(summary, Severity.INFO, source, module));
+        }
     }
 
     private static Stream<TableSyntaxNode> tablesOf(XlsModuleOpenClass module) {
@@ -208,7 +171,7 @@ public final class DatatypeUsageCheck {
                 .toList();
     }
 
-    private static void report(TableSyntaxNode table, Usages usages, List<OpenLMessage> found) {
+    private static void report(TableSyntaxNode table, Usages usages, Findings found) {
         switch (table.getMetaInfoReader()) {
             case DatatypeTableMetaInfoReader reader -> reportDatatype(reader.getBoundNode(), usages, found);
             case AliasDatatypeMetaInfoReader reader -> reportVocabulary(reader.getBoundNode(), usages, found);
@@ -219,11 +182,11 @@ public final class DatatypeUsageCheck {
     }
 
     /** Tells the datatype of the table when it is not used, or else each of its fields that is not used. */
-    private static void reportDatatype(DatatypeTableBoundNode table, Usages usages, List<OpenLMessage> found) {
+    private static void reportDatatype(DatatypeTableBoundNode table, Usages usages, Findings found) {
         var datatype = table.getDataType();
         if (!usages.datatypes.contains(datatype.getJavaName())) {
-            found.add(new OpenLLintMessage("Datatype '%s' is not used in the current project."
-                    .formatted(datatype.getName()), table.getTableSyntaxNode()));
+            found.add("Datatype '%s' is not used in the current project.".formatted(datatype.getName()),
+                    table.getTableSyntaxNode());
             return;
         }
         var rows = table.getTable();
@@ -240,19 +203,19 @@ public final class DatatypeUsageCheck {
                 // ends at its last character.
                 var start = Math.max(0, name.getCode().indexOf(field.getName()));
                 var place = LocationUtils.createTextInterval(start, start + field.getName().length() - 1);
-                found.add(new OpenLLintMessage("Field '%s' of datatype '%s' is not used in the current project."
+                found.add("Field '%s' of datatype '%s' is not used in the current project."
                         .formatted(field.getName(), datatype.getName()),
-                        new IdentifierNode("field", place, field.getName(), name)));
+                        new IdentifierNode("field", place, field.getName(), name));
             }
         }
     }
 
     /** Tells the vocabulary of the table when it is not used. */
-    private static void reportVocabulary(AliasDatatypeBoundNode table, Usages usages, List<OpenLMessage> found) {
+    private static void reportVocabulary(AliasDatatypeBoundNode table, Usages usages, Findings found) {
         var vocabulary = table.getDomainOpenClass().getName();
         if (!usages.vocabularies.contains(vocabulary)) {
-            found.add(new OpenLLintMessage("Vocabulary '%s' is not used in the current project."
-                    .formatted(vocabulary), table.getTableSyntaxNode()));
+            found.add("Vocabulary '%s' is not used in the current project.".formatted(vocabulary),
+                    table.getTableSyntaxNode());
         }
     }
 

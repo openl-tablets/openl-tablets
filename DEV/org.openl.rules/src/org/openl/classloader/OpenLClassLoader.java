@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -98,6 +99,28 @@ public class OpenLClassLoader extends GroovyClassLoader {
                     "Byte code for class '%s' is already defined.".formatted(name));
         }
 
+    }
+
+    /** The class loader with its parents, and with the class loaders of the projects each of them depends on. */
+    public static Set<ClassLoader> visibleFrom(ClassLoader loader) {
+        var visible = new LinkedHashSet<ClassLoader>();
+        collectVisible(loader, visible);
+        return visible;
+    }
+
+    private static void collectVisible(ClassLoader loader, Set<ClassLoader> visible) {
+        for (var next = loader; next != null && visible.add(next); next = next.getParent()) {
+            if (next instanceof OpenLClassLoader own) {
+                own.bundleClassLoaders.forEach(bundle -> collectVisible(bundle, visible));
+            }
+        }
+    }
+
+    /** Whether the class loader itself generates a class of the package, such as the bean of a Datatype. */
+    public boolean generatesPackage(String packageName) {
+        return generatedClasses.keySet()
+                .stream()
+                .anyMatch(name -> name.lastIndexOf('.') == packageName.length() && name.startsWith(packageName));
     }
 
     public boolean containsClassLoader(ClassLoader classLoader) {

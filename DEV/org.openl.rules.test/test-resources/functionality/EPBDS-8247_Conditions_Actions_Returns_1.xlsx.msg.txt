@@ -13,3 +13,4 @@ WARN: Ambiguous matching of column titles to DT columns. Use more appropriate ti
 WARN: Ambiguous matching of column titles to DT columns. Use more appropriate titles.
 WARN: Ambiguous matching of column titles to DT columns. Use more appropriate titles.
 WARN: Ambiguous matching of column titles to DT columns. Use more appropriate titles.
+INFO: Field 'b' of datatype 'MyType' is not used in the current project.

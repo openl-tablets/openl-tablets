@@ -383,17 +383,77 @@ OpenL Rule Services do not check the datatypes.
 The check sees the tables of the project only. A field only Java or Groovy code reads, or only a project that depends
 on this one uses, gets a message too. A Datatype or a vocabulary table with a compilation error is not checked until
 the error is fixed. While any other table or file of the project has a compilation error, such as an error of a rule
-or a file that cannot be read, nothing is checked: what the table or the file uses is not known. An error of a
+or a file that cannot be read, nothing is checked: what the table or the file uses is not known. The same applies
+while a module or a project that the project depends on is not found or cannot be loaded. An error of a loaded
 project this one depends on, or of a module of another project a module of this one depends on, does not stop the
-check. While a module of a project of several modules is open with **Compile this module only** selected, the check
-is not shown, since the modules that may use its datatypes are not compiled with it. A project of one module is
-checked all the same. Stopping the compilation of a project of several modules drops the messages until the project
-is compiled again.
+check. While a module is open with **Compile this module only** selected, the messages are not shown, since the
+project is not compiled then. Stopping the compilation of a project drops the messages until the project is compiled
+again.
 
-When a table of a project of several modules is saved, a version is restored or another program changes a file, the
+When a table is saved, a version is restored or another program changes a file, the
 messages are dropped until the project is compiled again, as they would point at cells that moved. The **Problems**
 block of the table shows the new messages as soon as that compilation ends, with no refresh of the page, and so does a
-table opened while the project is still compiling. A project of one module is checked again at once.
+table opened while the project is still compiling.
+
+### Checking Imports
+
+When OpenL Studio compiles the whole project, it also checks the imports of the Environment tables. An import that the
+project does not need gets a message on its cell. The message is a warning when the project surely does not need the
+import:
+
+-   No class and no package of the name exists: **OpenL finds no class or package 'com.example.missing'.**
+-   The module writes an import that gives the same as an import above it, such as `java.time.*` after `java.time`:
+    **Import 'java.time.*' repeats import 'java.time'.**
+-   A module of the project, which the module depends on, writes the same import.
+    **Import 'java.time' is also in module 'Common', which this module depends on.**
+-   OpenL gives the class, or the static methods of the class, to all modules:
+    **OpenL imports 'java.util.List' by default.**
+-   The import names a class, and a package import that the project uses gives the class too:
+    **Import 'java.time' also gives class 'LocalDate'.**
+
+No table of the project can find a type, a method or a field through the import. Then the message is an information
+message: **No table of the project uses import 'java.util.concurrent'.** A project that depends on this one gets the
+import too and can use it. Thus OpenL Studio is not sure that the import can go.
+
+![The Environment table of the module Common with the warnings about its imports java.time.*, java.time.LocalDate and java.util.List in the Problems block above the table](images/unused-imports.png "Warnings about imports that the project does not need")
+
+An import gets one message at most, the first one of the list that applies. A message tells what you can remove with
+no compilation error. OpenL Studio does not tell you to replace class imports with one package import. A package import
+makes the search for each type name slower. Also, two packages can have classes with the same short name.
+
+Two imports can give different classes of the same short name, such as `org.w3c.dom` and `javax.swing.text`, which
+both have a class `Element`. Then OpenL Studio does not tell you to remove the import of the class. The remaining
+imports can give the other class. This applies to a class that OpenL gives by default too, such as `java.util.Date`
+when a module imports `java.sql`. A package import does not give a class declared inside another class, such as
+`Map$Entry`. Thus the import of such a class gets no message about the package.
+
+OpenL looks for a short type name in the imported packages in an order that changes with any import of the module. When
+a module uses `Element` and imports both packages with no import of the class, the module gets the class of the package
+OpenL tries first. The removal of any import of the module can change that class. The same applies when an imported
+package has a Groovy class of that name that does not compile. Thus in such a module, only an import that repeats the
+text of an import above it gets a message. Import the class that the module uses, such as `org.w3c.dom.Element`, to make
+the type sure. Import only one class of a short name: two class imports, such as `org.w3c.dom.Element` and
+`javax.swing.text.Element`, also give the class by the order.
+
+An Environment table that several modules include gets a message only when each of these modules can do without the
+import. When one of these modules is sure about the import and another one is not, the cell gets the information
+message.
+
+A module gets the imports of the modules it depends on, and a project gets the imports of the projects it depends on.
+For more information, see [Reference Guide > Import Configuration](../reference-guide/04-working-with-projects/02-project-module-and-rule-dependencies.md#import-configuration).
+OpenL Studio checks all modules of the project together. It does not compile a project that depends on this one, so
+an import that only such a project uses gets the information message.
+
+These messages come from the linter, as the messages about the datatypes do. They show and go away at the same times.
+The warnings are warnings of the project, as the warnings of the compilation are. The MCP server lists them as `WARN`
+lines. Like all warnings, they do not stop you when you compile, run, test or deploy the project. OpenL Rule
+Services do not check the imports.
+
+A table with a compilation error hides what it uses. While a table of the project has such an error, OpenL Studio
+tells only about two kinds of import. The first is an import that repeats the text of an import above it in the same
+module. The second is an import of no class and no package. The other messages show again after you correct the
+error. While a module or a project that the project depends on is not found or cannot be loaded, no import gets a
+message. An import of a Groovy class that does not compile gets no message either.
 
 ### Viewing Tables
 

@@ -4,7 +4,13 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.ICastFactory;
 import org.openl.binding.IMethodFactory;
@@ -50,6 +56,7 @@ import org.openl.syntax.impl.ISyntaxConstants;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.types.IOpenMember;
 import org.openl.types.IOpenMethod;
 import org.openl.types.impl.MethodKey;
 import org.openl.types.java.JavaOpenClass;
@@ -59,6 +66,7 @@ import org.openl.util.CollectionUtils;
 /**
  * @author Yury Molchan
  */
+@RequiredArgsConstructor
 public class LibrariesRegistry {
 
     private static final LibrariesRegistry DEFAULT = new LibrariesRegistry();
@@ -105,7 +113,26 @@ public class LibrariesRegistry {
     private final HashMap<String, List<IOpenMethod>> operators = new HashMap<>();
     private final HashMap<String, List<IOpenField>> constants = new HashMap<>();
 
+    /** The classes whose static methods and fields the registry holds. */
+    private final Set<Class<?>> libraries = new HashSet<>();
+
+    /**
+     * Takes the class of each method or field that a lookup by name finds among the classes added to this registry.
+     * The classes that OpenL gives by default do not count. It is {@code null} when nothing keeps a record.
+     */
+    private final @Nullable Consumer<ImportTarget> used;
+
+    public LibrariesRegistry() {
+        this(null);
+    }
+
+    /** Whether OpenL gives the static methods and fields of the class to every module, with no import. */
+    public static boolean isDefault(Class<?> library) {
+        return DEFAULT.libraries.contains(library);
+    }
+
     public void addJavalib(Class<?> cls) {
+        libraries.add(cls);
         var isOperator = cls.isAnnotationPresent(Operator.class);
         JavaOpenClass openClass = JavaOpenClass.getOpenClass(cls);
         for (var method : cls.getDeclaredMethods()) {
@@ -143,6 +170,8 @@ public class LibrariesRegistry {
         var fields = constants.get(name);
         if (fields == null || fields.isEmpty()) {
             fields = DEFAULT.constants.get(name);
+        } else {
+            use(fields);
         }
         if (fields == null || fields.isEmpty()) {
             return null;
@@ -194,38 +223,48 @@ public class LibrariesRegistry {
         };
     }
 
+    /** Tells that a lookup found methods or fields of the classes that declare them. */
+    private void use(List<? extends IOpenMember> members) {
+        if (used != null) {
+            members.forEach(member -> used
+                    .accept(new ImportTarget.Library(member.getDeclaringClass().getInstanceClass())));
+        }
+    }
+
     private List<IOpenMethod> getMethods(String name, boolean isOperator) {
         var methods = isOperator ? operators.get(name) : utils.get(name);
+        if (methods != null) {
+            use(methods);
+        }
         var defaultMethods = isOperator ? DEFAULT.operators.get(name) : DEFAULT.utils.get(name);
+        if (defaultMethods == null) {
+            return methods;
+        }
+        // exists in defaults only, so just replace
+        return methods == null ? defaultMethods : override(defaultMethods, methods);
+    }
 
-        if (defaultMethods != null) {
-            if (methods == null) {
-                // exists in defaults only, so just replace
-                methods = defaultMethods;
-            } else {
-                // exists in both, so do override
-                var uniques = new HashMap<MethodKey, ArrayList<IOpenMethod>>();
-                for (var method : defaultMethods) {
-                    // the equal methods are collected to detect ambiguous definition from the different classes
-                    uniques.computeIfAbsent(new MethodKey(method), k -> new ArrayList<>()).add(method);
-                }
-
-                var overrides = new HashMap<MethodKey, ArrayList<IOpenMethod>>();
-                for (var method : methods) {
-                    // the equal methods are collected to detect ambiguous definition from the different classes
-                    overrides.computeIfAbsent(new MethodKey(method), k -> new ArrayList<>()).add(method);
-                }
-
-                // Overriding of the parent methods if they exist.
-                uniques.putAll(overrides);
-
-                methods = new ArrayList<>();
-                for (var m : uniques.values()) {
-                    methods.addAll(m);
-                }
-            }
+    /** The default methods, with the methods of the same signature replaced by the given ones. */
+    private static List<IOpenMethod> override(List<IOpenMethod> defaultMethods, List<IOpenMethod> methods) {
+        var uniques = new HashMap<MethodKey, ArrayList<IOpenMethod>>();
+        for (var method : defaultMethods) {
+            // the equal methods are collected to detect ambiguous definition from the different classes
+            uniques.computeIfAbsent(new MethodKey(method), k -> new ArrayList<>()).add(method);
         }
 
-        return methods;
+        var overrides = new HashMap<MethodKey, ArrayList<IOpenMethod>>();
+        for (var method : methods) {
+            // the equal methods are collected to detect ambiguous definition from the different classes
+            overrides.computeIfAbsent(new MethodKey(method), k -> new ArrayList<>()).add(method);
+        }
+
+        // Overriding of the parent methods if they exist.
+        uniques.putAll(overrides);
+
+        var result = new ArrayList<IOpenMethod>();
+        for (var m : uniques.values()) {
+            result.addAll(m);
+        }
+        return result;
     }
 }

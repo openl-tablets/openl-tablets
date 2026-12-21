@@ -1,0 +1,8 @@
+WARN: Import 'java.time.*' repeats import 'java.time'.
+WARN: Import 'java.time' also gives class 'LocalDate'.
+WARN: OpenL imports 'java.util.List' by default.
+WARN: OpenL imports 'org.openl.rules.helpers.RulesUtils.*' by default.
+WARN: OpenL finds no class or package 'com.example.missing'.
+WARN: Import 'java.time' is also in module 'Common', which this module depends on.
+INFO: No table of the project uses import 'java.util.concurrent'.
+INFO: No table of the project uses import 'java.util.Collections.*'.

@@ -22,11 +22,11 @@ Application Layer (Generated Proxies)  →  Runtime (VM, Context)
 - **org.openl.rules.project** — Project model, instantiation strategies, resource resolution
 - **org.openl.rules.test** — Functional test framework (test table implementations). Its
   `test-resources/functionality` holds what a user showcase cannot: regressions of specific defects, expected
-  compilation errors and warnings (`.msg.txt`), Java and Groovy interop, engine internals. The warnings of a source
-  include those OpenL Studio adds about its calls of `msg` (`MessageCallCheck`), checked against the messages of the
-  project. The information messages of the linter (`DatatypeUsageCheck`) are not checked: a case declares types it
-  does not use. A behavior users see is shown and tested once, in `Example-4-Reference-Guide` of
-  `org.openl.rules.demo`, never again here.
+  compilation errors and warnings (`.msg.txt`), Java and Groovy interop, engine internals. The messages of a source
+  include those of the linter (`Linter`). Thus the `.msg.txt` of a case also lists the types, fields and imports that the
+  case does not use. They include the warnings OpenL Studio adds about its calls of `msg` too (`MessageCallCheck`),
+  checked against the messages of the project. A source with no `.msg.txt` is checked for errors only. A behavior users
+  see is shown and tested once, in `Example-4-Reference-Guide` of `org.openl.rules.demo`, never again here.
   **A case there is never deleted because the behavior it checks changed** — not a workbook, a table, a test case
   or a line of `.msg.txt`. Its expected result is updated instead, and a workbook that now compiles gets a test
   table that shows it works, so the case keeps failing if the old behavior comes back by mistake. Update an expected
@@ -162,19 +162,30 @@ the author skips the execution mode too: OpenL Rule Services report only the err
 
 ### Linter Checks (`org.openl.rules/src/org/openl/rules/validation/`)
 
-A check that needs the whole project runs in OpenL Studio once the project is compiled, apart from the compilation.
+A check that needs the whole project is a check of the `Linter`. `RulesEngineFactory` runs the `Linter` at the end of a
+compilation outside the execution mode, where it validates the result, and adds its messages to
+`ValidatedCompiledOpenClass`. A dependency compiles with the validation off (`SimpleDependencyLoader`), so the linter
+runs only for the project, not for each module of it. It checks the modules of the project folder. Each check implements
+`LintCheck` and is a singleton (`getInstance()`). `LintScope` holds the checked modules and their errors, found once for
+all checks. There is no scope while a dependency is not found or not loaded (`XlsModuleOpenClass.isDependencyMissing()`),
+as what that dependency uses and gives is not known. A new check joins the list in `Linter`.
+
+OpenL Studio keeps the messages of the linter apart from the others (`ProjectModel`): it tells them by module
+(`OpenLLintMessage.getModuleSource()`) and drops them once a module is read again. It does not call the `Linter`: the
+messages come with the compilation of the project. A module compiled alone has none.
+
 `DatatypeUsageCheck` tells about the datatypes, the vocabularies and the fields of datatypes that no table of the
 project uses. A message tells what can be removed with no compilation error: a type the declaration of any datatype
 names, as the type of a field or as the parent, is used, though nothing uses the field or the child, and its unused
-fields are told about one by one. A datatype nothing uses or names gets one message, not one per field. A module
-validator (`IOpenLValidator`) cannot do it: it sees one module and the modules it depends on, not the modules of the
-project that use its datatypes.
+fields are told about one by one. A datatype nothing uses or names gets one message, not one per field.
 
-Its messages are `OpenLLintMessage`, information messages (`Severity.INFO`): they count as no warning of the project.
-OpenL Studio sorts every list of messages it answers errors first and information messages last, so they come after
-the errors and the warnings of the compilation; its REST answers tell them by nothing but their severity. A message
-keeps its place as text, not the syntax node: OpenL Studio holds the messages while the project compiles again, and a
-node would hold the compilation before.
+Its messages are `OpenLLintMessage`. Most are information messages (`Severity.INFO`), which count as no warning of the
+project. A linter message is a warning (`Severity.WARN`) only when the check is sure that the project does not need what
+it is about. Such a message counts as a warning of the project. A linter never tells an error. OpenL Studio sorts every
+list of messages it answers errors first and information messages last. Thus the information messages come after the
+errors and the warnings of the compilation. Its REST answers tell the linter messages by nothing but their severity. A
+message keeps its place as text, not the syntax node. OpenL Studio holds the messages while the project compiles again.
+A node would hold the previous compilation.
 
 **Rules**: a field counts as used when the check reaches it through `BindingDependencies` — a field, or among the
 methods a getter, a setter or the constructor that takes every field — through the path of a column of a Data or Test
@@ -187,13 +198,54 @@ its own and drops the types the expressions take. A type a table names with no e
 constant of a Constants table, the type the header of a Spreadsheet step or column names, whatever type the cell takes —
 is read from the table itself, and the formulas of the constants are walked as the body of a rule: the Constants table
 keeps them compiled outside the execution mode (`ConstantsTableBoundNode.getFormulas`). Only the methods and the Data
-tables the checked modules declare are walked: a module holds those of the projects it depends on too. OpenL Studio
-checks the modules of the files of the project alone (`DatatypeUsageCheck.check(CompiledOpenClass, Predicate)`): a
+tables the checked modules declare are walked: a module holds those of the projects it depends on too. The `Linter`
+checks the modules of the files of the project alone (`LintScope.modules()`): a
 module of another project, which a module of this one depends on, is not read, and its errors stop nothing. A Java class
 counts as the datatype of its Java name, and its fields, getters, setters and the constructor taking as many arguments
 as it has properties as those of the datatype: a project may hold the beans of its datatypes compiled in a jar, and a
 module that imports their package sees each as a Java class. A type an expression names, as `getValues(Region)` does, is
 the type of its node wrapped in a `StaticOpenClass`, which the check unwraps.
+
+`ImportUsageCheck` tells about the imports of the Environment tables that the project does not need. A warning tells
+about an import that the project surely does not need:
+
+- an import of no class and no package (`JavaPackages`). `JavaPackages` answers "yes" for a class path it cannot read.
+  It also reads the archives that a manifest links and the versions of a multi-release archive. It counts the classes
+  that the projects a module depends on generate (`OpenLClassLoader.visibleFrom`)
+- an import that repeats an import above it
+- an import that the module also gets from a module of the project it depends on
+- an import that OpenL gives by default (`TypeResolver.isDefault`, `LibrariesRegistry.isDefault`)
+- a class import that a used package import covers
+
+An information message tells about an import that no table uses. A project that depends on this one gets the import
+too, and the check does not see such a project.
+
+A module gets the imports of the modules it depends on. Thus an import counts as used when the module that writes it
+uses it, or when a module that depends on that module uses it.
+
+`XlsModuleSyntaxNode.getImports()` is a hash set. Thus the binder looks for a short type name in the imported packages
+in an order that changes with any import of the module. EPBDS-6562 wanted the written order, but the imports stayed in a
+hash set before it. The check does not count on an order. It tells about an import of a class or of a package only in
+one case. Each module that gets the import must still find the same class for each short type name it looks for. A
+package does not give a class declared inside another class. Two packages of a module can give different classes of a
+name the module looks for, with no class import of it. Two class imports of a module can give different classes of one
+short name too. An imported package can also have a class of the name that does not load, such as a Groovy class that
+does not compile (`ImportUsage.getFailing`). Then the removal of any import can change the class. Only a repeat of the
+same text in one module leaves the imports as they are. Thus such a module gets no other message. The removal of a
+package that does not exist changes the order too. A compilation with an error gets a message only about a repeated
+import and an import of no class and no package. An Environment table that several modules include (`include`) is told
+about only when each of these modules can do without the import. It then gets the least sure message of these modules.
+
+**Rules**: `ImportTarget.of` is the one place that reads an import as a package, a class or the static members of a
+class. The binder calls it and keeps the result in `ImportUsage`. An import of a class that exists but does not load,
+such as a Groovy class that does not compile, is not kept, and the check tells nothing about it. The check reads
+`ImportUsage` and loads no class again. `TypeResolver` records each short type name it looks for among the imports, with the class of that name in each
+imported package. It only loads these classes, so a class the module does not take fails nothing. It also records the
+import that gives a type, unless OpenL gives the same type by default. `LibrariesRegistry` records the class of each
+method or field that a lookup by name finds among the imported classes. A new way to find a type, a method or a field
+through an import records its import the same way. Otherwise the check tells that the project does not use an import it
+uses. Only a compilation outside the execution mode fills the record (`XlsModuleOpenClass.getImportUsage()` is `null` in
+the execution mode). The check then tells nothing about that module.
 
 ### Bytecode Generation (`org.openl.rules/src/org/openl/rules/runtime/`)
 

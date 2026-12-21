@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import org.openl.message.OpenLMessage;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.table.constraints.RegexpValueConstraint;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
@@ -60,6 +61,7 @@ class DatatypePackageTest {
         var messages = new RulesEngineFactory<>(SRC).getCompiledOpenClass()
                 .getAllMessages()
                 .stream()
+                .filter(OpenLMessage::isError)
                 .map(m -> m.getSeverity() + " " + m.getSummary())
                 .toList();
         assertEquals(List.of("ERROR Incorrect value 'org.enum.beans' for property 'Datatype Package'"), messages);

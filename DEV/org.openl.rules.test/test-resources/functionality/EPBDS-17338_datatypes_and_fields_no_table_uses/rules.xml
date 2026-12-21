@@ -1,0 +1,11 @@
+<project>
+    <name>EPBDS-17338_datatypes_and_fields_no_table_uses</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Model"/>
+        </module>
+        <module>
+            <rules-root path="rules/Rating"/>
+        </module>
+    </modules>
+</project>

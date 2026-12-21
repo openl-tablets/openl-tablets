@@ -1,1 +1,2 @@
 WARN: Field 'limit' is ambiguous:
+INFO: Field 'name' of datatype 'Rider' is not used in the current project.

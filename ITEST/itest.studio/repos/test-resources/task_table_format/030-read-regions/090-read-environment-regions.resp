@@ -70,5 +70,35 @@ Content-Type: application/json
       "to": 11
     }
   ],
-  "headerHeight": 0
+  "headerHeight": 0,
+  "messages": [
+    {
+      "id": "###",
+      "summary": "No table of the project uses import 'java.util'.",
+      "severity": "INFO",
+      "location": {
+        "type": "table",
+        "id": "GWNGTDETD2FG1P7N",
+        "name": "Environment",
+        "module": "Model",
+        "cell": "C50",
+        "start": 0,
+        "end": 9
+      }
+    },
+    {
+      "id": "###",
+      "summary": "No table of the project uses import 'java.time'.",
+      "severity": "INFO",
+      "location": {
+        "type": "table",
+        "id": "GWNGTDETD2FG1P7N",
+        "name": "Environment",
+        "module": "Model",
+        "cell": "C51",
+        "start": 0,
+        "end": 9
+      }
+    }
+  ]
 }

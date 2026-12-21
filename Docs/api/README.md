@@ -182,8 +182,9 @@ their values would be lost and written back into the wrong cells.
 
 **Read-only fields of every table model:**
 
-- `messages` — the compilation messages of the table, with the information messages of the linter about the datatypes
-  and the fields no table uses, the errors first and the information messages last. A message has an `id`, a `summary`,
+- `messages` — the compilation messages of the table and the messages of the linter. The linter tells about the
+  datatypes and the fields no table uses, and about the imports the project does not need. The list gives the errors
+  first and the information messages last. A message has an `id`, a `summary`,
   a `severity` (`INFO`, `WARN`, or `ERROR`), a `location` (the `type` `module` or `table`, and where it is), and
   `stacktrace: true` when a stack trace is available, which
   `GET /rest/projects/{projectId}/messages/{messageId}/stacktrace` reads.

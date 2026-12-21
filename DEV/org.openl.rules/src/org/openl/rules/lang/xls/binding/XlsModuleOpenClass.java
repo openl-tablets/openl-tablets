@@ -22,7 +22,9 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.OpenL;
 import org.openl.base.INamedThing;
@@ -36,6 +38,7 @@ import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.binding.impl.module.ModuleSpecificOpenField;
 import org.openl.binding.impl.module.ModuleSpecificType;
 import org.openl.classloader.OpenLClassLoader;
+import org.openl.conf.ImportUsage;
 import org.openl.dependency.CompiledDependency;
 import org.openl.engine.OpenLSystemProperties;
 import org.openl.exception.OpenlNotCheckedException;
@@ -155,6 +158,22 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
 
     /** The calls of msg the tables of the module write a key in, checked once the whole compilation is known. */
     private final Collection<MessageCall> messageCalls = new ConcurrentLinkedQueue<>();
+
+    /** Whether a module or a project the module depends on is not found or cannot be loaded. */
+    @Getter
+    @Setter
+    private boolean dependencyMissing;
+
+    /**
+     * What the compilation of the module finds through its imports, or {@code null} when the module keeps no record, as
+     * in the execution mode. The record fills while the module binds.
+     *
+     * <p>An import that gives only types OpenL gives by default is not among the used ones. The imports the module
+     * gets from the modules it depends on are in the record too.
+     */
+    @Getter
+    @Setter
+    private @Nullable ImportUsage importUsage;
 
     @Getter
     private final boolean appliedChangesToClasspath;

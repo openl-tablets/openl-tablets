@@ -180,7 +180,9 @@ class DetailedMessageDescriptionMapperImplTest {
         when(name.getModule()).thenReturn(new StringSourceCodeModule("premium", cellC(5)));
         // Raised first, so a list in the order of the ids would tell it first
         var info = new OpenLLintMessage("Field 'premium' of datatype 'Policy' is not used in the current project.",
-                name);
+                Severity.INFO,
+                name,
+                null);
         var warning = new OpenLMessage("Deprecated", Severity.WARN);
         var error = new OpenLErrorMessage(new OpenLCompilationException("Error"));
 

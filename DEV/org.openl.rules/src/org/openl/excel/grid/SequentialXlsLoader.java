@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -63,7 +62,11 @@ public class SequentialXlsLoader {
             XlsNodeTypes.XLS_ACTIONS.toString(),
             XlsNodeTypes.XLS_RETURNS.toString());
 
-    private final Collection<String> imports = new HashSet<>();
+    /**
+     * The imports of the Environment tables, each on its cell. An import that a table writes two times is here two
+     * times.
+     */
+    private final List<IdentifierNode> imports = new ArrayList<>();
     private final List<SyntaxNodeException> errors = new ArrayList<>();
     private final Collection<OpenLMessage> messages = new LinkedHashSet<>();
     /**
@@ -147,9 +150,7 @@ public class SequentialXlsLoader {
         preprocessWorkbook(source);
 
         var workbooksArray = workbookNodes.toArray(new WorkbookSyntaxNode[0]);
-        var syntaxNode = new XlsModuleSyntaxNode(workbooksArray,
-                source,
-                Collections.unmodifiableCollection(imports));
+        var syntaxNode = new XlsModuleSyntaxNode(workbooksArray, source, imports);
 
         var parsingErrors = errors.toArray(SyntaxNodeException.EMPTY_ARRAY);
 
@@ -179,7 +180,7 @@ public class SequentialXlsLoader {
             } else if (IXlsTableNames.INCLUDE_TABLE.equals(value)) {
                 preprocessIncludeTable(row.getSource(), source);
             } else if (IXlsTableNames.IMPORT_PROPERTY.equals(value)) {
-                preprocessImportTable(row.getSource());
+                preprocessImportTable(tableSyntaxNode, row.getSource());
             } else if (PropertiesHelper.PROPERTIES_HEADER.equals(value)) {
                 var message = "Properties are not supported in an Environment table and are ignored.";
                 messages.add(OpenLMessagesUtils.newWarnMessage(message, keywordNode(row.getSource(), value)));
@@ -199,38 +200,30 @@ public class SequentialXlsLoader {
     }
 
     private void preprocessDependency(TableSyntaxNode tableSyntaxNode, IGridTable gridTable) {
+        valueNodes(tableSyntaxNode, gridTable, IXlsTableNames.DEPENDENCY)
+                .forEach(node -> dependencies.add(new Dependency(DependencyType.MODULE, node)));
+    }
 
-        var height = gridTable.getHeight();
+    private void preprocessImportTable(TableSyntaxNode tableSyntaxNode, IGridTable table) {
+        imports.addAll(valueNodes(tableSyntaxNode, table, IXlsTableNames.IMPORT_PROPERTY));
+    }
 
-        for (var i = 0; i < height; i++) {
-            var dependency = gridTable.getCell(1, i).getStringValue();
-            if (StringUtils.isNotBlank(dependency)) {
-                dependency = dependency.trim();
-
-                var node = new IdentifierNode(IXlsTableNames.DEPENDENCY,
-                        LocationUtils.createTextInterval(dependency),
-                        dependency,
-                        new GridCellSourceCodeModule(gridTable, 1, i, null));
+    /** The values of the rows of a keyword in an Environment table, each on its cell. A blank cell gives no value. */
+    private static List<IdentifierNode> valueNodes(TableSyntaxNode tableSyntaxNode, IGridTable table, String keyword) {
+        var nodes = new ArrayList<IdentifierNode>();
+        for (var i = 0; i < table.getHeight(); i++) {
+            var value = table.getCell(1, i).getStringValue();
+            if (StringUtils.isNotBlank(value)) {
+                value = value.trim();
+                var node = new IdentifierNode(keyword,
+                        LocationUtils.createTextInterval(value),
+                        value,
+                        new GridCellSourceCodeModule(table, 1, i, null));
                 node.setParent(tableSyntaxNode);
-                var moduleDependency = new Dependency(DependencyType.MODULE, node);
-                dependencies.add(moduleDependency);
+                nodes.add(node);
             }
         }
-    }
-
-    private void preprocessImportTable(IGridTable table) {
-        var height = table.getHeight();
-
-        for (var i = 0; i < height; i++) {
-            var singleImport = table.getCell(1, i).getStringValue();
-            if (StringUtils.isNotBlank(singleImport)) {
-                addImport(singleImport.trim());
-            }
-        }
-    }
-
-    private void addImport(String singleImport) {
-        imports.add(singleImport);
+        return nodes;
     }
 
     protected static String getParentAndMergePaths(String p1, String p2) {

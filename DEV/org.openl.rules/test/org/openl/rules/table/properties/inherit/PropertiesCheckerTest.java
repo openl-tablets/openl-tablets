@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.message.OpenLMessagesUtils;
+import org.openl.message.Severity;
 import org.openl.rules.BaseOpenlBuilderHelper;
 
 /**
@@ -20,7 +22,8 @@ class PropertiesCheckerTest extends BaseOpenlBuilderHelper {
 
     @Test
     void deprecatedPropertyIsReportedOnItsNameCell() {
-        var messages = getCompiledOpenClass().getAllMessages();
+        var messages = OpenLMessagesUtils.filterMessagesBySeverity(getCompiledOpenClass().getAllMessages(),
+                Severity.WARN);
 
         assertEquals(1, messages.size());
         var warning = messages.iterator().next();

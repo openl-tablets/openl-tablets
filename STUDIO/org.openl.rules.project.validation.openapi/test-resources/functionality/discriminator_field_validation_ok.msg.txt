@@ -1,1 +1,22 @@
 
+INFO: Datatype 'Bus' is not used in the current project.
+INFO: Datatype 'ConceptCar' is not used in the current project.
+INFO: Datatype 'ElectronicCar' is not used in the current project.
+INFO: Datatype 'JAXRSErrorResponse' is not used in the current project.
+INFO: Datatype 'LoryTrain' is not used in the current project.
+INFO: Datatype 'LuxaryCar' is not used in the current project.
+INFO: Datatype 'PassangerTrain' is not used in the current project.
+INFO: Datatype 'Truck' is not used in the current project.
+INFO: Field 'Make' of datatype 'VehicleInfo' is not used in the current project.
+INFO: Field 'Price' of datatype 'VehicleInfo' is not used in the current project.
+INFO: Field 'Stage' of datatype 'SportCar' is not used in the current project.
+INFO: Field 'VIN' of datatype 'Car' is not used in the current project.
+INFO: Field 'bodyType' of datatype 'PassangerCar' is not used in the current project.
+INFO: Field 'color' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'engine' of datatype 'PassangerCar' is not used in the current project.
+INFO: Field 'engine' of datatype 'VehicleInfo' is not used in the current project.
+INFO: Field 'maxSpeed' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'trainLength' of datatype 'Train' is not used in the current project.
+INFO: Field 'transmission' of datatype 'VehicleInfo' is not used in the current project.
+INFO: Field 'vehInfo' of datatype 'PassangerCar' is not used in the current project.
+INFO: Field 'wheelDrive' of datatype 'Car' is not used in the current project.

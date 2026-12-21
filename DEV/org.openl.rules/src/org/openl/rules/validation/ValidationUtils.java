@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.CompiledOpenClass;
 import org.openl.dependency.CompiledDependency;
+import org.openl.dependency.DependencyType;
 import org.openl.message.OpenLErrorMessage;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
@@ -136,4 +137,14 @@ public final class ValidationUtils {
                 : null;
     }
 
+    /** The source a module is compiled from, such as its workbook, or {@code null} for a module of no source. */
+    public static @Nullable String sourceOf(XlsModuleOpenClass module) {
+        var info = module.getXlsMetaInfo();
+        return info == null ? null : info.getSourceUrl();
+    }
+
+    /** Whether a dependency is a module of rules, not a project. */
+    static boolean isModule(CompiledDependency dependency) {
+        return dependency.getDependencyType() == DependencyType.MODULE;
+    }
 }

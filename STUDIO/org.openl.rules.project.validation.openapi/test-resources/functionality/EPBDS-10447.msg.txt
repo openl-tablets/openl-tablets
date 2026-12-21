@@ -1,1 +1,5 @@
 ERROR: OpenAPI Reconciliation: Type of cell '$Bla3' must be compatible with OpenAPI type 'number(double)' that incompatible with actual schema 'SomeSpr'.
+INFO: Datatype 'MyDatatype2' is not used in the current project.
+INFO: Datatype 'MyDatatypeExtended' is not used in the current project.
+INFO: Field 'aaa' of datatype 'MyDatatype1' is not used in the current project.
+INFO: Field 'bbb' of datatype 'MyDatatype1' is not used in the current project.

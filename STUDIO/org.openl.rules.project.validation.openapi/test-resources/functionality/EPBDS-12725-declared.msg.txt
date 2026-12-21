@@ -1,1 +1,4 @@
 ERROR: OpenAPI Reconciliation: Unexpected field 'office' is found in type 'Employee'.
+INFO: Field 'name' of datatype 'Person' is not used in the current project.
+INFO: Field 'office' of datatype 'Employee' is not used in the current project.
+INFO: Field 'team' of datatype 'Manager' is not used in the current project.

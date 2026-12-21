@@ -28,8 +28,8 @@ import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolver;
 
 /**
- * The messages of the linter about the datatypes and the fields no table of the project uses: which modules they are
- * told about, and while which module is open.
+ * The messages of the linter about the datatypes, the fields and the imports of the project. The tests check which
+ * modules the messages are told about, and while which module is open.
  */
 class ProjectModelLintTest {
 
@@ -117,11 +117,11 @@ class ProjectModelLintTest {
     }
 
     /**
-     * A module of a project of several compiled alone shows no message of the linter, as the modules that may use its
-     * datatypes are not compiled with it. The messages come back with the module opened as usual.
+     * A module compiled alone shows no message of the linter, as the modules that may use its datatypes are not
+     * compiled with it. The messages come back with the module opened as usual.
      */
     @Test
-    void hidesTheMessagesWhileAModuleOfSeveralCompilesAlone() throws Exception {
+    void hidesTheMessagesWhileAModuleCompilesAlone() throws Exception {
         model.setModuleInfo(module(policies, "Rating"));
         awaitCompiled(model);
 
@@ -159,15 +159,42 @@ class ProjectModelLintTest {
         assertEquals(List.of(UNUSED_AGENT_CODE), lintOf(model.getModuleMessages()));
     }
 
-    /** A project of one module is the module: compiled alone, it is checked all the same. */
+    /**
+     * A module of the project and a module of another project each write an import that no table uses. Only the
+     * import of the project is told, together with the field of its datatype.
+     */
     @Test
-    void tellsAboutAProjectOfOneModuleCompiledAlone() throws Exception {
-        var types = module(shared, "Types");
-        types.getWebstudioConfiguration().setCompileThisModuleOnly(true);
-        model.setModuleInfo(types);
+    void tellsAboutTheImportsOfTheProjectToo() throws Exception {
+        writeModule(dir.resolve("Shared"), "Types",
+                new String[][]{{"Environment"}, {"import", "java.util.function"}},
+                new String[][]{{"Datatype Address"}, {"String", "city"}});
+        writeModule(dir.resolve("Policies"), "Rating",
+                new String[][]{{"Environment"}, {"dependency", "Model"}, {"dependency", "Types"},
+                        {"import", "java.util.concurrent"}},
+                new String[][]{{"Method String stateOf(Policy policy)"}, {"return policy.state;"}});
+
+        model.setModuleInfo(module(policies, "Rating"));
+        awaitCompiled(model);
+
+        assertEquals(List.of(UNUSED_AGENT_CODE, "No table of the project uses import 'java.util.concurrent'."),
+                lintOf(model.getCompilationStatus().getAllMessage()).stream().sorted().toList());
+    }
+
+    /** A project of one module is checked as each other project: once it compiles, and not while the module is alone. */
+    @Test
+    void tellsAboutAProjectOfOneModuleOnceItCompiles() throws Exception {
+        model.setModuleInfo(module(shared, "Types"));
+        awaitCompiled(model);
 
         assertEquals(List.of(UNUSED_ADDRESS), lintOf(model.getModuleMessages()));
         assertEquals(List.of(UNUSED_ADDRESS), lintOf(model.getCompilationStatus().getAllMessage()));
+
+        var alone = module(shared, "Types");
+        alone.getWebstudioConfiguration().setCompileThisModuleOnly(true);
+        model.setModuleInfo(alone);
+
+        assertEquals(List.of(), lintOf(model.getModuleMessages()));
+        assertEquals(List.of(), lintOf(model.getCompilationStatus().getAllMessage()));
     }
 
     private static List<String> lintOf(Collection<OpenLMessage> messages) {

@@ -39,6 +39,8 @@ import org.openl.binding.impl.ErrorBoundNode;
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.binding.impl.module.ModuleNode;
 import org.openl.binding.impl.module.ModuleOpenClass;
+import org.openl.conf.ImportTarget;
+import org.openl.conf.ImportUsage;
 import org.openl.conf.LibrariesRegistry;
 import org.openl.conf.OpenLConfigurationException;
 import org.openl.conf.TypeResolver;
@@ -151,13 +153,13 @@ public class XlsBinder implements IOpenBinder {
     }
 
     private final ICompileContext compileContext;
-    private final Map<String, OpenL> openls = new HashMap<>();
+    private final Map<String, ModuleOpenL> openls = new HashMap<>();
 
-    private OpenL getOpenL(String name) {
+    private ModuleOpenL getOpenL(String name) {
         return openls.get(name);
     }
 
-    private void registerOpenL(String name, OpenL opl) {
+    private void registerOpenL(String name, ModuleOpenL opl) {
         var openl = openls.get(name);
         if (openl != null) {
             throw new OpenLConfigurationException("The openl %s already exists".formatted(name), null);
@@ -201,13 +203,16 @@ public class XlsBinder implements IOpenBinder {
         var moduleNode = (XlsModuleSyntaxNode) parsedCode.getTopNode();
 
         var category = "XLSX::" + moduleNode.getModule().getUri();
-        var openl = getOpenL(category);
+        var moduleOpenL = getOpenL(category);
         var exceptions = new ArrayList<SyntaxNodeException>();
 
-        if (openl == null) {
+        if (moduleOpenL == null) {
             try {
-                openl = makeOpenL(moduleNode, exceptions);
-                registerOpenL(category, openl);
+                // The execution mode keeps no record of the imports, so the compilation does not fill one
+                var keepsRecord = bindingContext == null || !bindingContext.isExecutionMode();
+                var importUsage = keepsRecord ? new ImportUsage() : null;
+                moduleOpenL = new ModuleOpenL(makeOpenL(moduleNode, exceptions, importUsage), importUsage);
+                registerOpenL(category, moduleOpenL);
             } catch (OpenLConfigurationException ex) {
                 SyntaxNodeException error = SyntaxNodeExceptionUtils.createError("Error Creating OpenL", ex, moduleNode);
 
@@ -217,19 +222,8 @@ public class XlsBinder implements IOpenBinder {
             }
         }
 
-        if (bindingContext == null) {
-            var openlBinder = openl.getBinder();
-            bindingContext = openlBinder.makeBindingContext();
-        } else {
-            var bc1 = bindingContext;
-            while (bc1 instanceof BindingContextDelegator delegator) {
-                bc1 = delegator.getDelegate();
-            }
-            if (bc1 instanceof BindingContext bc && (bc.getOpenL() == null || bc.getBinder() == null)) { // Workaround
-                bc.setOpenl(openl);
-                bc.setBinder(openl.getBinder());
-            }
-        }
+        var openl = moduleOpenL.openl();
+        bindingContext = contextOf(openl, bindingContext);
         // add collected exceptions
         exceptions.forEach(bindingContext::addError);
 
@@ -245,6 +239,7 @@ public class XlsBinder implements IOpenBinder {
                 compiledDependencies,
                 selectNodes(moduleNode, getSelector(XlsNodeTypes.XLS_DATATYPE)).length > 0,
                 bindingContext);
+        moduleOpenClass.setImportUsage(moduleOpenL.importUsage());
         var oldXlsModuleOpenClass = XlsModuleOpenClassHolder.getInstance().getXlsModuleOpenClass();
         try {
             XlsModuleOpenClassHolder.getInstance().setXlsModuleOpenClass(moduleOpenClass);
@@ -258,6 +253,22 @@ public class XlsBinder implements IOpenBinder {
                 moduleOpenClass.clearForExecutionMode();
             }
         }
+    }
+
+    /** The binding context of the module: the given one with the OpenL of the module, or a new one. */
+    private static IBindingContext contextOf(OpenL openl, IBindingContext bindingContext) {
+        if (bindingContext == null) {
+            return openl.getBinder().makeBindingContext();
+        }
+        var bc1 = bindingContext;
+        while (bc1 instanceof BindingContextDelegator delegator) {
+            bc1 = delegator.getDelegate();
+        }
+        if (bc1 instanceof BindingContext bc && (bc.getOpenL() == null || bc.getBinder() == null)) { // Workaround
+            bc.setOpenl(openl);
+            bc.setBinder(openl.getBinder());
+        }
+        return bindingContext;
     }
 
     protected IDataBase getModuleDatabase() {
@@ -456,34 +467,51 @@ public class XlsBinder implements IOpenBinder {
         }
     }
 
-    private static OpenL makeOpenL(XlsModuleSyntaxNode moduleNode, List<SyntaxNodeException> exceptions) {
+    /**
+     * The OpenL of a module, and what its compilation finds through the imports of the module.
+     *
+     * @param importUsage what the imports give, filled while the module is bound, or {@code null} when the
+     *                    compilation keeps no record
+     */
+    private record ModuleOpenL(OpenL openl, @Nullable ImportUsage importUsage) {
+    }
+
+    private static OpenL makeOpenL(XlsModuleSyntaxNode moduleNode,
+                                   List<SyntaxNodeException> exceptions,
+                                   @Nullable ImportUsage importUsage) {
         var userClassLoader = Thread.currentThread().getContextClassLoader();
 
         var packageNames = new LinkedHashSet<String>();
         var classNames = new LinkedHashSet<Class<?>>();
 
-        var thisNamespaceLibrary = new LibrariesRegistry();
+        var thisNamespaceLibrary = importUsage == null
+                ? new LibrariesRegistry()
+                : new LibrariesRegistry(importUsage::use);
 
         for (var anImport : moduleNode.getImports()) {
-            var isPattern = anImport.endsWith(".*");
-            if (isPattern) {
-                anImport = anImport.substring(0, anImport.length() - 2);
-            }
             try {
-                var cls = userClassLoader.loadClass(anImport);
-                if (isPattern) {
-                    thisNamespaceLibrary.addJavalib(cls);
-                } else {
-                    classNames.add(cls);
+                var target = ImportTarget.of(anImport, userClassLoader);
+                switch (target) {
+                    case ImportTarget.Library(var library) -> thisNamespaceLibrary.addJavalib(library);
+                    case ImportTarget.Type(var type) -> classNames.add(type);
+                    case ImportTarget.Package(var name) -> packageNames.add(name);
                 }
-            } catch (Exception e) {
-                packageNames.add(anImport);
+                if (importUsage != null) {
+                    importUsage.read(anImport, target);
+                }
+            } catch (RuntimeException e) {
+                // A class that cannot be read is taken as the name of a package, as a name that is no class is
+                packageNames.add(ImportTarget.nameOf(anImport));
             } catch (LinkageError e) {
                 exceptions.add(SyntaxNodeExceptionUtils.createError(e, moduleNode));
             }
         }
 
-        var typeResolver = new TypeResolver(userClassLoader, classNames, packageNames, XlsBinder::isGeneratedType);
+        var typeResolver = new TypeResolver(userClassLoader,
+                classNames,
+                packageNames,
+                XlsBinder::isGeneratedType,
+                importUsage);
         var castFactory = new CastFactory();
         castFactory.setMethodFactory(thisNamespaceLibrary.asMethodFactory());
 

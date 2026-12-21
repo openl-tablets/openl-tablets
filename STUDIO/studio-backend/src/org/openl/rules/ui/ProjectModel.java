@@ -50,6 +50,7 @@ import org.openl.OpenClassUtil;
 import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.ResolvedDependency;
 import org.openl.excel.grid.MarkdownFolderModule;
+import org.openl.message.OpenLLintMessage;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.message.Severity;
@@ -96,7 +97,6 @@ import org.openl.rules.testmethod.TestSuiteExecutor;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.types.OpenMethodDispatcher;
-import org.openl.rules.validation.DatatypeUsageCheck;
 import org.openl.rules.validation.ValidationUtils;
 import org.openl.rules.validation.properties.dimentional.DispatcherTablesBuilder;
 import org.openl.rules.webstudio.dependencies.WebStudioWorkspaceDependencyManagerFactory;
@@ -106,7 +106,6 @@ import org.openl.rules.webstudio.web.SearchScope;
 import org.openl.rules.webstudio.web.admin.AdministrationSettings;
 import org.openl.rules.workspace.lw.impl.FolderHelper;
 import org.openl.source.IOpenSourceCodeModule;
-import org.openl.source.IProjectSourceCodeModule;
 import org.openl.studio.projects.service.history.ProjectHistoryService;
 import org.openl.studio.projects.service.localization.LocalizationCache;
 import org.openl.studio.projects.service.tables.StaleTableIds;
@@ -166,19 +165,15 @@ public class ProjectModel {
     /** The warnings about the localization files of the project, and about the calls of {@code msg} of its modules. */
     private final ProjectLocalization localization = new ProjectLocalization();
     /**
-     * The messages about the datatypes and the fields no table of the project uses, by the source of the module that
-     * declares them. Found once the whole project is compiled: a module alone does not see the modules that use its
-     * datatypes. A module read again, after a write, a restore or a change by another program, drops them: they would
-     * point at cells that moved. They come back with the next check, and stay until the one after it; the source names
-     * a module the same way in every compilation. They name the project they are about, as the module open is read
-     * apart from them.
+     * The messages of the linter about the project, by the source of the module they are about. They tell about the
+     * datatypes and the fields no table of the project uses, and about the imports the project can do without. They
+     * are found at the end of the compilation of the whole project: a module alone does not see the modules that use
+     * its datatypes and imports. A module read again, after a write, a restore or a change by another program, drops
+     * them. They would point at cells that moved. They come back with the next check, and stay until the one after
+     * it. The source names a module the same way in every compilation. They name the project they are about, as the
+     * module open is read apart from them.
      */
-    private final AtomicReference<Lint> datatypeUsage = new AtomicReference<>(Lint.NONE);
-    /**
-     * Whether the datatypes were checked once the module opened last compiled, as the whole of a project of one
-     * module. Guarded by this model.
-     */
-    private boolean datatypeUsageCheckedWithModule;
+    private final AtomicReference<Lint> lint = new AtomicReference<>(Lint.NONE);
     /** The messages of the project the session reads the localization of, kept between its requests. */
     @Getter
     private final LocalizationCache localizationCache = new LocalizationCache();
@@ -646,7 +641,7 @@ public class ProjectModel {
     private void addCompiledMessages(ProjectCompilationStatus.Builder status) {
         var compiled = this.compiledOpenClass.get();
         if (compiled != null) {
-            status.addMessages(compiled.getAllMessages());
+            status.addMessages(messagesWithoutLint(compiled));
         }
     }
 
@@ -694,9 +689,12 @@ public class ProjectModel {
     }
 
     /**
-     * What the compilation raised, together with the messages of the checks made apart from it: about the calls of
-     * {@code msg}, on the cells the calls are written in, and about the datatypes and the fields no table uses, on the
-     * tables that declare them.
+     * What the compilation raised, together with the messages of the checks made apart from it:
+     * <ul>
+     *     <li>the calls of {@code msg}, on the cells the calls are written in</li>
+     *     <li>the datatypes and the fields no table uses, on the tables that declare them</li>
+     *     <li>the imports the project can do without, on their cells</li>
+     * </ul>
      */
     public Collection<OpenLMessage> getModuleMessages() {
         return withCheckMessages(getCompiledOpenClass());
@@ -711,38 +709,41 @@ public class ProjectModel {
         var calls = localization.callMessages(modules);
         var unused = lintOf(modules);
         if (calls.isEmpty() && unused.isEmpty()) {
-            return compiled.getAllMessages();
+            return messagesWithoutLint(compiled);
         }
-        var messages = new ArrayList<>(compiled.getAllMessages());
+        var messages = new ArrayList<>(messagesWithoutLint(compiled));
         messages.addAll(calls);
         messages.addAll(unused);
         return messages;
     }
 
-    /** The messages of the linter about the modules: their datatypes and fields no table of the project uses. */
+    /** The messages of the linter about the modules: their unused datatypes and fields, and their needless imports. */
     private List<OpenLMessage> lintOf(Collection<XlsModuleOpenClass> modules) {
         var module = this.moduleInfo;
-        if (module != null && isLintHidden(module)) {
+        if (module != null && compilesAlone(module)) {
             return List.of();
         }
-        var usage = datatypeUsage.get().bySource();
+        var usage = lint.get().bySource();
         return modules.stream()
-                .map(ProjectModel::sourceOf)
+                .map(ValidationUtils::sourceOf)
                 .filter(Objects::nonNull)
                 .flatMap(source -> usage.getOrDefault(source, List.of()).stream())
                 .toList();
     }
 
     /**
-     * The messages of the linter about the project of the module: none while those kept are of the project open before,
-     * which a switch to another project drops right after it names the new module.
+     * The messages of the linter about the project of the module.
+     * <p>
+     * There are none while the module compiles alone, as the project is not compiled then. There are none either while
+     * those kept are of the project open before, which a switch to another project drops right after it names the new
+     * module.
      */
     private List<OpenLMessage> projectLint(Module module) {
-        var lint = datatypeUsage.get();
-        if (isLintHidden(module) || !folderOf(module.getProject()).equals(lint.folder())) {
+        var kept = lint.get();
+        if (compilesAlone(module) || !folderOf(module.getProject()).equals(kept.folder())) {
             return List.of();
         }
-        return lint.bySource().values().stream().flatMap(List::stream).toList();
+        return kept.bySource().values().stream().flatMap(List::stream).toList();
     }
 
     /** The folder of a project, as the messages of the linter name it. */
@@ -759,57 +760,20 @@ public class ProjectModel {
         static final Lint NONE = new Lint(null, Map.of());
     }
 
-    /**
-     * Whether no message of the linter is told: while a module of a project of several compiles alone, the modules
-     * that may use its datatypes are not compiled with it.
-     */
-    private static boolean isLintHidden(Module module) {
-        return compilesAlone(module) && hasSeveralModules(module.getProject());
+    /** The messages of the linter, by the source of the module they are about, and the folder of their project. */
+    private static Lint lintOf(Collection<OpenLMessage> messages, ProjectDescriptor descriptor) {
+        var bySource = messages.stream()
+                .filter(message -> message instanceof OpenLLintMessage found && found.getModuleSource() != null)
+                .collect(Collectors.groupingBy(message -> ((OpenLLintMessage) message).getModuleSource()));
+        return new Lint(folderOf(descriptor), Map.copyOf(bySource));
     }
 
     /**
-     * The messages about the datatypes and the fields no table of the compiled project uses, by the source of the
-     * module that declares them. Only the modules of the files of the project are checked: a module may depend on a
-     * module of another project, whose datatypes this one has no reason to use and whose errors leave its tables as they
-     * are.
-     *
-     * <p>The check only informs, so a failure of it leaves the compilation as it is: it is logged, and nothing is
-     * told.
+     * The messages of a compilation without those of the linter. The model keeps the messages of the linter apart: it
+     * tells only those of the modules a reader asks about, and none once they can point at cells that moved.
      */
-    private static Lint checkDatatypeUsage(CompiledOpenClass project, ProjectDescriptor descriptor) {
-        var folder = folderOf(descriptor);
-        try {
-            var bySource = DatatypeUsageCheck.check(project, module -> isIn(module, folder))
-                    .entrySet()
-                    .stream()
-                    .collect(Collectors.toUnmodifiableMap(found -> sourceOf(found.getKey()), Map.Entry::getValue));
-            return new Lint(folder, bySource);
-        } catch (RuntimeException | LinkageError e) {
-            log.warn("Failed to check which datatypes the project uses.", e);
-            return Lint.NONE;
-        }
-    }
-
-    /** Whether a module is compiled from a file of the given project folder. */
-    private static boolean isIn(XlsModuleOpenClass module, Path folder) {
-        return sourceModuleOf(module) instanceof IProjectSourceCodeModule source
-                && folder.equals(source.getProjectFolder().toAbsolutePath().normalize());
-    }
-
-    /** The source a module is compiled from, such as its workbook, or {@code null} for a module of no source. */
-    private static @Nullable String sourceOf(XlsModuleOpenClass module) {
-        var metaInfo = module.getXlsMetaInfo();
-        return metaInfo == null ? null : metaInfo.getSourceUrl();
-    }
-
-    private static @Nullable IOpenSourceCodeModule sourceModuleOf(XlsModuleOpenClass module) {
-        var metaInfo = module.getXlsMetaInfo();
-        return metaInfo == null ? null : metaInfo.getXlsModuleNode().getModule();
-    }
-
-    /** Whether the project has several modules: one module alone does not see the others that may use its types. */
-    private static boolean hasSeveralModules(ProjectDescriptor project) {
-        return project.getModules().size() > 1;
+    private static Collection<OpenLMessage> messagesWithoutLint(CompiledOpenClass compiled) {
+        return compiled.getAllMessages().stream().filter(message -> !(message instanceof OpenLLintMessage)).toList();
     }
 
     public @Nullable XlsModuleSyntaxNode getXlsModuleNode() {
@@ -1182,12 +1146,9 @@ public class ProjectModel {
         compilationCancelled = true;
         dependencyManager.cancel();
         endCurrentCompilation();
-        var module = this.moduleInfo;
-        if (module != null && hasSeveralModules(module.getProject())) {
-            // The messages of the linter are of the compilation before: what the project uses now is not known. They
-            // are dropped after the cycle ends, which a compilation keeping its messages looks at after it keeps them.
-            datatypeUsage.set(Lint.NONE);
-        }
+        // The messages of the linter are of the compilation before: what the project uses now is not known. They are
+        // dropped after the cycle ends, which a compilation keeping its messages looks at after it keeps them.
+        lint.set(Lint.NONE);
         publishStatusChanged();
     }
 
@@ -1446,7 +1407,7 @@ public class ProjectModel {
     private void letGoOfModule() {
         this.moduleInfo = null;
         localization.clear();
-        datatypeUsage.set(Lint.NONE);
+        lint.set(Lint.NONE);
         compiledFiles.set(null);
         projectFilesChanged = false;
 
@@ -1582,9 +1543,9 @@ public class ProjectModel {
         var anotherProject = compiled == null || !compiled.folder().equals(projectFolder);
         if (anotherProject || reloadType != ReloadType.NO) {
             // The messages of the linter are of another project, or of the files as they were before a write, a restore
-            // or another program changed them: they would point at cells that moved. The next check tells them again,
-            // at once for a project of one module, once the project compiles for one of several.
-            datatypeUsage.set(Lint.NONE);
+            // or another program changed them: they would point at cells that moved. The next compilation of the
+            // project tells them again.
+            lint.set(Lint.NONE);
             compiledFiles.set(ProjectFiles.of(moduleInfo.getProject()));
             projectFilesChanged = false;
         }
@@ -1596,7 +1557,6 @@ public class ProjectModel {
         // What was compiled belongs to the module being replaced, and the new one is not compiled until the
         // load below returns. Keeping it would report the module as ready from the moment it was asked for.
         openedModuleCompiledOpenClass.set(null);
-        datatypeUsageCheckedWithModule = false;
         prepareWorkspaceDependencyManager(moduleInfo.getProject());
         // Read before the module is compiled, which on a large project takes minutes: what the files raise is told
         // while it runs.
@@ -1611,12 +1571,6 @@ public class ProjectModel {
             openedModuleCompiledOpenClass.set(thisModuleCompiledOpenClass);
             if (compiledOpenClass.get() == null || !isProjectCompilationCompleted() || ReloadType.NO != reloadType) {
                 compiledOpenClass.set(thisModuleCompiledOpenClass);
-            }
-            // The module is the whole project: what it uses is known as soon as it compiles, and a read right after
-            // it tells it without waiting for the compilation of the project
-            datatypeUsageCheckedWithModule = !hasSeveralModules(moduleInfo.getProject());
-            if (datatypeUsageCheckedWithModule) {
-                datatypeUsage.set(checkDatatypeUsage(thisModuleCompiledOpenClass, moduleInfo.getProject()));
             }
             compileProjectOf(moduleInfo, reloadType);
         } catch (Exception | LinkageError e) {
@@ -1723,17 +1677,13 @@ public class ProjectModel {
     private @Nullable Throwable validateProject(RegisteredCompilation cycle, ProjectDescriptor projectDescriptor) {
         try {
             this.compiledOpenClass.set(this.validate(projectDescriptor));
-            if (!datatypeUsageCheckedWithModule || hasSeveralModules(projectDescriptor)) {
-                // A project of one module was checked once the module compiled, unless its descriptor has more
-                // modules since
-                setDatatypeUsage(cycle, checkDatatypeUsage(this.compiledOpenClass.get(), projectDescriptor));
-            }
+            setLint(cycle, lintOf(this.compiledOpenClass.get().getAllMessages(), projectDescriptor));
             var metaInfo = (XlsMetaInfo) this.compiledOpenClass.get().getOpenClassWithErrors().getMetaInfo();
             replaceProjectNode(projectDescriptor.getName(), metaInfo.getXlsModuleNode());
             return null;
         } catch (Exception | LinkageError e) {
             // What the project used before the failure is no longer known
-            datatypeUsage.set(Lint.NONE);
+            lint.set(Lint.NONE);
             onCompilationFailed(e);
             return e;
         }
@@ -1743,11 +1693,11 @@ public class ProjectModel {
      * Keeps the messages of the linter that a compilation found, unless the compilation was stopped meanwhile. A stop
      * drops the messages without the lock of the model, so they are dropped whether the stop comes before or after.
      */
-    private void setDatatypeUsage(RegisteredCompilation cycle, Lint usage) {
-        datatypeUsage.set(usage);
+    private void setLint(RegisteredCompilation cycle, Lint usage) {
+        lint.set(usage);
         if (cycle.future().isDone()) {
             // The stop ended the cycle before it dropped the messages: what the project uses is not known
-            datatypeUsage.set(Lint.NONE);
+            lint.set(Lint.NONE);
         }
     }
 

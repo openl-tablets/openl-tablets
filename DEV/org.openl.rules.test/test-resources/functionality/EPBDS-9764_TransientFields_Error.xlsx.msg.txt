@@ -13,3 +13,13 @@ ERROR: Field 'field1' is already declared.
 ERROR: Field 'field2' is already declared.
 ERROR: Field 'field1' is already declared.
 ERROR: Field 'field2' is already declared.
+INFO: Datatype 'MyType1' is not used in the current project.
+INFO: Datatype 'MyType2' is not used in the current project.
+INFO: Datatype 'MyType3' is not used in the current project.
+INFO: Field 'field1' of datatype 'MyType2SuperClass' is not used in the current project.
+INFO: Field 'field1' of datatype 'MyType3SuperClass' is not used in the current project.
+INFO: Field 'field2' of datatype 'MyType1SuperType' is not used in the current project.
+INFO: Field 'field3' of datatype 'MyType1SuperType' is not used in the current project.
+INFO: Field 'field4' of datatype 'MyType2SuperClass' is not used in the current project.
+INFO: Field 'field4' of datatype 'MyType3SuperClass' is not used in the current project.
+INFO: Field 'id' of datatype 'Base' is not used in the current project.

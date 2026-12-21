@@ -10,3 +10,11 @@ ERROR: An invalid access modifier is found for the 'a' field in the 'org.openl.g
 ERROR: An invalid access modifier is found for the 'aa' field in the 'org.openl.generated.epbds6830.BeanA' class. Update the class so that it is compatible with the datatype.
 ERROR: A mandatory constructor with parameters is not found in the 'org.openl.generated.epbds6830.BeanA' class. Update the class so that it is compatible with the datatype.
 ERROR: The 'xB' field is not transient in the 'org.openl.generated.epbds6830.BeanA' class. Update the class so that it is compatible with the datatype.
+INFO: Datatype 'BeanD' is not used in the current project.
+INFO: Field 'B' of datatype 'BeanC' is not used in the current project.
+INFO: Field 'BB' of datatype 'BeanC' is not used in the current project.
+INFO: Field 'Ba' of datatype 'BeanC' is not used in the current project.
+INFO: Field 'a' of datatype 'BeanC' is not used in the current project.
+INFO: Field 'aB' of datatype 'BeanC' is not used in the current project.
+INFO: Field 'aa' of datatype 'BeanC' is not used in the current project.
+INFO: Field 'xB' of datatype 'BeanC' is not used in the current project.

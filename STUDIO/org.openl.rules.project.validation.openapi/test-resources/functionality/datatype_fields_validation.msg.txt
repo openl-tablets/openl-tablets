@@ -5,3 +5,7 @@ ERROR: OpenAPI Reconciliation: Expected non transient field for schema property 
 ERROR: OpenAPI Reconciliation: Expected non transient field for schema property 'isAdequateMaxCreditRisk' is not found in type 'QualityIndicators'.
 ERROR: OpenAPI Reconciliation: Expected non transient field for schema property 'missedInRulesField' is not found in type 'QualityIndicators'.
 WARN: '_res_' column is missing.
+INFO: Field 'missedInOpenApiField' of datatype 'Bank' is not used in the current project.
+INFO: Field 'missedInOpenApiField' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'transientFieldNotPresentedInOpenApiField' of datatype 'Bank' is not used in the current project.
+INFO: Field 'transientFieldNotPresentedInOpenApiField' of datatype 'QualityIndicators' is not used in the current project.

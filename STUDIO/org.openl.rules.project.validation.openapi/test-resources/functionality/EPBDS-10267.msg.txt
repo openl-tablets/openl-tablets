@@ -3,3 +3,42 @@ ERROR: Type 'OffsetDateTime' is not found.
 ERROR: Type 'OffsetDateTime' is not found.
 ERROR: Type 'OffsetDateTime' is not found.
 WARN: OpenAPI Reconciliation: There are no suitable methods to check. Check the provided rules, annotation template class, and included/excluded methods in module settings.
+INFO: Datatype 'ApplicabilityBehavior' is not used in the current project.
+INFO: Datatype 'AvailabilityBehavior' is not used in the current project.
+INFO: Datatype 'CategoryBehavior' is not used in the current project.
+INFO: Datatype 'DefaultValueBehavior' is not used in the current project.
+INFO: Datatype 'EnabledBehavior' is not used in the current project.
+INFO: Datatype 'JAXRSErrorResponse' is not used in the current project.
+INFO: Datatype 'MandatoryBehavior' is not used in the current project.
+INFO: Datatype 'MinMaxBehavior' is not used in the current project.
+INFO: Datatype 'RefreshBehavior' is not used in the current project.
+INFO: Datatype 'RelationshipBehavior' is not used in the current project.
+INFO: Datatype 'ResetValueBehavior' is not used in the current project.
+INFO: Datatype 'ValidationResult' is not used in the current project.
+INFO: Datatype 'ValueListBehavior' is not used in the current project.
+INFO: Datatype 'ValueListItem' is not used in the current project.
+INFO: Datatype 'VisibleBehavior' is not used in the current project.
+INFO: Field '_type' of datatype 'Behavior' is not used in the current project.
+INFO: Field '_type' of datatype 'BehaviorRequest' is not used in the current project.
+INFO: Field '_type' of datatype 'DataItem' is not used in the current project.
+INFO: Field '_type' of datatype 'Expr' is not used in the current project.
+INFO: Field '_type' of datatype 'Money' is not used in the current project.
+INFO: Field 'amount' of datatype 'Money' is not used in the current project.
+INFO: Field 'attributeName' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'attributeName' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'attributeValue' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'attributes' of datatype 'BehaviorRequest' is not used in the current project.
+INFO: Field 'behaviorType' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'behaviorTypes' of datatype 'BehaviorRequest' is not used in the current project.
+INFO: Field 'currency' of datatype 'Money' is not used in the current project.
+INFO: Field 'dimensions' of datatype 'BehaviorRequest' is not used in the current project.
+INFO: Field 'entityName' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'entityName' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'id' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'id' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'result' of datatype 'Expr' is not used in the current project.
+INFO: Field 'scope' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'scoped' of datatype 'BehaviorRequest' is not used in the current project.
+INFO: Field 'source' of datatype 'Expr' is not used in the current project.
+INFO: Field 'validationTypes' of datatype 'BehaviorRequest' is not used in the current project.
+INFO: Field 'valueType' of datatype 'Expr' is not used in the current project.
