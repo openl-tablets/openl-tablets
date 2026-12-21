@@ -16,3 +16,5 @@ ERROR: OpenAPI Reconciliation: Type 'String' of parameter 'b' in method 'addWron
 ERROR: OpenAPI Reconciliation: Type 'String' of parameter 'a' in method 'addWrongHere2' must be compatible with OpenAPI type 'integer(int32)'.
 ERROR: OpenAPI Reconciliation: Unexpected query parameter 'b' is found in method 'addWrongHere2'.
 ERROR: OpenAPI Reconciliation: Expected query parameter 'y' is not found in method 'addWrongHere2'.
+INFO: Field 'field1' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'field2' of datatype 'MyDatatype' is not used in the current project.

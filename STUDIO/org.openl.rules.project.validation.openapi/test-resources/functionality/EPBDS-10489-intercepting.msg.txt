@@ -3,3 +3,4 @@ ERROR: OpenAPI Reconciliation: Expected path parameter 'id' is not found in meth
 ERROR: OpenAPI Reconciliation: Expected operation 'DELETE' is not found for path '/getpetsA'.
 ERROR: OpenAPI Reconciliation: Expected method is not found for path '/getpetsB'.
 ERROR: OpenAPI Reconciliation: Expected method is not found for path '/getpetsSimpleType'.
+INFO: Datatype 'Error' is not used in the current project.

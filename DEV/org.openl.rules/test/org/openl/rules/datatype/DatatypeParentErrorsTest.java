@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.message.OpenLMessage;
 import org.openl.rules.runtime.RulesEngineFactory;
 
 /**
@@ -23,6 +24,7 @@ class DatatypeParentErrorsTest {
         var messages = new RulesEngineFactory<>(SRC).getCompiledOpenClass()
                 .getAllMessages()
                 .stream()
+                .filter(OpenLMessage::isError)
                 .map(m -> m.getSummary() + " @ " + m.getSourceLocation()
                         .substring(m.getSourceLocation().indexOf('?')))
                 .toList();

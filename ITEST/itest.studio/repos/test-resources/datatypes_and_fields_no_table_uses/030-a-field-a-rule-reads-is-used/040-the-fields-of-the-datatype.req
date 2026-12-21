@@ -1,3 +1,0 @@
-GET /rest/projects/{PROJECT}/tables/{POLICY}?fields=messages HTTP/1.1
-Authorization: ${ADMIN_AUTH_TOCKEN}
-

@@ -1,1 +1,2 @@
 ERROR: OpenAPI Reconciliation: Type of cell '$Step5' must be compatible with OpenAPI type 'integer(int32)' that incompatible with actual schema 'object'.
+INFO: Datatype 'JAXRSErrorResponse' is not used in the current project.

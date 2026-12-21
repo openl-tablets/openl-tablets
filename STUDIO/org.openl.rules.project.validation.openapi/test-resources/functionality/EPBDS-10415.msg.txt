@@ -1,1 +1,3 @@
 ERROR: OpenAPI Reconciliation: Type of cell '$CDTcodeValidationResult' must be compatible with OpenAPI type 'integer' that incompatible with actual type 'number(double)'.
+INFO: Datatype 'DriverRisk' is not used in the current project.
+INFO: Datatype 'ToDoItem' is not used in the current project.

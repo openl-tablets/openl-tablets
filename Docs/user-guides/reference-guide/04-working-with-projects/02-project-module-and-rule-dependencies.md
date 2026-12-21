@@ -122,6 +122,8 @@ In the following example, the **Environment** table contains an import section w
 
 **Note:** For importing packages or classes, the same syntax is used. Firstly, OpenL Tablets tries to import the specified class. If it is not found, the system identifies it as a package and imports all classes from the specified package.
 
+A package import makes the search for each type name slower: OpenL Tablets looks for the name in each imported package. When a module needs a few classes of a package, import each class by its name.
+
 To import the library to the module, the following syntax is used:
 
 ```
@@ -130,7 +132,13 @@ org.packagename.ClassName.*
 
 It adds all static methods from the corresponding class. A user can call these methods inside OpenL rules directly without indicating the class name. An example is using `rotate(str, shift)` instead of `StringUtils.rotate(str, shift)`.
 
-Common Java imports can be placed only into the main, or dependency, project or module. When working with a dependent project, there is no need to specify **Import** in this project. Import data is retrieved directly from the dependency project. Dependency instruction makes all import instructions applied to the dependent module.
+An import is not limited to the module that writes it:
+
+-   A module gets the imports of each module that its `dependency` commands name, and of the modules that these modules depend on.
+-   A project gets the imports of all modules of each dependency project whose **autoIncluded** tag is **true**.
+-   When the **autoIncluded** tag of a dependency project is **false**, a module gets the imports of the modules that its `dependency` commands name.
+
+Thus a module needs no import that a module or a project it depends on already writes. Before you remove an import, make sure that no module and no project that depends on this module uses it. Otherwise that module or project gets a compilation error.
 
 ### Components Behavior
 

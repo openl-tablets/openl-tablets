@@ -740,7 +740,8 @@ public final class TableIds {
         return sheet == null ? null : sheet.getWorkbookSource().getSource();
     }
 
-    private static @Nullable Path projectFolderOf(@Nullable IOpenSourceCodeModule source) {
+    /** The folder of the project a source is a file of, or {@code null} for a source of no project. */
+    public static @Nullable Path projectFolderOf(@Nullable IOpenSourceCodeModule source) {
         return source instanceof IProjectSourceCodeModule projectFile
                 ? projectFile.getProjectFolder().toAbsolutePath().normalize()
                 : null;

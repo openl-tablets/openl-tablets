@@ -142,6 +142,10 @@ public class DependencyBindingContext extends BindingContextDelegator {
             if (loadedDependencies.add(dependencyName)) {
                 addMessages(OpenLMessagesUtils.newErrorMessages(e));
             }
+            var bound = XlsModuleOpenClassHolder.getInstance().getXlsModuleOpenClass();
+            if (bound != null) {
+                bound.setDependencyMissing(true);
+            }
             return null;
         }
     }

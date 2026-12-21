@@ -1,2 +1,10 @@
 ERROR: Type 'TestType2' has already been defined.
 ERROR: Type 'TestType2' has already been defined.
+INFO: Field 'flag' of datatype 'TestType1' is not used in the current project.
+INFO: Field 'flag' of datatype 'TestType2' is not used in the current project.
+INFO: Field 'flag' of datatype 'TestType2' is not used in the current project.
+INFO: Field 'flag' of datatype 'TestType3' is not used in the current project.
+INFO: Field 'name' of datatype 'TestType1' is not used in the current project.
+INFO: Field 'name' of datatype 'TestType2' is not used in the current project.
+INFO: Field 'name' of datatype 'TestType2' is not used in the current project.
+INFO: Field 'strValue' of datatype 'TestType3' is not used in the current project.

@@ -1,0 +1,13 @@
+<project>
+    <name>EPBDS-11108_imports_a_project_does_not_need</name>
+    <modules>
+        <module>
+            <name>Common</name>
+            <rules-root path="rules/Common"/>
+        </module>
+        <module>
+            <name>Main</name>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

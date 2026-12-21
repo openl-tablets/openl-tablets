@@ -1,3 +1,13 @@
 ERROR: OpenAPI Reconciliation: Expected method is not found for path 'apiTodo'.
 ERROR: OpenAPI Reconciliation: Expected method is not found for path 'apiBla'.
 ERROR: OpenAPI Reconciliation: Unexpected method 'apiTodo' is found for path '/apiTodo'.
+INFO: Datatype 'ToDoItem' is not used in the current project.
+INFO: Field 'numAccidents' of datatype 'AnotherDatatype' is not used in the current project.
+INFO: Field 'numAccidents' of datatype 'DriverRisk' is not used in the current project.
+INFO: Field 'numAccidentsOne' of datatype 'AnotherDatatype' is not used in the current project.
+INFO: Field 'numAccidentsThree' of datatype 'AnotherDatatype' is not used in the current project.
+INFO: Field 'numAccidentsTwo' of datatype 'AnotherDatatype' is not used in the current project.
+INFO: Field 'numDUI' of datatype 'AnotherDatatype' is not used in the current project.
+INFO: Field 'numDUI' of datatype 'DriverRisk' is not used in the current project.
+INFO: Field 'numMovingViolations' of datatype 'AnotherDatatype' is not used in the current project.
+INFO: Field 'numMovingViolations' of datatype 'DriverRisk' is not used in the current project.

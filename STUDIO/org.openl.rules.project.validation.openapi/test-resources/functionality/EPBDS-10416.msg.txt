@@ -1,1 +1,7 @@
 
+INFO: Datatype 'DriverRisk' is not used in the current project.
+INFO: Datatype 'toDoItem' is not used in the current project.
+INFO: Field 'numAccidents' of datatype 'Pokemon' is not used in the current project.
+INFO: Field 'numAccidents2' of datatype 'Pokemon' is not used in the current project.
+INFO: Field 'numDUI' of datatype 'Pokemon' is not used in the current project.
+INFO: Field 'someField' of datatype 'Pokemon' is not used in the current project.

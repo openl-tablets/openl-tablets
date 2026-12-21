@@ -1,0 +1,15 @@
+<project>
+    <name>EPBDS-11108_imports_of_two_projects</name>
+    <modules>
+        <module>
+            <name>Policies</name>
+            <rules-root path="rules"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>Shared</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

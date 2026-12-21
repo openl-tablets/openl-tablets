@@ -46,6 +46,9 @@ import org.openl.util.RuntimeExceptionWrapper;
 @SuppressWarnings("java:S5738")
 public class TypeResolver implements INameSpacedTypeFactory {
 
+    /** The mark between the name of a package and the name of a class in it. */
+    private static final String PACKAGE_SEPARATOR = ".";
+
     private static final HashMap<String, IOpenClass> CORE_CLASSES = new HashMap<>();
 
     static {
@@ -327,7 +330,8 @@ public class TypeResolver implements INameSpacedTypeFactory {
 
     private final ClassLoader classLoader;
 
-    private final ConcurrentHashMap<String, IOpenClass> aliases = new ConcurrentHashMap<>();
+    /** The types found by their short names among the imports, with the import that gives each. */
+    private final ConcurrentHashMap<String, Imported> aliases = new ConcurrentHashMap<>();
 
     /** The classes the module imports by name, by their simple names; checked like any class when first resolved. */
     private final Map<String, Class<?>> imported = new HashMap<>();
@@ -337,6 +341,11 @@ public class TypeResolver implements INameSpacedTypeFactory {
     /** Tells the names of the classes the module generates itself, such as the beans of its Datatypes. */
     private final Predicate<String> generated;
 
+    /**
+     * Records the imports that give the types the module finds. It is {@code null} when the module keeps no record.
+     */
+    private final @Nullable ImportUsage usage;
+
     /** The project classes whose named classes all have been loaded. */
     private final Set<Class<?>> complete = ConcurrentHashMap.newKeySet();
 
@@ -344,18 +353,24 @@ public class TypeResolver implements INameSpacedTypeFactory {
         this.classLoader = classLoader;
         packages = List.of();
         generated = name -> false;
+        usage = null;
     }
 
     /**
      * @param generated tells whether the module generates the class of the given name itself, so a project class
      *                  may name it before it exists
+     * @param usage     records the short names the module looks for among its imports. It also records the import
+     *                  that gives a found type, unless OpenL gives the same type by default. {@code null} keeps no
+     *                  record
      */
     public TypeResolver(ClassLoader classLoader,
                         Collection<Class<?>> classes,
                         Collection<String> packages,
-                        Predicate<String> generated) {
+                        Predicate<String> generated,
+                        @Nullable ImportUsage usage) {
         this.classLoader = classLoader;
         this.generated = generated;
+        this.usage = usage;
         for (var cls : classes) {
             imported.put(cls.getSimpleName(), cls);
         }
@@ -372,6 +387,17 @@ public class TypeResolver implements INameSpacedTypeFactory {
     private static void putClass(Class<?> clazz) {
         CORE_CLASSES.put(clazz.getSimpleName(), JavaOpenClass.getOpenClass(clazz));
         CORE_CLASSES.put(clazz.getCanonicalName(), JavaOpenClass.getOpenClass(clazz));
+    }
+
+    /** Whether OpenL gives the class by its short name to every module, with no import. */
+    public static boolean isDefault(Class<?> type) {
+        return defaultType(type.getSimpleName()) == type;
+    }
+
+    /** The class that OpenL gives by this short name to every module, with no import, or {@code null}. */
+    public static @Nullable Class<?> defaultType(String name) {
+        var core = CORE_CLASSES.get(name);
+        return core == null ? null : core.getInstanceClass();
     }
 
     private final ConcurrentHashMap<String, IOpenClass> found = new ConcurrentHashMap<>();
@@ -396,9 +422,12 @@ public class TypeResolver implements INameSpacedTypeFactory {
             foundTypes.add(cls);
         }
 
-        var cls2 = findInPackages(name);
-        if (cls2 != NullOpenClass.the) {
-            foundTypes.add(cls2);
+        var alias = findInPackages(name);
+        if (alias.from() != null) {
+            foundTypes.add(alias.type());
+            if (usage != null && !alias.type().equals(cls)) {
+                usage.use(alias.from());
+            }
         }
 
         return switch (foundTypes.size()) {
@@ -411,29 +440,73 @@ public class TypeResolver implements INameSpacedTypeFactory {
     /**
      * Finds the type by its simple name among the imported classes or in the imported packages.
      *
-     * @return the found type, or {@link NullOpenClass#the} when none is found
+     * @return the found type with its import, or {@link Imported#NONE} when none is found
      */
-    private IOpenClass findInPackages(String name) {
-        var cls2 = aliases.get(name);
-        if (cls2 == null) {
-            var importedClass = imported.get(name);
-            cls2 = importedClass != null ? loadClass(importedClass.getName()) : loadFromPackages(name);
-            if (cls2 == null) {
-                cls2 = NullOpenClass.the;
-            }
-            aliases.put(name, cls2);
+    private Imported findInPackages(String name) {
+        var alias = aliases.get(name);
+        if (alias == null) {
+            var candidates = usage == null ? packages : lookUp(usage, name);
+            // A class is loaded outside the lock of the map, as loading it may take long
+            alias = loadImported(name, candidates);
+            aliases.put(name, alias);
         }
-        return cls2;
+        return alias;
     }
 
-    private @Nullable IOpenClass loadFromPackages(String name) {
+    /**
+     * Records the class of the short name in each imported package that has one. The classes are only loaded, so a
+     * class the module does not take does not fail the compilation. A class that cannot be loaded is recorded as such:
+     * the search of the type fails on it when it tries that package.
+     *
+     * @return the packages that may have the class, in the order the search tries them
+     */
+    private List<String> lookUp(ImportUsage usage, String name) {
+        var candidates = new ArrayList<>(packages);
+        var classes = new HashMap<String, Class<?>>();
+        var failed = false;
         for (var pckg : packages) {
-            var cls = loadClass(pckg + "." + name);
-            if (cls != null) {
-                return cls;
+            try {
+                classes.put(pckg, classLoader.loadClass(classNameIn(pckg, name)));
+            } catch (ClassNotFoundException ignored) {
+                candidates.remove(pckg);
+            } catch (NoClassDefFoundError e) {
+                // The search of the type skips a class of another name, and fails on a class it cannot complete
+                failed |= e.getCause() instanceof ClassNotFoundException;
+            } catch (Exception | LinkageError e) {
+                failed = true;
             }
         }
-        return null;
+        usage.lookUp(name, classes, failed);
+        return candidates;
+    }
+
+    /** The Java name of the class of the short name in the package. */
+    private static String classNameIn(String pckg, String name) {
+        return pckg + PACKAGE_SEPARATOR + name;
+    }
+
+    private Imported loadImported(String name, Collection<String> candidates) {
+        var importedClass = imported.get(name);
+        if (importedClass != null) {
+            var type = loadClass(importedClass.getName());
+            return type == null ? Imported.NONE : new Imported(type, new ImportTarget.Type(importedClass));
+        }
+        for (var pckg : candidates) {
+            var type = loadClass(classNameIn(pckg, name));
+            if (type != null) {
+                return new Imported(type, new ImportTarget.Package(pckg));
+            }
+        }
+        return Imported.NONE;
+    }
+
+    /**
+     * A type found by its short name, with the import that gives it.
+     *
+     * @param from the import, or {@code null} when no import gives the type
+     */
+    private record Imported(IOpenClass type, @Nullable ImportTarget from) {
+        static final Imported NONE = new Imported(NullOpenClass.the, null);
     }
 
     /**

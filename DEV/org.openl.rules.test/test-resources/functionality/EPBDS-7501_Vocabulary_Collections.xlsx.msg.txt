@@ -1,3 +1,4 @@
 ERROR: Alias data type cannot be a collection: Map.
 ERROR: Alias data type cannot be a collection: List.
 ERROR: Alias data type cannot be a collection: java.util.HashSet.
+INFO: Vocabulary 'Letters' is not used in the current project.

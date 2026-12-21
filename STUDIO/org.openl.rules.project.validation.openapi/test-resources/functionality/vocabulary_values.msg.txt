@@ -2,3 +2,9 @@ ERROR: OpenAPI Reconciliation: Type of field 'other' in type 'Bean' must be comp
 ERROR: OpenAPI Reconciliation: Type of field 'plain' in type 'Bean' must be compatible with OpenAPI type 'string' with the values [p, q] that incompatible with actual type 'string'.
 ERROR: OpenAPI Reconciliation: Return type of method 'r4' must be compatible with OpenAPI type 'string' with the values [bla1, bla2].
 ERROR: OpenAPI Reconciliation: Type 'String' of parameter 's' in method 'r2' must be compatible with OpenAPI type 'string' with the values [p, q].
+INFO: Field 'free' of datatype 'Bean' is not used in the current project.
+INFO: Field 'kind' of datatype 'Bean' is not used in the current project.
+INFO: Field 'kinds' of datatype 'Bean' is not used in the current project.
+INFO: Field 'other' of datatype 'Bean' is not used in the current project.
+INFO: Field 'plain' of datatype 'Bean' is not used in the current project.
+INFO: Field 'ratio' of datatype 'Bean' is not used in the current project.

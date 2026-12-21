@@ -22,6 +22,7 @@ import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.lang.xls.XlsBinder;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
+import org.openl.rules.validation.Linter;
 import org.openl.rules.vm.SimpleRulesVM;
 import org.openl.runtime.ASMProxyFactory;
 import org.openl.source.IOpenSourceCodeModule;
@@ -165,6 +166,9 @@ public class RulesEngineFactory<T> {
                         .instanceOf(compiledModule);
                 if (bindingContext.getMessages() != null) {
                     bindingContext.getMessages().forEach(validatedCompiledOpenClass::addMessage);
+                }
+                if (!isExecutionMode()) {
+                    Linter.check(compiledModule).forEach(validatedCompiledOpenClass::addMessage);
                 }
                 return validatedCompiledOpenClass;
             }

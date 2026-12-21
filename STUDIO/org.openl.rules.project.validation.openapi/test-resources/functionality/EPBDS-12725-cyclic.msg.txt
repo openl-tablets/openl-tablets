@@ -1,2 +1,4 @@
 ERROR: OpenAPI Reconciliation: Parent 'Person' of type 'Employee' mismatches to declared schema:
 ERROR: OpenAPI Reconciliation: Type 'Employee' of parameter 'employee' in method 'takeEmployee' must be compatible with OpenAPI schema.
+INFO: Field 'name' of datatype 'Person' is not used in the current project.
+INFO: Field 'team' of datatype 'Manager' is not used in the current project.

@@ -5,13 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import static org.openl.rules.validation.LintMessages.compile;
+import static org.openl.rules.validation.LintMessages.location;
+import static org.openl.rules.validation.LintMessages.messageOf;
+import static org.openl.rules.validation.LintMessages.summaries;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.tools.ToolProvider;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,8 +28,6 @@ import org.openl.message.OpenLLintMessage;
 import org.openl.message.OpenLMessage;
 import org.openl.message.Severity;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
-import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
-import org.openl.rules.table.xls.XlsUrlParser;
 
 class DatatypeUsageCheckTest {
 
@@ -45,7 +48,7 @@ class DatatypeUsageCheckTest {
         var found = check(false);
 
         // Every type is declared by Model, and Rating uses them.
-        assertEquals(List.of("Model"), found.keySet().stream().map(XlsModuleOpenClass::getModuleName).toList());
+        assertTrue(found.stream().allMatch(message -> moduleOf(message).contains("rules/Model")));
         // A field an inherited one stands beside is told on its own datatype; the fields of a type no table refers
         // to are not told one by one. Sticker and Rebate stay while a field and a child name them, so they are not
         // told, and their fields no table uses are. Node naming itself is not used. Policy.lob fills the runtime
@@ -65,13 +68,13 @@ class DatatypeUsageCheckTest {
                         "Vocabulary 'Region' is not used in the current project."),
                 summaries(found));
         // Each is an information message of the linter
-        assertTrue(messages(found).stream().allMatch(OpenLLintMessage.class::isInstance));
-        assertTrue(messages(found).stream().allMatch(message -> message.getSeverity() == Severity.INFO));
+        assertTrue(found.stream().allMatch(OpenLLintMessage.class::isInstance));
+        assertTrue(found.stream().allMatch(message -> message.getSeverity() == Severity.INFO));
     }
 
     @Test
     void pointsAtTheNameOfAFieldAndAtTheTableOfAType() throws Exception {
-        var messages = messages(check(false));
+        var messages = check(false);
 
         // The rows of Policy: its header, its description, the titles of the columns, then a field a row.
         var premium = location(messages, "Field 'premium'");
@@ -96,7 +99,7 @@ class DatatypeUsageCheckTest {
         var error = new OpenLErrorMessage(new OpenLCompilationException("The project does not match its OpenAPI file."));
         var withError = new CompiledOpenClass(compiled.getOpenClassWithErrors(), List.of(error), List.of(error));
 
-        assertEquals(summaries(check(false)), summaries(DatatypeUsageCheck.check(withError, module -> true)));
+        assertEquals(summaries(check(false)), summaries(found(withError)));
     }
 
     /**
@@ -149,7 +152,9 @@ class DatatypeUsageCheckTest {
                 .orElseThrow();
         assertTrue(checkModule.hasErrors());
 
-        var found = DatatypeUsageCheck.check(checkModule, module -> "Model".equals(module.getModuleName()));
+        var found = LintMessages.check(DatatypeUsageCheck.getInstance(),
+                checkModule,
+                module -> "Model".equals(module.getModuleName()));
 
         assertEquals(List.of("Datatype 'Dog' is not used in the current project."), summaries(found));
     }
@@ -188,7 +193,7 @@ class DatatypeUsageCheckTest {
         var compiled = compile(project, null, false);
         assertFalse(compiled.hasErrors(), () -> compiled.getAllMessages().toString());
 
-        assertEquals(List.of(), summaries(DatatypeUsageCheck.check(compiled, module -> true)));
+        assertEquals(List.of(), summaries(found(compiled)));
     }
 
     @Test
@@ -205,7 +210,7 @@ class DatatypeUsageCheckTest {
         // Cat names a type no table declares: the error tells about it, the linter does not
         assertTrue(compiled.hasErrors());
         assertEquals(List.of("Datatype 'Dog' is not used in the current project."),
-                summaries(DatatypeUsageCheck.check(compiled, module -> true)));
+                summaries(found(compiled)));
     }
 
     @Test
@@ -224,7 +229,7 @@ class DatatypeUsageCheckTest {
 
         // The rule reads Dog.name, but its error leaves what it reads unknown: the field is not told as not used
         assertTrue(compiled.hasErrors());
-        assertTrue(DatatypeUsageCheck.check(compiled, module -> true).isEmpty());
+        assertTrue(found(compiled).isEmpty());
     }
 
     @Test
@@ -242,7 +247,7 @@ class DatatypeUsageCheckTest {
 
         // The front matter of bark.md is not closed: the file holds no table, and what it reads is not known
         assertTrue(compiled.hasErrors());
-        assertTrue(DatatypeUsageCheck.check(compiled, module -> true).isEmpty());
+        assertTrue(found(compiled).isEmpty());
     }
 
     @Test
@@ -285,7 +290,7 @@ class DatatypeUsageCheckTest {
         // The error is of the project Pets depends on: it tells nothing of what the tables of Pets use
         assertTrue(compiled.hasErrors());
         assertEquals(List.of("Datatype 'Dog' is not used in the current project."),
-                summaries(DatatypeUsageCheck.check(compiled, module -> true)));
+                summaries(found(compiled)));
     }
 
     /**
@@ -317,7 +322,7 @@ class DatatypeUsageCheckTest {
         // Check reads the name, calls the getter of the kind and the setter of the breed through the Java class: only
         // the age is used by no table
         assertEquals(List.of("Field 'age' of datatype 'Dog' is not used in the current project."),
-                summaries(DatatypeUsageCheck.check(compiled, module -> true)));
+                summaries(found(compiled)));
     }
 
     /** The constructor of the bean that takes every field, which a module importing the bean calls, sets them all. */
@@ -333,7 +338,7 @@ class DatatypeUsageCheckTest {
                 ```
                 """));
 
-        assertEquals(List.of(), summaries(DatatypeUsageCheck.check(compiled, module -> true)));
+        assertEquals(List.of(), summaries(found(compiled)));
     }
 
     /**
@@ -427,18 +432,6 @@ class DatatypeUsageCheckTest {
         return compile(project, null, false);
     }
 
-    /** Compiles a project, with the projects of the workspace it depends on. */
-    private static CompiledOpenClass compile(Path project, @Nullable Path workspace, boolean executionMode)
-            throws Exception {
-        var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>()
-                .setExecutionMode(executionMode)
-                .setProject(project.toString());
-        if (workspace != null) {
-            builder.setWorkspace(workspace.toString());
-        }
-        return builder.build().getCompiledOpenClass();
-    }
-
     /** Writes a project of one module of the given Markdown tables, with the dependencies given in its descriptor. */
     private static void writeProject(Path project, String name, String dependencies, Map<String, String> tables)
             throws Exception {
@@ -470,26 +463,18 @@ class DatatypeUsageCheckTest {
                 """.formatted(name, field);
     }
 
-    private static Map<XlsModuleOpenClass, List<OpenLMessage>> check(boolean executionMode) throws Exception {
+    private static List<OpenLMessage> check(boolean executionMode) throws Exception {
         var compiled = compile(Path.of(PROJECT), null, executionMode);
         assertFalse(compiled.hasErrors(), () -> compiled.getAllMessages().toString());
-        return DatatypeUsageCheck.check(compiled, module -> true);
+        return found(compiled);
     }
 
-    private static List<OpenLMessage> messages(Map<XlsModuleOpenClass, List<OpenLMessage>> found) {
-        return found.values().stream().flatMap(List::stream).toList();
+    private static String moduleOf(OpenLMessage message) {
+        return Objects.requireNonNull(((OpenLLintMessage) message).getModuleSource());
     }
 
-    /** The texts of the messages, in the order of the alphabet. */
-    private static List<String> summaries(Map<XlsModuleOpenClass, List<OpenLMessage>> found) {
-        return messages(found).stream().map(OpenLMessage::getSummary).sorted().toList();
-    }
-
-    private static OpenLMessage messageOf(List<OpenLMessage> messages, String summary) {
-        return messages.stream().filter(message -> message.getSummary().startsWith(summary)).findFirst().orElseThrow();
-    }
-
-    private static XlsUrlParser location(List<OpenLMessage> messages, String summary) {
-        return new XlsUrlParser(messageOf(messages, summary).getSourceLocation());
+    /** The messages of the check about every module. */
+    private static List<OpenLMessage> found(CompiledOpenClass compiled) {
+        return LintMessages.check(DatatypeUsageCheck.getInstance(), compiled, module -> true);
     }
 }

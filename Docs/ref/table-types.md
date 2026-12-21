@@ -77,7 +77,8 @@ Constants [<tableName>]
 
 * `Datatype` - defines a custom data type (generates a Java Bean class)
 * `Constants` - defines named constants of non-custom types (primitive or standard Java types)
-* `Environment` - defines module-level imports and inter-module dependencies
+* `Environment` - defines the imports and the dependencies of a module. The modules and projects that depend on the
+  module get its imports too
 * `Properties` - defines inherited properties for a scope (worksheet, workbook, or module)
 * `Rules` - decision table with standard condition and return column structure
 * `SimpleLookup` - decision table with vertical and horizontal conditions (lookup-style)
@@ -352,7 +353,7 @@ type in angle brackets; OpenL Studio calls this table type `Vocabulary`.
 
 ### Configuration (`Environment`)
 
-Declares module-level imports and inter-module dependencies.
+Declares the imports and the dependencies of a module.
 
 - **Header:** `Environment` (no signature)
 - **Commands (column 1 = command, column 2 = value, one per row):**
@@ -362,6 +363,11 @@ Declares module-level imports and inter-module dependencies.
     - `import <fully.qualified.ClassName>` — one Java class
     - `import <fully.qualified.ClassName>.*` — the static methods of the class, called without the class name
     - `language <ruleSetName>` — parsed and ignored; support was dropped
+- **Import scope:** the modules that depend on the module get its imports too. The modules that depend on them get the
+  imports as well. A module depends on another one through `dependency` or through a project dependency of `rules.xml`.
+- **Import check:** OpenL Studio tells about an import the project does not need, on its cell. A warning tells about an
+  import of no class and no package, an import that repeats another one, and an import OpenL gives by default. An
+  information message tells about an import no table of the project uses. A dependent project can still use it.
 
 ```
 | Environment                          |

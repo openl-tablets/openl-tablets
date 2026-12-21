@@ -1,1 +1,6 @@
 
+INFO: Field 'aaa' of datatype 'MyDatatype1' is not used in the current project.
+INFO: Field 'bbb' of datatype 'MyDatatype1' is not used in the current project.
+INFO: Field 'ccc' of datatype 'MyDatatype2' is not used in the current project.
+INFO: Field 'ddd' of datatype 'MyDatatype2' is not used in the current project.
+INFO: Field 'ddd' of datatype 'MyDatatypeExtended' is not used in the current project.

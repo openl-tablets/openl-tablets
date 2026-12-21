@@ -1,1 +1,16 @@
 
+INFO: Field 'absenceDaysDuration' of datatype 'SubType' is not used in the current project.
+INFO: Field 'absenceSecondsDuration' of datatype 'SubType' is not used in the current project.
+INFO: Field 'allocationAmountPayment' of datatype 'SubType' is not used in the current project.
+INFO: Field 'allocationId' of datatype 'SubType' is not used in the current project.
+INFO: Field 'coveredEarningsProratedAmount' of datatype 'SubType' is not used in the current project.
+INFO: Field 'currentEarningsProratedAmount' of datatype 'SubType' is not used in the current project.
+INFO: Field 'isExcluded' of datatype 'SomeDatatype' is not used in the current project.
+INFO: Field 'isFicaApplicable' of datatype 'SomeDatatype' is not used in the current project.
+INFO: Field 'isFitApplicable' of datatype 'SomeDatatype' is not used in the current project.
+INFO: Field 'isValid' of datatype 'SubType' is not used in the current project.
+INFO: Field 'minProratedBenefitAmount' of datatype 'SubType' is not used in the current project.
+INFO: Field 'remainderAmount' of datatype 'SubType' is not used in the current project.
+INFO: Field 'remainderDate' of datatype 'SubType' is not used in the current project.
+INFO: Field 'remainderId' of datatype 'SubType' is not used in the current project.
+INFO: Field 'subElement' of datatype 'SomeDatatype' is not used in the current project.

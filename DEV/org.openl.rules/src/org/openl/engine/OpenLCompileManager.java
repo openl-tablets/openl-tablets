@@ -91,7 +91,9 @@ public class OpenLCompileManager {
         var messages = new LinkedHashSet<>(OpenLMessagesUtils.newErrorMessages(parsedCode.getErrors()));
 
         // compile source dependencies
-        var dependencies = resolveDependencies(source, parsedCode, dependencyManager, allMessages);
+        var failures = new LinkedHashSet<OpenLMessage>();
+        var dependencies = resolveDependencies(source, parsedCode, dependencyManager, failures);
+        allMessages.addAll(failures);
 
         var sortedResolvedDependencies = new ArrayList<>(dependencies);
         sortedResolvedDependencies.sort(COMP);
@@ -99,7 +101,8 @@ public class OpenLCompileManager {
         var compiledDependencies = loadDependencies(sortedResolvedDependencies,
                 parsedCode,
                 dependencyManager,
-                allMessages);
+                allMessages,
+                failures);
 
         parsedCode.setCompiledDependencies(compiledDependencies);
 
@@ -123,6 +126,9 @@ public class OpenLCompileManager {
         FullClassnameSupport.transformIdentifierBindersWithBindingContextInfo(bindingContext, parsedCode);
 
         var boundCode = binder.bind(parsedCode, bindingContext);
+        if (!failures.isEmpty() && boundCode.getTopNode().getType() instanceof XlsModuleOpenClass module) {
+            module.setDependencyMissing(true);
+        }
         var executionMode = bindingContext.isExecutionMode();
         // What the parser warns about, such as an unknown keyword of an Environment table, is a message of the module
         allMessages.addAll(executionMode ? clearOpenLMessagesForExecutionMode(parsedCode.getMessages())
@@ -141,7 +147,7 @@ public class OpenLCompileManager {
     private Set<ResolvedDependency> resolveDependencies(IOpenSourceCodeModule source,
                                                         IParsedCode parsedCode,
                                                         IDependencyManager dependencyManager,
-                                                        Set<OpenLMessage> allMessages) {
+                                                        Set<OpenLMessage> failures) {
         var dependencies = new LinkedHashSet<ResolvedDependency>();
         if (dependencyManager != null) {
             var allDeps = new LinkedHashSet<>(Arrays.asList(parsedCode.getDependencies()));
@@ -150,7 +156,7 @@ public class OpenLCompileManager {
                 try {
                     dependencies.addAll(dependencyManager.resolveDependency(dependency, true));
                 } catch (OpenLCompilationException e) {
-                    allMessages.add(OpenLMessagesUtils.newErrorMessage(e));
+                    failures.add(OpenLMessagesUtils.newErrorMessage(e));
                 }
             }
         }
@@ -160,7 +166,8 @@ public class OpenLCompileManager {
     private static Set<CompiledDependency> loadDependencies(List<ResolvedDependency> sortedResolvedDependencies,
                                                             IParsedCode parsedCode,
                                                             IDependencyManager dependencyManager,
-                                                            Set<OpenLMessage> allMessages) {
+                                                            Set<OpenLMessage> allMessages,
+                                                            Set<OpenLMessage> failures) {
         var compiledDependencies = new LinkedHashSet<CompiledDependency>();
         if (CollectionUtils.isNotEmpty(sortedResolvedDependencies)) {
             if (dependencyManager != null) {
@@ -168,7 +175,9 @@ public class OpenLCompileManager {
                     try {
                         loadDependency(dependency, parsedCode, dependencyManager, compiledDependencies, allMessages);
                     } catch (Exception e) {
-                        allMessages.addAll(OpenLMessagesUtils.newErrorMessages(e));
+                        var errors = OpenLMessagesUtils.newErrorMessages(e);
+                        failures.addAll(errors);
+                        allMessages.addAll(errors);
                     }
                 }
             } else {

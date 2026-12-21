@@ -1,1 +1,11 @@
 WARN: Field 'scope' is already declared in parent class 'Behavior'.
+INFO: Datatype 'ApplicabilityBehavior' is not used in the current project.
+INFO: Field '_type' of datatype 'Behavior' is not used in the current project.
+INFO: Field '_type' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'attributeName' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'attributeName' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'entityName' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'entityName' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'id' of datatype 'Behavior' is not used in the current project.
+INFO: Field 'id' of datatype 'DataItem' is not used in the current project.
+INFO: Field 'scope' of datatype 'Behavior' is not used in the current project.

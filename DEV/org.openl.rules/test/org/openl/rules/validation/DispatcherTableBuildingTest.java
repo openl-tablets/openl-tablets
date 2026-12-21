@@ -1,10 +1,11 @@
 package org.openl.rules.validation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.message.Severity;
 import org.openl.rules.BaseOpenlBuilderHelper;
 
 class DispatcherTableBuildingTest extends BaseOpenlBuilderHelper {
@@ -18,6 +19,8 @@ class DispatcherTableBuildingTest extends BaseOpenlBuilderHelper {
     void checkKeywordsInSignature() {
         assertNotNull(findDispatcherForMethod("arraysTest"));
         assertNotNull(findDispatcherForMethod("keywordsTest"));
-        assertEquals(0, getCompiledOpenClass().getAllMessages().size());
+        assertTrue(getCompiledOpenClass().getAllMessages()
+                .stream()
+                .allMatch(message -> message.getSeverity() == Severity.INFO));
     }
 }

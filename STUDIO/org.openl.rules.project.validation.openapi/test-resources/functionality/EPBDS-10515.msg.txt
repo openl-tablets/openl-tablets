@@ -1,1 +1,5 @@
 ERROR: OpenAPI Reconciliation: Type of field 'anotheField2' in type 'CircleDatatype3' must be compatible with OpenAPI schema 'CircleDatatype3' that incompatible with actual schema 'SomeDatatype'.
+INFO: Field 'aField1' of datatype 'SomeDatatype' is not used in the current project.
+INFO: Field 'aField2' of datatype 'SomeDatatype' is not used in the current project.
+INFO: Field 'anotheField1' of datatype 'CircleDatatype3' is not used in the current project.
+INFO: Field 'anotheField2' of datatype 'CircleDatatype3' is not used in the current project.

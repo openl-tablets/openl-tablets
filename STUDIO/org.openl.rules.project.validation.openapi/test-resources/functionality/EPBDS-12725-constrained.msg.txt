@@ -1,3 +1,5 @@
 ERROR: OpenAPI Reconciliation: Unexpected field 'job' is found in type 'Employee'.
 ERROR: OpenAPI Reconciliation: Unexpected field 'team' is found in type 'Manager'.
 ERROR: OpenAPI Reconciliation: Unexpected field 'job' is found in type 'Manager'.
+INFO: Field 'name' of datatype 'Person' is not used in the current project.
+INFO: Field 'team' of datatype 'Manager' is not used in the current project.

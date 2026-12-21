@@ -1,3 +1,36 @@
 WARN: Warning: Compared elements have different types ('java.lang.String[]', 'java.lang.String'). Comparing these types always returns false.
 WARN: Warning: Compared elements have different types ('java.lang.String[]', 'java.lang.String'). Comparing these types always returns false.
 WARN: Warning: Compared elements have different types ('java.lang.String[]', 'java.lang.String'). Comparing these types always returns false.
+INFO: Field 'bankFullName' of datatype 'Bank' is not used in the current project.
+INFO: Field 'bankID' of datatype 'Bank' is not used in the current project.
+INFO: Field 'capital' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'claimsOnBanks' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'claimsOnCustomers' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'claimsOnDemand' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'claimsSecuredByPropertyCharges' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'claimsUpTo3Months' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'consolidatedProfit' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'countryCode' of datatype 'Bank' is not used in the current project.
+INFO: Field 'currentFinancialData' of datatype 'Bank' is not used in the current project.
+INFO: Field 'downgradesOfBankRating' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'equity' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'isAdequateCoreCapitalRatio' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'isAdequateLiquidityRatio' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'isAdequateMaxCreditRisk' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'liabilities' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'liabilitiesOnDemand' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'liabilitiesToBanks' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'liabilitiesToCustomers' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'liabilitiesToCustomersOnDemand' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'loanLossProvisionsForClaimsOnCustomers' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'lossesInThisYear' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'negativeHistoryRelations' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'negativeInfoShareHoldersOrManagement' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'negativeMassMedia' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'otherAssets' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'previousFinancialData' of datatype 'Bank' is not used in the current project.
+INFO: Field 'qualityIndicators' of datatype 'Bank' is not used in the current project.
+INFO: Field 'ratingAgency' of datatype 'Rating' is not used in the current project.
+INFO: Field 'reportDate' of datatype 'FinancialData' is not used in the current project.
+INFO: Field 'reportDate' of datatype 'QualityIndicators' is not used in the current project.
+INFO: Field 'totalAssets' of datatype 'FinancialData' is not used in the current project.

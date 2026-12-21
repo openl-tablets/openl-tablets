@@ -19,3 +19,4 @@ WARN: Warning: Object '' is outside of valid domain 'MyColor'. The comparison al
 WARN: Warning: Object 'yellow' is outside of valid domain 'MyColor'. The comparison always returns false.
 WARN: Warning: Object 'yellow' is outside of valid domain 'MyColor'. The comparison always returns true.
 WARN: Warning: Object 'yellow' is outside of valid domain 'MyColor'. The comparison always returns true.
+INFO: Field 'someINdex' of datatype 'MyObject' is not used in the current project.

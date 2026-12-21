@@ -19,3 +19,10 @@ ERROR: Bad context property name: 'type*'.
 ERROR: Bad context property name: ''.
 ERROR: Type mismatch for context property 'lob'. Cannot convert from 'Массив' to 'java.lang.String'.
 ERROR: Property 'array' is not found in the context. Available properties: [caProvince, caRegion, country, currency, currentDate, lang, lob, locale, nature, region, requestDate, usRegion, usState].
+INFO: Datatype 'MyType5' is not used in the current project.
+INFO: Datatype 'MyType5_3' is not used in the current project.
+INFO: Datatype 'Массив_3' is not used in the current project.
+INFO: Field '$array' of datatype 'Массив' is not used in the current project.
+INFO: Field '_array' of datatype 'Массив' is not used in the current project.
+INFO: Field 'массив' of datatype 'Массив' is not used in the current project.
+INFO: Field 'массив2' of datatype 'Массив' is not used in the current project.

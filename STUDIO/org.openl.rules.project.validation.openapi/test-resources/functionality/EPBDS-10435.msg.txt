@@ -1,1 +1,2 @@
 OpenAPI Reconciliation: Unexpected schema property 'Step7' related to cell '$Step7' is found.
+INFO: Datatype 'JAXRSErrorResponse' is not used in the current project.

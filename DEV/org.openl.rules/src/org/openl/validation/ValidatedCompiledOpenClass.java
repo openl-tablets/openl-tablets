@@ -54,6 +54,12 @@ public final class ValidatedCompiledOpenClass extends CompiledOpenClass {
         }
     }
 
+    /** The messages of the module itself, without those of the modules it depends on and of the validation. */
+    @Override
+    public Collection<OpenLMessage> getMessages() {
+        return delegate.getMessages();
+    }
+
     @Override
     public Collection<OpenLMessage> getAllMessages() {
         var messages = new LinkedHashSet<>(delegate.getAllMessages());

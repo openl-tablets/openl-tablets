@@ -4,3 +4,28 @@ ERROR: Incorrect value 'org.ta$ble' for property 'Datatype Package'
 ERROR: Incorrect value '1org.table' for property 'Datatype Package'
 ERROR: Incorrect value 'org.modue.package' for property 'Datatype Package'
 ERROR: Failed to load a class for datatype 'org.table..DotEnded'.
+INFO: Datatype 'ContainsCapitalLetters' is not used in the current project.
+INFO: Datatype 'Policy' is not used in the current project.
+INFO: Datatype 'StartsWithDigit' is not used in the current project.
+INFO: Datatype 'WithSpecialSymbols' is not used in the current project.
+INFO: Datatype 'WithSpecialSymbols2' is not used in the current project.
+INFO: Field 'age' of datatype 'Driver' is not used in the current project.
+INFO: Field 'airbags' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'bodyType' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'coverage' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'gender' of datatype 'Driver' is not used in the current project.
+INFO: Field 'hadTraining' of datatype 'Driver' is not used in the current project.
+INFO: Field 'hasAlarm' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'hasRollBar' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'maritalStatus' of datatype 'Driver' is not used in the current project.
+INFO: Field 'model' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'name' of datatype 'Driver' is not used in the current project.
+INFO: Field 'name' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'numAccidents' of datatype 'Driver' is not used in the current project.
+INFO: Field 'numDUI' of datatype 'Driver' is not used in the current project.
+INFO: Field 'numMovingViolations' of datatype 'Driver' is not used in the current project.
+INFO: Field 'onHighTheftProbabilityList' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'price' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'state' of datatype 'Driver' is not used in the current project.
+INFO: Field 'type' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'year' of datatype 'Vehicle' is not used in the current project.

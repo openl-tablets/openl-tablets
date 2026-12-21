@@ -1,0 +1,8 @@
+WARN: Unreachable statement
+INFO: Field 'hobby' of datatype 'Adult' is not used in the current project.
+INFO: Field 'limit' of datatype 'Coverage' is not used in the current project.
+INFO: Datatype 'Discount' is not used in the current project.
+INFO: Field 'email' of datatype 'Driver' is not used in the current project.
+INFO: Field 'premium' of datatype 'Policy' is not used in the current project.
+INFO: Field 'agentCode' of datatype 'Policy' is not used in the current project.
+INFO: Vocabulary 'Region' is not used in the current project.

@@ -1,0 +1,2 @@
+INFO: No table of the project uses import 'java.util.function'.
+INFO: Field 'agentCode' of datatype 'Policy' is not used in the current project.

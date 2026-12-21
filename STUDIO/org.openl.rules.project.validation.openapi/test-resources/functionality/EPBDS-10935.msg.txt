@@ -1,1 +1,2 @@
 
+INFO: Datatype 'JAXRSErrorResponse' is not used in the current project.

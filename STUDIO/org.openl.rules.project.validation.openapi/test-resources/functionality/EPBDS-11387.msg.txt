@@ -11,3 +11,20 @@ ERROR: OpenAPI Reconciliation: Type of field 'region' in type 'MyDatatype' must 
 ERROR: OpenAPI Reconciliation: Type of field 'usState' in type 'MyDatatype' must be compatible with OpenAPI type 'string' with the values [AL, AK, AZ, AR, CA, CO, WA, WV, WI, WY] that incompatible with actual type 'string'.
 ERROR: OpenAPI Reconciliation: Type of field 'caProvince' in type 'MyDatatype' must be compatible with OpenAPI type 'string' with the values [AB, BC, PE, MB, NB, NS, NU, ON, QC, SK, NL, YT, NT] that incompatible with actual type 'string'.
 ERROR: OpenAPI Reconciliation: Type of field 'caRegion' in type 'MyDatatype' must be compatible with OpenAPI type 'string' with the values [QC, HQ] that incompatible with actual type 'string'.
+INFO: Datatype 'ExtractRatingDetails' is not used in the current project.
+INFO: Field 'Coverages' of datatype 'PlanDetails' is not used in the current project.
+INFO: Field 'Plan' of datatype 'PlanDetails' is not used in the current project.
+INFO: Field 'caProvince' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'caRegion' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'country' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'currency' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'currentDate' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'lang' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'lob' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'nature' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'plan' of datatype 'PlanDetailsRequest' is not used in the current project.
+INFO: Field 'region' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'requestDate' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'runtimeContext' of datatype 'PlanDetailsRequest' is not used in the current project.
+INFO: Field 'usRegion' of datatype 'MyDatatype' is not used in the current project.
+INFO: Field 'usState' of datatype 'MyDatatype' is not used in the current project.
