@@ -36524,6 +36524,10 @@ Content-Type: application/json
       "RawTableCellUsage": {
         "type": "object",
         "properties": {
+          "cell": {
+            "type": "string",
+            "description": "***"
+          },
           "description": {
             "type": "string",
             "description": "***"

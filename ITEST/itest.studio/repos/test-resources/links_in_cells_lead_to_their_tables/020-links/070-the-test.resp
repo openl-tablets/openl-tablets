@@ -66,6 +66,18 @@ Content-Type: application/json
         "cell": "B14",
         "value": 2,
         "metaInfo": {
+          "usages": [
+            {
+              "start": 0,
+              "end": 1,
+              "description": "Data testDatatype myData2",
+              "tableId": "${MY_DATA2}",
+              "cell": "B95",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
           "type": "a_byte",
           "editor": "combo"
         }
@@ -76,6 +88,18 @@ Content-Type: application/json
         "cell": "B15",
         "value": 3,
         "metaInfo": {
+          "usages": [
+            {
+              "start": 0,
+              "end": 1,
+              "description": "Data testDatatype myData2",
+              "tableId": "${MY_DATA2}",
+              "cell": "B96",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
           "type": "a_byte",
           "editor": "combo"
         }

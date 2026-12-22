@@ -141,6 +141,10 @@ interface TableEditorProps {
     markCell?: string | null | undefined
     /** Told once that cell has been opened, so asking for the same one again opens it again. */
     onOpenedAt?: (() => void) | undefined
+    /** A cell to pick, named as the workbook names it — 'B7': the cell a link the reader followed leads to. */
+    pickAt?: string | null | undefined
+    /** Told once that cell has been picked, so asking for the same one again picks it again. */
+    onPickedAt?: (() => void) | undefined
     /** The sheet the table is drawn on, which the band of actions sits above rather than on. */
     canvasClassName?: string | undefined
     /** What the screen draws under the table — the way on to the rows beyond this window. */
@@ -178,6 +182,19 @@ const mergeBlockedBy = (
 }
 
 /**
+ * Where a cell named as the workbook names it — 'D9' — is drawn, or null when no drawn row holds it.
+ *
+ * @param written the cells of the table as the reader has them
+ * @param hidden  how many first rows are kept out of sight, which are not drawn
+ * @param address the cell, as the workbook names it
+ */
+const drawnAt = (written: RawTableCell[][], hidden: number, address: string): CellAt | null => {
+    const row = written.findIndex((cells, index) => index >= hidden && cells.some(cell => cell.cell === address))
+    const column = row < 0 ? -1 : (written[row] ?? []).findIndex(cell => cell.cell === address)
+    return row >= 0 && column >= 0 ? { row, column } : null
+}
+
+/**
  * The table, and the editing of it.
  *
  * <p>A click picks a cell, a double click opens it for writing. What the reader writes is kept here, not sent:
@@ -209,6 +226,8 @@ export const TableEditor: React.FC<TableEditorProps> = ({
     ref,
     openAt,
     onOpenedAt,
+    pickAt,
+    onPickedAt,
     markCell,
     canvasClassName,
     children,
@@ -553,13 +572,28 @@ export const TableEditor: React.FC<TableEditorProps> = ({
             return
         }
         // A cell among the rows kept out of sight is not drawn, so there is nothing to open.
-        const row = written.findIndex((cells, index) => index >= hidden && cells.some(cell => cell.cell === openAt))
-        const column = row < 0 ? -1 : (written[row] ?? []).findIndex(cell => cell.cell === openAt)
-        if (row >= 0 && column >= 0) {
-            openCell(row, column)
+        const at = drawnAt(written, hidden, openAt)
+        if (at !== null) {
+            openCell(at.row, at.column)
         }
         onOpenedAt?.()
     }, [hidden, onOpenedAt, openAt, openCell, written])
+
+    // A link names the cell it leads to, and the reader lands on it: the cell is picked and scrolled into sight.
+    // The cell is picked once while the link names it: the reader is then free to pick another one.
+    const pickedAt = useRef<string | null>(null)
+    useEffect(() => {
+        if (pickAt == null || pickAt === pickedAt.current) {
+            pickedAt.current = pickAt ?? null
+            return
+        }
+        pickedAt.current = pickAt
+        const at = drawnAt(written, hidden, pickAt)
+        if (at !== null) {
+            pick(at.row, at.column)
+        }
+        onPickedAt?.()
+    }, [hidden, onPickedAt, pick, pickAt, written])
 
     /**
      * Closes the open cell, keeping what was written into it or leaving it as it was.

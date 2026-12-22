@@ -2,6 +2,7 @@ package org.openl.rules.binding;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -10,9 +11,11 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.openl.binding.impl.DataKeyUsage;
 import org.openl.binding.impl.NodeType;
 import org.openl.binding.impl.NodeUsage;
 import org.openl.binding.impl.StringLiteralUsage;
+import org.openl.domain.EnumDomain;
 import org.openl.rules.BaseOpenlBuilderHelper;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.CellMetaInfo;
@@ -132,6 +135,22 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
         nodeUsages = assertMetaInfo(dataC, 1, 2, 1);
 
         assertNodeUsage(dataB.getUri(), nodeUsages.getFirst(), "Data TypeB dataB", 1, 6, NodeType.DATA);
+    }
+
+    @Test
+    void testDataTableKeyLeadsToItsRecord() {
+        // The key a1 in dataB leads to the cell of dataA that holds it
+        var cell = dataB.getGridTable().getCell(0, 4);
+        var metaInfo = dataB.getMetaInfoReader().getMetaInfo(cell.getAbsoluteRow(), cell.getAbsoluteColumn());
+
+        assertNotNull(metaInfo);
+        assertEquals(1, metaInfo.getUsedNodes().size());
+        var keyUsage = metaInfo.getUsedNodes().getFirst();
+        assertNodeUsage(dataA.getUri(), keyUsage, "Data String dataA", 0, 2, NodeType.DATA);
+        assertEquals("B20", assertInstanceOf(DataKeyUsage.class, keyUsage).getCell());
+        // The cell still offers the keys of dataA to choose from: it holds a plain value, not an expression
+        assertInstanceOf(EnumDomain.class, metaInfo.getDataType().getDomain());
+        assertFalse(CellMetaInfo.isCellContainsNodeUsages(metaInfo));
     }
 
     @Test

@@ -32,6 +32,7 @@ import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.OpenlToolAdaptor;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
+import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
@@ -1057,6 +1058,17 @@ public class Table implements ITable {
         return Optional.ofNullable(dataModel.getDescriptor(columnIndex))
                 .map(descriptor -> descriptor.getUniqueIndex(this, columnIndex, cxt).get(skey))
                 .map(found -> Array.get(dataArray, found))
+                .orElse(null);
+    }
+
+    @Override
+    public @Nullable ICell findKeyCell(int columnIndex, String key) {
+        var index = Optional.ofNullable(dataModel.getDescriptor(columnIndex))
+                .map(ColumnDescriptor::getBuiltUniqueIndex)
+                .map(keys -> keys.get(key));
+        return index.map(found -> logicalTable.getSubtable(columnIndex, firstRowOf(found), 1, 1)
+                        .getSource()
+                        .getCell(0, 0))
                 .orElse(null);
     }
 

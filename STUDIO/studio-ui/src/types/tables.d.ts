@@ -163,6 +163,8 @@ export interface RawTableCellUsage {
     description: string
     /** The table it refers to, as the Tables API addresses it; absent when it refers to no table */
     tableId?: string
+    /** The cell of that table it leads to, as the workbook names it — 'B7'; absent when it leads to the table */
+    cell?: string
     /** The module that table is read through; absent when no module of the workspace holds it */
     module?: string
     /**

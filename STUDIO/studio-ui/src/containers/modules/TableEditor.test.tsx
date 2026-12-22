@@ -462,6 +462,23 @@ describe('TableEditor', () => {
         expect(classesOf('C5')).not.toEqual(classesOf('B5'))
     })
 
+    it('picks the cell a link leads to, and says so once', async () => {
+        const onPickedAt = vi.fn()
+        draw({ pickAt: 'C5', onPickedAt, editing: false })
+        await waitFor(() => expect(onPickedAt).toHaveBeenCalledTimes(1))
+
+        // The reader lands on the cell the link leads to, picked as a click would pick it.
+        expect(classesOf('C5')).not.toEqual(classesOf('B5'))
+    })
+
+    it('picks nothing when the cell a link leads to is not drawn', async () => {
+        const onPickedAt = vi.fn()
+        draw({ pickAt: 'Z99', onPickedAt, editing: false })
+        await waitFor(() => expect(onPickedAt).toHaveBeenCalled())
+
+        expect(classesOf('C5')).toEqual(classesOf('B5'))
+    })
+
     it('marks nothing when no message sent the reader here', async () => {
         draw({ editing: false })
         await waitFor(() => expect(screen.getByText('Good Morning')).toBeInTheDocument())

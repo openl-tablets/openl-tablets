@@ -240,10 +240,14 @@ vi.mock('./modules/TableEditor', async () => {
             children,
             canvasClassName,
             openAt,
+            pickAt,
+            onPickedAt,
         }: {
             ref?: Ref<unknown>
             canvasClassName?: string
             openAt?: string | null
+            pickAt?: string | null
+            onPickedAt?: () => void
             canWrite?: boolean
             testId?: string
             rows?: unknown[]
@@ -263,6 +267,7 @@ vi.mock('./modules/TableEditor', async () => {
                     data-can-write={String(canWrite)}
                     data-editing={String(editing)}
                     data-open-at={openAt ?? ''}
+                    data-pick-at={pickAt ?? ''}
                     data-roles={roles?.regions.length ?? 0}
                     data-testid={testId}
                 >
@@ -270,6 +275,7 @@ vi.mock('./modules/TableEditor', async () => {
                     <button data-testid="table-edit-stop" onClick={() => onEditingChange?.(false)} type="button" />
                     <button data-testid="table-open-usage" onClick={() => onOpenUsage?.(handed.usage)} type="button" />
                     <button data-testid="table-saved" onClick={() => onSaved?.('t-3')} type="button" />
+                    <button data-testid="table-picked-at" onClick={() => onPickedAt?.()} type="button" />
                     {children}
                 </div>
             )
@@ -328,6 +334,7 @@ describe('ModuleWorkspace', () => {
         routeParams.projectId = 'p1'
         searchParams.set('table', 't-1')
         searchParams.delete('errorCell')
+        searchParams.delete('cell')
         searchParams.delete('find')
         searchParams.delete('scope')
         vi.mocked(getProject).mockImplementation(() =>
@@ -851,6 +858,11 @@ describe('ModuleWorkspace', () => {
             { tableId: 't-8', module: 'Bank Rating', projectId: 'p2' },
             '/projects/p2/modules/Bank%20Rating?table=t-8',
         ],
+        [
+            'this project, at the cell holding a key of a record',
+            { tableId: 't-7', module: 'Pricing', cell: 'B7' },
+            '/projects/p1/modules/Pricing?table=t-7&cell=B7',
+        ],
     ])('opens a table a cell names in another module of %s, on that module', async (_, usage, route) => {
         workspace.opened = true
         handed.usage = usage
@@ -888,6 +900,29 @@ describe('ModuleWorkspace', () => {
         await userEvent.click(screen.getByTestId('tables-pick'))
 
         expect(addressAfter('table=t-9&errorCell=C6')).toBe('table=t-1')
+    })
+
+    it('opens a table of this module at the cell a key of a record leads to', async () => {
+        workspace.opened = true
+        handed.usage = { tableId: 't-2', module: 'Bank Rating', cell: 'B7' }
+        render(<ModuleWorkspace />)
+
+        await userEvent.click(await screen.findByTestId('table-open-usage'))
+
+        expect(addressAfter('table=t-1&errorCell=C6')).toBe('table=t-2&cell=B7')
+    })
+
+    it('hands the table the cell a link led to, and forgets it once it is picked', async () => {
+        workspace.opened = true
+        searchParams.set('cell', 'B7')
+        render(<ModuleWorkspace />)
+
+        expect(await screen.findByTestId('module-table')).toHaveAttribute('data-pick-at', 'B7')
+        await userEvent.click(screen.getByTestId('table-picked-at'))
+
+        // Picked once: a refresh of the page leaves the reader free to pick another cell.
+        expect(addressAfter('table=t-1&cell=B7')).toBe('table=t-1')
+        expect(setSearchParamsMock.mock.lastCall?.[1]).toEqual({ replace: true })
     })
 
     it('searches every cell of the project on Enter, in the address so Back returns to the table', async () => {

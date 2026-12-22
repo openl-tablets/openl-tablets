@@ -8,7 +8,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.binding.impl.DataKeyUsage;
 import org.openl.binding.impl.NodeType;
+import org.openl.binding.impl.NodeUsage;
 import org.openl.binding.impl.SimpleNodeUsage;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.binding.RuleRowHelper;
@@ -17,6 +19,7 @@ import org.openl.rules.data.DataNodeBinder;
 import org.openl.rules.data.DataTableBoundNode;
 import org.openl.rules.data.ForeignKeyColumnDescriptor;
 import org.openl.rules.data.ITable;
+import org.openl.rules.helpers.ArraySplitter;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.table.IGridRegion;
@@ -241,10 +244,47 @@ public class DataTableMetaInfoReader extends BaseMetaInfoReader<DataTableBoundNo
 
             if (logicalColStart <= logicalCol && logicalCol < logicalColStart + logicalWidth) {
                 // Found needed column for cell
-                return getColumnMetaInfo(table, descriptor, logicalWidth);
+                var metaInfo = getColumnMetaInfo(table, descriptor, logicalWidth);
+                return metaInfo != null && descriptor instanceof ForeignKeyColumnDescriptor foreignKey
+                        && foreignKey.isReference() ? withKeyUsages(metaInfo, foreignKey, row, col) : metaInfo;
             }
         }
         return null;
+    }
+
+    /**
+     * The meta info of a cell of a column that refers to another data table, with a link for each key the cell holds.
+     *
+     * <p>A link leads to the cell that holds the key in the row of its record. A key no record has leads nowhere.
+     * A cell of a column of several values can hold several keys separated by commas.
+     */
+    private CellMetaInfo withKeyUsages(CellMetaInfo metaInfo, ForeignKeyColumnDescriptor descriptor, int row,
+            int col) {
+        var foreignTable = getBoundNode().getDataBase().getTable(descriptor.getForeignKeyTable().getIdentifier());
+        var text = getGridTable().getGrid().getCell(col, row).getStringValue();
+        if (foreignTable == null || text == null) {
+            return metaInfo;
+        }
+        var keys = descriptor.isValuesAnArray() ? ArraySplitter.split(text) : new String[]{text.strip()};
+        var usages = new ArrayList<NodeUsage>();
+        var from = 0;
+        for (var key : keys) {
+            var start = key == null ? -1 : text.indexOf(key, from);
+            var keyCell = start < 0 ? null : descriptor.findKeyCell(foreignTable, key);
+            if (keyCell != null) {
+                var syntaxNode = foreignTable.getTableSyntaxNode();
+                usages.add(DataKeyUsage.builder()
+                        .start(start)
+                        .end(start + key.length())
+                        .description(syntaxNode.getHeaderLineValue())
+                        .uri(syntaxNode.getUri())
+                        .cell(keyCell.getUri())
+                        .build());
+            }
+            from = start < 0 ? from : start + key.length();
+        }
+        return usages.isEmpty() ? metaInfo
+                : new CellMetaInfo(metaInfo.getDataType(), metaInfo.isMultiValue(), usages);
     }
 
     /** What every cell of the column holds, worked out once and kept; see {@link #columns}. */

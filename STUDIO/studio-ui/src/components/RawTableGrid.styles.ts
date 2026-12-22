@@ -302,6 +302,20 @@ export const useStyles = createStyles(({ css, token }, paper: TablePaper) => {
         }
     `,
         /**
+         * The key of a record of a data table: a value, not a name, so it keeps the colour of the text, under the
+         * pointer too, as a piece in the colour of its kind does. Only the underline under the pointer shows the way
+         * into its record, and a column of keys stays a column of data to read.
+         */
+        keyLink: css`
+        color: inherit;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+    `,
+        /**
          * A text that may stand for something, such as the key of a message: it keeps the colour of the text, and
          * only a dotted line under it tells it leads somewhere.
          */

@@ -9,11 +9,14 @@ package org.openl.rules.data;
 import java.util.Collection;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.binding.IBindingContext;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.OpenlToolAdaptor;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
+import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.syntax.exception.SyntaxNodeException;
@@ -30,6 +33,14 @@ public interface ITable {
      * <p>Gives {@code null} when no row has the key. A column with no field holds no keys.
      */
     Object findObject(int columnIndex, String key, IBindingContext bindingContext);
+
+    /**
+     * Finds the cell that holds the key in the column, in the row of the record the key finds.
+     *
+     * <p>Gives {@code null} when no record has the key. It also gives {@code null} for a column nothing has looked a
+     * key up in yet: the compiler indexes the keys of a column when a column of another table refers to it.
+     */
+    @Nullable ICell findKeyCell(int columnIndex, String key);
 
     String getColumnName(int n);
 

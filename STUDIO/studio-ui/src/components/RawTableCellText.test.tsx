@@ -21,6 +21,7 @@ const metaInfo = (over: Partial<NonNullable<RawTableCell['metaInfo']>> = {}): Ra
 // The table reads its styles once and hands them to every cell it draws.
 const styles = {
     usageLink: 'usage-link',
+    keyLink: 'key-link',
     possibleLink: 'possible-link',
     ruleUsage: 'rule-usage',
     datatypeUsage: 'datatype-usage',
@@ -31,6 +32,39 @@ const styles = {
 const INK = '#262626'
 
 describe('RawTableCellText', () => {
+    it('draws the key of a record in the colour of the text, and leads to its record', async () => {
+        const onOpenUsage = vi.fn()
+        const usage = {
+            start: 0,
+            end: 6,
+            description: 'Data RuleSetUp ruleSetUps',
+            tableId: 't-3',
+            cell: 'B7',
+            module: 'Reference Data',
+            kind: 'data' as const,
+        }
+        render(
+            <RawTableCellText
+                ink={INK}
+                metaInfo={{ usages: [usage] }}
+                onOpenUsage={onOpenUsage}
+                runs={[{ text: 'RSU003', style: { color: '#808080' } }]}
+                styles={styles}
+                text="RSU003"
+            />
+        )
+
+        const key = screen.getByTestId('cell-usage-0')
+        // A column of keys stays a column of data: only the pointer shows the way into the record.
+        expect(key).toHaveClass('key-link')
+        expect(key).not.toHaveClass('usage-link')
+        expect((key.querySelector('span') as HTMLElement).style.color).toBe('rgb(128, 128, 128)')
+
+        await userEvent.click(key)
+
+        expect(onOpenUsage).toHaveBeenCalledWith(usage)
+    })
+
     it('marks the piece of the text the compiler resolved, and leaves the rest alone', () => {
         render(<RawTableCellText ink={INK} metaInfo={metaInfo()} styles={styles} text="= DriverRisk(numDUI)" />)
 

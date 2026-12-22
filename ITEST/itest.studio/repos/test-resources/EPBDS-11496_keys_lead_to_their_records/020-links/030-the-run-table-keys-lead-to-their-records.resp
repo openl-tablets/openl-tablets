@@ -1,0 +1,78 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "id": "${RUN_ID}",
+  "tableType": "RawSource",
+  "kind": "Run",
+  "name": "currentNameRun",
+  "pos": "B36:B40",
+  "source": [
+    [
+      {
+        "cell": "B36",
+        "value": "Run currentName currentNameRun"
+      }
+    ],
+    [
+      {
+        "cell": "B37",
+        "value": "policy"
+      }
+    ],
+    [
+      {
+        "cell": "B38",
+        "value": ">policies",
+        "metaInfo": {
+          "usages": [
+            {
+              "start": 1,
+              "end": 9,
+              "description": "Data Policy policies",
+              "tableId": "${POLICIES_ID}",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
+          "type": "String",
+          "editor": "text"
+        }
+      }
+    ],
+    [
+      {
+        "cell": "B39",
+        "value": "Policy"
+      }
+    ],
+    [
+      {
+        "cell": "B40",
+        "value": "P2",
+        "metaInfo": {
+          "usages": [
+            {
+              "start": 0,
+              "end": 2,
+              "description": "Data Policy policies",
+              "tableId": "${POLICIES_ID}",
+              "cell": "B24",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
+          "type": "policy",
+          "editor": "combo"
+        }
+      }
+    ]
+  ],
+  "headerHeight": 3,
+  "layout": {
+    "firstDataLine": 4
+  }
+}
+

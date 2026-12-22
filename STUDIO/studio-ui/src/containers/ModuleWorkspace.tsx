@@ -329,6 +329,8 @@ export const ModuleWorkspace = () => {
     const selectedId = search.get('table')
     // The cell a message was raised against, carried here by the reader who opened that message.
     const raisedCell = search.get('errorCell')
+    // The cell a link leads to, carried here by the reader who followed it, until it is picked.
+    const linkedCell = search.get('cell')
     const selected = useMemo(
         () => (tables ?? []).find(candidate => candidate.id === selectedId) ?? null,
         [tables, selectedId]
@@ -694,14 +696,29 @@ export const ModuleWorkspace = () => {
     }, [selectedId])
 
     // A table opened puts the results of a search away: Back brings them again. The cell a message marked belongs to
-    // the table the message led to, so it is not marked in the table opened next.
-    const openTableById = useCallback((picked: string) => {
+    // the table the message led to, so it is not marked in the table opened next. A link may lead to a cell of the
+    // table it opens.
+    const openTableById = useCallback((picked: string, cell?: string) => {
         setSearch(params => {
             const next = withoutResults(params)
             next.set('table', picked)
             next.delete('errorCell')
+            if (cell) {
+                next.set('cell', cell)
+            } else {
+                next.delete('cell')
+            }
             return next
         })
+    }, [setSearch])
+
+    // The cell a link led to is picked once: the address no longer names it, so a refresh leaves the reader free.
+    const linkedCellPicked = useCallback(() => {
+        setSearch(params => {
+            const next = new URLSearchParams(params)
+            next.delete('cell')
+            return next
+        }, { replace: true })
     }, [setSearch])
 
     // A search of the cells takes the place of the table, so the edits on screen are asked about first. It reaches as
@@ -752,7 +769,8 @@ export const ModuleWorkspace = () => {
     useTablePutDown(editing, project?.id, selectedId)
 
     // A word in a cell that names another table is a way into it: the same screen when the table is one of
-    // this module's, its own module's screen when it lives elsewhere.
+    // this module's, its own module's screen when it lives elsewhere. A word that leads to a cell, as a key of a
+    // record leads to the cell holding it, opens the table with that cell picked.
     const openUsage = useCallback((usage: RawTableCellUsage) => {
         // A link leads the reader somewhere the filter of the tree did not: the whole tree is shown again.
         clearTreeFilter()
@@ -769,10 +787,10 @@ export const ModuleWorkspace = () => {
         // project's own screen — the module it names belongs to it, not to the project being read, even when the
         // two modules are named alike.
         if (usage.module === moduleName && (!usage.projectId || usage.projectId === project?.id)) {
-            openTableById(usage.tableId)
+            openTableById(usage.tableId, usage.cell)
             return
         }
-        void navigate(moduleRoute(usage.projectId ?? projectId, usage.module, usage.tableId))
+        void navigate(moduleRoute(usage.projectId ?? projectId, usage.module, usage.tableId, usage.cell, 'linked'))
     }, [clearTreeFilter, moduleName, navigate, openTableById, project?.id, projectId])
 
     // The trace behind a message, read through the module the table was read through — the one whose
@@ -960,10 +978,10 @@ export const ModuleWorkspace = () => {
             .finally(() => setMoreLoading(false))
     }, [projectId, selectedId, moduleName, table, moreLoading, tableLoads])
 
-    // A message names a cell, to open or to mark, below the rows read so far: the rows are read down to it, and the
-    // cell is opened once it is there. A message leading to another table waits for that table to be read: the rows
+    // A message names a cell, to open or to mark, and a link a cell to pick, below the rows read so far: the rows are
+    // read down to it, and the cell is opened or picked once it is there. A message leading to another table waits for that table to be read: the rows
     // of the one it leaves are not read on.
-    const namedRows = table?.id === selectedId ? rowsReaching(table, editCell ?? raisedCell) : undefined
+    const namedRows = table?.id === selectedId ? rowsReaching(table, editCell ?? raisedCell ?? linkedCell) : undefined
     const readRows = table?.source.length ?? 0
     const belowRead = namedRows !== undefined && namedRows > readRows && namedRows <= (table?.totalRows ?? readRows)
     // The rows last asked for: a read that failed or brought no rows is not asked for again until the table or the
@@ -1127,8 +1145,10 @@ export const ModuleWorkspace = () => {
                     onEditingChange={setEditing}
                     onOpenedAt={() => setEditCell(null)}
                     onOpenUsage={openUsage}
+                    onPickedAt={linkedCellPicked}
                     onSaved={tableRewritten}
                     openAt={belowRead ? null : editCell}
+                    pickAt={belowRead ? null : linkedCell}
                     plainText={markdownTable}
                     projectId={project.id}
                     roles={roles}

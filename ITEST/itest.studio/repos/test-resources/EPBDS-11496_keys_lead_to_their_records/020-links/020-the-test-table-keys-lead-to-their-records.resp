@@ -1,0 +1,130 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "id": "${TEST_ID}",
+  "tableType": "RawSource",
+  "kind": "Test",
+  "name": "currentNameTest",
+  "pos": "B29:C34",
+  "source": [
+    [
+      {
+        "cell": "B29",
+        "value": "Test currentName currentNameTest"
+      },
+      {
+        "cell": "C29"
+      }
+    ],
+    [
+      {
+        "cell": "B30",
+        "value": "policy"
+      },
+      {
+        "cell": "C30",
+        "value": "_res_"
+      }
+    ],
+    [
+      {
+        "cell": "B31",
+        "value": ">policies",
+        "metaInfo": {
+          "usages": [
+            {
+              "start": 1,
+              "end": 9,
+              "description": "Data Policy policies",
+              "tableId": "${POLICIES_ID}",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
+          "type": "String",
+          "editor": "text"
+        }
+      },
+      {
+        "cell": "C31"
+      }
+    ],
+    [
+      {
+        "cell": "B32",
+        "value": "Policy"
+      },
+      {
+        "cell": "C32",
+        "value": "Current Rule Set Up"
+      }
+    ],
+    [
+      {
+        "cell": "B33",
+        "value": "P1",
+        "metaInfo": {
+          "usages": [
+            {
+              "start": 0,
+              "end": 2,
+              "description": "Data Policy policies",
+              "tableId": "${POLICIES_ID}",
+              "cell": "B23",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
+          "type": "policy",
+          "editor": "combo"
+        }
+      },
+      {
+        "cell": "C33",
+        "value": "Basic",
+        "metaInfo": {
+          "type": "String",
+          "editor": "text"
+        }
+      }
+    ],
+    [
+      {
+        "cell": "B34",
+        "value": "P2",
+        "metaInfo": {
+          "usages": [
+            {
+              "start": 0,
+              "end": 2,
+              "description": "Data Policy policies",
+              "tableId": "${POLICIES_ID}",
+              "cell": "B24",
+              "module": "Rules",
+              "projectId": "${PROJECT_ID}",
+              "kind": "data"
+            }
+          ],
+          "type": "policy",
+          "editor": "combo"
+        }
+      },
+      {
+        "cell": "C34",
+        "value": "Standard",
+        "metaInfo": {
+          "type": "String",
+          "editor": "text"
+        }
+      }
+    ]
+  ],
+  "headerHeight": 3,
+  "layout": {
+    "firstDataLine": 4
+  }
+}
+

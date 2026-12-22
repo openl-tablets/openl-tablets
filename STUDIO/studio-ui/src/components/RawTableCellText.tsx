@@ -70,6 +70,14 @@ const styledSlice = (text: string, start: number, end: number, placed: PlacedRun
         ))
 }
 
+/** How a piece that leads somewhere is drawn: as a guess, as the key of a record, or as a link. */
+const linkClass = (styles: RawTableGridStyles, possible: boolean, key: boolean): string => {
+    if (possible) {
+        return styles.possibleLink
+    }
+    return key ? styles.keyLink : styles.usageLink
+}
+
 /**
  * The text of a cell, with the pieces the compiler resolved marked as the Editor marks them.
  *
@@ -106,15 +114,17 @@ export const RawTableCellText: React.FC<RawTableCellTextProps> = ({
         const leads = Boolean(((usage.tableId && usage.module) || usage.messageKey) && onOpenUsage)
         // A piece that only may stand for something keeps its colour and gets a dotted line: it is a guess.
         const possible = usage.soft === true
+        // The key of a record keeps its colour too: it is a value of the data, which leads to its record on a click.
+        const key = usage.cell !== undefined
         // A piece that names a rule, a datatype or a field is drawn in the colour of its kind, whatever colour the
         // workbook gives its text; any other piece that leads somewhere is drawn as a link.
         const kindClass = isColouredUsage(usage.kind) ? styles[`${usage.kind}Usage`] : undefined
-        const covered = slice(start, end, (leads && !possible) || kindClass !== undefined)
+        const covered = slice(start, end, (leads && !possible && !key) || kindClass !== undefined)
         // A link is a piece of the text acting as a button rather than a <button>: a browser lays a button out as a
         // box of its own, which drops whole to the next line and keeps the text after it off its last line.
         const open = () => onOpenUsage?.(usage)
         const link = leads ? {
-            className: joinClasses(possible ? styles.possibleLink : styles.usageLink, kindClass),
+            className: joinClasses(linkClass(styles, possible, key), kindClass),
             onClick: open,
             onKeyDown: onActivate(open),
             role: 'button',

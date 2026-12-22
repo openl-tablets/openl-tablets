@@ -5,6 +5,10 @@ describe('moduleRoute', () => {
         expect(moduleRoute('2QK5V769WQEQ8', 'Main Module', 'tbl-1', 'D101'))
             .toBe('/projects/2QK5V769WQEQ8/modules/Main%20Module?table=tbl-1&errorCell=D101')
     })
+
+    it('names the cell a link leads to apart from the cell a message was raised against', () => {
+        expect(moduleRoute('p1', 'Rules', 'tbl-1', 'B7', 'linked')).toBe('/projects/p1/modules/Rules?table=tbl-1&cell=B7')
+    })
 })
 
 describe('a project downloaded from the Maven repository', () => {
