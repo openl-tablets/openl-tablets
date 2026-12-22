@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doAnswer;
@@ -32,7 +33,6 @@ import static org.mockito.Mockito.withSettings;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLTransientConnectionException;
@@ -87,7 +87,6 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNodeAdapter;
 import org.openl.rules.lock.LockInfo;
 import org.openl.rules.project.abstraction.AProject;
-import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.project.abstraction.ChangedOutsideException;
 import org.openl.rules.project.abstraction.LockEngine;
@@ -531,11 +530,12 @@ class WorkspaceProjectServiceTest {
 
     @Test
     void create_branch_waits_until_its_project_membership_is_published() throws Exception {
-        var acl = mock(RepositoryAclService.class);
+        var aclProjectsHelper = mock(AclProjectsHelper.class);
         var designTimeRepository = mock(DesignTimeRepository.class);
         var workspace = workspaceFor();
         when(workspace.getDesignTimeRepository()).thenReturn(designTimeRepository);
-        var service = newService(acl, mock(ProtectedBranchBypassService.class), workspace);
+        var service = newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class), workspace,
+                mock(ProjectStateValidator.class), mock(WebStudio.class), aclProjectsHelper);
         var rawRepository = mock(BranchRepository.class);
         var repository = mock(BranchRepository.class, withSettings().extraInterfaces(RepositoryDelegate.class));
         when(((RepositoryDelegate) repository).getOriginal()).thenReturn(rawRepository);
@@ -543,13 +543,9 @@ class WorkspaceProjectServiceTest {
         when(rawRepository.supports())
                 .thenReturn(new FeaturesBuilder(rawRepository).setBranches(true).build());
         var project = mock(RulesProject.class);
-        var artefact = mock(AProjectArtefact.class);
         fillProject(project, repository, "PricingProject", "PricingProject");
         when(project.isSupportsBranches()).thenReturn(true);
-        when(project.getArtefacts()).thenReturn(List.of(artefact));
-        when(acl.isGranted(
-                artefact,
-                List.of(BasePermission.WRITE, BasePermission.DELETE, BasePermission.CREATE))).thenReturn(true);
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(true);
         when(designTimeRepository.refreshBranch("design", "feature/rates"))
                 .thenReturn(CompletableFuture.completedFuture(null));
         var branched = mock(BranchedProject.class);
@@ -560,28 +556,55 @@ class WorkspaceProjectServiceTest {
         var model = new CreateBranchModel();
         model.setBranch("feature/rates");
         model.setRevision("main");
+        when(rawRepository.createRepositoryBranch("feature/rates", "main")).thenReturn("1f2e3d");
 
         service.createBranch(project, model);
 
-        verify(repository).createRepositoryBranch("feature/rates", "main");
-        verify(rawRepository, never()).createRepositoryBranch("feature/rates", "main");
+        // The secured repository asks for a role on the whole repository, which a role on the project does not give.
+        verify(rawRepository).createRepositoryBranch("feature/rates", "main");
+        verify(repository, never()).createRepositoryBranch(anyString(), anyString());
         verify(designTimeRepository).refreshBranch("design", "feature/rates");
 
-        model.setBranch("protected/rates");
-        doThrow(new AccessDeniedException("protected/rates"))
-                .when(repository)
-                .createRepositoryBranch("protected/rates", "main");
+        model.setBranch("other/rates");
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(false);
         assertThrows(ForbiddenException.class, () -> service.createBranch(project, model));
+        verify(rawRepository, never()).createRepositoryBranch("other/rates", "main");
+    }
+
+    /** Another user created a branch with this name after the validation. The service must not use or delete it. */
+    @Test
+    void create_branch_leaves_a_branch_another_user_created_meanwhile() throws Exception {
+        var aclProjectsHelper = mock(AclProjectsHelper.class);
+        var service = newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class),
+                workspaceFor(), mock(ProjectStateValidator.class), mock(WebStudio.class), aclProjectsHelper);
+        var repository = mock(BranchRepository.class);
+        when(repository.getId()).thenReturn("design");
+        when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setBranches(true).build());
+        var project = mock(RulesProject.class);
+        fillProject(project, repository, "PricingProject", "PricingProject");
+        when(project.isSupportsBranches()).thenReturn(true);
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(true);
+        var model = new CreateBranchModel();
+        model.setBranch("feature/rates");
+        model.setRevision("main");
+        when(repository.createRepositoryBranch("feature/rates", "main")).thenReturn(null);
+
+        var error = assertThrows(ConflictException.class, () -> service.createBranch(project, model));
+
+        assertEquals("openl.error.409.project.branch.create.failed.message", error.getErrorCode());
+        verify(repository, never()).deleteRepositoryBranch(anyString());
+        verify(repository, never()).deleteRepositoryBranch(anyString(), anyString());
     }
 
     /** A branch cut from a commit where the folder is not a project could not be opened, so it is deleted again. */
     @Test
     void create_branch_deletes_a_branch_the_project_is_not_found_in() throws Exception {
-        var acl = mock(RepositoryAclService.class);
+        var aclProjectsHelper = mock(AclProjectsHelper.class);
         var designTimeRepository = mock(DesignTimeRepository.class);
         var workspace = workspaceFor();
         when(workspace.getDesignTimeRepository()).thenReturn(designTimeRepository);
-        var service = newService(acl, mock(ProtectedBranchBypassService.class), workspace);
+        var service = newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class), workspace,
+                mock(ProjectStateValidator.class), mock(WebStudio.class), aclProjectsHelper);
         var rawRepository = mock(BranchRepository.class);
         var repository = mock(BranchRepository.class, withSettings().extraInterfaces(RepositoryDelegate.class));
         when(((RepositoryDelegate) repository).getOriginal()).thenReturn(rawRepository);
@@ -590,11 +613,7 @@ class WorkspaceProjectServiceTest {
         var project = mock(RulesProject.class);
         fillProject(project, repository, "P16639", "P16639");
         when(project.isSupportsBranches()).thenReturn(true);
-        var artefact = mock(AProjectArtefact.class);
-        when(project.getArtefacts()).thenReturn(List.of(artefact));
-        when(acl.isGranted(
-                artefact,
-                List.of(BasePermission.WRITE, BasePermission.DELETE, BasePermission.CREATE))).thenReturn(true);
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(true);
         when(designTimeRepository.refreshBranch("design", "b16639"))
                 .thenReturn(CompletableFuture.completedFuture(null));
         when(designTimeRepository.refreshRepository("design")).thenReturn(CompletableFuture.completedFuture(null));
@@ -602,6 +621,7 @@ class WorkspaceProjectServiceTest {
         var model = new CreateBranchModel();
         model.setBranch("b16639");
         model.setRevision("master");
+        when(rawRepository.createRepositoryBranch("b16639", "master")).thenReturn("1f2e3d");
 
         var error = assertThrows(ConflictException.class, () -> service.createBranch(project, model));
 
@@ -613,8 +633,8 @@ class WorkspaceProjectServiceTest {
                 The branch is not created: the saved state of 'P16639' is not a project, so the project could\
                  not be opened in the branch. Save the project with its rules.xml first.""",
                 messages.getMessage(error.getErrorCode(), error.getArgs(), Locale.ROOT));
-        verify(repository).createRepositoryBranch("b16639", "master");
-        verify(repository).deleteRepositoryBranch("b16639");
+        verify(rawRepository).createRepositoryBranch("b16639", "master");
+        verify(rawRepository).deleteRepositoryBranch("b16639", "1f2e3d");
     }
 
     /** The texts a dependency gives lead to it: its id is found by the folder it is opened in, through others too. */

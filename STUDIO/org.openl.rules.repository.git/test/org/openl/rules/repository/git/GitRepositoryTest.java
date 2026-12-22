@@ -1334,6 +1334,83 @@ class GitRepositoryTest {
     }
 
     @Test
+    void aCreatedBranchIsToldByItsFirstCommitAndAnExistingOneIsLeftAsItIs() throws IOException {
+        var firstCommit = repo.createRepositoryBranch("feature", BRANCH);
+
+        assertEquals(tipOf(repo, BRANCH), firstCommit);
+        assertNull(repo.createRepositoryBranch("feature", Constants.MASTER));
+        assertEquals(firstCommit, tipOf(repo, "feature"));
+    }
+
+    @Test
+    void aBranchIsDeletedByItsLastCommit() throws IOException {
+        var tip = repo.createRepositoryBranch("feature", BRANCH);
+
+        repo.deleteRepositoryBranch("feature", tip);
+
+        assertFalse(repo.branchExists("feature"));
+    }
+
+    @Test
+    void aBranchWithANewCommitIsNotDeletedByTheCommitBefore() throws IOException {
+        var checked = repo.createRepositoryBranch("feature", BRANCH);
+        try (var feature = repo.forBranch("feature")) {
+            feature.save(createFileData("rules/another/file", "text"), IOUtils.toInputStream("text"));
+        }
+        var tip = tipOf(repo, "feature");
+
+        assertThrows(IOException.class, () -> repo.deleteRepositoryBranch("feature", checked));
+
+        assertNotEquals(checked, tip);
+        assertEquals(tip, tipOf(repo, "feature"));
+    }
+
+    /** This repository has not fetched the commit yet, so only the Git server knows it. */
+    @Test
+    void aBranchWithANewCommitOnTheServerIsNotDeletedByTheCommitBefore() throws IOException {
+        var checked = repo.createRepositoryBranch("feature", BRANCH);
+        try (var another = createRepository(remote, new File(root, "another"), true);
+             var feature = another.forBranch("feature")) {
+            feature.save(createFileData("rules/another/file", "text"), IOUtils.toInputStream("text"));
+
+            assertThrows(IOException.class, () -> repo.deleteRepositoryBranch("feature", checked));
+        }
+
+        assertEquals(checked, tipOf(repo, "feature"), "The local branch must stay too.");
+        try (var fresh = createRepository(remote, new File(root, "fresh"), true)) {
+            assertTrue(fresh.branchExists("feature"));
+        }
+    }
+
+    /** Another OpenL Studio created the branch, and this repository has not fetched it yet. */
+    @Test
+    void aBranchThatOnlyTheServerHoldsIsNotToldAsCreated() throws IOException {
+        try (var another = createRepository(remote, new File(root, "another"), true)) {
+            assertNotNull(another.createRepositoryBranch("feature", BRANCH));
+
+            assertNull(repo.createRepositoryBranch("feature", BRANCH));
+        }
+    }
+
+    /** The branch of the server is an ancestor of the new one, so a push without a check would move it. */
+    @Test
+    void aBranchThatOnlyTheServerHoldsIsNotMoved() throws IOException {
+        try (var another = createRepository(remote, new File(root, "another"), true)) {
+            var held = another.createRepositoryBranch("feature", "Rules_2");
+
+            assertThrows(IOException.class, () -> repo.createRepositoryBranch("feature", BRANCH));
+
+            try (var fresh = createRepository(remote, new File(root, "fresh"), true)) {
+                assertEquals(held, tipOf(fresh, "feature"));
+            }
+        }
+    }
+
+    private static String tipOf(GitRepository repository, String branch) throws IOException {
+        return repository.getBranchStatuses(List.of(branch)).get(branch).lastCommitRevision();
+    }
+
+    @Test
     void tagWithTheSameNameDoesNotMasqueradeAsABranch() throws Exception {
         var name = "tag-and-branch";
         try (var git = repo.getClosableGit()) {

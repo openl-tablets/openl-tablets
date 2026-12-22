@@ -45,6 +45,7 @@ import org.openl.rules.repository.api.MergeScope;
 import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.RevisionChanges;
+import org.openl.rules.repository.api.UnmergedChanges;
 
 class PathCheckedRepositoryTest {
 
@@ -280,6 +281,33 @@ class PathCheckedRepositoryTest {
         assertInstanceOf(PathCheckedRepository.class, branchView);
         assertThrows(InvalidPathException.class, () -> branchView.list("../outside"));
         verify(target, never()).list(anyString());
+    }
+
+    /** The deletion of a branch loses its ignored files too, so the answer includes them. */
+    @Test
+    void tellsTheUnmergedChangesWithTheIgnoredFilesOfAValidBranchOnly() throws Exception {
+        var delegate = mock(BranchRepository.class);
+        when(delegate.isValidBranchName("feature")).thenReturn(true);
+        var unmerged = new UnmergedChanges("tip", Set.of("p/rules.xml", "p/pom.xml"));
+        when(delegate.getUnmergedChanges("feature")).thenReturn(unmerged);
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of("**/pom.xml"));
+
+        assertEquals(unmerged, repository.getUnmergedChanges("feature"));
+        assertThrows(IllegalArgumentException.class, () -> repository.getUnmergedChanges("../outside"));
+    }
+
+    @Test
+    void createsAndDeletesAValidBranchByItsCommit() throws Exception {
+        var delegate = mock(BranchRepository.class);
+        when(delegate.isValidBranchName("feature")).thenReturn(true);
+        when(delegate.createRepositoryBranch("feature", "main")).thenReturn("commit");
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of(null));
+
+        assertEquals("commit", repository.createRepositoryBranch("feature", "main"));
+        repository.deleteRepositoryBranch("feature", "commit");
+
+        verify(delegate).deleteRepositoryBranch("feature", "commit");
+        assertThrows(IllegalArgumentException.class, () -> repository.deleteRepositoryBranch("../outside", "commit"));
     }
 
     @Test

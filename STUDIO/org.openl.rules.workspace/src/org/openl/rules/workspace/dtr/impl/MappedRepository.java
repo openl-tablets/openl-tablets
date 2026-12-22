@@ -51,6 +51,7 @@ import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.RevisionChanges;
 import org.openl.rules.repository.api.SearchableRepository;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
@@ -541,6 +542,12 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         return ((BranchRepository) delegate).getMergeScope(from, to);
     }
 
+    /** Returns the real paths of the files in the repository, as {@link #getMergeScope} does. */
+    @Override
+    public UnmergedChanges getUnmergedChanges(String branch) throws IOException {
+        return ((BranchRepository) delegate).getUnmergedChanges(branch);
+    }
+
     /**
      * Tells the changes by the paths the repository really keeps the files under, as {@link #getMergeScope} does: a
      * project the changes deleted no longer has a name of its own here.
@@ -566,13 +573,18 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     }
 
     @Override
-    public void createRepositoryBranch(String branch, @Nullable String startPoint) throws IOException {
-        ((BranchRepository) delegate).createRepositoryBranch(branch, startPoint);
+    public @Nullable String createRepositoryBranch(String branch, @Nullable String startPoint) throws IOException {
+        return ((BranchRepository) delegate).createRepositoryBranch(branch, startPoint);
     }
 
     @Override
     public void deleteRepositoryBranch(String branch) throws IOException {
         ((BranchRepository) delegate).deleteRepositoryBranch(branch);
+    }
+
+    @Override
+    public void deleteRepositoryBranch(String branch, String tip) throws IOException {
+        ((BranchRepository) delegate).deleteRepositoryBranch(branch, tip);
     }
 
     @Override

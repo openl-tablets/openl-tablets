@@ -151,8 +151,9 @@ interface ProjectCapabilities {
     canManageBranches?: boolean
     /** Whether another branch can be merged into this one; a project with unsaved changes cannot take one. */
     canMerge?: boolean
-    /** Whether the branch the project sits on can be deleted. Deleting the only branch holding the project
-     *  deletes the project, so that case also takes the permission to delete it. */
+    /** Whether the branch the project sits on can be deleted. The server still refuses it if the branch has unmerged
+     *  changes that the user cannot edit. Deleting the only branch holding the project deletes the
+     *  project, so that case also takes the permission to delete it. */
     canDeleteBranch?: boolean
     canExport?: boolean
 }

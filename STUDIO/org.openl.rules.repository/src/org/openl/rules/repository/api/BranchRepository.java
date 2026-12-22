@@ -28,6 +28,19 @@ public interface BranchRepository extends SearchableRepository {
     MergeScope getMergeScope(String from, String to) throws IOException;
 
     /**
+     * Returns the changes of a branch that the main branch does not have.
+     *
+     * <p>These are the changes that {@link #getMergeScope} returns for a merge into the main branch. The answer also
+     * includes the ignored files, because the deletion of the branch loses them too. The method does not read the
+     * content of the files.
+     *
+     * @param branch the branch to compare with the main branch
+     * @return the changed files and the last commit of the compared branch
+     * @throws IOException when a branch cannot be read
+     */
+    @NonNull UnmergedChanges getUnmergedChanges(@NonNull String branch) throws IOException;
+
+    /**
      * Tells which files under a folder one revision changes against another.
      *
      * <p>The answer compares trees only, so it costs about the same however large the files are. A file moved to
@@ -88,13 +101,15 @@ public interface BranchRepository extends SearchableRepository {
     boolean isBranchProtected(String branch);
 
     /**
-     * Creates a repository branch without changing project-to-branch metadata.
+     * Creates a repository branch without changing project-to-branch metadata. The method does not change a branch
+     * that exists already.
      *
      * @param branch     the new branch name
      * @param startPoint an existing branch, tag, or commit revision; the current branch when {@code null}
+     * @return the first commit of the created branch, or {@code null} when the branch exists already
      * @throws IOException if the start point cannot be resolved or the branch cannot be created
      */
-    void createRepositoryBranch(@NonNull String branch, @Nullable String startPoint) throws IOException;
+    @Nullable String createRepositoryBranch(@NonNull String branch, @Nullable String startPoint) throws IOException;
 
     /**
      * Deletes a repository branch without changing project-to-branch metadata.
@@ -103,6 +118,16 @@ public interface BranchRepository extends SearchableRepository {
      * @throws IOException if the branch cannot be deleted
      */
     void deleteRepositoryBranch(@NonNull String branch) throws IOException;
+
+    /**
+     * Deletes a repository branch only if the given commit is its last one. The method does not delete a branch that
+     * has a newer commit in the local repository or on the Git server.
+     *
+     * @param branch the branch name
+     * @param tip    the full id of the expected last commit of the branch
+     * @throws IOException if the last commit of the branch is another one, or if the deletion fails
+     */
+    void deleteRepositoryBranch(@NonNull String branch, @NonNull String tip) throws IOException;
 
     /**
      * Returns all branches available in the repository.

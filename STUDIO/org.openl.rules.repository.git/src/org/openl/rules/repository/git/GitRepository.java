@@ -45,6 +45,7 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import lombok.Getter;
 import lombok.Locked;
@@ -108,6 +109,7 @@ import org.eclipse.jgit.revwalk.filter.SubStringRevFilter;
 import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.FetchResult;
 import org.eclipse.jgit.transport.PushResult;
+import org.eclipse.jgit.transport.RefLeaseSpec;
 import org.eclipse.jgit.transport.RefSpec;
 import org.eclipse.jgit.transport.RemoteRefUpdate;
 import org.eclipse.jgit.transport.TagOpt;
@@ -149,6 +151,7 @@ import org.openl.rules.repository.api.MergeScope;
 import org.openl.rules.repository.api.MergedWorkbook;
 import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.RevisionChanges;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.repository.common.ChangesMonitor;
 import org.openl.rules.repository.common.RevisionGetter;
@@ -2897,6 +2900,25 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     @Override
+    public UnmergedChanges getUnmergedChanges(String branch) throws IOException {
+        return readLocked("getUnmergedChanges", () -> {
+            var repository = git().getRepository();
+            var tip = resolveBranchTip(repository, branch);
+            var main = resolveBranchTip(repository, baseBranch);
+            var files = new HashSet<String>();
+            try (var treeWalk = new TreeWalk(repository)) {
+                walkDiffering(treeWalk, repository, mergeBaseOf(repository, tip, main), tip, main);
+                while (treeWalk.next()) {
+                    if (!sameEntry(treeWalk, 1, 2)) {
+                        files.add(treeWalk.getPathString());
+                    }
+                }
+            }
+            return new UnmergedChanges(tip.name(), files);
+        });
+    }
+
+    @Override
     public RevisionChanges listChanges(String path, @Nullable String from, String to) throws IOException {
         return readLocked("listChanges", () -> {
             var repository = git().getRepository();
@@ -3490,7 +3512,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     @Override
-    public void createRepositoryBranch(String newBranch, @Nullable String startPoint) throws IOException {
+    public @Nullable String createRepositoryBranch(String newBranch, @Nullable String startPoint) throws IOException {
         requireValidBranchName(newBranch);
         initializeGit(true);
 
@@ -3503,9 +3525,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             reset();
 
             branchAbsentBefore = !branchRefExists(git().getRepository(), newBranch);
-            if (branchAbsentBefore) {
-                createGitBranch(newBranch, startPoint);
-            }
+            return branchAbsentBefore ? createGitBranch(newBranch, startPoint) : null;
         } catch (IOException e) {
             reset();
             rollbackBranchCreation(newBranch, branchAbsentBefore);
@@ -3521,7 +3541,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private void createGitBranch(String newBranch, @Nullable String startPoint) throws IOException, GitAPIException {
+    /** Returns the first commit of the branch, or {@code null} if the Git server has the same branch already. */
+    private @Nullable String createGitBranch(String newBranch,
+                                             @Nullable String startPoint) throws IOException, GitAPIException {
         if (isEmpty()) {
             throw new IOException("Cannot create a branch on the empty repository.");
         }
@@ -3532,8 +3554,12 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         if (startCommit != null) {
             createBranchCommand.setStartPoint(startCommit);
         }
-        createBranchCommand.call();
-        pushBranch(new RefSpec().setSource(newBranch).setDestination(Constants.R_HEADS + newBranch));
+        var created = createBranchCommand.call();
+        var remoteName = Constants.R_HEADS + newBranch;
+        // The Git server may have a branch with this name already. The lease prevents a change of that branch.
+        var createdOnServer = pushBranch(new RefSpec().setSource(newBranch).setDestination(remoteName),
+                new RefLeaseSpec(remoteName, ObjectId.zeroId().name()));
+        return createdOnServer ? created.getObjectId().name() : null;
     }
 
     private void rollbackBranchCreation(String branch, boolean branchAbsentBefore) {
@@ -3549,6 +3575,15 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     @Override
     public void deleteRepositoryBranch(String branch) throws IOException {
+        deleteBranch(branch, null);
+    }
+
+    @Override
+    public void deleteRepositoryBranch(String branch, String tip) throws IOException {
+        deleteBranch(branch, tip);
+    }
+
+    private void deleteBranch(String branch, @Nullable String expectedTip) throws IOException {
         requireValidBranchName(branch);
         initializeGit(true);
 
@@ -3558,7 +3593,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         try {
             initLfsCredentials();
             reset();
-            deleteGitBranch(branch);
+            deleteGitBranch(branch, expectedTip);
         } catch (IOException e) {
             reset();
             throw e;
@@ -3572,17 +3607,29 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private void deleteGitBranch(String branch) throws IOException, GitAPIException {
+    private void deleteGitBranch(String branch, @Nullable String expectedTip) throws IOException, GitAPIException {
         if (baseBranch.equalsIgnoreCase(branch)) {
             throw new IOException("Cannot delete the base branch.");
+        }
+        if (expectedTip != null && !expectedTip.equals(resolveBranchTip(git().getRepository(), branch).name())) {
+            throw new IOException("The branch '%s' is not deleted: it got new commits.".formatted(branch));
+        }
+
+        // Delete on the Git server first. If the server refuses, the local branch stays too.
+        var remoteName = Constants.R_HEADS + branch;
+        var deletion = new RefSpec().setSource(null).setDestination(remoteName);
+        if (expectedTip == null) {
+            pushBranch(deletion);
+        } else {
+            // The Git server may have newer commits than this repository, so the server checks the tip too.
+            pushBranch(deletion, new RefLeaseSpec(remoteName, expectedTip));
         }
 
         // A checked out branch cannot be deleted, so switch the shared work tree to the base branch first.
         checkoutForced(baseBranch);
-        if (git().getRepository().exactRef(Constants.R_HEADS + branch) != null) {
+        if (git().getRepository().exactRef(remoteName) != null) {
             git().branchDelete().setBranchNames(branch).setForce(true).call();
         }
-        pushBranch(new RefSpec().setSource(null).setDestination(Constants.R_HEADS + branch));
     }
 
     @Override
@@ -4058,12 +4105,20 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return branchNames;
     }
 
-    private void pushBranch(RefSpec refSpec) throws GitAPIException, IOException {
+    /**
+     * Sends a branch to the Git server, or deletes it there.
+     *
+     * @return {@code false} if the Git server had the branch at the same commit already
+     */
+    private boolean pushBranch(RefSpec refSpec, RefLeaseSpec... leases) throws GitAPIException, IOException {
         if (!remote) {
-            return;
+            return true;
         }
 
-        var push = git().push().setRefSpecs(refSpec).setTimeout(connectionTimeout);
+        var push = git().push()
+                .setRefSpecs(refSpec)
+                .setRefLeaseSpecs(leases)
+                .setTimeout(connectionTimeout);
 
         var credentials = getCredentialsProvider(GitActionType.PUSH_BRANCH);
         if (credentials != null) {
@@ -4073,6 +4128,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         Iterable<PushResult> results = push.call();
         successAuthentication(GitActionType.PUSH_BRANCH);
         validatePushResults(results);
+        return StreamSupport.stream(results.spliterator(), false)
+                .flatMap(result -> result.getRemoteUpdates().stream())
+                .noneMatch(update -> update.getStatus() == RemoteRefUpdate.Status.UP_TO_DATE);
     }
 
     /** Collects the paths of the files in the folder that are not saved, but the ignored ones. */

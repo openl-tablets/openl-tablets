@@ -10,6 +10,7 @@ import static org.openl.rules.repository.git.TestGitUtils.createLocalRepository;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,7 @@ import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.ConflictResolveData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Pageable;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.util.IOUtils;
 
@@ -86,6 +88,14 @@ class IgnoredPathsMergeTest {
 
         assertEquals("1.1.0", read(POM));
         assertEquals("<project><name>Feature</name></project>", read(RULES));
+    }
+
+    /** The deletion of the branch loses its version of the ignored file, so the answer includes it. */
+    @Test
+    void theUnmergedChangesTellAnIgnoredFile() throws IOException {
+        var tip = feature.getBranchStatuses(List.of("feature")).get("feature").lastCommitRevision();
+
+        assertEquals(new UnmergedChanges(tip, Set.of(POM)), repo.getUnmergedChanges("feature"));
     }
 
     /** A resolution given for an ignored file is no way to write it: the file keeps the version merged into. */

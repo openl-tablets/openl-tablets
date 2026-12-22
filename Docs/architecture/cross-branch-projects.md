@@ -183,8 +183,14 @@ the list can be read against the `rules.xml` that declares only the direct ones.
   one walk at most. A commit whose first-parent history never reaches the other one's, or that is not found, is
   omitted. A found commit whose history cannot be read, and another commit that is not found, fail the whole read, so
   neither is taken for a history shared with nothing.
-- `createRepositoryBranch(branch, startPoint)` creates a whole Git ref.
-- `deleteRepositoryBranch(branch)` deletes a whole Git ref.
+- `createRepositoryBranch(branch, startPoint)` creates a whole Git ref and returns its first commit. If the branch
+  exists already in the local repository, or at the same commit on the Git server, the method returns `null`. If the
+  branch on the Git server is at another commit, the method fails. The method does not change an existing branch. The
+  caller must not delete a branch that it did not create.
+- `deleteRepositoryBranch(branch)` deletes a whole Git ref. `deleteRepositoryBranch(branch, tip)` deletes it only if
+  `tip` is its last commit.
+- `getUnmergedChanges(branch)` returns the files with changes that the main branch does not have. It also returns the
+  last commit of the branch that it compared.
 - `forBranch(branch)` returns a repository view scoped to that branch.
 
 Tags must not satisfy branch selection, even when a tag and branch have the same short name. A tag must not prevent
@@ -447,9 +453,37 @@ that the permissions of a project are asked once rather than once per read.
   pairs the declared name with the folder hash and is not an ACL identity, so reading, writing or deleting content
   under it would answer only to a repository-level grant.
 
-Project creation must require repository `CREATE`. Ref creation must pass through the secured repository decorator and
-require repository-level `WRITE`. Protected-branch authorization must run against the resolved target branch and its
-canonical ref spelling.
+Project creation must require repository `CREATE`. A new branch created together with a new project must pass through
+the secured repository decorator and require repository-level `WRITE`. Creating a branch from an existing project must
+require `WRITE` on that project only. The capabilities of the project use the same permission. The user does not need a
+role on the repository, so the service checks the project and then calls the repository without the decorator.
+
+The deletion of a branch loses its unmerged changes in every project of the repository. Unmerged changes are the changes
+that the main branch does not have. The deletion must require these permissions:
+
+- `WRITE` on the project that the user deletes the branch from.
+- `WRITE` on every file with unmerged changes.
+- `DELETE` on every project that no other branch holds.
+
+`WRITE` on the repository covers all the files, so the service does not compare the branch for such a user. The user
+does not need a role on the repository. A user of one project can delete a branch that changes only that project. The
+service checks the permissions and then calls the repository without the decorator.
+
+These rules apply:
+
+- `BranchRepository.getUnmergedChanges` returns the changes that a merge into the main branch adds. It also returns the
+  changed [ignored files](ignored-paths.md), because the deletion loses them too. A branch made from another branch also
+  has the unmerged changes of that branch.
+- The service must not delete a branch that gets a new commit after the comparison. The service sends the compared
+  commit with the deletion. The local repository and the Git server check this commit.
+- The service must refresh the index before it looks for the projects that no other branch holds. If the index does not
+  publish the branches in time, the service must refuse the deletion.
+- If the service cannot delete the branch, it must open the project again and keep its edit history.
+- If the service cannot compare the branch, it must not delete the branch.
+- The `canDeleteBranch` capability must not compare the branch, because a list of projects asks it for each project.
+- The message of a refused deletion must not name a project that the user cannot see.
+
+Protected-branch authorization must run against the resolved target branch and its canonical ref spelling.
 
 Conflict-resolution merges must require `WRITE` permission for every resolved file. A merge without explicit conflict
 resolutions may follow the normal merge authorization path.

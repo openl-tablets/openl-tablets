@@ -1,0 +1,7 @@
+HTTP/1.1 403
+Content-Type: application/json
+
+{
+  "code": "openl.error.403.project.branch.delete.unmerged.message",
+  "message": "This branch has changes that are not in the main branch, in projects or files that you cannot edit. Ask a user with the Contributor or Manager role on the repository to delete the branch."
+}

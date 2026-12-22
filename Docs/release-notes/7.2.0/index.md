@@ -620,6 +620,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a trace duration just under a second shown as "1000 ms" instead of "1.0 s".
 * Fixed a file size just under 10 kB shown as "10.0 kB" instead of "10 kB".
 * Fixed the OK button of the field information dialog not following the language of the interface.
+* Fixed the "Access denied" page when a user with a role on the project only creates a branch. The Contributor or
+  Manager role on the project is enough now.
+* Fixed the refusal to delete a branch for such a user. The user can now delete a branch if the user can edit all its
+  unmerged changes.
 * Fixed saving a group, such as after an edit of its description only, taking away its role on all design or all
   deployment repositories.
 * Fixed the access rights of a group or a user whose name has a character such as `&`, `+` or `#` read and saved for

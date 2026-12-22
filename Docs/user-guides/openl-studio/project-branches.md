@@ -38,7 +38,9 @@ match the configured branch-name pattern are reported below the **Branch** field
 
 #### Creating a Branch of an Existing Project
 
-A branch of an existing project starts from the last commit of the branch the project is on. To create it, proceed as follows:
+A branch of an existing project starts from the last commit of the branch the project is on. To create a
+branch, a user needs the **Contributor** or **Manager** role on the project or on its repository. A role on the project
+alone is enough. To create a branch, proceed as follows:
 
 1.  Click the **Copy** icon in the row of the project on the **Projects** page, or click **Copy** on the page of the project.
 
@@ -105,11 +107,18 @@ loads the branches that contain the project when it is opened. Proceed as follow
 
     **Delete Branch** is unavailable in these cases:
 
+    - the user has the **Contributor** or **Manager** role neither on the project nor on its repository;
     - the branch is the default one;
     - the branch is protected and the user cannot bypass branch protection;
     - the branch is the only one that contains the project and the user cannot delete the project. Deleting that
       branch removes the project, so it takes the same permission as deleting the project. Users who have it are
       warned in the confirmation dialog that the project will be gone.
+
+    A role on the project alone is enough to delete a branch if all its unmerged changes are in projects that the user
+    can edit. A branch holds the changes of every project of the repository. If the branch has unmerged changes that the
+    user cannot edit, OpenL Studio does not delete it and shows a message. Such changes can be in another project or in
+    files that OpenL Studio does not show, such as the settings of a CI pipeline. A user with the
+    **Contributor** or **Manager** role on the repository can delete such a branch.
 
     ![](images/delete-branch-unmerged-commits.png)
 

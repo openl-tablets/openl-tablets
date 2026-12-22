@@ -82,6 +82,7 @@ flowchart LR
   | `save` of several files or of a folder | The ignored files are left out |
   | `delete`, `deleteHistory` | A deletion that names an ignored file deletes nothing; a deleted folder goes with everything in it, as a deleted project does |
   | `getMergeScope`, `merge` | The changes leave the ignored files out |
+  | `getUnmergedChanges` | The answer includes the ignored files, because the deletion of a branch loses them too |
   | A `FULL` save of a folder that holds ignored files | Passed on to a repository that keeps the ignored files itself (`IgnoringRepository`: Git and the file system); for another one, such as Azure Blob, saved as `DIFF`, with the deletion of every other file it is not given |
 
   Everything that reads projects through a repository inherits it: the project list, the files of a project, search,

@@ -40,6 +40,7 @@ import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.RevisionChanges;
 import org.openl.rules.repository.api.SearchableRepository;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
 
 /**
@@ -282,6 +283,13 @@ public class PathCheckedRepository implements BranchRepository {
                 shownPaths(scope.conflicts()));
     }
 
+    /** Returns the ignored files too, because the deletion of the branch loses them. */
+    @Override
+    public UnmergedChanges getUnmergedChanges(String branch) throws IOException {
+        validateBranch(branch);
+        return ((BranchRepository) delegate).getUnmergedChanges(branch);
+    }
+
     @Override
     public RevisionChanges listChanges(String path, @Nullable String from, String to) throws IOException {
         validateFolder(path);
@@ -324,15 +332,21 @@ public class PathCheckedRepository implements BranchRepository {
     }
 
     @Override
-    public void createRepositoryBranch(String branch, @Nullable String startPoint) throws IOException {
+    public @Nullable String createRepositoryBranch(String branch, @Nullable String startPoint) throws IOException {
         validateBranch(branch);
-        ((BranchRepository) delegate).createRepositoryBranch(branch, startPoint);
+        return ((BranchRepository) delegate).createRepositoryBranch(branch, startPoint);
     }
 
     @Override
     public void deleteRepositoryBranch(String branch) throws IOException {
         validateBranch(branch);
         ((BranchRepository) delegate).deleteRepositoryBranch(branch);
+    }
+
+    @Override
+    public void deleteRepositoryBranch(String branch, String tip) throws IOException {
+        validateBranch(branch);
+        ((BranchRepository) delegate).deleteRepositoryBranch(branch, tip);
     }
 
     @Override
