@@ -134,3 +134,21 @@ Suppose you're working with a list of bank ratings stored in an array and you wa
 To resolve this warning, use elements of the same type for comparison. To compare an array to an element of the array, use the `flatten` function.
 
 ![Comparing an array to an element using the flatten function](../ref-guide-images/operatorsUsedOpenlTablets_1.png)
+
+When both sides of a comparison are the same variable, field or literal, OpenL Tablets shows a warning:
+
+`The comparison always returns true: both sides are the same.`
+
+For the operators `!=`, `<`, `>`, `string!=`, `string<` and `string>`, the warning says `false`. For some comparisons, the result depends on the value. Then, the warning does not name a result:
+
+`Both sides of the comparison are the same.`
+
+OpenL Tablets shows this second warning in these cases:
+
+- The operator is strict, such as `====` or `!===`.
+- The operator is `<` or `>`, and the type of the value is `double` or `float`.
+- The project defines the operator for the type of the value.
+
+OpenL Tablets checks the comparisons in all expressions. Examples are a Spreadsheet step, a condition of a decision table and a part of an `and` expression.
+
+Usually, the cause is a rule call without parentheses. OpenL Tablets ignores the letter case of names. Thus, in a rule with the parameter `myData`, the expression `myData == MYDATA` compares the parameter with itself. To compare the parameter with the result of the rule `MYDATA`, write `myData == MYDATA()`.

@@ -1,6 +1,7 @@
 package org.openl.binding;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -12,24 +13,25 @@ import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 
 class InspectionsTest {
-    private static final String ALWAYS_TRUE = "Condition is always true.";
-    private static final String ALWAYS_FALSE = "Condition is always false.";
+    private static final String ALWAYS_TRUE = "The comparison always returns true: both sides are the same.";
+    private static final String ALWAYS_FALSE = "The comparison always returns false: both sides are the same.";
+    private static final String SAME_SIDES = "Both sides of the comparison are the same.";
 
     @Test
     void testConditionTypes() {
         checkWarning("Integer num = 7; num == num ? 1 : 2", ALWAYS_TRUE);
-        checkWarning("Integer num = 7; num ==== num ? 1 : 2", ALWAYS_TRUE);
+        checkWarning("Integer num = 7; num ==== num ? 1 : 2", SAME_SIDES);
         checkWarning("Integer num = 7; num <= num ? 1 : 2", ALWAYS_TRUE);
-        checkWarning("Integer num = 7; num <=== num ? 1 : 2", ALWAYS_TRUE);
+        checkWarning("Integer num = 7; num <=== num ? 1 : 2", SAME_SIDES);
         checkWarning("Integer num = 7; num >= num ? 1 : 2", ALWAYS_TRUE);
-        checkWarning("Integer num = 7; num >=== num ? 1 : 2", ALWAYS_TRUE);
+        checkWarning("Integer num = 7; num >=== num ? 1 : 2", SAME_SIDES);
 
         checkWarning("Integer num = 7; num != num ? 1 : 2", ALWAYS_FALSE);
-        checkWarning("Integer num = 7; num !=== num ? 1 : 2", ALWAYS_FALSE);
+        checkWarning("Integer num = 7; num !=== num ? 1 : 2", SAME_SIDES);
         checkWarning("Integer num = 7; num < num ? 1 : 2", ALWAYS_FALSE);
-        checkWarning("Integer num = 7; num <== num ? 1 : 2", ALWAYS_FALSE);
+        checkWarning("Integer num = 7; num <== num ? 1 : 2", SAME_SIDES);
         checkWarning("Integer num = 7; num > num ? 1 : 2", ALWAYS_FALSE);
-        checkWarning("Integer num = 7; num >== num ? 1 : 2", ALWAYS_FALSE);
+        checkWarning("Integer num = 7; num >== num ? 1 : 2", SAME_SIDES);
     }
 
     @Test
@@ -54,6 +56,75 @@ class InspectionsTest {
         checkWarning("Integer[] arr = {1, 0, 2, 3}; arr[(a) select first \n    where a == a]", ALWAYS_TRUE);
         checkWarning("Integer i = 0; while(i < i) i += 1; i", ALWAYS_FALSE);
         checkWarning("Integer sum = 0; for (int i = 0; i < i; i += 1) sum += 1; sum", ALWAYS_FALSE);
+    }
+
+    @Test
+    void testComparisonOutsideCondition() {
+        checkWarning("Integer num = 7; num == num", ALWAYS_TRUE);
+        checkWarning("Integer num = 7; num != num", ALWAYS_FALSE);
+        checkWarning("Integer num = 7; boolean same = num >= num; same", ALWAYS_TRUE);
+        checkWarning("Integer num = 7; num == num && num > 1", ALWAYS_TRUE);
+        checkWarning("Integer num = 7; num > 1 || num < num ? 1 : 2", ALWAYS_FALSE);
+        checkWarning("Integer num = 7; !(num == num)", ALWAYS_TRUE);
+
+        assertEquals(Boolean.TRUE, checkWarning("Double num = null; num == num", ALWAYS_TRUE));
+        assertEquals(Boolean.TRUE, checkWarning("Double num = 0.0 / 0; num == num", ALWAYS_TRUE));
+
+        checkNoMessage("Integer num = 7; Integer other = 7; num == other");
+        checkNoMessage("Integer num = 7; num + num");
+        checkNoMessage("Integer[] arr = {1, 2}; arr[0] == arr[1]");
+    }
+
+    /** The warning does not name a result that depends on the value. */
+    @Test
+    void testComparisonWithResultOfValue() {
+        assertEquals(Boolean.TRUE, checkWarning("double num = 0.0 / 0; num !=== num", SAME_SIDES));
+        assertEquals(Boolean.FALSE, checkWarning("double num = 0.0 / 0; num ==== num", SAME_SIDES));
+        assertNull(checkWarning("Double num = null; num >=== num", SAME_SIDES));
+        assertNull(checkWarning("double num = 0.0 / 0; num < num", SAME_SIDES));
+        assertNull(checkWarning("float num = (float) (0.0 / 0); num > num", SAME_SIDES));
+        assertEquals(Boolean.FALSE, checkWarning("\"abc\" ==== \"abc\"", SAME_SIDES));
+
+        assertEquals(Boolean.FALSE, checkWarning("Double num = 0.0 / 0; num < num", ALWAYS_FALSE));
+        assertEquals(Boolean.FALSE, checkWarning("Double num = null; num > num", ALWAYS_FALSE));
+        assertEquals(Boolean.TRUE, checkWarning("double num = 0.0 / 0; num <= num", ALWAYS_TRUE));
+        assertEquals(Boolean.TRUE, checkWarning("String text = null; text >= text", ALWAYS_TRUE));
+        assertEquals(Boolean.FALSE, checkWarning("String text = null; text < text", ALWAYS_FALSE));
+    }
+
+    @Test
+    void testStringComparisonOperators() {
+        for (var text : new String[]{"\"a1\"", "null"}) {
+            var declaration = "String text = " + text + "; ";
+            assertEquals(Boolean.TRUE, checkWarning(declaration + "text string== text", ALWAYS_TRUE));
+            assertEquals(Boolean.TRUE, checkWarning(declaration + "text string<= text", ALWAYS_TRUE));
+            assertEquals(Boolean.TRUE, checkWarning(declaration + "text string>= text", ALWAYS_TRUE));
+            assertEquals(Boolean.FALSE, checkWarning(declaration + "text string!= text", ALWAYS_FALSE));
+            assertEquals(Boolean.FALSE, checkWarning(declaration + "text string< text", ALWAYS_FALSE));
+            assertEquals(Boolean.FALSE, checkWarning(declaration + "text string> text", ALWAYS_FALSE));
+        }
+    }
+
+    @Test
+    void testComputedConstants() {
+        assertEquals(Boolean.TRUE, checkWarning("-1 == -1", ALWAYS_TRUE));
+        assertEquals(Boolean.FALSE, checkWarning("(1 + 1) != (1 + 1)", ALWAYS_FALSE));
+        checkNoMessage("-1 == -2");
+    }
+
+    /** An operator of a project can return any result, so the warning does not name one. */
+    @Test
+    void testOperatorOfProject() {
+        assertEquals(Boolean.FALSE, checkWarning(
+                "org.openl.binding.OwnComparison a = new org.openl.binding.OwnComparison(); a <= a", SAME_SIDES));
+    }
+
+    @Test
+    void testUnknownOperatorHasNoComparisonWarning() {
+        var bindingContext = bind("Object value = null; value < value");
+        assertEquals("Operator 'lt(java.lang.Object, java.lang.Object)' is not found.",
+                bindingContext.getErrors()[0].getMessage());
+        assertTrue(bindingContext.getMessages().isEmpty());
     }
 
     @Test
@@ -88,32 +159,33 @@ class InspectionsTest {
 
     @SuppressWarnings("unchecked")
     private <T> T checkWarning(String expression, String expectedMessage) {
-        var source = new StringSourceCodeModule(expression, null);
-        OpenL openl = OpenL.getInstance();
-        var bindingContext = openl.getBinder().makeBindingContext();
-        IOpenMethodHeader header = OpenLManager
-                .makeMethodHeader(openl, new StringSourceCodeModule("Object main()", null), bindingContext);
-        OpenLManager.makeMethod(openl, source, header, bindingContext);
+        var messages = bind(expression).getMessages();
 
-        assertEquals(1, bindingContext.getMessages().size());
-        var message = bindingContext.getMessages().iterator().next();
+        assertEquals(1, messages.size());
+        var message = messages.iterator().next();
         assertEquals(Severity.WARN, message.getSeverity());
         assertEquals(expectedMessage, message.getSummary());
 
-        return (T) OpenLManager.run(openl, source);
+        return (T) run(expression);
     }
 
     @SuppressWarnings("unchecked")
     private <T> T checkNoMessage(String expression) {
-        var source = new StringSourceCodeModule(expression, null);
+        assertTrue(bind(expression).getMessages().isEmpty());
+
+        return (T) run(expression);
+    }
+
+    private static IBindingContext bind(String expression) {
         OpenL openl = OpenL.getInstance();
         var bindingContext = openl.getBinder().makeBindingContext();
         IOpenMethodHeader header = OpenLManager
                 .makeMethodHeader(openl, new StringSourceCodeModule("Object main()", null), bindingContext);
-        OpenLManager.makeMethod(openl, source, header, bindingContext);
+        OpenLManager.makeMethod(openl, new StringSourceCodeModule(expression, null), header, bindingContext);
+        return bindingContext;
+    }
 
-        assertTrue(bindingContext.getMessages().isEmpty());
-
-        return (T) OpenLManager.run(OpenL.getInstance(), source);
+    private static Object run(String expression) {
+        return OpenLManager.run(OpenL.getInstance(), new StringSourceCodeModule(expression, null));
     }
 }
