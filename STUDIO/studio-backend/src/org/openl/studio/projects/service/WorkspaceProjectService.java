@@ -1747,6 +1747,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Create a new branch, recorded in the audit log.
      *
+     * <p>It takes the Write permission on the project. No role on the repository is needed.
+     *
      * @param model   branch creation model
      * @throws ProjectException if failed to create a new branch
      */
@@ -1754,16 +1756,19 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         if (!project.isSupportsBranches()) {
             throw new ConflictException("project.branch.unsupported.message");
         }
-        if (!hasManageBranchPermissions(project)) {
-            throw new ForbiddenException("default.message");
-        }
-        var securedRepository = (BranchRepository) project.getDesignRepository();
-        var repository = unwrapBranchRepository(securedRepository);
+        requireManageBranches(project);
+        // The permission on the project is enough. The secured repository asks for it on the whole repository.
+        var repository = unwrapBranchRepository(project.getDesignRepository());
         var validator = newBranchValidatorFactory.apply(repository);
         validationProvider.validate(model.getBranch(), validator);
+        String firstCommit;
         try {
             var startPoint = StringUtils.isNotBlank(model.getRevision()) ? model.getRevision() : project.getBranch();
-            securedRepository.createRepositoryBranch(model.getBranch(), startPoint);
+            firstCommit = repository.createRepositoryBranch(model.getBranch(), startPoint);
+            if (firstCommit == null) {
+                // Another user created a branch with this name after the validation.
+                throw new ConflictException("project.branch.create.failed.message");
+            }
             auditor.branchCreated(repository.getId(), model.getBranch(), startPoint, project.getBusinessName());
         } catch (AccessDeniedException e) {
             throw new ForbiddenException("default.message");
@@ -1773,31 +1778,35 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         if (!refreshProjectIndex(repository, model.getBranch())) {
             throw new ConflictException("project.indexing.incomplete.message");
         }
-        requireProjectInNewBranch(project, securedRepository, model.getBranch());
+        requireProjectInNewBranch(project, repository, model.getBranch(), firstCommit);
         publishStateChanged(project);
     }
 
     /**
      * Deletes a branch just created when the project is not found in it, and refuses the creation. Such a branch,
      * cut from a commit where the folder is not a project, could not be opened, so nothing is left behind.
+     *
+     * <p>The method does not delete the branch if another user saved changes to it.
      */
-    private void requireProjectInNewBranch(RulesProject project, BranchRepository repository, String branch) {
-        var unwrapped = unwrapBranchRepository(repository);
+    private void requireProjectInNewBranch(RulesProject project,
+                                           BranchRepository repository,
+                                           String branch,
+                                           String firstCommit) {
         var found = getUserWorkspace().getDesignTimeRepository()
-                .getBranchedProject(unwrapped.getId(), project.getDesignProjectName())
+                .getBranchedProject(repository.getId(), project.getDesignProjectName())
                 .flatMap(branchedProject -> branchedProject.entry(branch))
                 .isPresent();
         if (found) {
             return;
         }
         try {
-            repository.deleteRepositoryBranch(branch);
-            auditor.branchDeleted(unwrapped.getId(), branch, project.getBusinessName());
+            repository.deleteRepositoryBranch(branch, firstCommit);
+            auditor.branchDeleted(repository.getId(), branch, project.getBusinessName());
         } catch (IOException e) {
             log.warn("Failed to delete the branch '{}' the project '{}' is not found in.", branch,
                     project.getBusinessName(), e);
         }
-        refreshRepositoryIndex(unwrapped);
+        refreshRepositoryIndex(repository);
         throw new ConflictException("project.branch.not.project.message", project.getBusinessName());
     }
 
@@ -1898,6 +1907,48 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         }
     }
 
+    /**
+     * Refuses a user who cannot write to all the files with unmerged changes. Unmerged changes are the changes that the
+     * main branch does not have. The deletion of the branch loses them.
+     *
+     * <p>If the user can write to the whole repository, the method does not compare the branch.
+     *
+     * @param project the project that the user can write to. The method does not check its files one by one
+     * @return the last commit of the compared branch, or {@code null} if the method did not compare the branch
+     */
+    private @Nullable String requireWriteToUnmergedChanges(RulesProject project,
+                                                           BranchRepository repository,
+                                                           String branch) throws IOException {
+        if (mayWrite(repository, null)) {
+            return null;
+        }
+        var unmerged = repository.getUnmergedChanges(branch);
+        var projectFolder = designRepositoryAclService.getPath(project) + "/";
+        var mayLose = unmerged.files()
+                .stream()
+                .allMatch(file -> ("/" + file).startsWith(projectFolder) || mayWrite(repository, file));
+        if (!mayLose) {
+            throw new ForbiddenException("project.branch.delete.unmerged.message");
+        }
+        return unmerged.tip();
+    }
+
+    /** Deletes a branch. If there is a checked commit, deletes the branch only if this commit is its last one. */
+    private static void deleteBranch(BranchRepository repository,
+                                     String branch,
+                                     @Nullable String checkedTip) throws IOException {
+        if (checkedTip == null) {
+            repository.deleteRepositoryBranch(branch);
+        } else {
+            repository.deleteRepositoryBranch(branch, checkedTip);
+        }
+    }
+
+    /** Whether the user may write to a path of the repository, or to the whole repository when there is no path. */
+    private boolean mayWrite(BranchRepository repository, @Nullable String path) {
+        return designRepositoryAclService.isGranted(repository.getId(), path, List.of(BasePermission.WRITE));
+    }
+
     private void requireDeletePermission(AProject project) {
         if (!aclProjectsHelper.hasPermission(project, BasePermission.DELETE)) {
             throw new ForbiddenException("project.branch.delete.last.message");
@@ -1942,6 +1993,11 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Delete a branch from the repository that hosts the project.
      *
+     * <p>The user must have the Write permission on the project. The deletion loses the changes that the main branch
+     * does not have. The user must also have the Write permission on every file with such changes. The Write permission
+     * on the repository covers all the files. The method does not delete a branch that gets a new commit after this
+     * check.
+     *
      * <p>The repository main branch cannot be deleted, and a missing branch is reported as not found. When the project
      * is currently opened on the branch being deleted, it is released first. Deleting a protected branch requires an
      * eligible user and the {@code force} flag. The deletion is recorded in the audit log.
@@ -1957,11 +2013,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         if (!project.isSupportsBranches()) {
             throw new ConflictException("project.branch.unsupported.message");
         }
-        if (!hasManageBranchPermissions(project)) {
-            throw new ForbiddenException("default.message");
-        }
-        var securedRepository = (BranchRepository) project.getDesignRepository();
-        var repository = unwrapBranchRepository(securedRepository);
+        requireManageBranches(project);
+        // The method checks the lost changes. The secured repository asks for the role on the whole repository.
+        var repository = unwrapBranchRepository(project.getDesignRepository());
         var repositoryId = repository.getId();
         var projectName = project.getBusinessName();
         try {
@@ -1973,11 +2027,27 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             if (repository.getBaseBranch().equalsIgnoreCase(branch)) {
                 throw new ConflictException("project.branch.delete.base.message");
             }
+            var checkedTip = requireWriteToUnmergedChanges(project, repository, branch);
+            // The next check reads the index, so refresh the index first.
+            if (!refreshRepositoryIndex(repository)) {
+                throw new ConflictException("project.branch.delete.indexing.message");
+            }
             var removed = requireDeletionOfProjectsHeldOnlyBy(project, repositoryId, branch);
             requireNotLockedByAnotherUser(project, repository, branch);
             bypassService.requireBypassOrThrow(repository, branch, project, force);
-            var restoreOpenedState = releaseProjectOnBranch(project, branch);
-            securedRepository.deleteRepositoryBranch(branch);
+            var onDeletedBranch = branch.equals(project.getBranch());
+            var restoreOpenedState = onDeletedBranch && releaseProject(project);
+            try {
+                deleteBranch(repository, branch, checkedTip);
+            } catch (IOException e) {
+                if (restoreOpenedState) {
+                    reopenAfter(e, project);
+                }
+                throw e;
+            }
+            if (onDeletedBranch) {
+                deleteHistory(projectName);
+            }
             auditor.branchDeleted(repositoryId, branch, projectName);
             auditor.bypassed(repository, branch, projectName);
             if (!refreshRepositoryIndex(repository)) {
@@ -2047,19 +2117,13 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     }
 
     /**
-     * Release the project when it is currently opened on the branch being deleted. Clears the cached history and module
-     * info and closes the project so that no resources keep referencing the branch.
+     * Releases a project before the deletion of its branch. Clears the module info and closes the project, so that no
+     * resources use the branch.
      *
-     * @param project    project to release
-     * @param branchName branch about to be deleted
-     * @throws IOException      if the project history cannot be cleared
+     * @return {@code true} if the project was open
      * @throws ProjectException if the project cannot be closed
      */
-    private boolean releaseProjectOnBranch(RulesProject project, String branchName) throws IOException, ProjectException {
-        if (!Objects.equals(project.getBranch(), branchName)) {
-            return false;
-        }
-        ProjectHistoryService.deleteHistory(getUserWorkspace(), project.getBusinessName());
+    private boolean releaseProject(RulesProject project) throws ProjectException {
         getWebStudio().getModel().clearModuleInfo();
         var wasOpened = project.isOpened();
         if (wasOpened) {
@@ -2068,19 +2132,29 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         return wasOpened;
     }
 
-    // Answering for the whole project at once needs an ACL query over all of its artefacts.
-    @SuppressWarnings("java:S1134")
-    private boolean hasManageBranchPermissions(RulesProject project) {
-        if (project.isSupportsBranches()) {
-            // FIXME Potential performance spike: If the project contains a large number of artifacts, it may result in slower performance.
-            for (AProjectArtefact artefact : project.getArtefacts()) {
-                if (designRepositoryAclService.isGranted(artefact,
-                        List.of(BasePermission.WRITE, BasePermission.DELETE, BasePermission.CREATE))) {
-                    return true;
-                }
-            }
+    /** Opens the project again after a failed deletion of its branch. If this fails, the project stays closed. */
+    private void reopenAfter(IOException failure, RulesProject project) {
+        try {
+            open(project, false);
+        } catch (ProjectException | RuntimeException e) {
+            failure.addSuppressed(e);
         }
-        return false;
+    }
+
+    /** Deletes the edit history of a project after the deletion of its branch. Only logs a failure. */
+    private void deleteHistory(String projectName) {
+        try {
+            ProjectHistoryService.deleteHistory(getUserWorkspace(), projectName);
+        } catch (IOException e) {
+            log.warn("Failed to delete the edit history of the project '{}'.", projectName, e);
+        }
+    }
+
+    /** Refuses a user who cannot write to the project. */
+    private void requireManageBranches(RulesProject project) {
+        if (!aclProjectsHelper.hasPermission(project, BasePermission.WRITE)) {
+            throw new ForbiddenException("default.message");
+        }
     }
 
     /**

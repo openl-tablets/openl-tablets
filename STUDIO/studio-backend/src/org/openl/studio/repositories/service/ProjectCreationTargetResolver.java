@@ -58,8 +58,8 @@ public class ProjectCreationTargetResolver {
                     throw new ConflictException("repository.branch.message");
                 }
                 validationProvider.validate(branch, newBranchValidatorFactory.apply(rawRepository));
-                if (!rawRepository.listBranches().isEmpty()) {
-                    branchRepository.createRepositoryBranch(branch, rawRepository.getBaseBranch());
+                if (!rawRepository.listBranches().isEmpty()
+                        && branchRepository.createRepositoryBranch(branch, rawRepository.getBaseBranch()) != null) {
                     auditor.branchCreated(rawRepository.getId(), branch, rawRepository.getBaseBranch(), null);
                 }
             }

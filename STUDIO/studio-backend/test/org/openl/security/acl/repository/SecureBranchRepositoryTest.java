@@ -25,6 +25,7 @@ import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.MergeScope;
 import org.openl.rules.repository.api.RevisionChanges;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.workspace.dtr.impl.MappedRepository;
 
@@ -67,6 +68,27 @@ class SecureBranchRepositoryTest {
     void refusesTheScopeOfAMergeWithoutRepositoryReadPermission() throws Exception {
         assertThrows(AccessDeniedException.class, () -> repository.getMergeScope("feature", "main"));
         verify(delegate, never()).getMergeScope("feature", "main");
+    }
+
+    @Test
+    void tellsTheUnmergedChangesWithRepositoryReadPermissionOnly() throws Exception {
+        var unmerged = new UnmergedChanges("tip", Set.of());
+        when(delegate.getUnmergedChanges("feature")).thenReturn(unmerged);
+
+        assertThrows(AccessDeniedException.class, () -> repository.getUnmergedChanges("feature"));
+
+        when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.READ))).thenReturn(true);
+        assertSame(unmerged, repository.getUnmergedChanges("feature"));
+    }
+
+    @Test
+    void deletesABranchByItsCommitWithRepositoryWritePermissionOnly() throws Exception {
+        assertThrows(AccessDeniedException.class, () -> repository.deleteRepositoryBranch("feature", "tip"));
+        verify(delegate, never()).deleteRepositoryBranch("feature", "tip");
+
+        when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.WRITE))).thenReturn(true);
+        repository.deleteRepositoryBranch("feature", "tip");
+        verify(delegate).deleteRepositoryBranch("feature", "tip");
     }
 
     @Test

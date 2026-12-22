@@ -97,6 +97,7 @@ class ProjectCreationTargetResolverTest {
         when(repository.forBranch("feature/rates")).thenReturn(target);
         when(validatorFactory.apply(repository)).thenReturn(validator);
         when(repository.getId()).thenReturn("design");
+        when(repository.createRepositoryBranch("feature/rates", "main")).thenReturn("1f2e3d");
 
         assertSame(target, resolver.resolve(repository, "feature/rates"));
 
@@ -106,6 +107,22 @@ class ProjectCreationTargetResolverTest {
         assertEquals(AuditAction.BRANCH_CREATED, event.action());
         assertEquals("design", event.target());
         assertEquals(Map.of("branch", "feature/rates", "startPoint", "main"), event.details());
+    }
+
+    /** Two users create projects in one new branch at the same time: both get it, and one of them created it. */
+    @Test
+    void aBranchAnotherUserCreatedMeanwhileIsUsedAndNotRecordedAsCreated() throws Exception {
+        var repository = branchRepository();
+        var target = mock(BranchRepository.class);
+        when(repository.branchExists("feature/rates")).thenReturn(false);
+        when(repository.listBranches()).thenReturn(List.of("main"));
+        when(repository.getBaseBranch()).thenReturn("main");
+        when(repository.forBranch("feature/rates")).thenReturn(target);
+        when(repository.createRepositoryBranch("feature/rates", "main")).thenReturn(null);
+
+        assertSame(target, resolver.resolve(repository, "feature/rates"));
+
+        assertEquals(List.of(), events);
     }
 
     @Test

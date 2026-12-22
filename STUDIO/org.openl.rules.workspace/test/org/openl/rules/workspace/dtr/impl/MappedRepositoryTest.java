@@ -53,6 +53,7 @@ import org.openl.rules.repository.api.MergeOutcome;
 import org.openl.rules.repository.api.MergeScope;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.RevisionChanges;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.file.FileSystemRepository;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
@@ -421,6 +422,8 @@ class MappedRepositoryTest {
         var change = new FileChange("project/rules.xml", FileChange.Kind.MODIFIED);
         var scope = new MergeScope(List.of(change), Set.of("project/rules.xml"), Set.of("project/rules.xml"));
         when(repository.getMergeScope("feature", "main")).thenReturn(scope);
+        var unmerged = new UnmergedChanges("tip", Set.of("project/rules.xml"));
+        when(repository.getUnmergedChanges("feature")).thenReturn(unmerged);
         var outcome = new MergeOutcome("before", "after", List.of(change), List.of());
         when(repository.merge("feature", null, null)).thenReturn(outcome);
         var changes = new RevisionChanges(new FileData(), new FileData(), List.of(change));
@@ -429,11 +432,27 @@ class MappedRepositoryTest {
 
         try (var mapped = MappedRepository.create(repository, "DESIGN/")) {
             assertEquals(scope, ((BranchRepository) mapped).getMergeScope("feature", "main"));
+            assertEquals(unmerged, ((BranchRepository) mapped).getUnmergedChanges("feature"));
             assertEquals(outcome, ((BranchRepository) mapped).merge("feature", null, null));
             assertEquals(changes, ((BranchRepository) mapped).listChanges("project", null, "after"));
             assertEquals(Set.of("project/rules.xml"),
                     ((BranchRepository) mapped).findConflicts("project", "ours", "theirs"));
         }
+    }
+
+    @Test
+    void createsAndDeletesABranchByItsCommit() throws Exception {
+        var repository = mock(BranchRepository.class);
+        when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setFolders(true).build());
+        when(repository.listFolders("")).thenReturn(List.of());
+        when(repository.createRepositoryBranch("feature", "main")).thenReturn("commit");
+
+        try (var mapped = MappedRepository.create(repository, "DESIGN/")) {
+            assertEquals("commit", ((BranchRepository) mapped).createRepositoryBranch("feature", "main"));
+            ((BranchRepository) mapped).deleteRepositoryBranch("feature", "commit");
+        }
+
+        verify(repository).deleteRepositoryBranch("feature", "commit");
     }
 
     /**

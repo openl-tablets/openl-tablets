@@ -3,13 +3,15 @@ package org.openl.studio.projects.service;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
@@ -19,6 +21,7 @@ import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
@@ -27,17 +30,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.env.Environment;
 import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.security.acls.domain.PrincipalSid;
+import org.springframework.security.acls.model.Permission;
 
 import org.openl.rules.lock.LockInfo;
 import org.openl.rules.project.abstraction.AProject;
-import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.LockEngine;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.RepositoryDelegate;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
+import org.openl.rules.ui.ProjectModel;
+import org.openl.rules.ui.WebStudio;
 import org.openl.rules.workspace.MultiUserWorkspaceManager;
 import org.openl.rules.workspace.WorkspaceUserImpl;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
@@ -79,6 +85,10 @@ import org.openl.studio.projects.validator.ProjectStateValidator;
 class WorkspaceProjectServiceDeleteBranchTest {
 
     private static final String BRANCH = "user-a";
+    private static final String TIP = "1f2e3d";
+    private static final List<Permission> WRITE = List.of(BasePermission.WRITE);
+    private static final String OWN_FILE = "DESIGN/rules/P1/rules.xml";
+    private static final String FILE_OF_ANOTHER_PROJECT = "DESIGN/rules/P2/rules.xml";
 
     private RepositoryAclService designRepositoryAclService;
     private AclProjectsHelper aclProjectsHelper;
@@ -116,8 +126,8 @@ class WorkspaceProjectServiceDeleteBranchTest {
         when(project.getDesignRepository()).thenReturn(repository);
         when(project.getRealPath()).thenReturn("DESIGN/rules/P1");
         when(project.getBranch()).thenReturn("main");
-        when(project.getArtefacts()).thenAnswer(invocation -> List.of(mock(AProjectArtefact.class)));
-        when(designRepositoryAclService.isGranted(any(AProjectArtefact.class), anyList())).thenReturn(true);
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(true);
+        when(designRepositoryAclService.isGranted("design", null, WRITE)).thenReturn(true);
 
         service = new WorkspaceProjectService(designRepositoryAclService,
                 mock(ProjectStateValidator.class),
@@ -181,8 +191,9 @@ class WorkspaceProjectServiceDeleteBranchTest {
         verify(repository).deleteRepositoryBranch(BRANCH);
     }
 
+    /** The secured repository asks for a role on the whole repository, which a user of one project does not have. */
     @Test
-    void branchIsDeletedThroughTheDecoratedRepository() throws IOException {
+    void branchIsDeletedPastTheDecoratedRepository() throws IOException {
         var decorated = mock(BranchRepository.class, withSettings().extraInterfaces(RepositoryDelegate.class));
         when(((RepositoryDelegate) decorated).getOriginal()).thenReturn(repository);
         when(project.getDesignRepository()).thenReturn(decorated);
@@ -190,8 +201,156 @@ class WorkspaceProjectServiceDeleteBranchTest {
 
         assertDoesNotThrow(() -> service.deleteBranch(project, BRANCH, false));
 
-        verify(decorated).deleteRepositoryBranch(BRANCH);
-        verify(repository, never()).deleteRepositoryBranch(BRANCH);
+        verify(repository).deleteRepositoryBranch(BRANCH);
+        verify(decorated, never()).deleteRepositoryBranch(BRANCH);
+    }
+
+    @Test
+    void aRoleOnTheProjectAloneDeletesABranchWithoutUnmergedChanges() throws IOException {
+        roleOnTheProjectOnly();
+        unmerged();
+
+        service.deleteBranch(project, BRANCH, false);
+
+        verify(repository).deleteRepositoryBranch(BRANCH, TIP);
+    }
+
+    @Test
+    void aRoleOnTheProjectAloneDeletesABranchWithUnmergedChangesOfThisProject() throws IOException {
+        roleOnTheProjectOnly();
+        unmerged(OWN_FILE);
+
+        service.deleteBranch(project, BRANCH, false);
+
+        verify(repository).deleteRepositoryBranch(BRANCH, TIP);
+        // The permission on the project answers for all its files.
+        verify(designRepositoryAclService, never()).isGranted("design", OWN_FILE, WRITE);
+    }
+
+    @Test
+    void aRoleOnTheProjectAloneDeletesABranchWithUnmergedChangesOfAnotherProjectOfTheUser() throws IOException {
+        roleOnTheProjectOnly();
+        unmerged(OWN_FILE, FILE_OF_ANOTHER_PROJECT);
+        when(designRepositoryAclService.isGranted("design", FILE_OF_ANOTHER_PROJECT, WRITE)).thenReturn(true);
+
+        service.deleteBranch(project, BRANCH, false);
+
+        verify(repository).deleteRepositoryBranch(BRANCH, TIP);
+    }
+
+    /** Another user saved to the branch after its changes were checked. */
+    @Test
+    void aRoleOnTheProjectAloneDeletesNoBranchThatGotANewCommit() throws IOException {
+        roleOnTheProjectOnly();
+        unmerged(OWN_FILE);
+        doThrow(new IOException("It got new commits.")).when(repository).deleteRepositoryBranch(BRANCH, TIP);
+
+        assertThrows(ConflictException.class, () -> service.deleteBranch(project, BRANCH, false));
+
+        verify(repository, never()).deleteRepositoryBranch(anyString());
+        assertEquals(List.of(), auditActions());
+    }
+
+    /** The branch stays, so the service opens its project again. */
+    @Test
+    void theProjectIsOpenedAgainWhenItsBranchIsNotDeleted() throws Exception {
+        roleOnTheProjectOnly();
+        unmerged(OWN_FILE);
+        when(project.getBranch()).thenReturn(BRANCH);
+        when(project.isOpened()).thenReturn(true);
+        doThrow(new IOException("It got new commits.")).when(repository).deleteRepositoryBranch(BRANCH, TIP);
+        var studio = mock(WebStudio.class);
+        when(studio.getModel()).thenReturn(mock(ProjectModel.class));
+        var spied = spy(service);
+        doReturn(studio).when(spied).getWebStudio();
+        doNothing().when(spied).open(project, false);
+
+        assertThrows(ConflictException.class, () -> spied.deleteBranch(project, BRANCH, false));
+
+        var order = inOrder(project, spied);
+        order.verify(project).close();
+        order.verify(spied).open(project, false);
+    }
+
+    /** The service does not know which projects only this branch has, so it deletes nothing. */
+    @Test
+    void theBranchIsNotDeletedWhenTheIndexDoesNotCatchUp() throws IOException {
+        when(userWorkspace.getDesignTimeRepository().refreshRepository("design"))
+                .thenReturn(CompletableFuture.failedFuture(new IOException("Cannot read the branches.")));
+
+        var refused = assertThrows(ConflictException.class, () -> service.deleteBranch(project, BRANCH, false));
+
+        assertEquals("openl.error.409.project.branch.delete.indexing.message", refused.getErrorCode());
+        verify(repository, never()).deleteRepositoryBranch(anyString());
+    }
+
+    /** An old index can still list a branch that does not have the project now. */
+    @Test
+    void theIndexCatchesUpBeforeItTellsTheOtherBranchesOfTheProject() {
+        when(lockEngine.getLockInfo("design", BRANCH, "DESIGN/rules/P1")).thenReturn(LockInfo.NO_LOCK);
+
+        service.deleteBranch(project, BRANCH, false);
+
+        var designTimeRepository = userWorkspace.getDesignTimeRepository();
+        var order = inOrder(designTimeRepository);
+        order.verify(designTimeRepository).refreshRepository("design");
+        order.verify(designTimeRepository).getProjectsHeldOnlyBy("design", BRANCH);
+    }
+
+    /** The deletion would lose the work of others. The project opened on the branch stays open. */
+    @Test
+    void aRoleOnTheProjectAloneDeletesNoBranchWithUnmergedChangesOfAnotherProject() throws Exception {
+        roleOnTheProjectOnly();
+        unmerged(OWN_FILE, FILE_OF_ANOTHER_PROJECT);
+        when(project.getBranch()).thenReturn(BRANCH);
+        when(project.isOpened()).thenReturn(true);
+
+        var refused = assertThrows(ForbiddenException.class, () -> service.deleteBranch(project, BRANCH, false));
+
+        assertEquals("openl.error.403.project.branch.delete.unmerged.message", refused.getErrorCode());
+        verify(repository, never()).deleteRepositoryBranch(anyString(), anyString());
+        verify(project, never()).close();
+    }
+
+    /** The service does not know what the deletion loses, so it deletes nothing. */
+    @Test
+    void aRoleOnTheProjectAloneDeletesNoBranchThatCannotBeCompared() throws IOException {
+        roleOnTheProjectOnly();
+        when(repository.getUnmergedChanges(BRANCH)).thenThrow(new IOException("Cannot read the branch."));
+
+        assertThrows(ConflictException.class, () -> service.deleteBranch(project, BRANCH, false));
+
+        verify(repository, never()).deleteRepositoryBranch(anyString(), anyString());
+    }
+
+    @Test
+    void aRoleOnTheRepositoryDeletesABranchWithoutAComparison() throws IOException {
+        when(lockEngine.getLockInfo("design", BRANCH, "DESIGN/rules/P1")).thenReturn(LockInfo.NO_LOCK);
+
+        service.deleteBranch(project, BRANCH, false);
+
+        verify(repository, never()).getUnmergedChanges(anyString());
+        verify(repository).deleteRepositoryBranch(BRANCH);
+    }
+
+    private void roleOnTheProjectOnly() {
+        when(designRepositoryAclService.isGranted("design", null, WRITE)).thenReturn(false);
+        when(designRepositoryAclService.getPath(project)).thenReturn("/DESIGN/rules/P1");
+        when(lockEngine.getLockInfo("design", BRANCH, "DESIGN/rules/P1")).thenReturn(LockInfo.NO_LOCK);
+    }
+
+    /** The branch changes these files, and the main branch does not hold the changes yet. */
+    private void unmerged(String... files) throws IOException {
+        when(repository.getUnmergedChanges(BRANCH)).thenReturn(new UnmergedChanges(TIP, Set.of(files)));
+    }
+
+    @Test
+    void branchIsNotDeletedWithoutThePermissionToWriteToTheProject() throws IOException {
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(false);
+
+        assertThrows(ForbiddenException.class, () -> service.deleteBranch(project, BRANCH, false));
+
+        verify(repository, never()).deleteRepositoryBranch(anyString());
     }
 
     @Test

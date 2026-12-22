@@ -22,6 +22,7 @@ import org.openl.rules.repository.api.MergeOutcome;
 import org.openl.rules.repository.api.MergeScope;
 import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.RevisionChanges;
+import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
 
 public class SecureBranchRepository extends SecureRepository implements BranchRepository {
@@ -44,6 +45,14 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
     public MergeScope getMergeScope(String from, String to) throws IOException {
         if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.READ))) {
             return branchRepository.getMergeScope(from, to);
+        }
+        throw new AccessDeniedException("There is no permission for the action.");
+    }
+
+    @Override
+    public UnmergedChanges getUnmergedChanges(String branch) throws IOException {
+        if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.READ))) {
+            return branchRepository.getUnmergedChanges(branch);
         }
         throw new AccessDeniedException("There is no permission for the action.");
     }
@@ -93,12 +102,11 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
     }
 
     @Override
-    public void createRepositoryBranch(String branch, @Nullable String startPoint) throws IOException {
+    public @Nullable String createRepositoryBranch(String branch, @Nullable String startPoint) throws IOException {
         if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.WRITE))) {
-            branchRepository.createRepositoryBranch(branch, startPoint);
-        } else {
-            throw new AccessDeniedException("There is no permission for creating a branch.");
+            return branchRepository.createRepositoryBranch(branch, startPoint);
         }
+        throw new AccessDeniedException("There is no permission for creating a branch.");
     }
 
     @Override
@@ -108,6 +116,14 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
         } else {
             throw new AccessDeniedException("There is no permission for deleting a branch.");
         }
+    }
+
+    @Override
+    public void deleteRepositoryBranch(String branch, String tip) throws IOException {
+        if (!simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.WRITE))) {
+            throw new AccessDeniedException("There is no permission for deleting a branch.");
+        }
+        branchRepository.deleteRepositoryBranch(branch, tip);
     }
 
     @Override

@@ -125,8 +125,8 @@ public class ProjectAccessService {
     /**
      * Whether branches of this project may be managed. Branching is governed by write access to the project
      * itself, not by the permission to create a project, so a user who may not create projects can still
-     * branch. The per-artefact check, the branch protection and the base-branch rule are enforced when the
-     * operation runs.
+     * branch. No role on the repository is needed. The same permission, the branch protection and the base-branch
+     * rule are enforced when the operation runs.
      */
     private boolean canBranch(UserWorkspaceProject project, BooleanSupplier write) {
         return project.isSupportsBranches() && write.getAsBoolean();
@@ -165,6 +165,10 @@ public class ProjectAccessService {
      * bypass right are refused when the deletion runs, so the action is not offered for them either. Deleting the
      * only branch that holds the project deletes the project, which takes the right to delete a project rather
      * than the right to manage branches.
+     *
+     * <p>A user without a role on the repository can delete a branch only if this user can write to all its unmerged
+     * changes. This method does not check the changes, because a list of projects asks it for each project. The
+     * deletion checks them.
      */
     private boolean canDeleteBranch(UserWorkspaceProject project, BooleanSupplier write, BooleanSupplier delete) {
         if (!(project instanceof RulesProject rulesProject)
