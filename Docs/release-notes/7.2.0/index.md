@@ -1082,6 +1082,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   has the name of a file the project already has.
 * Fixed the results window showing an earlier Run, Test or Benchmark that started slowly instead of the one clicked
   last.
+* Fixed a long input without spaces, or a large input opened as a tree, moving the result out of sight in the results
+  window: the text wraps, and the result stays at the top of its row.
 * Fixed a trace step that answers after the trace was run again showing the earlier run's tables over the new run.
 * Fixed opening a project for editing failing with "Cannot create a lock" when another user released a lock at the same
   moment on macOS.

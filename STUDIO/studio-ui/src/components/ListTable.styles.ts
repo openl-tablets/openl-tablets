@@ -15,6 +15,17 @@ export const useStyles = createStyles(({ css, token }) => ({
         width: 100%;
         margin: 0;
         table-layout: auto;
+
+        // The cells of a row start at its top, so a short value stays in sight however tall the value opened beside it
+        // is. The name of a transposed line stands level with their first line.
+        > tbody > tr > td {
+            vertical-align: top;
+        }
+
+        > tbody > tr > th {
+            line-height: ${token.fontSize * token.lineHeight}px;
+            vertical-align: top;
+        }
     `,
     /** The header stays in view while the rows below it scroll. */
     stickyHead: css`
@@ -37,7 +48,6 @@ export const useStyles = createStyles(({ css, token }) => ({
         border-bottom: 1px solid ${token.colorBorderSecondary};
         background: ${token.colorBgContainer};
         text-align: left;
-        vertical-align: middle;
 
         thead tr & {
             z-index: 2;

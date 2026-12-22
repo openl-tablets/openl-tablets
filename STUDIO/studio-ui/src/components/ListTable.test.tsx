@@ -103,6 +103,15 @@ describe('ListTable', () => {
         expect(getComputedStyle(screen.getByTestId('rows')).overflow).toBe('clip')
     })
 
+    // Centred, the result of a run went below the screen once the input beside it was opened. See EPBDS-11353.
+    it.each([false, true])('keeps a short value at the top of a tall row, transposed: %s', transposed => {
+        renderTable({ transposed })
+
+        const cells = [...screen.getByTestId('rows').querySelectorAll('tbody td, tbody th')]
+        expect(cells.length).toBeGreaterThan(0)
+        cells.forEach(cell => expect(getComputedStyle(cell).verticalAlign).toBe('top'))
+    })
+
     it('shows no rows and only the header while there is nothing to list', () => {
         renderTable({ rows: [] })
 

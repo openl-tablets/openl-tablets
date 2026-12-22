@@ -7,6 +7,7 @@ import type { ValueLevel } from 'types/execution'
 import type { TraceParameterValue } from 'types/trace'
 import { useDateFormats } from 'utils/dateFormat'
 import { errorMessage } from 'utils/errorMessage'
+import { joinClasses } from 'utils/joinClasses'
 import {
     buildLevelTreeData,
     buildValueTreeData,
@@ -21,7 +22,7 @@ import {
     type ValueNodeTitle,
 } from './valueTree'
 import { withPathBreaks } from '../pathBreaks'
-import { useStyles } from './parameterValues.styles'
+import { LONGEST_WORD, useStyles } from './parameterValues.styles'
 
 /** The look of a value: its colours, and the lines of a value with inner structure. */
 export type ValueStyles = ReturnType<typeof useStyles>['styles']
@@ -46,6 +47,9 @@ const KIND_CLASS: Record<SimpleValueKind, keyof ValueStyles> = {
     other: 'valueDefault',
 }
 
+/** Tells a text with a word that does not fit on one line. */
+const LONG_WORD = new RegExp(`\\S{${LONGEST_WORD + 1}}`)
+
 /**
  * A value without inner structure, coloured by its kind the way a code editor colours a literal. A field path in it
  * wraps before a dot, as the cell of a table wraps it.
@@ -53,7 +57,12 @@ const KIND_CLASS: Record<SimpleValueKind, keyof ValueStyles> = {
 const SimpleValue: React.FC<{ value: unknown, styles: ValueStyles }> = ({ value, styles }) => {
     const formatNumber = useContext(NumberFormatContext)
     const { display, kind } = describeSimpleValue(value, formatNumber, useDateFormats())
-    return <span className={styles[KIND_CLASS[kind]]}>{withPathBreaks(display)}</span>
+    const hasLongWord = kind === 'string' && LONG_WORD.test(display)
+    return (
+        <span className={joinClasses(styles[KIND_CLASS[kind]], hasLongWord && styles.valueLongWord)}>
+            {withPathBreaks(display)}
+        </span>
+    )
 }
 
 /**
