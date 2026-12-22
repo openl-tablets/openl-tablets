@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -24,10 +23,10 @@ import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.acls.domain.BasePermission;
 
 import org.openl.rules.lock.LockInfo;
 import org.openl.rules.project.abstraction.AProject;
-import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.LockEngine;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.BranchRepository;
@@ -37,15 +36,16 @@ import org.openl.rules.repository.api.RepositoryDelegate;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.repository.git.MergeConflictDetails;
 import org.openl.rules.repository.git.MergeConflictException;
+import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.ui.WebStudio;
 import org.openl.rules.workspace.WorkspaceUser;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.uw.UserWorkspace;
-import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditEvent;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.ConflictException;
+import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.projects.model.merge.CheckMergeStatus;
 import org.openl.studio.projects.model.merge.MergeBlockedBy;
 import org.openl.studio.projects.model.merge.MergeOpMode;
@@ -66,6 +66,7 @@ class ProjectsMergeServiceCheckTest {
     private static final String CURRENT = "dev";
     private static final String OTHER = "master";
 
+    private AclProjectsHelper aclProjectsHelper;
     private RulesProject project;
     private BranchRepository repository;
     private LockEngine lockEngine;
@@ -87,10 +88,9 @@ class ProjectsMergeServiceCheckTest {
         when(project.getDesignRepository()).thenReturn(repository);
         when(project.getBranch()).thenReturn(CURRENT);
         lenient().when(project.getRealPath()).thenReturn("DESIGN/rules/P1");
-        when(project.getArtefacts()).thenAnswer(invocation -> List.of(mock(AProjectArtefact.class)));
 
-        var aclService = mock(RepositoryAclService.class);
-        when(aclService.isGranted(any(AProjectArtefact.class), anyList())).thenReturn(true);
+        aclProjectsHelper = mock(AclProjectsHelper.class);
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(true);
 
         var stateValidator = mock(ProjectStateValidator.class);
         when(stateValidator.canMerge(project)).thenReturn(true);
@@ -109,7 +109,7 @@ class ProjectsMergeServiceCheckTest {
                 .thenAnswer(invocation -> invocation.getArgument(2));
         studio = mock(WebStudio.class);
         service = new ProjectsMergeServiceImpl(stateValidator,
-                aclService,
+                aclProjectsHelper,
                 bypassService,
                 mergeChangesService,
                 mergedWorkbookFormatting,
@@ -130,6 +130,18 @@ class ProjectsMergeServiceCheckTest {
         assertEquals(CheckMergeStatus.MERGEABLE, result.status());
         assertTrue(result.canMerge());
         assertNull(result.blockedBy());
+    }
+
+    /** An access entry left on one file of the project does not let a viewer merge whole branches. */
+    @Test
+    void aUserWhoMayNotWriteToTheProjectMergesNothing() throws IOException {
+        when(aclProjectsHelper.hasPermission(project, BasePermission.WRITE)).thenReturn(false);
+
+        assertThrows(ForbiddenException.class, () -> service.checkMerge(project, OTHER, MergeOpMode.SEND));
+        assertThrows(ForbiddenException.class,
+                () -> service.validateMergeAllowed(project, OTHER, MergeOpMode.SEND, false));
+
+        verify(repository, never()).isMergedInto(any(), any());
     }
 
     @Test

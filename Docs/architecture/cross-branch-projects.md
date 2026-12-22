@@ -485,8 +485,8 @@ These rules apply:
 
 Protected-branch authorization must run against the resolved target branch and its canonical ref spelling.
 
-Conflict-resolution merges must require `WRITE` permission for every resolved file. A merge without explicit conflict
-resolutions may follow the normal merge authorization path.
+A merge must require `WRITE` on the project that the user starts it from. `WRITE` on some of its files must not be
+enough. Conflict-resolution merges must also require `WRITE` for every resolved file.
 
 Authorization failures must be returned as forbidden. A caller who cannot read a conflicting project may receive a
 generic name-conflict response, but the response must not reveal the hidden branch or path.

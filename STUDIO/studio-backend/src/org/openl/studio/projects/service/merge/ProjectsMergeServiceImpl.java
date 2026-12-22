@@ -1,7 +1,6 @@
 package org.openl.studio.projects.service.merge;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Objects;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,14 +13,13 @@ import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.RepositoryDelegate;
 import org.openl.rules.repository.git.MergeConflictException;
+import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.ui.WebStudio;
 import org.openl.rules.workspace.uw.UserWorkspace;
-import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
@@ -42,7 +40,7 @@ import org.openl.studio.projects.validator.ProjectStateValidator;
 public class ProjectsMergeServiceImpl implements ProjectsMergeService {
 
     private final ProjectStateValidator projectStateValidator;
-    private final RepositoryAclService designRepositoryAclService;
+    private final AclProjectsHelper aclProjectsHelper;
     private final ProtectedBranchBypassService bypassService;
     private final MergeChangesService mergeChangesService;
     private final MergedWorkbookFormatting mergedWorkbookFormatting;
@@ -114,7 +112,7 @@ public class ProjectsMergeServiceImpl implements ProjectsMergeService {
         if (!projectStateValidator.canMerge(project)) {
             throw new ConflictException("project.merge.invalid.state.message");
         }
-        if (!hasMergePermission(project)) {
+        if (!aclProjectsHelper.hasPermission(project, BasePermission.WRITE)) {
             throw new ForbiddenException();
         }
         if (Objects.equals(project.getBranch(), otherBranch)) {
@@ -124,19 +122,6 @@ public class ProjectsMergeServiceImpl implements ProjectsMergeService {
         if (!repository.branchExists(otherBranch)) {
             throw new ConflictException("project.merge.branch.not.found.message", otherBranch);
         }
-    }
-
-    // Answering for the whole project at once needs an ACL query over all of its artefacts.
-    @SuppressWarnings("java:S1134")
-    private boolean hasMergePermission(RulesProject project) {
-        // FIXME Potential performance spike: If the project contains a large number of artifacts, it may result in slower performance.
-        for (AProjectArtefact artefact : project.getArtefacts()) {
-            if (designRepositoryAclService.isGranted(artefact,
-                    List.of(BasePermission.WRITE, BasePermission.DELETE, BasePermission.CREATE))) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

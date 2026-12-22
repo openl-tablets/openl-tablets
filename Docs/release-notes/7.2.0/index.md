@@ -618,6 +618,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Manager role on the project is enough now.
 * Fixed the refusal to delete a branch for such a user. The user can now delete a branch if the user can edit all its
   unmerged changes.
+* Fixed the permission check of a merge through the REST API. The permission to write to one file of the project is not
+  enough now.
 * Fixed saving a group, such as after an edit of its description only, taking away its role on all design or all
   deployment repositories.
 * Fixed the access rights of a group or a user whose name has a character such as `&`, `+` or `#` read and saved for
@@ -1323,3 +1325,5 @@ This section summarizes changes that may require action before or after upgradin
   has returned.
 * **Reading an AWS S3 repository needs `s3:GetObjectVersion`** — OpenL reads a file at the version it listed, so
   credentials that allow `s3:GetObject` alone get `AccessDenied` on every file read from the bucket.
+* **A merge through the REST API needs a role on the project** — a user who can write only to some files of the project
+  gets `403 Forbidden`. Before, the permission on one file was enough.
