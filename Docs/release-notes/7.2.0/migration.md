@@ -81,6 +81,10 @@ their own, as listed for the developers.
 - **Reading an AWS S3 repository** — OpenL reads a file at the version it listed, so the identity that accesses the
   bucket needs the `s3:GetObjectVersion` permission in addition to `s3:GetObject`. Without it, OpenL Studio and OpenL
   Rule Services get `AccessDenied` on every file they read from the bucket.
+- **Merging branches through the REST API** — a merge needs the **Contributor** or **Manager** role on the project or on
+  its repository. Before, the permission to write, create or delete one file of the project was enough. A user who
+  has only such a permission gets `403 Forbidden` now. Before the upgrade, give the role on the project to these users
+  and CI accounts.
 
 ## Developers
 
