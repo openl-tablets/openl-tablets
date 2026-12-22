@@ -59,19 +59,31 @@ export const projectRoute = (projectId: string): string => {
 }
 
 /**
+ * Why a reader is sent to a cell of a table: a compilation message raised against it, or a link that leads to it.
+ */
+export type CellReason = 'raised' | 'linked'
+
+/**
  * The address of a module's screen, and of one table read through it.
  *
  * Every way into the editor — a module row, a compilation problem, a test result, a graph node, a word in a
  * cell — leads here, so the address is spelled in one place rather than at each of them. A module of a project
  * downloaded from the Maven repository opens read-only, under the address of that project.
  *
- * <p>A reader sent by a compilation message arrives at the cell it was raised against, named the way the
- * workbook names it — `D101` — so the table opens with that cell marked.
+ * <p>A reader can be sent to a cell, named the way the workbook names it — `D101`. A compilation message sends
+ * them to the cell it was raised against, which the table opens with marked. A link sends them to the cell it
+ * leads to, which the table opens with picked.
  */
-export const moduleRoute = (projectId: string, moduleName: string, tableId?: string, cell?: string): string =>
+export const moduleRoute = (
+    projectId: string,
+    moduleName: string,
+    tableId?: string,
+    cell?: string,
+    reason: CellReason = 'raised'
+): string =>
     `${projectRoute(projectId)}/modules/${encodeURIComponent(moduleName)}`
         + (tableId ? `?table=${encodeURIComponent(tableId)}` : '')
-        + (tableId && cell ? `&errorCell=${encodeURIComponent(cell)}` : '')
+        + (tableId && cell ? `&${reason === 'raised' ? 'errorCell' : 'cell'}=${encodeURIComponent(cell)}` : '')
 
 /**
  * The address of the messages of a project, in every language: the table of all of them, or one key of them, with

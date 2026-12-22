@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -64,7 +65,8 @@ public class ColumnDescriptor {
     @Getter
     private final boolean constructor;
 
-    private Map<String, Integer> uniqueIndex;
+    /** The row of each key of the column, built once, when a key is first looked up in it. */
+    private final AtomicReference<@Nullable Map<String, Integer>> uniqueIndex = new AtomicReference<>();
     @Getter
     private final IdentifierNode[] fieldChainTokens;
     @Getter
@@ -189,11 +191,30 @@ public class ColumnDescriptor {
         return field == null ? null : field.getType();
     }
 
-    public synchronized Map<String, Integer> getUniqueIndex(ITable table, int idx, IBindingContext cxt) {
-        if (uniqueIndex == null) {
-            uniqueIndex = table.makeUniqueIndex(idx, cxt);
+    /**
+     * The row of each key of the column.
+     *
+     * <p>The first call builds the index and reports a key repeated in the column to the binding context. The calls
+     * after it give the same index without building it again.
+     */
+    public Map<String, Integer> getUniqueIndex(ITable table, int idx, IBindingContext cxt) {
+        var index = uniqueIndex.get();
+        if (index == null) {
+            synchronized (this) {
+                // A call that waited for the first one takes the index that call built
+                index = uniqueIndex.get();
+                if (index == null) {
+                    index = table.makeUniqueIndex(idx, cxt);
+                    uniqueIndex.set(index);
+                }
+            }
         }
-        return uniqueIndex;
+        return index;
+    }
+
+    /** The row of each key of the column, or {@code null} while nothing has looked a key up in it. */
+    @Nullable Map<String, Integer> getBuiltUniqueIndex() {
+        return uniqueIndex.get();
     }
 
     /**

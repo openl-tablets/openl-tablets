@@ -17,7 +17,8 @@ tables from the table list of the module.
   tells the datatype that declares it;
 - the ColumnMatch, SmartLookup and SmartRules headers lead to `testDatatype`, and the SmartLookup and SmartRules
   column titles tell the condition, the expression and the type;
-- in a Test table `>myData2` leads to the data table `myData2`.
+- in a Test table `>myData2` leads to the data table `myData2`, and each key under it leads to the cell that holds
+  the key in `myData2`.
 
 `MethodTable` is left out: the type of a declared variable, as in `testDatatype s = new testDatatype();`, is
 checked by `EPBDS-17324_unlinked_type_of_a_declared_variable`.

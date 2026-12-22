@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import org.openl.base.INamedThing;
+import org.openl.binding.impl.DataKeyUsage;
 import org.openl.binding.impl.NodeUsage;
 import org.openl.binding.impl.StringLiteralUsage;
 import org.openl.rules.lang.xls.IXlsTableNames;
@@ -376,17 +377,18 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
         // A cell carries both what it computes and what it was written with, so a screen showing formulas
         // chooses between them without asking for the table again.
         var formula = holder.getFormula();
+        var value = context.cellValueReader().apply(holder);
         var builder = RawTableCell.builder()
                 // Cell address in A1 notation, matching the address reported by compilation messages
                 .cell(cell.getUri())
-                .value(context.cellValueReader().apply(holder))
+                .value(value)
                 .formula(StringUtils.isBlank(formula) ? null : "=" + formula)
                 .comment(commentOf(holder))
                 .colspan(cellModel.getColspan())
                 .rowspan(cellModel.getRowspan())
                 .mergedArea(mergedArea)
                 .metaInfo(read.withMetaInfo()
-                        ? metaInfoOf(holder, metaInfoReader, read.modules(), read.messages())
+                        ? metaInfoOf(holder, value, metaInfoReader, read.modules(), read.messages())
                         : null);
         if (styled != null) {
             builder.style(styled.styleOf(cellModel))
@@ -430,12 +432,13 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
     /**
      * What the compiler knows about the cell, or {@code null} when it knows nothing worth reporting.
      *
-     * <p>The pieces of text the compiler resolved are reported as ranges over the cell's own text, each with
-     * the table it refers to — by the identifier the Tables API addresses a table by, not the location the
-     * engine knows it at.
+     * <p>The pieces of text the compiler resolved are reported as ranges over the text a screen shows for the
+     * cell, each with the table it refers to — by the identifier the Tables API addresses a table by, not the
+     * location the engine knows it at. That text is the cell's own text, except for a cell answered as an array:
+     * a screen shows its elements separated by commas alone.
      */
-    private static @Nullable RawTableCellMetaInfo metaInfoOf(ICell cell, MetaInfoReader metaInfoReader,
-            TableModules modules, MessageKeys messages) {
+    private static @Nullable RawTableCellMetaInfo metaInfoOf(ICell cell, @Nullable Object value,
+            MetaInfoReader metaInfoReader, TableModules modules, MessageKeys messages) {
         var metaInfo = metaInfoReader.getMetaInfo(cell.getAbsoluteRow(), cell.getAbsoluteColumn());
         if (metaInfo == null) {
             return null;
@@ -443,12 +446,19 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
         var dataType = metaInfo.getDataType();
         var editor = EDITOR_SELECTOR.selectEditor(cell, metaInfo);
         var reported = RawTableCellMetaInfo.builder()
-                .usages(usagesOf(cell, metaInfo, modules, messages))
+                .usages(shownUsages(usagesOf(cell, metaInfo, modules, messages), cell, value))
                 .type(dataType == null ? null : dataType.getDisplayName(INamedThing.SHORT))
                 .returnCell(metaInfo.isReturnCell() ? Boolean.TRUE : null)
                 .editor(editor == null ? null : editor.editor())
                 .build();
         return reported.isEmpty() ? null : reported;
+    }
+
+    /** The pieces placed over the text a screen shows for the cell, which differs for a cell answered as an array. */
+    private static List<RawTableCellUsage> shownUsages(List<RawTableCellUsage> usages, ICell cell,
+            @Nullable Object value) {
+        var array = value != null && value.getClass().isArray() && !usages.isEmpty();
+        return array ? ArrayCellUsages.placed(usages, cell.getStringValue(), value) : usages;
     }
 
     /**
@@ -527,7 +537,10 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
                 .build();
     }
 
-    /** A piece the compiler resolved to a rule, a type, a field or anything else but a text in quotes. */
+    /**
+     * A piece the compiler resolved to a rule, a type, a field, a key of a record of a data table or anything else
+     * but a text in quotes.
+     */
     private static RawTableCellUsage usageOf(NodeUsage node, TableModules modules) {
         var where = modules.locationOf(node.getUri());
         return RawTableCellUsage.builder()
@@ -539,6 +552,8 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
                 // through the module it is reached from. A word naming no table is told what it
                 // means and offered no way in.
                 .tableId(where == null ? null : modules.tableIdOf(node.getUri()))
+                // A key of a record leads to the cell that holds it, the other usages to the table as a whole.
+                .cell(where != null && node instanceof DataKeyUsage key ? key.getCell() : null)
                 .module(where == null ? null : where.module())
                 .projectId(where == null ? null : where.projectId())
                 .kind(RawTableUsageKind.of(node.getNodeType()))

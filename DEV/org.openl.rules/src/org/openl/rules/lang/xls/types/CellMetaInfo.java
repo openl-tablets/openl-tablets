@@ -5,6 +5,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.openl.binding.impl.DataKeyUsage;
 import org.openl.binding.impl.NodeUsage;
 import org.openl.binding.impl.StringLiteralUsage;
 import org.openl.types.IOpenClass;
@@ -55,11 +56,15 @@ public class CellMetaInfo {
     }
 
     /**
-     * Whether the cell refers to something the compiler resolved: a rule, a type, a field. A text in quotes is no
-     * reference: it is told only so a screen can mark a key of a message.
+     * Whether the cell refers to something the compiler resolved: a rule, a type, a field.
+     *
+     * <p>A text in quotes is no reference: it is told only so a screen can mark a key of a message. A key of a record
+     * of a data table is no reference either: the cell holds a plain value, which only leads to the record.
      */
     public static boolean isCellContainsNodeUsages(CellMetaInfo metaInfo) {
         return metaInfo != null && CollectionUtils.isNotEmpty(metaInfo.getUsedNodes())
-                && metaInfo.getUsedNodes().stream().anyMatch(usage -> !(usage instanceof StringLiteralUsage));
+                && metaInfo.getUsedNodes()
+                        .stream()
+                        .anyMatch(usage -> !(usage instanceof StringLiteralUsage) && !(usage instanceof DataKeyUsage));
     }
 }

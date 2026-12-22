@@ -34,6 +34,8 @@ In the following diagram, the **claims** data table contains values defined in t
 
 **Note:** The same syntax of data integration is applicable to the input values or expected result values definition in the Test and Run tables.
 
+**Note:** In OpenL Studio, each key in a column that refers to another data table is a link to the cell that holds the key in that table. For more information, see [OpenL Studio Guide > Referring to Tables](../../../../openl-studio/rules-editor.md#referring-to-tables).
+
 **Note:** The attribute path can be of any arbitrary depth, for example, `>policies.coverage.limit`.
 
 If the array is stored in the field object of the data table, array elements can be referred. An example is as follows.

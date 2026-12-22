@@ -402,7 +402,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                                              IOpenClass resType,
                                              IBindingContext cxt) throws SyntaxNodeException {
         if (!StringUtils.isEmpty(s)) {
-            Object result = foreignTable.findObject(foreignKeyIndex, s, cxt);
+            var result = foreignTable.findObject(foreignKeyIndex, s, cxt);
             if (result != null) {
                 var chainRes = getChainObject(cxt,
                         resType,
@@ -581,6 +581,18 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
             Array.set(v, j + shift, values.get(j));
         }
         return v;
+    }
+
+    /**
+     * Finds the cell that holds the key in the table this column refers to, in the row of the record the key finds.
+     *
+     * <p>Gives {@code null} when no record of that table has the key.
+     *
+     * @param foreignTable the table this column refers to
+     */
+    public @Nullable ICell findKeyCell(ITable foreignTable, String key) {
+        var foreignKeyIndex = getForeignKeyIndex(foreignTable);
+        return foreignKeyIndex < 0 ? null : foreignTable.findKeyCell(foreignKeyIndex, key);
     }
 
     private int getForeignKeyIndex(ITable foreignTable) {
