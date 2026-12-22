@@ -1,0 +1,2 @@
+WARN: Case insensitive matching to 'myData'.
+WARN: The comparison always returns true: both sides are the same.

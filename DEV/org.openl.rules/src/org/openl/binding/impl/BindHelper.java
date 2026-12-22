@@ -3,10 +3,10 @@ package org.openl.binding.impl;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Member;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Objects;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
@@ -32,10 +32,8 @@ import org.openl.types.java.JavaOpenMethod;
 import org.openl.util.DomainUtils;
 import org.openl.util.OpenClassUtils;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BindHelper {
-
-    private BindHelper() {
-    }
 
     public static void processError(Throwable error, IBindingContext bindingContext) {
         SyntaxNodeException syntaxNodeException = SyntaxNodeExceptionUtils.createError(error, null);
@@ -78,28 +76,14 @@ public final class BindHelper {
         bindingContext.addError(syntaxNodeException);
     }
 
-    private static final Collection<String> EQUAL_OPERATORS = Collections
-            .unmodifiableCollection(Arrays.asList("op.binary.eq",
-                    "op.binary.strict_eq",
-                    "op.binary.le",
-                    "op.binary.strict_le",
-                    "op.binary.ge",
-                    "op.binary.strict_ge"));
-    private static final Collection<String> NOT_EQUAL_OPERATORS = Collections
-            .unmodifiableCollection(Arrays.asList("op.binary.ne",
-                    "op.binary.strict_ne",
-                    "op.binary.lt",
-                    "op.binary.strict_lt",
-                    "op.binary.gt",
-                    "op.binary.strict_gt"));
-
     /**
      * Checks the condition expression.
      *
      * @param conditionNode  Bound node that represents condition expression.
      * @return <code>conditionNode</code> in case it is correct, and {@link ErrorBoundNode} in case condition is wrong.
      */
-    public static IBoundNode checkConditionBoundNode(IBoundNode conditionNode, IBindingContext bindingContext) {
+    public static @Nullable IBoundNode checkConditionBoundNode(@Nullable IBoundNode conditionNode,
+                                                               IBindingContext bindingContext) {
         if (conditionNode != null && !isBooleanType(conditionNode.getType())) {
             if (conditionNode.getType() != NullOpenClass.the) {
                 BindHelper.processError("Expected boolean type for condition.",
@@ -108,10 +92,6 @@ public final class BindHelper {
             }
             return new ErrorBoundNode(conditionNode.getSyntaxNode());
         }
-        if (conditionNode != null) {
-            checkForSameLeftAndRightExpression(conditionNode, bindingContext);
-        }
-
         return conditionNode;
     }
 
@@ -171,42 +151,6 @@ public final class BindHelper {
     private static <T extends Member & AnnotatedElement> boolean isDeprecated(T javaField) {
         return javaField.isAnnotationPresent(Deprecated.class) || javaField.getDeclaringClass()
                 .isAnnotationPresent(Deprecated.class);
-    }
-
-    private static void checkForSameLeftAndRightExpression(IBoundNode condition, IBindingContext bindingContext) {
-        // A comparison of constants is computed already: it is checked as it is written
-        var conditionNode = condition instanceof ConstantBoundNode && condition.getChildren().length == 1
-                ? condition.getChildren()[0]
-                : condition;
-        var children = conditionNode.getChildren();
-        if (children != null && children.length == 2) {
-            var left = children[0];
-            var right = children[1];
-            if (isSame(left, right)) {
-                var type = conditionNode.getSyntaxNode().getType();
-
-                if (EQUAL_OPERATORS.contains(type)) {
-                    BindHelper.processWarn("Condition is always true.", conditionNode.getSyntaxNode(), bindingContext);
-                } else if (NOT_EQUAL_OPERATORS.contains(type)) {
-                    BindHelper.processWarn("Condition is always false.", conditionNode.getSyntaxNode(), bindingContext);
-                }
-            }
-        }
-    }
-
-    private static boolean isSame(IBoundNode left, IBoundNode right) {
-        if (left instanceof FieldBoundNode node2 && right instanceof FieldBoundNode node3) {
-            if (node2.getBoundField() == node3.getBoundField()) {
-                return left.getTargetNode() == right.getTargetNode()
-                        || isSame(left.getTargetNode(), right.getTargetNode());
-            }
-        } else if (left instanceof LiteralBoundNode node && right instanceof LiteralBoundNode node1) {
-            var leftValue = node.getValue();
-            var rightValue = node1.getValue();
-            return Objects.equals(leftValue, rightValue);
-        }
-
-        return false;
     }
 
     public static void processWarn(String message, ISyntaxNode source, IBindingContext bindingContext) {

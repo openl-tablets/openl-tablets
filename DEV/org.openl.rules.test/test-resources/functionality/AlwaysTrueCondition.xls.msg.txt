@@ -1,1 +1,1 @@
-WARN: Condition is always true.
+WARN: The comparison always returns true: both sides are the same.

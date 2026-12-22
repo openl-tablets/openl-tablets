@@ -125,6 +125,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   once no longer wait for each other on it.
 * The copy function no longer makes concurrent calls wait for each other: eight threads copy beans three times
   faster.
+* Added a warning when an expression compares a variable, a field or a literal with itself. An example is
+  `myData == MYDATA`, where `myData` is a parameter. The warning is "The comparison always returns true: both sides are
+  the same." Before, OpenL Tablets checked only the conditions of choices, loops and array selections, and the warning
+  was "Condition is always true."
 
 ### OpenL Studio
 

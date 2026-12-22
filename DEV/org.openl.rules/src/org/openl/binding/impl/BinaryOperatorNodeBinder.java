@@ -6,6 +6,7 @@ package org.openl.binding.impl;
 
 import java.lang.reflect.Modifier;
 import java.util.Map;
+import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
@@ -30,6 +31,9 @@ import org.openl.util.OpenClassUtils;
 public class BinaryOperatorNodeBinder extends ANodeBinder {
     private static final Map<String, String> INVERSE_METHOD = Map
             .of("le", "ge", "lt", "gt", "ge", "le", "gt", "lt", "eq", "eq", "add", "add");
+    private static final String ALWAYS_TRUE = "The comparison always returns true: both sides are the same.";
+    private static final String ALWAYS_FALSE = "The comparison always returns false: both sides are the same.";
+    private static final String SAME_SIDES = "Both sides of the comparison are the same.";
 
     public static IBoundNode bindOperator(ISyntaxNode node,
                                           String operatorName,
@@ -43,6 +47,7 @@ public class BinaryOperatorNodeBinder extends ANodeBinder {
             String message = errorMsg(operatorName, types[0], types[1]);
             return makeErrorNode(message, node, bindingContext);
         }
+        checkComparisonWithItself(operatorName, methodCaller, b1, b2, node, bindingContext);
 
         if (methodCaller instanceof CastingMethodCaller) {
             var method = methodCaller.getMethod();
@@ -154,9 +159,9 @@ public class BinaryOperatorNodeBinder extends ANodeBinder {
         return NullOpenClass.isAnyNull(type) ? OpenClassUtils.toWrapperIfPrimitive(otherType) : type;
     }
 
-    public static IMethodCaller findBinaryOperatorMethodCaller(String methodName,
-                                                               IOpenClass[] types,
-                                                               IBindingContext bindingContext) {
+    public static @Nullable IMethodCaller findBinaryOperatorMethodCaller(String methodName,
+                                                                         IOpenClass[] types,
+                                                                         IBindingContext bindingContext) {
 
         IMethodCaller methodCaller = findSingleBinaryOperatorMethodCaller(methodName, types, bindingContext);
 
@@ -231,6 +236,68 @@ public class BinaryOperatorNodeBinder extends ANodeBinder {
         IBoundNode[] children = bindChildren(node, bindingContext);
 
         return bindOperator(node, methodName, children[0], children[1], bindingContext);
+    }
+
+    /**
+     * Adds a warning when an expression compares a variable, a field or a literal with itself.
+     */
+    private static void checkComparisonWithItself(String operatorName,
+                                                  IMethodCaller operator,
+                                                  IBoundNode left,
+                                                  IBoundNode right,
+                                                  ISyntaxNode node,
+                                                  IBindingContext bindingContext) {
+        var message = sameSidesMessage(operatorName, operator, left.getType());
+        if (message != null && isSame(left, right)) {
+            BindHelper.processWarn(message, node, bindingContext);
+        }
+    }
+
+    /**
+     * Returns the warning about a comparison of a value with itself, or {@code null} for other operators.
+     *
+     * <p>The warning names the result only when the result is the same for all values. The result of a strict
+     * comparison depends on the value. For a strict comparison, a primitive NaN is not equal to itself, and two texts
+     * are equal only when they are the same object. The operators {@code <} and {@code >} return {@code null} for a
+     * primitive NaN. A comparison that a project defines can return any result.
+     */
+    private static @Nullable String sameSidesMessage(String operatorName, IMethodCaller operator, IOpenClass type) {
+        var message = switch (operatorName) {
+            case "eq", "le", "ge", "string_eq", "string_le", "string_ge" -> ALWAYS_TRUE;
+            case "ne", "string_ne", "string_lt", "string_gt" -> ALWAYS_FALSE;
+            case "lt", "gt" -> isPrimitiveWithNaN(type) ? SAME_SIDES : ALWAYS_FALSE;
+            case "strict_eq", "strict_ne", "strict_le", "strict_lt", "strict_ge", "strict_gt" -> SAME_SIDES;
+            default -> null;
+        };
+        return message == null || isBuiltIn(operator) ? message : SAME_SIDES;
+    }
+
+    private static boolean isBuiltIn(IMethodCaller operator) {
+        return operator.getMethod().getDeclaringClass().getInstanceClass() == Comparison.class;
+    }
+
+    private static boolean isPrimitiveWithNaN(IOpenClass type) {
+        return type.getInstanceClass() == double.class || type.getInstanceClass() == float.class;
+    }
+
+    private static boolean isSame(@Nullable IBoundNode left, @Nullable IBoundNode right) {
+        if (left == right) {
+            return true;
+        }
+        if (left instanceof FieldBoundNode leftField && right instanceof FieldBoundNode rightField) {
+            return leftField.getBoundField() == rightField.getBoundField()
+                    && isSame(leftField.getTargetNode(), rightField.getTargetNode());
+        }
+        return isWrittenValue(left) && isWrittenValue(right)
+                && Objects.equals(ConstantBoundNode.valueOf(left), ConstantBoundNode.valueOf(right));
+    }
+
+    /**
+     * Whether the node is a literal or a computed expression of constants, such as {@code -1}. A constant of a
+     * Constants table is not: a comparison with it, such as {@code DEBUG == true}, is a switch of the project.
+     */
+    private static boolean isWrittenValue(@Nullable IBoundNode node) {
+        return ConstantBoundNode.isConstant(node) && !(node instanceof FieldBoundNode);
     }
 
 }
