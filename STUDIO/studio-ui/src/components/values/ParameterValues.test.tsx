@@ -167,6 +167,28 @@ describe('ValueCell', () => {
         expect(text).toHaveStyle({ whiteSpace: 'pre-wrap' })
     })
 
+    // A text with no space in it took its column as wide as itself, and the result of a run beside it went out of
+    // sight. See EPBDS-11353.
+    it('keeps a long text to a width of its own, wrapping it within a word too', () => {
+        const token = 'x'.repeat(1500)
+        render(<Values values={[token]} />)
+
+        const text = getComputedStyle(screen.getByText(`"${token}"`))
+        expect(text.display).toBe('inline-block')
+        expect(text.maxWidth).not.toBe('none')
+        expect(text.overflowWrap).toBe('break-word')
+    })
+
+    it('leaves a text whose words fit on a line to the width of its column', () => {
+        const line = 'twenty words of a message '.repeat(4).trim()
+        render(<Values values={[line]} />)
+
+        const text = getComputedStyle(screen.getByText(`"${line}"`))
+        expect(text.display).toBe('inline')
+        expect(text.maxWidth).toBe('none')
+        expect(text.overflowWrap).not.toBe('break-word')
+    })
+
     it('wraps a field path in a text before a dot, as the cell of a table wraps it', () => {
         render(<Values values={['quote.coverageDetail', 1105.25]} />)
 

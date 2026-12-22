@@ -153,7 +153,7 @@ const columnsOf = (
                 return (
                     <NumberFormatContext.Provider value={failed && showsExactly(actual) ? String : formatSmartNumber}>
                         <Space orientation="vertical" size={2}>
-                            <Space size={4}>
+                            <Space align="start" size={4}>
                                 {!table.runTable && actual && (
                                     <StatusMark status={actual.status} title={t(STATUS[actual.status])} />
                                 )}
@@ -166,7 +166,7 @@ const columnsOf = (
                                 />
                             </Space>
                             {failed && (
-                                <Space size={4}>
+                                <Space align="start" size={4}>
                                     <Text type="secondary">{t('tests.expected')}</Text>
                                     <ValueCell
                                         lazy={actual.expectedLazy ?? false}
@@ -188,7 +188,7 @@ const columnsOf = (
             key: 'compound',
             title: table.runTable ? t('tests.result') : t('tests.compoundResult'),
             render: (unit: TestUnitResult) => (
-                <Space size={4}>
+                <Space align="start" size={4}>
                     {!table.runTable && <StatusMark status={unit.status} title={t(STATUS[unit.status])} />}
                     {/* A case that returned nothing to show, one that ended with an error, leaves the cell empty. */}
                     {unit.result && (

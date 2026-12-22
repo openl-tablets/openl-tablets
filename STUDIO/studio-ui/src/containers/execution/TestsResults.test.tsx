@@ -474,6 +474,15 @@ describe('TestsResults', () => {
         expect(screen.queryByText('20.759999999999998')).toBeNull()
     })
 
+    it('keeps the mark of a comparison and the caption of its expected value at the top of a tall value', async () => {
+        await show()
+
+        const caption = (await screen.findAllByText('tests.expected'))[0]!
+        expect(caption.closest('.ant-space')).toHaveClass('ant-space-align-start')
+        const mark = caption.closest('td')!.querySelector('.anticon-close')!
+        expect(mark.closest('.ant-space')).toHaveClass('ant-space-align-start')
+    })
+
     it('says the outcome of the whole table by the colour of its name', async () => {
         await show()
 

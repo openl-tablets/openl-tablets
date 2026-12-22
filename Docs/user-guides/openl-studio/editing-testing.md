@@ -340,6 +340,9 @@ the window shows the latest results. When the server no longer has a Test or Run
 results to show**; an empty Benchmark list says **No measurements**. If the browser blocks pop-up windows, or the
 storage of the site, nothing starts, and the panel says what to allow for the site.
 
+A long value, or one opened as a tree, does not move the values beside it out of sight. Every value stays at the top
+of its row, and a long text wraps. A word longer than 60 characters, such as an encoded file, wraps within the word.
+
 While tests, a run or a benchmark go on, the results show their progress and a **Stop** button. **Stop** ends the
 execution before its next test case or run of the rules, and the results say it was stopped. A test case, or a run
 of a rule table, that has already started finishes on the server, and its result is not shown. A stopped benchmark
@@ -430,7 +433,8 @@ A rule table can be run on its own, without a test table for it.
 
 1.  Click **Run**. The result opens in the results window: one row of what the table was given and what it
     returned, a column each, with the runtime context first when one was entered. The runtime context shows the
-    fields that were set, the way the rules received them.
+    fields that were set, the way the rules received them. A value with inner structure is folded to the count of its
+    fields and opens as a tree.
 
     ![The result of running a table](images/run-result.png "Reading a run result")
 

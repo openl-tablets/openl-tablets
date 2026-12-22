@@ -1,6 +1,9 @@
 import { createStyles } from 'antd-style'
 import { LIST_PAGE_COLORS } from '../../styles/listPageTheme'
 
+/** The longest word, in letters, that a text shows on one line. A text with a longer word wraps at this width. */
+export const LONGEST_WORD = 60
+
 /**
  * The look of a parameter value: a `name (type) = value` line, coloured the way a debugger colours it.
  *
@@ -83,9 +86,10 @@ export const useStyles = createStyles(({ css, token }) => ({
             background-color: transparent;
         }
     `,
+    /* The name of a value stands on the first line of a text that wraps. */
     treeTitle: css`
         display: inline-flex;
-        align-items: center;
+        align-items: baseline;
         gap: 4px;
     `,
     /* Syntax palette below mirrors a code editor (name / string / number / boolean). These hues have no
@@ -116,6 +120,15 @@ export const useStyles = createStyles(({ css, token }) => ({
         color: ${LIST_PAGE_COLORS.syntaxString};
         // A text of several lines is shown in its lines, as the cell of a table shows it.
         white-space: pre-wrap;
+    `,
+    /*
+     * A text with a word too long for a line wraps within the word, rather than push the values beside it out of
+     * sight. A width in letters keeps its column from shrinking to a letter, as "anywhere" would.
+     */
+    valueLongWord: css`
+        display: inline-block;
+        max-width: ${LONGEST_WORD}ch;
+        overflow-wrap: break-word;
     `,
     valueNumber: css`
         color: ${LIST_PAGE_COLORS.syntaxNumber};
