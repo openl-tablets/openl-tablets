@@ -83,8 +83,8 @@ class ImportUsageCheckTest {
      * package that does not exist.
      */
     private static final List<String> WITHOUT_USAGE = List.of(
-            "WARN Import 'java.util.concurrent' repeats import 'java.util.concurrent'.",
-            "WARN OpenL finds no class or package 'com.example.missing'.");
+            "WARN Class or package 'com.example.missing' is not found.",
+            "WARN Import 'java.util.concurrent' repeats import 'java.util.concurrent'.");
 
     @Test
     void findsTheImportsTheProjectCanDoWithout(@TempDir Path project) throws Exception {
@@ -96,13 +96,14 @@ class ImportUsageCheckTest {
         assertEquals(List.of(
                         "INFO No table of the project uses import 'java.util.Collections.*'.",
                         "INFO No table of the project uses import 'java.util.concurrent'.",
+                        "WARN Class or package 'com.example.missing' is not found.",
                         "WARN Import 'java.time' also gives class 'LocalDate'.",
                         "WARN Import 'java.time' is also in module 'Common', which this module depends on.",
                         "WARN Import 'java.time.*' repeats import 'java.time'.",
+                        "WARN Import 'java.util.List' is not needed: it is available by default.",
                         "WARN Import 'java.util.concurrent' repeats import 'java.util.concurrent'.",
-                        "WARN OpenL finds no class or package 'com.example.missing'.",
-                        "WARN OpenL imports 'java.util.List' by default.",
-                        "WARN OpenL imports 'org.openl.rules.helpers.RulesUtils.*' by default."),
+                        "WARN Import 'org.openl.rules.helpers.RulesUtils.*' is not needed:"
+                                + " it is available by default."),
                 told(found));
         // Each is a message of the linter, by the module that writes the import
         assertTrue(found.stream().allMatch(OpenLLintMessage.class::isInstance));
@@ -185,8 +186,8 @@ class ImportUsageCheckTest {
                 """, "String nameOf(Element element)", "return element.toString();\n");
 
         assertEquals(List.of(
-                        "WARN OpenL finds no class or package 'com.example.missing.Gone'.",
-                        "WARN OpenL finds no class or package 'com.example.missing.Gone'."),
+                        "WARN Class or package 'com.example.missing.Gone' is not found.",
+                        "WARN Class or package 'com.example.missing.Gone' is not found."),
                 told(check(project, false)));
     }
 
@@ -346,7 +347,7 @@ class ImportUsageCheckTest {
         var compiled = compile(main, workspace, false);
 
         assertFalse(compiled.hasErrors(), () -> compiled.getAllMessages().toString());
-        assertEquals(List.of("WARN OpenL finds no class or package 'com.acme.missing'."),
+        assertEquals(List.of("WARN Class or package 'com.acme.missing' is not found."),
                 told(found(compiled)));
     }
 

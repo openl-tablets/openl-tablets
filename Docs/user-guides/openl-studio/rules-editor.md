@@ -401,13 +401,13 @@ When OpenL Studio compiles the whole project, it also checks the imports of the 
 project does not need gets a message on its cell. The message is a warning when the project surely does not need the
 import:
 
--   No class and no package of the name exists: **OpenL finds no class or package 'com.example.missing'.**
+-   No class and no package of the name exists: **Class or package 'com.example.missing' is not found.**
 -   The module writes an import that gives the same as an import above it, such as `java.time.*` after `java.time`:
     **Import 'java.time.*' repeats import 'java.time'.**
 -   A module of the project, which the module depends on, writes the same import.
     **Import 'java.time' is also in module 'Common', which this module depends on.**
 -   OpenL gives the class, or the static methods of the class, to all modules:
-    **OpenL imports 'java.util.List' by default.**
+    **Import 'java.util.List' is not needed: it is available by default.**
 -   The import names a class, and a package import that the project uses gives the class too:
     **Import 'java.time' also gives class 'LocalDate'.**
 
