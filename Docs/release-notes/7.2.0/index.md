@@ -99,6 +99,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   third faster.
 * A project of many modules that depend on each other compiles faster: a chain of 400 modules in 1.4 s instead of
   2.4 s.
+* Data and Test tables of many rows whose columns fill the fields of nested objects or check the steps of a
+  Spreadsheet result compile up to a quarter faster.
 * A project with many versions of one rule compiles faster.
 * A project of many modules compiles faster: finding the modules a module depends on no longer takes time that
   grows with the square of the length of their names.

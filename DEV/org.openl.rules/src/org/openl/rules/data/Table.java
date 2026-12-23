@@ -922,24 +922,17 @@ public class Table implements ITable {
                         var nonEmptyResCell = hasField
                                 && (severalCells || lTable.getCell(0, 0).getStringValue() != null);
                         return nonEmptyResCell && d.getField().getName().startsWith(TestMethodHelper.EXPECTED_RESULT_NAME)
-                                && d.getField() instanceof FieldChain fieldChain && fieldChain.getFields().length > 1;
+                                && d.getField() instanceof FieldChain fieldChain && fieldChain.getOwnerPath() != null;
                     })
-                    .map(d -> {
-                        var fieldChain = (FieldChain) d.getField();
-                        return FieldChain.makeNames(Arrays.copyOfRange(fieldChain.getFields(), 0, fieldChain.getFields().length - 1));
-                    })
+                    .map(d -> ((FieldChain) d.getField()).getOwnerPath())
                     .collect(Collectors.toSet());
         }
         for (ColumnDescriptor columnDescriptor : dataModel.getDescriptors()) {
             if (!multiRowGroups.isEmpty() && isMultiRowColumn(columnDescriptor)) {
                 continue;
             }
-            var hasValue = false;
-            if (columnDescriptor.getField() instanceof FieldChain fieldChain && fieldChain.getFields().length > 1) {
-                String fieldName = FieldChain.makeNames(
-                        Arrays.copyOfRange(fieldChain.getFields(), 0, fieldChain.getFields().length - 1));
-                hasValue = fieldWithValue.contains(fieldName);
-            }
+            var hasValue = columnDescriptor.getField() instanceof FieldChain fieldChain
+                    && fieldWithValue.contains(fieldChain.getOwnerPath());
             literal = processColumn(columnDescriptor, openlAdapter, constructor, rowNum, literal, env, hasError, hasValue);
         }
         env.popLocalFrame();

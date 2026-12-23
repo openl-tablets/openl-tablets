@@ -201,6 +201,13 @@ each other make as many combined types as there are tables, each with the steps 
   the combined types. A resolved step may make one more combined type, so the binder goes on while new types
   appear, and takes only the new ones each time.
 
+### Rows of Data and Test tables
+
+- **The path of a column is made once** — a column of a Data or Test table that fills a field of a nested object,
+  as `_res_.$Premium` or `driver.address.city`, is a `FieldChain`. Each row asks every such column for the path of
+  the object its field belongs to, to tell which objects the row gives a value to. The chain keeps that path
+  (`getOwnerPath`), where every row joined the names of the fields again for every column.
+
 ### Indexes of decision tables
 
 A condition of a decision table is turned into a lookup structure when the table compiles, so a call does not
