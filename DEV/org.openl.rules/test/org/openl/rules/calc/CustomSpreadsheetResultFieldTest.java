@@ -71,4 +71,18 @@ class CustomSpreadsheetResultFieldTest {
         assertNull(total.get(withoutTotal, null));
         assertEquals(3.0, total.get(other, null));
     }
+
+    @Test
+    void readsTheCellOfThreeKindsOfResultsReadInTurns() {
+        var first = result(new Object[]{1.0, 2.0}, "Base", "Total");
+        var second = result(new Object[]{3.0, 4.0}, "Total", "Base");
+        var third = result(new Object[]{5.0, 6.0, 7.0}, "Base", "Tax", "Total");
+
+        for (var turn = 0; turn < 3; turn++) {
+            assertEquals(2.0, total.get(first, null));
+            assertEquals(3.0, total.get(second, null));
+            assertEquals(7.0, total.get(third, null));
+            assertEquals(3.0, total.get(second, null));
+        }
+    }
 }
