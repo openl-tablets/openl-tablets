@@ -1,0 +1,43 @@
+---
+title: Page not found
+permalink: /404.html
+search: false
+---
+
+<p id="not-found">There is no page at this address. Try the <a href="{{ '/' | relative_url }}">home page</a>.</p>
+
+<script>
+  /*
+   * GitHub Pages serves this page for every unknown address, so it also redirects /files/ to the site of the
+   * openl-tablets/files repository. The documents are kept there per release, in the folder x.y.0, so a patch version
+   * x.y.z without the requested document opens the one of x.y.0.
+   */
+  (function () {
+    var path = location.pathname;
+    if (!/^\/files(\/|$)/.test(path)) {
+      return;
+    }
+
+    var toFiles = function (filePath) {
+      return "https://openl-tablets.github.io" + filePath + location.search + location.hash;
+    };
+    var open = function (url) {
+      var link = document.createElement("a");
+      link.href = url;
+      link.textContent = url;
+      document.getElementById("not-found").replaceChildren("The document has moved to ", link);
+      location.replace(url);
+    };
+
+    var exact = toFiles(path);
+    var release = toFiles(path.replace(/^(\/files\/openl-tablets\/\d+\.\d+)\.\d+(?=\/|$)/, "$1.0"));
+    if (exact === release) {
+      open(exact);
+      return;
+    }
+    fetch(exact, { method: "HEAD" }).then(
+      function (response) { open(response.ok ? exact : release); },
+      function () { open(release); }
+    );
+  })();
+</script>
