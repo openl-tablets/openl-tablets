@@ -17,7 +17,8 @@ import org.openjdk.jmh.annotations.Warmup;
 
 /**
  * Compiles a project of datatypes, Spreadsheets and decision tables that call each other, the functions of the rules
- * library and the methods of Java classes, as the modules of a project do.
+ * library and the methods of Java classes, as the modules of a project do, and a project of Spreadsheets that return
+ * the results of each other.
  *
  * <p>Run it with the JMH annotation processor on the test class path; {@code -prof gc} adds the allocation.
  *
@@ -36,6 +37,7 @@ public class CompilationBenchmark {
     private static final int TABLES = 60;
 
     private String project;
+    private String chainedResults;
 
     @Setup
     public void setup() throws IOException {
@@ -50,6 +52,31 @@ public class CompilationBenchmark {
             Files.writeString(folder.resolve("rate%d.md".formatted(i)), table(i));
         }
         project = folder.toString();
+
+        var chained = Files.createTempDirectory("compilation-benchmark-results");
+        for (var i = 0; i < SHEETS; i++) {
+            Files.writeString(chained.resolve("result%d.md".formatted(i)), resultSheet(i));
+        }
+        chainedResults = chained.toString();
+    }
+
+    /** A Spreadsheet that returns all its steps, one of them the result of the Spreadsheet before it. */
+    private static String resultSheet(int i) {
+        var text = new StringBuilder("""
+            ---
+            table: Spreadsheet SpreadsheetResult result%d(Double base, Integer age)
+            ---
+
+            | Step | Formula |
+            |------|---------|
+            | Amount%d | = base * age |
+            | Rounded | = round($Amount%d, 2) |
+            | Limit | = max($Rounded, 100.0) + abs(base) |
+            """.formatted(i, i, i));
+        if (i > 0) {
+            text.append("| Previous | = result%d(base, age) |%n".formatted(i - 1));
+        }
+        return text.append("| Total | = $Limit * 2 |\n").toString();
     }
 
     private static String type(int i) {
@@ -119,6 +146,19 @@ public class CompilationBenchmark {
 
     @Benchmark
     public Object compile() {
+        return compile(project);
+    }
+
+    /**
+     * Compiles Spreadsheets whose results hold the results of each other. The types of such results are combined
+     * into new types, whose steps hold combined types again.
+     */
+    @Benchmark
+    public Object compileChainedResults() {
+        return compile(chainedResults);
+    }
+
+    private static Object compile(String project) {
         var factory = new RulesEngineFactory<>(project);
         factory.setExecutionMode(true);
         return factory.getCompiledOpenClass().getOpenClass();

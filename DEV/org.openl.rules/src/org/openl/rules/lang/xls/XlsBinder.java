@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,7 @@ import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RecursiveOpenMethodPreBinder;
 import org.openl.rules.binding.RulesModuleBindingContext;
+import org.openl.rules.calc.CombinedSpreadsheetResultOpenClass;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetNodeBinder;
@@ -399,15 +401,13 @@ public class XlsBinder implements IOpenBinder {
                     .toCustomSpreadsheetResultOpenClass()
                     .getFields()
                     .forEach(IOpenField::getType);
-            var combinedSpreadsheetResultOpenClassesSize = 0;
-            while (combinedSpreadsheetResultOpenClassesSize != moduleOpenClass
-                    .getCombinedSpreadsheetResultOpenClasses()
-                    .size()) {
-                combinedSpreadsheetResultOpenClassesSize = moduleOpenClass.getCombinedSpreadsheetResultOpenClasses()
-                        .size();
-                moduleOpenClass.getCombinedSpreadsheetResultOpenClasses()
-                        .forEach(e -> e.getFields().forEach(IOpenField::getType));
-            }
+            // The type of a field of a combined type may be one more combined type: only the new ones are left
+            Set<CombinedSpreadsheetResultOpenClass> resolved = Collections.newSetFromMap(new IdentityHashMap<>());
+            List<CombinedSpreadsheetResultOpenClass> added;
+            do {
+                added = moduleOpenClass.getCombinedSpreadsheetResultOpenClasses().stream().filter(resolved::add).toList();
+                added.forEach(e -> e.getFields().forEach(IOpenField::getType));
+            } while (!added.isEmpty());
 
             ((XlsModuleOpenClass) topNode.getType()).completeOpenClassBuilding();
 

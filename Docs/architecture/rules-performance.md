@@ -171,6 +171,19 @@ the body of the table.
   compilation of a project of such tables, for three rows of a few cells. A grid the engine fills for itself holds
   no workbook.
 
+### Combined types of Spreadsheet results
+
+A step that holds the result of one of several Spreadsheet tables has the type that combines their types, and a
+step that the tables share under one name is merged from the step of each table. Results that hold the results of
+each other make as many combined types as there are tables, each with the steps of all the tables under it.
+
+- **A merged step names its two parts** — `CastingCustomSpreadsheetResultField` keeps the two steps it is merged
+  of and nothing else. The types of the steps and the types declaring them are gathered when they are asked for.
+  A copy of all the steps merged so far at every merge made the merging of *n* steps cost *n²*.
+- **A combined type is resolved once** — after the tables are bound, `XlsBinder` resolves the types of the steps of
+  the combined types. A resolved step may make one more combined type, so the binder goes on while new types
+  appear, and takes only the new ones each time.
+
 ### Indexes of decision tables
 
 A condition of a decision table is turned into a lookup structure when the table compiles, so a call does not

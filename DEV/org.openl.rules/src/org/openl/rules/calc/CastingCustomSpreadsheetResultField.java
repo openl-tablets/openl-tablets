@@ -1,18 +1,20 @@
 package org.openl.rules.calc;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.impl.CastToWiderType;
 import org.openl.binding.impl.cast.IOpenCast;
@@ -23,37 +25,48 @@ import org.openl.types.NullOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ClassUtils;
 
+/**
+ * A cell that several {@code SpreadsheetResult} types have under one name, merged from the cell of each type.
+ *
+ * <p>Its type is the type of the cells when they all have one, the type combining them when they are results of
+ * Spreadsheet tables of the module, or else the widest of them, with a cast from each.
+ *
+ * <p>Merging is one step for any number of cells merged so far: a merged cell only names the two cells it is made
+ * of. What they give together, the types of the cells and the types declaring them, is gathered when it is asked
+ * for, as the type of a cell may be not known yet when the cells are merged.
+ */
 public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResultField {
 
     private List<Pair<IOpenClass, IOpenCast>> casts;
     private IOpenClass type;
-    private final Collection<IOpenField> fields;
-    private final IOpenClass[] declaringClasses;
+    private final IOpenField first;
+    private final IOpenField second;
+    private IOpenClass @Nullable [] declaringClasses;
 
     public CastingCustomSpreadsheetResultField(IOpenClass declaringClass,
                                                String name,
                                                IOpenField field1,
                                                IOpenField field2) {
         super(declaringClass, name, null);
-        Objects.requireNonNull(field1, "field1 cannot be null");
-        Objects.requireNonNull(field2, "field2 cannot be null");
-        this.fields = new HashSet<>(extractFields(field1));
-        this.fields.addAll(extractFields(field2));
-
-        List<IOpenClass> combinedDeclaringClasses = new ArrayList<>();
-        extractFieldDeclaringClasses(field1, combinedDeclaringClasses);
-        extractFieldDeclaringClasses(field2, combinedDeclaringClasses);
-        this.declaringClasses = combinedDeclaringClasses.toArray(IOpenClass.EMPTY);
+        this.first = Objects.requireNonNull(field1, "field1 cannot be null");
+        this.second = Objects.requireNonNull(field2, "field2 cannot be null");
     }
 
-    private Collection<IOpenField> extractFields(IOpenField field) {
-        Collection<IOpenField> ret = new ArrayList<>();
-        if (field instanceof CastingCustomSpreadsheetResultField castingCustomSpreadsheetResultField) {
-            ret.addAll(castingCustomSpreadsheetResultField.fields);
-        } else {
-            ret.add(field);
+    /** The types of the cells this one is merged from, however deep they are merged. */
+    private Set<IOpenClass> typesOfCells() {
+        var types = new HashSet<IOpenClass>();
+        var left = new ArrayDeque<IOpenField>();
+        left.push(this);
+        while (!left.isEmpty()) {
+            var cell = left.pop();
+            if (cell instanceof CastingCustomSpreadsheetResultField merged) {
+                left.push(merged.second);
+                left.push(merged.first);
+            } else {
+                types.add(cell.getType());
+            }
         }
-        return ret;
+        return types;
     }
 
     private XlsModuleOpenClass getModule() {
@@ -92,7 +105,7 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
             if (xlsModuleOpenClass == null || xlsModuleOpenClass.getRulesModuleBindingContext() == null) {
                 throw new IllegalStateException("Spreadsheet cell type is not resolved at compile time");
             }
-            Set<IOpenClass> types = fields.stream().map(IOpenField::getType).collect(Collectors.toSet());
+            var types = typesOfCells();
             if (types.size() == 1) {
                 this.type = types.iterator().next();
                 this.casts = null;
@@ -169,21 +182,65 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
         return type;
     }
 
+    /**
+     * The types declaring the cells this one is merged from: those of the first cell, then those of the second one,
+     * unless the type the second cell belongs to is among them already.
+     */
     @Override
     public IOpenClass[] getDeclaringClasses() {
+        if (declaringClasses == null) {
+            declaringClasses = gatherDeclaringClasses(this).toArray(IOpenClass.EMPTY);
+        }
         return declaringClasses.clone();
     }
 
-    private void extractFieldDeclaringClasses(IOpenField field, List<IOpenClass> declaringClasses) {
-        if (declaringClasses.contains(field.getDeclaringClass())) {
-            return;
+    /**
+     * Gathers the declaring types of a merged cell from those of the cells merged in it, the deepest ones first, so
+     * that a cell merged of thousands of cells one by one needs no call as deep as that.
+     */
+    private static List<IOpenClass> gatherDeclaringClasses(CastingCustomSpreadsheetResultField cell) {
+        var gathered = new IdentityHashMap<CastingCustomSpreadsheetResultField, List<IOpenClass>>();
+        var left = new ArrayDeque<CastingCustomSpreadsheetResultField>();
+        left.push(cell);
+        while (!gathered.containsKey(cell)) {
+            var merged = left.peek();
+            var notGathered = notGathered(merged.first, gathered);
+            if (notGathered == null) {
+                notGathered = notGathered(merged.second, gathered);
+            }
+            if (notGathered == null) {
+                var ofSecond = declaringClassesOf(merged.second, gathered);
+                // The list of the first cell is not needed any more, so it becomes the list of the merged one
+                var classes = merged.first instanceof CastingCustomSpreadsheetResultField part && gathered.containsKey(
+                        part) ? gathered.remove(part) : new ArrayList<>(declaringClassesOf(merged.first, gathered));
+                if (!classes.contains(merged.second.getDeclaringClass())) {
+                    classes.addAll(ofSecond);
+                }
+                gathered.remove(merged.second);
+                gathered.put(left.pop(), classes);
+            } else {
+                left.push(notGathered);
+            }
         }
-        if (field instanceof IOriginalDeclaredClassesOpenField openField) {
-            IOpenClass[] fieldDeclaringClasses = openField.getDeclaringClasses();
-            declaringClasses.addAll(Arrays.asList(fieldDeclaringClasses));
-        } else {
-            declaringClasses.add(field.getDeclaringClass());
-        }
+        return gathered.get(cell);
+    }
+
+    /** The merged cell itself when its declaring types are neither kept nor gathered yet, or else {@code null}. */
+    private static @Nullable CastingCustomSpreadsheetResultField notGathered(IOpenField cell,
+                                                                           Map<CastingCustomSpreadsheetResultField, List<IOpenClass>> gathered) {
+        return cell instanceof CastingCustomSpreadsheetResultField merged && merged.declaringClasses == null
+                && !gathered.containsKey(merged) ? merged : null;
+    }
+
+    private static List<IOpenClass> declaringClassesOf(IOpenField cell,
+                                                       Map<CastingCustomSpreadsheetResultField, List<IOpenClass>> gathered) {
+        return switch (cell) {
+            case CastingCustomSpreadsheetResultField merged when merged.declaringClasses != null -> Arrays
+                    .asList(merged.declaringClasses);
+            case CastingCustomSpreadsheetResultField merged -> gathered.get(merged);
+            case IOriginalDeclaredClassesOpenField declared -> Arrays.asList(declared.getDeclaringClasses());
+            default -> List.of(cell.getDeclaringClass());
+        };
     }
 
 }
