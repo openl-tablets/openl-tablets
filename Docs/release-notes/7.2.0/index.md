@@ -89,6 +89,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A project of many Markdown table files is read faster and allocates less memory when it is compiled.
 * A project of many Spreadsheet tables compiles faster.
 * A project with many versions of one rule compiles faster.
+* A project of many modules compiles faster: finding the modules a module depends on no longer takes time that
+  grows with the square of the length of their names.
 * A sheet with a wide table and many narrow ones takes much less memory once compiled.
 * A project with many spreadsheet results builds the beans of its combined spreadsheet result types faster.
 * Decision tables without headers (Smart and Simple Rules) compile faster, a project of such tables by up to a tenth:

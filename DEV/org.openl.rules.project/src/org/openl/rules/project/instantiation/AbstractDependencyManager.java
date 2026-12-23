@@ -246,8 +246,9 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
      * <p>With wildcard support, {@code *} matches any sequence of characters, {@code ?} matches one character, and
      * {@code /} matches a slash with any whitespace around it. All other characters match only themselves.
      *
-     * <p>The time of a match grows with the length of the identifier times the length of the name, whatever wildcards
-     * the identifier holds.
+     * <p>The time of a match grows with the length of the name for an identifier without {@code *} and {@code ?}, as
+     * the name of a module is, and with the length of the identifier times the length of the name for one with them,
+     * however many it holds.
      */
     static Predicate<String> dependencyPattern(String identifier, boolean withWildcardSupport) {
         if (!withWildcardSupport) {
@@ -276,7 +277,29 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
             afterSlash = c == '/' || afterSlash && Character.isWhitespace(c);
         }
         var pattern = Arrays.copyOf(tokens, count);
-        return name -> matches(pattern, name);
+        var wildcards = identifier.indexOf('*') >= 0 || identifier.indexOf('?') >= 0;
+        return wildcards ? name -> matches(pattern, name) : name -> matchesPlain(pattern, name);
+    }
+
+    /**
+     * Whether the name is the tokens, none of them a wildcard. The spaces around a slash are then the only freedom,
+     * and the token after them is never a space, so that all spaces of the name are taken at once.
+     */
+    private static boolean matchesPlain(int[] pattern, String name) {
+        var n = name.length();
+        var j = 0;
+        for (var token : pattern) {
+            if (token == SPACES) {
+                while (j < n && SPACE_CHARS.indexOf(name.charAt(j)) >= 0) {
+                    j++;
+                }
+            } else if (j < n && name.charAt(j) == token) {
+                j++;
+            } else {
+                return false;
+            }
+        }
+        return j == n;
     }
 
     /** The count of the tokens left when the whitespace characters ending them are dropped. */
