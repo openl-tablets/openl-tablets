@@ -178,6 +178,10 @@ A project is addressed by `ProjectId`, a deployment by `DeploymentId`. Both trav
   and no request still reads or writes the first project. Then the registry drops the execution
   (`AbstractExecutionResultRegistry.dropping`), and a read of its results gets `410`. Benchmarks measured before it stay
   readable, with `200`. Ask the registry for `dropping` in the request: a background thread cannot reach the registry.
+- **An execution keeps how its project writes results.** The registry holds the `ResultFormat` (the object mapper and
+  the naming strategy) the project had when the execution started. Results are written with it, never with the settings
+  of the project open now, which can be another one. Read a result and its format together, with `getCompleted` or
+  `getBenchmarks`: another execution can replace the registry entry between two reads.
 - **A reset of the workspace ends the execution.** A `WorkspaceResetEvent` cancels the execution of the session and
   drops what it produced, finished or not, the earlier benchmarks included. An edit of the module open
   (`WebStudio.rebuildCurrentModule`, `recompileCurrentModule`) names its project, and an execution of another project

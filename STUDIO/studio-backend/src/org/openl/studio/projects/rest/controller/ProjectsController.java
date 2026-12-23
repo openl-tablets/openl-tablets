@@ -127,11 +127,13 @@ import org.openl.studio.projects.model.tests.TestsExecutionSummary;
 import org.openl.studio.projects.model.tests.TestsExecutionSummaryResponseMapper;
 import org.openl.studio.projects.rest.annotations.ChangesNothing;
 import org.openl.studio.projects.rest.annotations.ProjectId;
+import org.openl.studio.projects.service.AbstractExecutionResultRegistry.Completed;
 import org.openl.studio.projects.service.OpenedProjectService;
 import org.openl.studio.projects.service.ProjectCriteriaQuery;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.ProjectTableCriteriaQuery;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.WorkspaceProjectService.WrittenTable;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
@@ -948,7 +950,8 @@ public class ProjectsController {
         var projectId = project.getProjectId();
         var user = projectService.getUserWorkspace().getUser();
         CompletableFuture<TestRun> testTask;
-        var mapper = testsSummaryMapper(project, modules);
+        var format = objectMapperService.currentFormat();
+        var mapper = testsSummaryMapper(project, modules, format);
         // A test table that has run is announced the way the screen reads the results, not written in full.
         Function<TestUnitsResults, TestCaseExecutionResult> announcement =
                 testCase -> mapper.mapToTestCaseResult(testCase, TestExecutionSummaryQuery.lazy());
@@ -972,7 +975,7 @@ public class ProjectsController {
                         currentOpenedModule);
             }
         }
-        executionTestsResultRegistry.setTask(projectId, testTask);
+        executionTestsResultRegistry.setTask(projectId, testTask, format);
         getWebStudio().keepTurnWhile(testTask, executionTestsResultRegistry.dropping(testTask));
     }
 
@@ -1044,8 +1047,8 @@ public class ProjectsController {
             if (completed.isEmpty()) {
                 return ResultNotReadyView.accepted();
             }
-            var run = completed.get();
-            var mapper = testsSummaryMapper(project, run.modules());
+            var run = completed.get().result();
+            var mapper = testsSummaryMapper(project, run.modules(), completed.get().format());
             var query = new TestExecutionSummaryQuery(failuresOnly,
                     allFailures ? TestUnitsResults.ALL_FAILURES : failures,
                     compoundResult,
@@ -1058,7 +1061,7 @@ public class ProjectsController {
             }
             // A case that gave back to free memory a value the workbook writes runs again while its row is written.
             var output = new ByteArrayOutputStream();
-            var tables = tablesOf(project, completed.get(), tableId).toArray(new TestUnitsResults[0]);
+            var tables = tablesOf(project, completed.get().result(), tableId).toArray(new TestUnitsResults[0]);
             new TestResultExport().export(output, page.getPageSize(), tables);
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION, WebTool.getContentDispositionValue("test-results.xlsx"))
@@ -1089,7 +1092,7 @@ public class ProjectsController {
         if (completed.isEmpty()) {
             return ResultNotReadyView.accepted();
         }
-        var run = completed.get();
+        var run = completed.get().result();
         var testCase = tableOf(project, run, tableId, caseId);
         var testUnit = caseOf(testCase, caseId);
 
@@ -1099,7 +1102,7 @@ public class ProjectsController {
         var unit = testUnit instanceof RetainedTestUnit retained && held.stream().anyMatch(RetainedTestUnit::isReleased)
                 ? retained.again()
                 : testUnit;
-        var answer = testsSummaryMapper(project, run.modules())
+        var answer = testsSummaryMapper(project, run.modules(), completed.get().format())
                 .mapToTestUnitResult(testCase, unit, TestExecutionSummaryQuery.inFull(includeSchema));
         Reference.reachabilityFence(held);
         return ResponseEntity.ok(answer);
@@ -1135,7 +1138,7 @@ public class ProjectsController {
         if (completed.isEmpty()) {
             return ResultNotReadyView.accepted();
         }
-        var run = completed.get();
+        var run = completed.get().result();
         var testUnit = caseOf(tableOf(project, run, tableId, caseId), caseId);
         // A value the case gave back to free memory is had by running the case again. The case holds it softly
         // again, so that the next level of it runs nothing.
@@ -1145,7 +1148,7 @@ public class ProjectsController {
             retained.holdAgain(ranAgain);
             root = valueOf(ranAgain, of, index);
         }
-        var levels = run.levels(() -> new ExecutionValueLevels(objectMapperService.createObjectMapper()));
+        var levels = run.levels(() -> new ExecutionValueLevels(completed.get().format().objectMapper()));
         var value = levels.at(root, path == null ? List.of() : path)
                 .orElseThrow(() -> new NotFoundException("tests.execution.value.message"));
         return ResponseEntity.ok(levels.levelOf(value, offset, size));
@@ -1231,14 +1234,14 @@ public class ProjectsController {
     /**
      * The mapper that reads a test run of the given project.
      *
-     * <p>It is built per request: how spreadsheet results are named belongs to the project as it stands now.
-     *
      * @param modules the modules the tested tables are written in, as the test run found them
+     * @param format  how the project writes its results, as it was when the test run started
      */
-    private TestsExecutionSummaryResponseMapper testsSummaryMapper(RulesProject project, TableModules modules) {
-        var objectMapper = objectMapperService.createObjectMapper();
-        return new TestsExecutionSummaryResponseMapper(objectMapper, getSchemaGenerator(objectMapper),
-                projectService.getSpreadsheetResultNamingStrategy(),
+    private TestsExecutionSummaryResponseMapper testsSummaryMapper(RulesProject project,
+                                                                   TableModules modules,
+                                                                   ResultFormat format) {
+        return new TestsExecutionSummaryResponseMapper(format.objectMapper(), getSchemaGenerator(format.objectMapper()),
+                format.namingStrategy(),
                 modules,
                 project.getProjectId().value());
     }
@@ -1251,20 +1254,8 @@ public class ProjectsController {
      *
      * @throws NotFoundException when no test run is remembered for the project
      */
-    private Optional<TestRun> completedTests(RulesProject project) {
-        var projectId = project.getProjectId();
-        executionTestsResultRegistry.refuseIfOutdated(projectId);
-        if (!executionTestsResultRegistry.hasTask(projectId)) {
-            throw new NotFoundException("tests.execution.task.message");
-        }
-        if (!executionTestsResultRegistry.isDone(projectId)) {
-            return Optional.empty();
-        }
-        var run = executionTestsResultRegistry.getResultIfDone(projectId);
-        if (run == null) {
-            throw new NotFoundException("tests.execution.task.message");
-        }
-        return Optional.of(run);
+    private Optional<Completed<TestRun>> completedTests(RulesProject project) {
+        return executionTestsResultRegistry.getCompleted(project.getProjectId(), "tests.execution.task.message");
     }
 
     /**

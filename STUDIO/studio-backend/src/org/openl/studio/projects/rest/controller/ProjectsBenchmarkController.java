@@ -109,14 +109,14 @@ public class ProjectsBenchmarkController {
 
         // A test table states its own input, in the test cases the benchmark is taken over. Any other table is
         // measured over the input the caller gives it, the way the Run API runs it.
+        var format = objectMapperService.currentFormat();
         Object[] params = null;
         IRulesRuntimeContext runtimeContext = null;
         if (method instanceof TestSuiteMethod testSuiteMethod && StringUtils.isNotBlank(testRanges)) {
             TestCaseRanges.requireKnownCases(testSuiteMethod, testRanges);
         }
         if (!(method instanceof TestSuiteMethod)) {
-            var parseResult = inputParserService.parseInput(inputJson, method,
-                    objectMapperService.createObjectMapper());
+            var parseResult = inputParserService.parseInput(inputJson, method, format.objectMapper());
             inputParserService.validateInput(parseResult, DispatchedVersionCheck.select(projectModel, method, uri,
                     parseResult.runtimeContext(), parseResult.params(), currentOpenedModule));
             params = parseResult.params();
@@ -131,7 +131,7 @@ public class ProjectsBenchmarkController {
         var benchmarkTask = benchmarkExecutorService.benchmark(listener, projectModel, table, testRanges, params,
                 runtimeContext, currentOpenedModule);
 
-        benchmarkResultRegistry.setTask(projectId, benchmarkTask);
+        benchmarkResultRegistry.setTask(projectId, benchmarkTask, format);
         projectService.getWebStudio().keepTurnWhile(benchmarkTask, benchmarkResultRegistry.dropping(benchmarkTask));
     }
 
@@ -146,20 +146,19 @@ public class ProjectsBenchmarkController {
     // The endpoint answers with another body while the result is not ready yet.
     @SuppressWarnings("java:S1452")
     public ResponseEntity<?> getBenchmarks(@ProjectId @PathVariable("projectId") RulesProject project) {
-        var projectId = project.getProjectId();
-        benchmarkResultRegistry.refuseIfOutdated(projectId);
-        if (benchmarkResultRegistry.hasTask(projectId) && !benchmarkResultRegistry.isDone(projectId)) {
+        var benchmarks = benchmarkResultRegistry.getBenchmarks(project.getProjectId());
+        if (benchmarks.running()) {
             // The measurement goes on: the request is accepted, and there is nothing to report until it has ended.
             return ResultNotReadyView.accepted();
         }
-        var measurements = benchmarkResultRegistry.collect(projectId);
-        if (measurements.isEmpty()) {
+        var measured = benchmarks.taken();
+        if (measured == null) {
             return ResponseEntity.ok(List.of());
         }
-        var objectMapper = objectMapperService.createObjectMapper();
-        var mapper = new BenchmarkResultMapper(objectMapper, getSchemaGenerator(objectMapper),
-                projectService.getSpreadsheetResultNamingStrategy());
-        return ResponseEntity.ok(measurements.stream()
+        var format = measured.format();
+        var mapper = new BenchmarkResultMapper(format.objectMapper(), getSchemaGenerator(format.objectMapper()),
+                format.namingStrategy());
+        return ResponseEntity.ok(measured.result().stream()
                 .map(mapper::mapResult)
                 .toList());
     }

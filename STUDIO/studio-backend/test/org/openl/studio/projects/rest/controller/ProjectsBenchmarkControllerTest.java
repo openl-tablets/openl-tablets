@@ -41,6 +41,7 @@ import org.openl.studio.projects.model.benchmark.BenchmarkResult;
 import org.openl.studio.projects.service.ExecutionProgressListener;
 import org.openl.studio.projects.service.ExecutionStatus;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.benchmark.BenchmarkExecutorService;
 import org.openl.studio.projects.service.benchmark.BenchmarkMeasurement;
@@ -117,7 +118,7 @@ class ProjectsBenchmarkControllerTest {
         registry = new ExecutionBenchmarkResultRegistry();
         inputParserService = mock(TableInputParserService.class);
         var objectMapperService = mock(ProjectObjectMapperService.class);
-        lenient().when(objectMapperService.createObjectMapper()).thenReturn(new ObjectMapper());
+        lenient().when(objectMapperService.currentFormat()).thenReturn(new ResultFormat(new ObjectMapper(), null));
 
         controller = new ProjectsBenchmarkController(projectService,
                 benchmarkExecutorService,

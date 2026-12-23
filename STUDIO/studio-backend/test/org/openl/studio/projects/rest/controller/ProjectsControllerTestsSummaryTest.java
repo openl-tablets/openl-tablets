@@ -7,8 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
@@ -26,6 +25,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.github.victools.jsonschema.generator.SchemaGenerator;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -73,6 +74,7 @@ import org.openl.studio.projects.model.tests.TestsExecutionSummary;
 import org.openl.studio.projects.service.OpenedProjectService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
 import org.openl.studio.projects.service.project.compile.ProjectHandle;
@@ -102,6 +104,7 @@ class ProjectsControllerTestsSummaryTest {
 
     private static final String JSON = MediaType.APPLICATION_JSON_VALUE;
     private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private static final ResultFormat FORMAT = new ResultFormat(new ObjectMapper(), null);
     private static final String TABLE_URI = "file://test.xlsx#Sheet1!A1";
     private static final String TABLE_ID = "k3q7v2m5xahd4r2b";
 
@@ -117,7 +120,7 @@ class ProjectsControllerTestsSummaryTest {
     @BeforeEach
     void init() {
         when(project.getProjectId()).thenReturn(projectId);
-        when(objectMapperService.createObjectMapper()).thenReturn(new ObjectMapper());
+        when(objectMapperService.currentFormat()).thenReturn(FORMAT);
         controller = new ProjectsController(projectService,
                 mock(OpenedProjectService.class),
                 mock(TestsExecutorService.class),
@@ -166,7 +169,7 @@ class ProjectsControllerTestsSummaryTest {
 
     /** A test run that has ended with the given tables, written in the given modules. */
     private void ended(List<TestUnitsResults> tables, TableModules modules) {
-        registry.setTask(projectId, CompletableFuture.completedFuture(new TestRun(tables, modules)));
+        registry.setTask(projectId, CompletableFuture.completedFuture(new TestRun(tables, modules)), FORMAT);
     }
 
     private static void assertNotReady(ResponseEntity<?> answer) {
@@ -245,14 +248,14 @@ class ProjectsControllerTestsSummaryTest {
      */
     @Test
     void getTestsSummary_whileTheTestsAreStillRunning() throws Exception {
-        registry.setTask(projectId, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>(), FORMAT);
 
         assertNotReady(summary(JSON));
     }
 
     @Test
     void getTestsSummary_workbookWhileTheTestsAreStillRunning() throws Exception {
-        registry.setTask(projectId, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>(), FORMAT);
 
         var answer = summary(XLSX);
 
@@ -336,7 +339,7 @@ class ProjectsControllerTestsSummaryTest {
 
     @Test
     void getTestCaseResult_whileTheTestsAreStillRunning() {
-        registry.setTask(projectId, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>(), FORMAT);
 
         assertNotReady(controller.getTestCaseResult(project, "table", "case", false));
     }
@@ -458,18 +461,25 @@ class ProjectsControllerTestsSummaryTest {
     }
 
     /**
-     * The values of a run are read with one object mapper, made for the run on its first read: making one defines
-     * classes in the project.
+     * The values of a run are read with the object mapper the run started with. Another project may be open by now, and
+     * its settings are not the ones of the run.
      */
     @Test
     void getTestCaseLines_readsWithTheObjectMapperOfTheRun() {
         var premium = Map.of("premium", 150, "drivers", List.of("Sara"));
-        ended(List.of(runTableOf(testSuiteNamed("DriverRun"), retained(returning(premium)))));
+        var numbersAsText = new ObjectMapper()
+                .registerModule(new SimpleModule().addSerializer(Integer.class, ToStringSerializer.instance));
+        var tables = List.of(runTableOf(testSuiteNamed("DriverRun"), retained(returning(premium))));
+        registry.setTask(projectId,
+                CompletableFuture.completedFuture(new TestRun(tables, TableModules.none())),
+                new ResultFormat(numbersAsText, null));
 
-        linesOf(TestCaseValue.RESULT, 0, List.of());
+        var level = linesOf(TestCaseValue.RESULT, 0, List.of());
         linesOf(TestCaseValue.RESULT, 0, List.of("0"));
 
-        verify(objectMapperService, times(1)).createObjectMapper();
+        assertTrue(level.lines().stream().anyMatch(line -> line.value() != null && line.value().isTextual()),
+                level::toString);
+        verifyNoInteractions(objectMapperService);
         Reference.reachabilityFence(premium);
     }
 

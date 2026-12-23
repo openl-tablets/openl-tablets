@@ -9,7 +9,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import org.openl.rules.workspace.ProjectId;
+import org.openl.studio.common.exception.GoneException;
 import org.openl.studio.projects.service.AbstractExecutionResultRegistry;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.session.ClientSessionScope;
 import org.openl.util.RuntimeExceptionWrapper;
 
@@ -39,8 +41,10 @@ public class ExecutionBenchmarkResultRegistry extends AbstractExecutionResultReg
      *
      * @param projectId the project identifier
      * @param task      the benchmark execution future
+     * @param format    how the project writes the results
      */
-    public synchronized void setTask(ProjectId projectId, CompletableFuture<List<BenchmarkMeasurement>> task) {
+    public synchronized void setTask(ProjectId projectId, CompletableFuture<List<BenchmarkMeasurement>> task,
+                                     ResultFormat format) {
         if (projectId.equals(measuredProject)) {
             // A benchmark that ended without being read keeps what it measured: the window compares every
             // measurement taken in the session, and this one is one of them.
@@ -50,7 +54,7 @@ public class ExecutionBenchmarkResultRegistry extends AbstractExecutionResultReg
             measuredProject = projectId;
         }
         pending = task;
-        registerTask(projectId, task);
+        registerTask(projectId, task, format);
     }
 
     /**
@@ -78,6 +82,32 @@ public class ExecutionBenchmarkResultRegistry extends AbstractExecutionResultReg
             throw RuntimeExceptionWrapper.wrap(failure);
         }
         return List.copyOf(measurements);
+    }
+
+    /**
+     * The benchmarks of a project as they are at one moment.
+     *
+     * @param running whether a benchmark still goes on
+     * @param taken   the measurements, with the format of the project; nothing while a benchmark goes on, or when the
+     *                project has none
+     */
+    public record Benchmarks(boolean running, @Nullable Completed<List<BenchmarkMeasurement>> taken) {
+    }
+
+    /**
+     * The benchmarks of the project, with the measurements as {@link #collect} gives them. All of it is read at once: a
+     * benchmark of another project may replace them at any moment.
+     *
+     * @throws GoneException when the measurements were dropped, see {@link #refuseIfOutdated}
+     */
+    public synchronized Benchmarks getBenchmarks(ProjectId projectId) {
+        refuseIfOutdated(projectId);
+        if (hasTask(projectId) && !isDone(projectId)) {
+            return new Benchmarks(true, null);
+        }
+        var measured = collect(projectId);
+        var format = getFormat(projectId).orElse(null);
+        return new Benchmarks(false, measured.isEmpty() || format == null ? null : new Completed<>(measured, format));
     }
 
     /**
