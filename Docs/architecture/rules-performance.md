@@ -281,6 +281,20 @@ defined.
   so that its common path is small enough to be inlined.
 - An empty step of a result is converted without a shared lock, so threads do not wait on each other.
 
+### Beans of Spreadsheet results
+
+A Spreadsheet result leaves OpenL Rule Services as a bean: a generated class with a property for a cell.
+
+- **The bean takes the cells of the result** — `CustomSpreadsheetResultOpenClass.beanValues` walks the cells of
+  the result and keeps the converted value of each cell the bean class has a property for. A cell without a value
+  takes no place in the bean.
+- **The work does not grow with the module** — the bean of a result of no certain table, `AnySpreadsheetResult`,
+  has a property for every cell of every Spreadsheet of the module. Looking each property up in the result, as
+  the generated code did, cost a lookup, a conversion and a map entry for each of them: 10 nested results took
+  25 µs to convert in a module of 3 Spreadsheets and 9.4 ms in a module of 200 more. They take 10 µs in both.
+- **A bean class has no code for each cell** — one method gathers the values for all the bean classes, so the
+  class of a bean is its properties and one line of `valueOf`.
+
 ### Functions
 
 - **Dates** — dates are read, written, compared and moved without a `Calendar` or a `SimpleDateFormat` made for

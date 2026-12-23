@@ -2,7 +2,9 @@ package org.openl.rules.calc;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.openl.gen.ByteCodeAnnotations.list;
 import static org.openl.gen.ByteCodeAnnotations.map;
@@ -10,6 +12,7 @@ import static org.openl.gen.ByteCodeAnnotations.of;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 import org.junit.jupiter.api.Test;
@@ -55,7 +58,8 @@ class SpreadsheetResultBeanByteCodeGeneratorTest {
     }
 
     /**
-     * {@code valueOf} fills every property with the value of its cell, converted to the type of the property.
+     * {@code valueOf} fills every property with the value of its cell, converted to the type of the property. The
+     * cells are converted in no certain order.
      */
     @Test
     void fillsTheBeanWithTheConvertedValuesOfTheCells() throws Exception {
@@ -83,15 +87,73 @@ class SpreadsheetResultBeanByteCodeGeneratorTest {
 
         assertEquals(6, generatedClass.getMethod("getValueCount").invoke(bean));
         assertArrayEquals(new String[]{"a"}, (String[]) generatedClass.getMethod("getValueNames").invoke(bean));
-        assertEquals(List.of(Integer.class, String[].class), types);
+        assertEquals(Set.of(Integer.class, String[].class), Set.copyOf(types));
+        assertEquals(2, types.size());
     }
 
     /**
-     * A bean of more cells than one method can fill in the limit of its size is filled too.
+     * A bean of far more properties than a result has cells, as the bean of any spreadsheet result is, takes the
+     * cells of the result only: no other property is converted, and each of them is empty. A cell the bean has no
+     * property for is left out.
+     */
+    @Test
+    void fillsOnlyThePropertiesTheResultHasCellsFor() throws Exception {
+        var fields = new ArrayList<FieldDescription>();
+        fields.add(new FieldDescription(Integer.class.getCanonicalName(), "Count", null, null, null));
+        for (var i = 0; i < 100; i++) {
+            fields.add(new FieldDescription(String.class.getCanonicalName(), "Other" + i, null, null, null));
+        }
+        var byteCode = SpreadsheetResultBeanByteCodeGenerator.byteCode("org.openl.generated.AnyResult", fields);
+        var generatedClass = new GeneratedClassLoader().define(byteCode);
+        var columns = new String[]{"Value"};
+        var rows = new String[]{"Count", "Unknown", "Other7"};
+        var result = new SpreadsheetResult(new Object[][]{{5}, {"left out"}, {null}},
+                rows,
+                columns,
+                rows,
+                columns,
+                SpreadsheetResult.buildFieldsCoordinates2(columns, rows, columns, rows));
+        var converted = new ArrayList<Object>();
+        BiFunction<Object, Class<?>, Object> converter = (value, type) -> {
+            converted.add(value);
+            return value;
+        };
+
+        var bean = generatedClass.getMethod("valueOf", SpreadsheetResult.class, BiFunction.class)
+                .invoke(null, result, converter);
+
+        assertEquals(5, generatedClass.getMethod("getCount").invoke(bean));
+        assertNull(generatedClass.getMethod("getOther7").invoke(bean));
+        assertNull(generatedClass.getMethod("getOther99").invoke(bean));
+        assertEquals(2, converted.size());
+        assertTrue(converted.contains(5));
+        assertTrue(converted.contains(null));
+    }
+
+    /**
+     * A bean made empty, as one read from a request is, keeps what its setters are given.
+     */
+    @Test
+    void anEmptyBeanKeepsTheValuesSet() throws Exception {
+        var fields = List.of(new FieldDescription(Integer.class.getCanonicalName(), "Count", null, null, null),
+                new FieldDescription(String.class.getCanonicalName(), "Name", null, null, null));
+        var byteCode = SpreadsheetResultBeanByteCodeGenerator.byteCode("org.openl.generated.EmptyBean", fields);
+        var generatedClass = new GeneratedClassLoader().define(byteCode);
+
+        var bean = generatedClass.getConstructor().newInstance();
+        generatedClass.getMethod("setCount", Integer.class).invoke(bean, 3);
+
+        assertEquals(3, generatedClass.getMethod("getCount").invoke(bean));
+        assertNull(generatedClass.getMethod("getName").invoke(bean));
+    }
+
+    /**
+     * A bean of thousands of cells is filled too: its class has no code for each cell to fill, which would not fit
+     * in the limit of the size of a method.
      */
     @Test
     void fillsABeanOfManyCells() throws Exception {
-        var count = SpreadsheetResultBeanByteCodeGenerator.CELLS_PER_METHOD * 3 + 1;
+        var count = 3001;
         var rows = new String[count];
         var values = new Object[count][];
         var fields = new ArrayList<FieldDescription>();

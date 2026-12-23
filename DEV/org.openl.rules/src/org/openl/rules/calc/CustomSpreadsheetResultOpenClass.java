@@ -762,6 +762,47 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         }
     };
 
+    /** The cells a bean class has properties for: the type of the property by the name of its cell. */
+    private static final ClassValue<Map<String, Class<?>>> BEAN_CELLS = new ClassValue<>() {
+        @Override
+        protected Map<String, Class<?>> computeValue(Class<?> type) {
+            var cells = new HashMap<String, Class<?>>();
+            for (var method : type.getMethods()) {
+                var cell = method.getAnnotation(SpreadsheetCell.class);
+                if (cell != null && method.getParameterCount() == 0) {
+                    cells.put(cell.cell(), method.getReturnType());
+                }
+            }
+            return cells;
+        }
+    };
+
+    /**
+     * Gathers the values of a bean: the converted values of the cells of a spreadsheet result that the bean class has
+     * properties for, by the names of the cells. The {@code valueOf} method of a generated bean class calls it.
+     *
+     * <p>A cell without a value has no entry. The work grows with the cells of the result, not with the properties
+     * of the bean: the bean of any spreadsheet result has a property for every cell of every spreadsheet of a module,
+     * and a result has the cells of one of them.
+     *
+     * @param converter converts a value of a cell to the type of its property
+     */
+    public static HashMap<String, Object> beanValues(SpreadsheetResult result,
+                                                     Class<?> beanClass,
+                                                     BiFunction<Object, Class<?>, Object> converter) {
+        var cells = BEAN_CELLS.get(beanClass);
+        var coordinates = result.fieldsCoordinates();
+        var values = HashMap.<String, Object>newHashMap(Math.min(cells.size(), coordinates.size()));
+        coordinates.forEach((name, point) -> {
+            var type = cells.get(name);
+            var value = type == null ? null : converter.apply(result.getModelValue(point), type);
+            if (value != null) {
+                values.put(name, value);
+            }
+        });
+        return values;
+    }
+
     /**
      * Converts the values of a spreadsheet result to the types of the bean properties.
      */

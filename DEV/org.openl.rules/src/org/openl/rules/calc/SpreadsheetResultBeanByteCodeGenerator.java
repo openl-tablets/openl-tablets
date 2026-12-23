@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import jakarta.xml.bind.annotation.XmlElement;
 
@@ -37,13 +36,10 @@ final class SpreadsheetResultBeanByteCodeGenerator {
     public static final Type VALUES_TYPE = Type.getType(HashMap.class);
     public static final Method GET_VALUE = Method.getMethod("Object get(Object)");
     public static final Method SET_VALUE = Method.getMethod("Object put(Object, Object)");
-    private static final Type SR_TYPE = Type.getType(SpreadsheetResult.class);
-    private static final Method SR_GET_VALUE = Method.getMethod("Object getModelValue(String)");
-    private static final Type BI_FUNCTION_TYPE = Type.getType(BiFunction.class);
-    private static final Method APPLY = Method.getMethod("Object apply(Object, Object)");
-    private static final String FILL_METHOD = "fill$";
-    // About 30 bytes of code a cell keep a method of this many cells far below the limit of 64 KiB
-    static final int CELLS_PER_METHOD = 1000;
+    private static final Method VALUES_CONSTRUCTOR = Method.getMethod("void <init> (java.util.HashMap)");
+    private static final Type RESULT_CLASS_TYPE = Type.getType(CustomSpreadsheetResultOpenClass.class);
+    private static final Method BEAN_VALUES = Method.getMethod(
+            "java.util.HashMap beanValues(org.openl.rules.calc.SpreadsheetResult, Class, java.util.function.BiFunction)");
 
     private final List<FieldDescription> fields;
     private final Type beanType;
@@ -157,20 +153,25 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         var map = classWriter.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, VALUES_FIELD, "Ljava/util/HashMap;", "Ljava/util/HashMap<Ljava/lang/String;Ljava/lang/Object;>;", null);
         map.visitEnd();
 
-        var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC, DEFAULT_CONSTRUCTOR, null, null, classWriter);
-
-        // invokes the super class constructor
+        // private Bean(HashMap values) { this.values = values; }
+        var mg = new GeneratorAdapter(Opcodes.ACC_PRIVATE, VALUES_CONSTRUCTOR, null, null, classWriter);
         mg.loadThis();
         mg.invokeConstructor(Type.getType(Object.class), DEFAULT_CONSTRUCTOR);
+        mg.loadThis();
+        mg.loadArg(0);
+        mg.putField(beanType, VALUES_FIELD, VALUES_TYPE);
+        mg.returnValue();
+        mg.endMethod();
 
+        // public Bean() { this(new HashMap(the number of the properties, 1.0f)); }
+        mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC, DEFAULT_CONSTRUCTOR, null, null, classWriter);
         mg.loadThis();
         mg.newInstance(VALUES_TYPE);
         mg.dup();
         mg.push(fields.size());
         mg.push(1.0f);
         mg.invokeConstructor(VALUES_TYPE, Method.getMethod("void <init> (int, float)"));
-        mg.putField(beanType, VALUES_FIELD, VALUES_TYPE);
-
+        mg.invokeConstructor(beanType, VALUES_CONSTRUCTOR);
         mg.returnValue();
         mg.endMethod();
     }
@@ -242,64 +243,23 @@ final class SpreadsheetResultBeanByteCodeGenerator {
     }
 
     /**
-     * Generates {@code valueOf}, which fills a new bean with the converted values of the cells of a spreadsheet result.
+     * Generates {@code valueOf}, which makes a bean of the converted values of the cells of a spreadsheet result.
      *
-     * <p>The cells are filled by helper methods of up to {@value #CELLS_PER_METHOD} cells each, so that a bean of
-     * many cells stays within the size limit of a method.
+     * <p>The values are gathered by {@link CustomSpreadsheetResultOpenClass#beanValues}, one method for all the beans,
+     * so a bean class has no code of its own for each cell.
      */
     private void visitValueOf(ClassWriter classWriter) {
         var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, valueOfMethod, null, null, classWriter);
         mg.visitCode();
 
-        // bean = new Bean();
+        // return new Bean(CustomSpreadsheetResultOpenClass.beanValues(sr, Bean.class, converter));
         mg.newInstance(beanType);
         mg.dup();
-        mg.invokeConstructor(beanType, DEFAULT_CONSTRUCTOR);
-        var bean = mg.newLocal(beanType);
-        mg.storeLocal(bean);
-
-        var descriptor = Type.getMethodDescriptor(Type.VOID_TYPE, beanType, SR_TYPE, BI_FUNCTION_TYPE);
-        var parts = (fields.size() + CELLS_PER_METHOD - 1) / CELLS_PER_METHOD;
-        for (var part = 0; part < parts; part++) {
-            // fill$N(bean, sr, converter);
-            mg.loadLocal(bean);
-            mg.loadArg(0);
-            mg.loadArg(1);
-            mg.invokeStatic(beanType, new Method(FILL_METHOD + part, descriptor));
-        }
-        mg.loadLocal(bean);
-        mg.returnValue();
-        mg.endMethod();
-
-        for (var part = 0; part < parts; part++) {
-            var from = part * CELLS_PER_METHOD;
-            visitFill(classWriter,
-                    new Method(FILL_METHOD + part, descriptor),
-                    fields.subList(from, Math.min(from + CELLS_PER_METHOD, fields.size())));
-        }
-    }
-
-    private void visitFill(ClassWriter classWriter, Method method, List<FieldDescription> cells) {
-        var mg = new GeneratorAdapter(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
-                method,
-                null,
-                null,
-                classWriter);
-        mg.visitCode();
-        for (var field : cells) {
-            // Emits: bean.values.put(cell, converter.apply(sr.getModelValue(cell), FieldType.class))
-            mg.loadArg(0);
-            mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
-            mg.push(field.cell);
-            mg.loadArg(2);
-            mg.loadArg(1);
-            mg.push(field.cell);
-            mg.invokeVirtual(SR_TYPE, SR_GET_VALUE);
-            mg.push(field.type);
-            mg.invokeInterface(BI_FUNCTION_TYPE, APPLY);
-            mg.invokeVirtual(VALUES_TYPE, SET_VALUE);
-            mg.pop();
-        }
+        mg.loadArg(0);
+        mg.push(beanType);
+        mg.loadArg(1);
+        mg.invokeStatic(RESULT_CLASS_TYPE, BEAN_VALUES);
+        mg.invokeConstructor(beanType, VALUES_CONSTRUCTOR);
         mg.returnValue();
         mg.endMethod();
     }
