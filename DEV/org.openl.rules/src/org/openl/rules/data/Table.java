@@ -43,6 +43,7 @@ import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
+import org.openl.util.ArrayElements;
 import org.openl.util.BiMap;
 import org.openl.util.MessageUtils;
 import org.openl.vm.IRuntimeEnv;
@@ -258,7 +259,7 @@ public class Table implements ITable {
         var dataArrayLength = Array.getLength(dataArray);
         for (var i = 0; i < dataArrayLength; i++) {
             var env = bindingContext.getOpenL().getVm().getRuntimeEnv();
-            Object target = Array.get(dataArray, i);
+            Object target = ArrayElements.get(dataArray, i);
             env.pushThis(target);
 
             var rowNum = dataIdxToTableRowNum.get(i);
@@ -428,7 +429,7 @@ public class Table implements ITable {
 
             dataArray = Array.newInstance(dataModel.getInstanceClass(), resultContainer.size());
             for (var i = 0; i < resultContainer.size(); i++) {
-                Array.set(dataArray, i, resultContainer.get(i));
+                ArrayElements.set(dataArray, i, resultContainer.get(i));
             }
             this.dataContextCache = Collections.unmodifiableList(dataContexts);
         } else {
@@ -942,7 +943,7 @@ public class Table implements ITable {
 
         var idx = rowNum - startRow;
         bindDataIndexWithTableRowNum(idx, rowNum);
-        Array.set(dataArray, idx, literal);
+        ArrayElements.set(dataArray, idx, literal);
         return context;
     }
 
@@ -1050,7 +1051,7 @@ public class Table implements ITable {
     public Object findObject(int columnIndex, String skey, IBindingContext cxt) {
         return Optional.ofNullable(dataModel.getDescriptor(columnIndex))
                 .map(descriptor -> descriptor.getUniqueIndex(this, columnIndex, cxt).get(skey))
-                .map(found -> Array.get(dataArray, found))
+                .map(found -> ArrayElements.get(dataArray, found))
                 .orElse(null);
     }
 

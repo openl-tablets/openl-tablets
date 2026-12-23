@@ -139,7 +139,7 @@ public final class OpenClassUtils {
         if (value.getClass().isArray()) {
             var length = Array.getLength(value);
             for (var i = 0; i < length && validationMessage == null; i++) {
-                var element = Array.get(value, i);
+                var element = ArrayElements.get(value, i);
                 validationMessage = validateDomain(element, domain, paramType);
             }
         } else if (value instanceof Iterable<?> list && !(value instanceof org.openl.rules.helpers.INumberRange)) {

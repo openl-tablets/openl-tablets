@@ -20,6 +20,7 @@ import org.openl.rules.annotations.CompiledValue;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
+import org.openl.util.ArrayElements;
 import org.openl.vm.SimpleRuntimeEnv;
 
 /**
@@ -130,7 +131,7 @@ public final class CompiledArguments {
         }
         var elements = new StringJoiner(", ", "{", "}");
         for (var i = 0; i < Array.getLength(constant); i++) {
-            var element = Array.get(constant, i);
+            var element = ArrayElements.get(constant, i);
             elements.add(element == null ? "null" : textOf(element));
         }
         return elements.toString();

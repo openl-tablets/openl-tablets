@@ -7,6 +7,7 @@ import org.openl.rules.dt.element.ConditionCasts;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.index.EqualsIndexV2;
 import org.openl.rules.dt.index.IRuleIndex;
+import org.openl.util.ArrayElements;
 
 public class ContainsInArrayIndexedEvaluatorV2 extends AContainsInArrayIndexedEvaluator {
 
@@ -36,7 +37,7 @@ public class ContainsInArrayIndexedEvaluatorV2 extends AContainsInArrayIndexedEv
             var length = Array.getLength(values);
 
             for (var j = 0; j < length; j++) {
-                Object value = Array.get(values, j);
+                Object value = ArrayElements.get(values, j);
                 value = conditionCasts.castToInputType(value);
                 builder.putValueToRule(value, ruleN);
             }

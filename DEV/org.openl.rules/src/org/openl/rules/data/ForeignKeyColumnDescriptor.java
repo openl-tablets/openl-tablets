@@ -32,6 +32,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
 import org.openl.util.CollectionUtils;
 import org.openl.util.MessageUtils;
@@ -186,7 +187,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
     private void addResValues(ArrayList<Object> values, Object res) {
         if (res != null && res.getClass().isArray()) {
             for (var i = 0; i < Array.getLength(res); i++) {
-                values.add(Array.get(res, i));
+                values.add(ArrayElements.get(res, i));
             }
         } else {
             values.add(res);
@@ -578,7 +579,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
             System.arraycopy(array, 0, v, 0, shift);
         }
         for (var j = 0; j < values.size(); j++) {
-            Array.set(v, j + shift, values.get(j));
+            ArrayElements.set(v, j + shift, values.get(j));
         }
         return v;
     }

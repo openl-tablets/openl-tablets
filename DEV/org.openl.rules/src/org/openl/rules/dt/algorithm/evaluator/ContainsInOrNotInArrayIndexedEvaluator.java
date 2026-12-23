@@ -22,6 +22,7 @@ import org.openl.rules.dt.index.ARuleIndex;
 import org.openl.rules.dt.index.EqualsIndex;
 import org.openl.rules.dt.type.BooleanTypeAdaptor;
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.util.ArrayElements;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -135,7 +136,7 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
         }
         var length = Array.getLength(list);
         for (var i = 0; i < length; i++) {
-            var value = Array.get(list, i);
+            var value = ArrayElements.get(list, i);
             if (value != null) {
                 return value;
             }
@@ -152,7 +153,7 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
         Set<Object> values = Collections.newSetFromMap(EqualsIndex.newValueMap(sample));
         var length = Array.getLength(list);
         for (var i = 0; i < length; i++) {
-            var value = Array.get(list, i);
+            var value = ArrayElements.get(list, i);
             if (value != null) {
                 values.add(value);
             }

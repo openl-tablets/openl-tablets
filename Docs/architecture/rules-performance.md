@@ -328,6 +328,8 @@ allocate more per call and return many times sooner.
   found in the result read last and uses it for every result of the same map of cells. A test reads a step from
   the result of the table and from the expected result in turns, and those keep their cells in different maps, so
   `CustomSpreadsheetResultField` keeps the two cells found last. With one, every read looked the step up by name.
+- **Arrays compared element by element** — the comparator of arrays read both elements through
+  `java.lang.reflect.Array`: 12 µs for two arrays of 100 numbers, 0.14 µs with `ArrayElements`.
 
 ## Rules for a change of the engine
 
@@ -340,6 +342,9 @@ allocate more per call and return many times sooner.
   Constants table is read on every call, because a rule could change it.
 - **Keep the result.** A compile-time computation calls the same method the run time calls. A function that reads
   the clock, a random number or the runtime context is marked `@Pure(false)`.
+- **Read and write the elements of an array of any type with `ArrayElements`**, never with
+  `java.lang.reflect.Array`, whose `get` and `set` are native calls of some 65 ns each that the JIT compiler cannot
+  remove. Data tables with array columns compile a third faster for it.
 - **Keep nothing for the tools in the execution mode**, and hide nothing from them outside it.
 - **Mark a new library.** A new class of rules functions is marked `@Pure` when every function gives the same
   result for the same arguments and changes nothing, its arguments included.

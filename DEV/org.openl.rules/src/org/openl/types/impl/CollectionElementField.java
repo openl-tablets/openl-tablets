@@ -10,6 +10,7 @@ import lombok.Getter;
 
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.util.ArrayElements;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -61,7 +62,7 @@ public class CollectionElementField extends AOpenField {
         if (v == null || Array.getLength(v) < elementIndex + 1) {
             return getType().nullObject();
         }
-        return Array.get(v, elementIndex);
+        return ArrayElements.get(v, elementIndex);
     }
 
     @SuppressWarnings("unchecked")
@@ -98,7 +99,7 @@ public class CollectionElementField extends AOpenField {
     private void setForArray(Object target, Object value, IRuntimeEnv env, Object v) {
         if (v == null) {
             Object array = Array.newInstance(this.getType().getInstanceClass(), elementIndex + 1);
-            Array.set(array, elementIndex, value);
+            ArrayElements.set(array, elementIndex, value);
 
             setIntoTarget(target, array, env);
         } else if (Array.getLength(v) < elementIndex + 1) {
@@ -106,13 +107,13 @@ public class CollectionElementField extends AOpenField {
 
             var oldArryLeng = Array.getLength(v);
             for (var i = 0; i < oldArryLeng; i++) {
-                Array.set(newArray, i, Array.get(v, i));
+                ArrayElements.set(newArray, i, ArrayElements.get(v, i));
             }
 
-            Array.set(newArray, elementIndex, value);
+            ArrayElements.set(newArray, elementIndex, value);
             setIntoTarget(target, newArray, env);
         } else {
-            Array.set(v, elementIndex, value);
+            ArrayElements.set(v, elementIndex, value);
         }
     }
 

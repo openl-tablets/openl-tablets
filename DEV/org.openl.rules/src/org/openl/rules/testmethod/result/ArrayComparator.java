@@ -4,6 +4,8 @@ import java.lang.reflect.Array;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.util.ArrayElements;
+
 /**
  * @author Yury Molchan
  */
@@ -33,8 +35,8 @@ class ArrayComparator extends GenericComparator<Object> {
         }
 
         for (var i = 0; i < len; i++) {
-            Object actualArrayResult = Array.get(actual, i);
-            Object expectedArrayResult = Array.get(expected, i);
+            Object actualArrayResult = ArrayElements.get(actual, i);
+            Object expectedArrayResult = ArrayElements.get(expected, i);
 
             if (!elementComparator.isEqual(expectedArrayResult, actualArrayResult)) {
                 return false;

@@ -15,6 +15,7 @@ import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.types.IOpenMethod;
 import org.openl.types.impl.MethodKey;
+import org.openl.util.ArrayElements;
 
 /**
  * Immutable Key to check identity of {@link ExecutableRulesMethod} methods.
@@ -117,7 +118,7 @@ public final class DimensionPropertiesMethodKey {
             }
 
             for (var i = 0; i < length; i++) {
-                if (Array.get(propertyValue, i) != null) {
+                if (ArrayElements.get(propertyValue, i) != null) {
                     return false;
                 }
             }

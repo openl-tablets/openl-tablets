@@ -10,6 +10,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.impl.AOpenField;
 import org.openl.types.impl.CollectionType;
+import org.openl.util.ArrayElements;
 import org.openl.vm.IRuntimeEnv;
 
 public class CollectionElementWithMultiRowField extends AOpenField {
@@ -67,7 +68,7 @@ public class CollectionElementWithMultiRowField extends AOpenField {
         if (arr == null || Array.getLength(arr) < elementIndex + 1) {
             return getType().nullObject();
         }
-        return Array.get(arr, elementIndex);
+        return ArrayElements.get(arr, elementIndex);
     }
 
     @SuppressWarnings("unchecked")
@@ -102,7 +103,7 @@ public class CollectionElementWithMultiRowField extends AOpenField {
             if (!isPkField()) {
                 // the element keeps its index, as in a list
                 Object array = Array.newInstance(this.getType().getInstanceClass(), elementIndex + 1);
-                Array.set(array, elementIndex, value);
+                ArrayElements.set(array, elementIndex, value);
                 setIntoTarget(target, array, env);
             }
         } else if (Array.getLength(v) < elementIndex + 1) {
@@ -110,14 +111,14 @@ public class CollectionElementWithMultiRowField extends AOpenField {
 
             var oldArryLeng = Array.getLength(v);
             for (var i = 0; i < oldArryLeng; i++) {
-                Array.set(newArray, i, Array.get(v, i));
+                ArrayElements.set(newArray, i, ArrayElements.get(v, i));
             }
             if (!isPkField()) {
-                Array.set(newArray, elementIndex, value);
+                ArrayElements.set(newArray, elementIndex, value);
                 setIntoTarget(target, newArray, env);
             }
         } else if (!isPkField()) {
-            Array.set(v, elementIndex, value);
+            ArrayElements.set(v, elementIndex, value);
         }
     }
 

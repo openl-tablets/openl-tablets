@@ -109,6 +109,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   9.4 ms and 33 µs to write as JSON instead of 37 ms. Results of a certain table convert a third faster.
 * Test tables that check many fields or steps of a result run faster: 4 000 test cases of 20 checked steps in
   5.5 ms instead of 7.1 ms.
+* Test tables that check arrays compare them up to ninety times faster, and Data tables that fill the elements
+  of arrays compile a third faster.
 * A project with many versions of one rule compiles faster.
 * A project of many modules compiles faster: finding the modules a module depends on no longer takes time that
   grows with the square of the length of their names.
