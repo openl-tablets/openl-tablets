@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,7 @@ import org.openl.studio.common.model.ResultNotReadyView;
 import org.openl.studio.projects.messaging.SocketRunExecutionProgressListenerFactory;
 import org.openl.studio.projects.service.ExecutionProgressListener;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.project.compile.ProjectHandle;
 import org.openl.studio.projects.service.run.ExecutionRunResultRegistry;
@@ -65,6 +67,7 @@ class ProjectsRunControllerTest {
     private static final String TABLE_URI = "file:/Test/rules/Main.xlsx?sheet=Rules&range=B3:E11";
     private static final String SELECTED_URI = "file:/Test/rules/Main.xlsx?sheet=Rules&range=B20:E28";
     private static final String MODULE = "Main";
+    private static final ResultFormat FORMAT = new ResultFormat(new ObjectMapper(), null);
     private static final String INPUT = "{\"hour\":10}";
 
     private final RulesProject project = mock(RulesProject.class);
@@ -86,12 +89,14 @@ class ProjectsRunControllerTest {
         when(project.getProjectId()).thenReturn(projectId);
         var userWorkspace = mock(UserWorkspace.class);
         when(projectService.getUserWorkspace()).thenReturn(userWorkspace);
+        var objectMapperService = mock(ProjectObjectMapperService.class);
+        when(objectMapperService.currentFormat()).thenReturn(FORMAT);
         controller = new ProjectsRunController(projectService,
                 runExecutorService,
                 registry,
                 listenerFactory,
                 inputParserService,
-                mock(ProjectObjectMapperService.class));
+                objectMapperService);
     }
 
     /**
@@ -100,7 +105,7 @@ class ProjectsRunControllerTest {
      */
     @Test
     void getResult_whileTheRunIsStillGoingOn() throws Exception {
-        registry.setTask(projectId, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>(), FORMAT);
 
         var answer = controller.getResult(project, true, false, false, JSON);
 
@@ -110,7 +115,7 @@ class ProjectsRunControllerTest {
 
     @Test
     void getResult_workbookWhileTheRunIsStillGoingOn() throws Exception {
-        registry.setTask(projectId, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>(), FORMAT);
 
         var answer = controller.getResult(project, true, false, false, XLSX);
 
@@ -125,7 +130,7 @@ class ProjectsRunControllerTest {
 
     @Test
     void getResult_inAMediaTypeItDoesNotProduce() throws Exception {
-        registry.setTask(projectId, CompletableFuture.completedFuture(mock(TestUnitsResults.class)));
+        registry.setTask(projectId, CompletableFuture.completedFuture(mock(TestUnitsResults.class)), FORMAT);
 
         var answer = controller.getResult(project, true, false, false, MediaType.TEXT_PLAIN_VALUE);
 
@@ -274,7 +279,7 @@ class ProjectsRunControllerTest {
 
     private CompletableFuture<TestUnitsResults> givenARunInProgress() {
         var runInProgress = new CompletableFuture<TestUnitsResults>();
-        registry.setTask(projectId, runInProgress);
+        registry.setTask(projectId, runInProgress, FORMAT);
         return runInProgress;
     }
 

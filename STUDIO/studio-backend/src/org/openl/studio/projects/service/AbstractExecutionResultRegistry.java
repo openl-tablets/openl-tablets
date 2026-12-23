@@ -1,6 +1,7 @@
 package org.openl.studio.projects.service;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -15,6 +16,7 @@ import org.springframework.context.event.EventListener;
 import org.openl.rules.ui.WorkspaceResetEvent;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.studio.common.exception.GoneException;
+import org.openl.studio.common.exception.NotFoundException;
 import org.openl.util.RuntimeExceptionWrapper;
 
 /**
@@ -36,7 +38,16 @@ import org.openl.util.RuntimeExceptionWrapper;
 @Slf4j
 public abstract class AbstractExecutionResultRegistry<T> {
 
-    private record Entry<T>(ProjectId projectId, CompletableFuture<T> task) {
+    private record Entry<T>(ProjectId projectId, CompletableFuture<T> task, ResultFormat format) {
+    }
+
+    /**
+     * What an execution that has ended produced, and how its project writes it.
+     *
+     * @param result what the execution produced
+     * @param format how the project writes it, as it was when the execution started
+     */
+    public record Completed<T>(T result, ResultFormat format) {
     }
 
     private final AtomicReference<Entry<T>> ref = new AtomicReference<>();
@@ -48,12 +59,14 @@ public abstract class AbstractExecutionResultRegistry<T> {
      *
      * @param projectId the project identifier (must not be null)
      * @param task      the execution future (must not be null)
+     * @param format    how the project writes the results of the task (must not be null)
      */
-    protected synchronized void registerTask(ProjectId projectId, CompletableFuture<T> task) {
+    protected synchronized void registerTask(ProjectId projectId, CompletableFuture<T> task, ResultFormat format) {
         Objects.requireNonNull(projectId, "projectId");
         Objects.requireNonNull(task, "task");
+        Objects.requireNonNull(format, "format");
 
-        var previous = ref.getAndSet(new Entry<>(projectId, task));
+        var previous = ref.getAndSet(new Entry<>(projectId, task, format));
         outdated.remove(projectId);
         if (previous != null) {
             if (!previous.projectId().equals(projectId)) {
@@ -61,6 +74,40 @@ public abstract class AbstractExecutionResultRegistry<T> {
             }
             previous.task().cancel(true);
         }
+    }
+
+    /**
+     * What the execution of the project produced, with its own format. Both are read at once: another execution may
+     * replace this one at any moment.
+     *
+     * @param projectId the project identifier
+     * @param noResult  the message for a project without a result
+     * @return the result, or nothing while the execution goes on
+     * @throws GoneException     when the execution was dropped, see {@link #refuseIfOutdated}
+     * @throws NotFoundException when the project has no execution, or a stopped one
+     */
+    public synchronized Optional<Completed<T>> getCompleted(ProjectId projectId, String noResult) {
+        refuseIfOutdated(projectId);
+        if (hasTask(projectId) && !isDone(projectId)) {
+            return Optional.empty();
+        }
+        var result = getResultIfDone(projectId);
+        if (result == null) {
+            throw new NotFoundException(noResult);
+        }
+        return getFormat(projectId).map(format -> new Completed<>(result, format));
+    }
+
+    /**
+     * How the project writes the results of its task, as it was when the task started.
+     *
+     * @param projectId the project identifier
+     * @return the format, or nothing when no task of the project is kept
+     */
+    protected Optional<ResultFormat> getFormat(ProjectId projectId) {
+        return Optional.ofNullable(ref.get())
+                .filter(entry -> entry.projectId().equals(projectId))
+                .map(Entry::format);
     }
 
     /**

@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.CompletableFuture;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,14 +18,18 @@ import org.openl.rules.ui.WorkspaceResetEvent;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.studio.common.exception.GoneException;
+import org.openl.studio.common.exception.NotFoundException;
 
 class AbstractExecutionResultRegistryTest {
 
     private static class TestRegistry extends AbstractExecutionResultRegistry<String> {
         public void setTask(ProjectId projectId, CompletableFuture<String> task) {
-            registerTask(projectId, task);
+            registerTask(projectId, task, FORMAT);
         }
     }
+
+    private static final ResultFormat FORMAT = new ResultFormat(new ObjectMapper(), null);
+    private static final String NO_RESULT = "run.execution.task.message";
 
     private TestRegistry registry;
     private ProjectId projectId;
@@ -84,6 +90,33 @@ class AbstractExecutionResultRegistryTest {
 
         assertThrows(GoneException.class, () -> registry.refuseIfOutdated(projectId));
         assertDoesNotThrow(() -> registry.refuseIfOutdated(otherProjectId));
+    }
+
+    @Test
+    void getCompleted_givesTheResultWithTheFormatTheTaskStartedWith() {
+        var task = new CompletableFuture<String>();
+        registry.setTask(projectId, task);
+        assertTrue(registry.getCompleted(projectId, NO_RESULT).isEmpty(), "it goes on");
+
+        task.complete("done");
+
+        var completed = registry.getCompleted(projectId, NO_RESULT).orElseThrow();
+        assertEquals("done", completed.result());
+        assertSame(FORMAT, completed.format());
+    }
+
+    @Test
+    void getCompleted_tellsWhyThereIsNoResult() {
+        assertThrows(NotFoundException.class, () -> registry.getCompleted(projectId, NO_RESULT));
+
+        registry.setTask(projectId, CompletableFuture.completedFuture("done"));
+        assertThrows(NotFoundException.class, () -> registry.getCompleted(otherProjectId, NO_RESULT));
+
+        registry.setTask(otherProjectId, new CompletableFuture<>());
+        assertThrows(GoneException.class, () -> registry.getCompleted(projectId, NO_RESULT));
+
+        registry.cancel(otherProjectId);
+        assertThrows(NotFoundException.class, () -> registry.getCompleted(otherProjectId, NO_RESULT));
     }
 
     // --- drop ---

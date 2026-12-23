@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.studio.projects.service.AbstractExecutionResultRegistry;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.session.ClientSessionScope;
 
 /**
@@ -26,8 +27,9 @@ public class ExecutionRunResultRegistry extends AbstractExecutionResultRegistry<
      *
      * @param projectId the project identifier
      * @param task      the run execution future
+     * @param format    how the project writes the results
      */
-    public void setTask(ProjectId projectId, CompletableFuture<TestUnitsResults> task) {
-        registerTask(projectId, task);
+    public void setTask(ProjectId projectId, CompletableFuture<TestUnitsResults> task, ResultFormat format) {
+        registerTask(projectId, task, format);
     }
 }

@@ -118,7 +118,8 @@ public class ProjectsRunController {
             throw new NotFoundException("table.message");
         }
 
-        var parseResult = inputParserService.parseInput(inputJson, method, objectMapperService.createObjectMapper());
+        var format = objectMapperService.currentFormat();
+        var parseResult = inputParserService.parseInput(inputJson, method, format.objectMapper());
         var selection = DispatchedVersionCheck.select(projectModel, method, uri, parseResult.runtimeContext(),
                 parseResult.params(), currentOpenedModule);
         DispatchedVersionCheck.refuseIfBroken(projectModel, selection, currentOpenedModule);
@@ -133,7 +134,7 @@ public class ProjectsRunController {
                 listener, projectModel, table, parseResult.params(), parseResult.runtimeContext(),
                 currentOpenedModule);
 
-        runResultRegistry.setTask(projectId, runTask);
+        runResultRegistry.setTask(projectId, runTask, format);
         projectService.getWebStudio().keepTurnWhile(runTask, runResultRegistry.dropping(runTask));
     }
 
@@ -182,27 +183,20 @@ public class ProjectsRunController {
             String acceptMediaType) throws IOException {
 
         var projectId = project.getProjectId();
-        runResultRegistry.refuseIfOutdated(projectId);
-        if (!runResultRegistry.hasTask(projectId)) {
-            throw new NotFoundException("run.execution.task.message");
-        }
-        if (!runResultRegistry.isDone(projectId)) {
+        var completed = runResultRegistry.getCompleted(projectId, "run.execution.task.message").orElse(null);
+        if (completed == null) {
             // The run goes on: the request is accepted, and there is nothing to report until it has ended. A
             // client that asked for a workbook is told by the status alone: it did not ask for JSON.
             return MediaType.APPLICATION_JSON_VALUE.equalsIgnoreCase(acceptMediaType)
                     ? ResultNotReadyView.accepted()
                     : ResponseEntity.accepted().build();
         }
-        var results = runResultRegistry.getResultIfDone(projectId);
-        if (results == null) {
-            throw new NotFoundException("run.execution.task.message");
-        }
+        var results = completed.result();
+        var format = completed.format();
 
         if (MediaType.APPLICATION_JSON_VALUE.equalsIgnoreCase(acceptMediaType)) {
-            var objectMapper = objectMapperService.createObjectMapper();
-            var schemaGenerator = getSchemaGenerator(objectMapper);
-            var mapper = new RunExecutionResultMapper(objectMapper, schemaGenerator,
-                    projectService.getSpreadsheetResultNamingStrategy());
+            var schemaGenerator = getSchemaGenerator(format.objectMapper());
+            var mapper = new RunExecutionResultMapper(format.objectMapper(), schemaGenerator, format.namingStrategy());
             return ResponseEntity.ok(mapper.mapResult(results, spreadsheet));
         } else if (APPLICATION_XLSX_MEDIATYPE.equalsIgnoreCase(acceptMediaType)) {
             var output = new ByteArrayOutputStream();

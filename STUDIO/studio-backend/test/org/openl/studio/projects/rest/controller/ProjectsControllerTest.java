@@ -80,6 +80,7 @@ import org.openl.studio.projects.service.ProjectCriteriaQuery;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.ProjectTableCriteriaQuery;
+import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.WorkspaceProjectService.WrittenTable;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
@@ -567,8 +568,10 @@ class ProjectsControllerTest {
                                                  TestsExecutorService testsExecutorService,
                                                  ExecutionTestsResultRegistry testsResultRegistry,
                                                  SocketProjectAllTestsExecutionProgressListenerFactory listeners) {
+        var objectMapperService = mock(ProjectObjectMapperService.class);
+        when(objectMapperService.currentFormat()).thenReturn(new ResultFormat(new ObjectMapper(), null));
         return controller(projectService, mock(TableInputService.class),
-                mock(ProjectObjectMapperService.class), testsExecutorService, testsResultRegistry, listeners);
+                objectMapperService, testsExecutorService, testsResultRegistry, listeners);
     }
 
     private static ProjectsController controller(WorkspaceProjectService projectService,

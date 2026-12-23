@@ -30,6 +30,11 @@ public class ProjectObjectMapperService {
         }
     }
 
+    /** How the project open in the session writes its results. */
+    public ResultFormat currentFormat() {
+        return new ResultFormat(createObjectMapper(), projectService.getSpreadsheetResultNamingStrategy());
+    }
+
     private static ConflictException missingClass(ClassNotFoundException cause) {
         return new ConflictException("object.mapper.configuration.failed.message", cause.getMessage());
     }
