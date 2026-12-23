@@ -102,7 +102,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Data and Test tables of many rows whose columns fill the fields of nested objects or check the steps of a
   Spreadsheet result compile up to a quarter faster.
 * Test tables that check many fields or steps of a result run faster: 4 000 test cases of 20 checked steps in
-  5.8 ms instead of 7.1 ms.
+  5.5 ms instead of 7.1 ms.
 * A project with many versions of one rule compiles faster.
 * A project of many modules compiles faster: finding the modules a module depends on no longer takes time that
   grows with the square of the length of their names.

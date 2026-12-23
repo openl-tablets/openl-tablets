@@ -20,6 +20,13 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
     // A cell is an immutable record, replaced whole, so the volatile reference alone publishes it safely.
     @SuppressWarnings("java:S3077")
     private volatile @Nullable Cell cell;
+
+    /**
+     * The cell found before the last one. A test reads a field from the result of the table and from the expected
+     * result in turns, and those two keep the cells in different maps.
+     */
+    @SuppressWarnings("java:S3077")
+    private volatile @Nullable Cell cellBefore;
     @Getter
     private final IOpenClass[] declaringClasses;
 
@@ -47,12 +54,19 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
         return processResult(res);
     }
 
-    /** The value of this field in a result, read from the cell found in the result before when they share one map. */
+    /**
+     * The value of this field in a result, read from one of the two cells found before when the result shares its map
+     * with the result that cell was found in.
+     */
     private @Nullable Object valueOf(SpreadsheetResult result) {
         var coordinates = result.fieldsCoordinates();
         var known = cell;
         if (known == null || known.coordinates() != coordinates) {
+            known = cellBefore;
+        }
+        if (known == null || known.coordinates() != coordinates) {
             known = new Cell(coordinates, coordinates.get(getName()));
+            cellBefore = cell;
             cell = known;
         }
         var point = known.point();

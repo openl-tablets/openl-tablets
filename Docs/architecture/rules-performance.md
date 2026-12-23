@@ -299,6 +299,10 @@ allocate more per call and return many times sooner.
 - **One environment for a comparison** — a test case compares each tested field of the result with the expected
   one. `BaseTestUnit` reads all the fields of a test case through one runtime environment, where it made a new
   one, with its stacks, for each of the two values of each field.
+- **The cell of a step in the result and in the expected one** — a field of a Spreadsheet result keeps the cell it
+  found in the result read last and uses it for every result of the same map of cells. A test reads a step from
+  the result of the table and from the expected result in turns, and those keep their cells in different maps, so
+  `CustomSpreadsheetResultField` keeps the two cells found last. With one, every read looked the step up by name.
 
 ## Rules for a change of the engine
 
