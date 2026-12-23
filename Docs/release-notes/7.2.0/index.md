@@ -102,9 +102,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Data and Test tables of many rows whose columns fill the fields of nested objects or check the steps of a
   Spreadsheet result compile up to a quarter faster.
 * OpenL Rule Services answers faster when a response holds Spreadsheet results of no certain table, as the elements
-  of a `SpreadsheetResult[]` step are. Converting such a result took time for every step of every Spreadsheet of the
-  module: 10 nested results of a module of 200 Spreadsheets take 10 µs to convert instead of 9.4 ms. Results of a
-  certain table convert a third faster.
+  of a `SpreadsheetResult[]` step are. Converting and writing such a result took time for every step of every
+  Spreadsheet of the module: 10 nested results of a module of 200 Spreadsheets take 10 µs to convert instead of
+  9.4 ms and 33 µs to write as JSON instead of 37 ms. Results of a certain table convert a third faster.
 * Test tables that check many fields or steps of a result run faster: 4 000 test cases of 20 checked steps in
   5.5 ms instead of 7.1 ms.
 * A project with many versions of one rule compiles faster.
