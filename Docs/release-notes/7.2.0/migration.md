@@ -66,6 +66,10 @@ their own, as listed for the developers.
   arguments alone, such as `round`. One that fails, such as `10 % 0`, is reported with the warning
   `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula. A function
   that does more, such as `error`, is neither computed nor reported.
+* **An import of a Groovy class that does not compile is an error.** An `import` of such a class in an Environment
+  table stops the module. The message is the error of the Groovy compiler, such as
+  `Calc.groovy: 6: Missing '}' @ line 6, column 2.` Before, the import gave no message, and a project with no rule that
+  uses the class compiled. Correct the class, or remove the import.
 * **A Datatype Package with a word Java reserves does not compile.** A `datatypePackage` such as `org.enum.beans`,
   where a part is a word Java reserves, such as `enum`, `class` or `true`, stops the module with
   `Incorrect value 'org.enum.beans' for property 'Datatype Package'`. Before, the classes were generated in that

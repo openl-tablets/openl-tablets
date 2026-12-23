@@ -4,6 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import groovy.lang.GroovyClassLoader;
+import org.codehaus.groovy.control.CompilerConfiguration;
+import org.codehaus.groovy.control.ErrorCollector;
+import org.codehaus.groovy.control.MultipleCompilationErrorsException;
+import org.codehaus.groovy.control.SourceUnit;
+import org.codehaus.groovy.control.messages.ExceptionMessage;
+import org.codehaus.groovy.control.messages.SimpleMessage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -57,6 +64,42 @@ class SyntaxNodeExceptionUtilsTest {
                 (ISyntaxNode) null);
 
         assertEquals(expected, error.getMessage());
+    }
+
+    @Test
+    void groovy_message_names_each_error_without_the_path_of_the_script() throws Exception {
+        try (var loader = new GroovyClassLoader()) {
+            var cause = assertThrows(MultipleCompilationErrorsException.class, () -> loader.parseClass("""
+                    class Rates {
+                        static MissingRate rate
+                        static MissingBase base
+                    }
+                    """, "/srv/project/groovy/acme/Rates.groovy"));
+
+            var error = SyntaxNodeExceptionUtils.createError(cause, (ISyntaxNode) null);
+
+            assertEquals("""
+                    Rates.groovy: 2: unable to resolve class MissingRate @ line 2, column 12.
+                    Rates.groovy: 3: unable to resolve class MissingBase @ line 3, column 12.""", error.getMessage());
+            assertSame(cause, error.getCause());
+        }
+    }
+
+    /** Groovy gives the full path of the script for the first error and a stack trace for the second one. */
+    @Test
+    void groovy_message_of_an_error_without_a_place_has_no_path_and_no_stack_trace() {
+        var configuration = new CompilerConfiguration();
+        var errors = new ErrorCollector(configuration);
+        var script = new SourceUnit("/srv/project/groovy/acme/Calc.groovy", "", configuration, null, errors);
+        errors.addErrorAndContinue(new SimpleMessage("The extension 'nope.groovy' was not found.", script));
+        errors.addErrorAndContinue(new ExceptionMessage(new IllegalStateException("acme.Gone"), false, script));
+        var cause = new MultipleCompilationErrorsException(errors);
+
+        var error = SyntaxNodeExceptionUtils.createError(cause, (ISyntaxNode) null);
+
+        assertEquals("""
+                Calc.groovy: The extension 'nope.groovy' was not found.
+                General error during %s: acme.Gone""".formatted(script.getPhaseDescription()), error.getMessage());
     }
 
     private static int indexOf(int index) {

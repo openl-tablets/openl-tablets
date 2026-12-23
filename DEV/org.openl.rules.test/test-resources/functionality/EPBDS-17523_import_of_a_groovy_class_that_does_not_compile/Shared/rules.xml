@@ -1,0 +1,9 @@
+<project>
+    <name>Shared</name>
+    <modules>
+        <module>
+            <name>Codes</name>
+            <rules-root path="rules"/>
+        </module>
+    </modules>
+</project>

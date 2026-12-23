@@ -204,14 +204,17 @@ public class XlsBinder implements IOpenBinder {
 
         var category = "XLSX::" + moduleNode.getModule().getUri();
         var moduleOpenL = getOpenL(category);
-        var exceptions = new ArrayList<SyntaxNodeException>();
 
         if (moduleOpenL == null) {
             try {
                 // The execution mode keeps no record of the imports, so the compilation does not fill one
                 var keepsRecord = bindingContext == null || !bindingContext.isExecutionMode();
                 var importUsage = keepsRecord ? new ImportUsage() : null;
-                moduleOpenL = new ModuleOpenL(makeOpenL(moduleNode, exceptions, importUsage), importUsage);
+                var importErrors = new ArrayList<SyntaxNodeException>();
+                moduleOpenL = new ModuleOpenL(makeOpenL(moduleNode,
+                        parsedCode.getCompiledDependencies(),
+                        importErrors,
+                        importUsage), importUsage, importErrors);
                 registerOpenL(category, moduleOpenL);
             } catch (OpenLConfigurationException ex) {
                 SyntaxNodeException error = SyntaxNodeExceptionUtils.createError("Error Creating OpenL", ex, moduleNode);
@@ -224,8 +227,7 @@ public class XlsBinder implements IOpenBinder {
 
         var openl = moduleOpenL.openl();
         bindingContext = contextOf(openl, bindingContext);
-        // add collected exceptions
-        exceptions.forEach(bindingContext::addError);
+        moduleOpenL.importErrors().forEach(bindingContext::addError);
 
         if (parsedCode.getExternalParams() != null) {
             bindingContext.setExternalParams(parsedCode.getExternalParams());
@@ -470,14 +472,18 @@ public class XlsBinder implements IOpenBinder {
     /**
      * The OpenL of a module, and what its compilation finds through the imports of the module.
      *
-     * @param importUsage what the imports give, filled while the module is bound, or {@code null} when the
-     *                    compilation keeps no record
+     * @param importUsage  what the imports give, filled while the module is bound, or {@code null} when the
+     *                     compilation keeps no record
+     * @param importErrors the errors of the imports whose classes do not load, told each time the module is bound
      */
-    private record ModuleOpenL(OpenL openl, @Nullable ImportUsage importUsage) {
+    private record ModuleOpenL(OpenL openl,
+                               @Nullable ImportUsage importUsage,
+                               List<SyntaxNodeException> importErrors) {
     }
 
     private static OpenL makeOpenL(XlsModuleSyntaxNode moduleNode,
-                                   List<SyntaxNodeException> exceptions,
+                                   Set<CompiledDependency> dependencies,
+                                   List<SyntaxNodeException> importErrors,
                                    @Nullable ImportUsage importUsage) {
         var userClassLoader = Thread.currentThread().getContextClassLoader();
 
@@ -499,11 +505,15 @@ public class XlsBinder implements IOpenBinder {
                 if (importUsage != null) {
                     importUsage.read(anImport, target);
                 }
-            } catch (RuntimeException e) {
-                // A class that cannot be read is taken as the name of a package, as a name that is no class is
-                packageNames.add(ImportTarget.nameOf(anImport));
-            } catch (LinkageError e) {
-                exceptions.add(SyntaxNodeExceptionUtils.createError(e, moduleNode));
+            } catch (RuntimeException | LinkageError e) {
+                var cell = importCell(moduleNode, anImport);
+                var error = SyntaxNodeExceptionUtils.createError(e, cell);
+                // An import without a cell comes from a dependency.
+                // The module gets the messages of its dependencies, so it does not repeat them.
+                var repeated = cell == null && isToldByDependency(error, dependencies);
+                if (!repeated) {
+                    importErrors.add(error);
+                }
             }
         }
 
@@ -520,6 +530,25 @@ public class XlsBinder implements IOpenBinder {
         op.setBinder(new Binder(thisNamespaceLibrary.asMethodFactory2(), castFactory, thisNamespaceLibrary.asVarFactory(), typeResolver, op));
         op.setVm(new SimpleRulesVM());
         return op;
+    }
+
+    /**
+     * The cell of the module with the given import. It is {@code null} for an import that the module gets from a
+     * dependency.
+     */
+    private static @Nullable ISyntaxNode importCell(XlsModuleSyntaxNode moduleNode, String anImport) {
+        for (var node : moduleNode.getImportNodes()) {
+            if (anImport.equals(node.getIdentifier())) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isToldByDependency(SyntaxNodeException error, Set<CompiledDependency> dependencies) {
+        return dependencies.stream()
+                .flatMap(dependency -> dependency.getCompiledOpenClass().getAllMessages().stream())
+                .anyMatch(message -> message.isError() && error.getMessage().equals(message.getSummary()));
     }
 
     /**

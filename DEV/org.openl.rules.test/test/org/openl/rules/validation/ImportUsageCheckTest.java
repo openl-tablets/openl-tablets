@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.CompiledOpenClass;
 import org.openl.message.OpenLLintMessage;
@@ -259,17 +260,28 @@ class ImportUsageCheckTest {
         assertEquals(List.of("INFO No table of the project uses import 'broken'."), told(check(project, false)));
     }
 
-    /** The import names a Groovy class that does not compile. The class exists, so the import is not the mistake. */
-    @Test
-    void tellsNothingAboutAnImportOfAGroovyClassThatDoesNotCompile(@TempDir Path project) throws Exception {
+    /**
+     * The import names a Groovy class that does not compile. The class exists, so the check tells nothing about the
+     * import. The compilation tells the error of the class once, on the cell of the import.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void leavesAnImportOfAGroovyClassThatDoesNotCompileToTheCompilation(boolean executionMode, @TempDir Path project)
+            throws Exception {
         writeModule(project, """
-                | import | acme.Calc |
+                | import | java.time |
                 |--------|-----------|
-                """, "String nothing()", "return \"none\";\n");
+                | import | acme.Calc |
+                """, "String dayOf(LocalDate date)", "return date.toString();\n");
         var acme = Files.createDirectories(project.resolve("groovy/acme"));
         Files.writeString(acme.resolve("Calc.groovy"), "package acme\nclass Calc {\n");
 
-        assertEquals(List.of(), summaries(check(project, false)));
+        var compiled = compile(project, null, executionMode);
+
+        assertEquals(List.of(), found(compiled));
+        var errors = List.copyOf(compiled.getAllMessages());
+        assertEquals(List.of("Calc.groovy: 2: Missing '}' @ line 2, column 13."), summaries(errors));
+        assertEquals("B3", location(errors, "Calc.groovy").getCell());
     }
 
     /**

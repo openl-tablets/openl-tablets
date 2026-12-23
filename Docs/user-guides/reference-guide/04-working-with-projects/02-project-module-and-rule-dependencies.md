@@ -122,6 +122,8 @@ In the following example, the **Environment** table contains an import section w
 
 **Note:** For importing packages or classes, the same syntax is used. Firstly, OpenL Tablets tries to import the specified class. If it is not found, the system identifies it as a package and imports all classes from the specified package.
 
+If OpenL Tablets finds the class but cannot load it, the import gets an error. For example, a Groovy script can have a syntax error. Then the import gets the error of the Groovy compiler with the file, the line, and the cause: `Calc.groovy: 6: Missing '}' @ line 6, column 2.` A module can also get the import from a module or a project it depends on. When the class fails only in that module, the error has no cell to point at, unless the module writes the same import too.
+
 A package import makes the search for each type name slower: OpenL Tablets looks for the name in each imported package. When a module needs a few classes of a package, import each class by its name.
 
 To import the library to the module, the following syntax is used:
