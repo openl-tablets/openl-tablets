@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.binding.ICastFactory;
 import org.openl.binding.impl.cast.IOpenCast;
+import org.openl.rules.annotations.ContextProperty;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -38,11 +39,7 @@ class ContextPropertiesInjectorTest {
         var lob = contextField(type, "lineOfBusiness", "lob", "Auto");
         when(type.getFields()).thenReturn(List.of(unknown, lob));
 
-        var cast = mock(IOpenCast.class);
-        when(cast.isImplicit()).thenReturn(true);
-        when(cast.convert(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        var castFactory = mock(ICastFactory.class);
-        when(castFactory.getCast(any(), any())).thenReturn(cast);
+        var castFactory = castOfAnything();
 
         var signature = new MethodSignature(new ParameterDeclaration(type, "policy"));
         var injector = new ContextPropertiesInjector(signature,
@@ -79,16 +76,61 @@ class ContextPropertiesInjectorTest {
         assertSame(context, env.getContext());
     }
 
-    private static ContextPropertiesInjector lobInjector(String lob) {
-        var type = mock(IOpenClass.class);
-        when(type.getName()).thenReturn("Policy");
-        var field = contextField(type, "lineOfBusiness", "lob", lob);
-        when(type.getFields()).thenReturn(List.of(field));
+    @Test
+    void aPropertyOfAJavaBeanMarkedAsAContextOneIsInjected() {
+        var injector = new ContextPropertiesInjector(
+                new MethodSignature(new ParameterDeclaration(JavaOpenClass.getOpenClass(Policy.class), "policy"),
+                        new ParameterDeclaration(JavaOpenClass.DOUBLE, "rate")),
+                castOfAnything(),
+                Map.of("lob", JavaOpenClass.STRING));
+
+        var env = new SimpleRuntimeEnv();
+        assertTrue(injector.push(new Object[]{new Policy(), 1.5}, env, env));
+        assertEquals("Auto", ((IRulesRuntimeContext) env.getContext()).getLob());
+    }
+
+    @Test
+    void theClassesOfTheJdkPutNothingIntoTheContext() {
+        var injector = new ContextPropertiesInjector(
+                new MethodSignature(new ParameterDeclaration(JavaOpenClass.DOUBLE, "rate"),
+                        new ParameterDeclaration(JavaOpenClass.STRING, "name"),
+                        new ParameterDeclaration(JavaOpenClass.getOpenClass(Map[].class), "values")),
+                castOfAnything(),
+                Map.of("lob", JavaOpenClass.STRING));
+
+        var env = new SimpleRuntimeEnv();
+        var context = env.getContext();
+        assertFalse(injector.push(new Object[]{1.5, "name", new Map[0]}, env, env));
+        assertSame(context, env.getContext());
+    }
+
+    /** A Java bean of a project: its line of business is a property of the context. */
+    public static class Policy {
+        @ContextProperty("lob")
+        public String getLineOfBusiness() {
+            return "Auto";
+        }
+
+        public String getName() {
+            return "P-1";
+        }
+    }
+
+    private static ICastFactory castOfAnything() {
         var cast = mock(IOpenCast.class);
         when(cast.isImplicit()).thenReturn(true);
         when(cast.convert(any())).thenAnswer(invocation -> invocation.getArgument(0));
         var castFactory = mock(ICastFactory.class);
         when(castFactory.getCast(any(), any())).thenReturn(cast);
+        return castFactory;
+    }
+
+    private static ContextPropertiesInjector lobInjector(String lob) {
+        var type = mock(IOpenClass.class);
+        when(type.getName()).thenReturn("Policy");
+        var field = contextField(type, "lineOfBusiness", "lob", lob);
+        when(type.getFields()).thenReturn(List.of(field));
+        var castFactory = castOfAnything();
         return new ContextPropertiesInjector(new MethodSignature(new ParameterDeclaration(type, "policy")),
                 castFactory,
                 Map.of("lob", JavaOpenClass.STRING));

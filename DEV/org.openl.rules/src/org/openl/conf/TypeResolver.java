@@ -35,6 +35,7 @@ import org.openl.rules.helpers.StringRange;
 import org.openl.types.IOpenClass;
 import org.openl.types.NullOpenClass;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.ClassUtils;
 import org.openl.util.RuntimeExceptionWrapper;
 
 /**
@@ -594,9 +595,7 @@ public class TypeResolver implements INameSpacedTypeFactory {
 
     /** A class of the classpath of a project: neither of the JDK nor of OpenL. */
     private static boolean isProjectClass(Class<?> type) {
-        var loader = type.getClassLoader();
-        return loader != null && loader != ClassLoader.getPlatformClassLoader()
-                && loader != TypeResolver.class.getClassLoader();
+        return !ClassUtils.isOfJdk(type) && type.getClassLoader() != TypeResolver.class.getClassLoader();
     }
 
     // Acknowledged debt (DEV/AGENTS.md): blocking system classes is a security feature that needs a design.
