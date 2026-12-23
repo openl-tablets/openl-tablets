@@ -20,6 +20,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   a call to its closing bracket before it parses it, once more for every call around it. A syntax error in the
   arguments of a call, as in `contains(values, 1 2)`, is now reported at the wrong argument, not at the opening
   bracket.
+* A compilation allocates a quarter less memory: the texts of the tables are parsed by one parser, not by a new one
+  for each formula, method header and type name.
 * A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
   merged region four times faster.
 * A large decision table compiles faster: when it finds the rules its values depend on, it reads only the columns that

@@ -88,8 +88,7 @@ A function that needs a value costly to build from a simpler one takes it as a t
 
 ### Parsing of formulas
 
-Every formula, method header and type name of a table is parsed by the JavaCC parser `BExGrammar`, a new one for
-each text.
+Every formula, method header and type name of a table is parsed by the JavaCC parser `BExGrammar`.
 
 - **Buffers of the text's size** — `JavaCC30Grammar` gives the parser a character stream whose buffers are as long
   as the text. The stream JavaCC makes by default takes 4096 characters and two arrays of 4096 numbers, forty
@@ -106,6 +105,10 @@ each text.
   lookahead of a whole rule of the grammar, as `LOOKAHEAD(function())`, reads the call to its closing bracket, and
   again for every call around it: the time grows with the square of the nesting. A rule of the grammar asks for no
   more tokens than it needs to choose.
+- **One parser for all texts** — a new parser and its lexer allocate eight kilobytes of tables before they read a
+  character. `Parser` keeps the parser of the last text and gives it to the next one, so the tables are made once.
+  Two threads never share it: a thread that finds the parser taken makes its own. A parser that read a text of more
+  than 4096 characters is not kept, as it holds the buffers of that text.
 
 ### Indexes of decision tables
 

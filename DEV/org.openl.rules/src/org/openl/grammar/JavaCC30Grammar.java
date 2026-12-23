@@ -94,6 +94,9 @@ public abstract class JavaCC30Grammar implements IGrammar {
      * takes 4096 characters for any text, forty kilobytes for a formula of a few characters.
      */
     private void start(Reader reader) {
+        // a parser that has read another text forgets what it found there
+        syntaxError = null;
+        stack.clear();
         if (reader instanceof FastStringReader text) {
             // one character more, so that the end of the text is met before the buffers are full
             reInit(new EndingReader(text), text.length() + 1);
@@ -147,6 +150,16 @@ public abstract class JavaCC30Grammar implements IGrammar {
     }
 
     private final LinkedList<ISyntaxNode> stack = new LinkedList<>();
+
+    /**
+     * Lets go of the text it has read, of its nodes and of its error, so that the parser can wait for the next text
+     * without keeping them in memory.
+     */
+    public void release() {
+        syntaxError = null;
+        module = null;
+        stack.clear();
+    }
 
     @Override
     public ISyntaxNode getTopNode() {
