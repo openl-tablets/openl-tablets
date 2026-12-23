@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-17338_parent_of_a_used_child</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

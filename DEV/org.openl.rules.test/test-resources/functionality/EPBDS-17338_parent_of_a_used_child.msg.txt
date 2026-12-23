@@ -1,0 +1,2 @@
+INFO: Field 'make' of datatype 'Vehicle' is not used in the current project.
+INFO: Field 'model' of datatype 'Vehicle' is not used in the current project.

@@ -341,6 +341,25 @@ class DatatypeUsageCheckTest {
         assertEquals(List.of(), summaries(found(compiled)));
     }
 
+    @Test
+    void countsTheBeanOfADatatypeNamedAsATypeOnly(@TempDir Path project) throws Exception {
+        var compiled = compileWithDogBean(project, Map.of("describe.md", """
+                ---
+                table: Method String describe(Dog dog)
+                ---
+
+                ```java
+                return "A dog";
+                ```
+                """));
+
+        assertEquals(List.of("Field 'age' of datatype 'Dog' is not used in the current project.",
+                        "Field 'breed' of datatype 'Dog' is not used in the current project.",
+                        "Field 'kind' of datatype 'Dog' is not used in the current project.",
+                        "Field 'name' of datatype 'Dog' is not used in the current project."),
+                summaries(found(compiled)));
+    }
+
     /**
      * Compiles a project whose module {@code Model} declares the datatype {@code Dog}, and whose module {@code Check}
      * holds the given tables and imports the package of the beans of the datatypes, which the project holds compiled.

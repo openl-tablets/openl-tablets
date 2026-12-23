@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-17338_datatype_usage_table_kinds</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>
