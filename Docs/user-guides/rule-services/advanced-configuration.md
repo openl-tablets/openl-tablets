@@ -28,7 +28,7 @@ If a project has specific requirements, OpenL Rule Services customization algori
     Use the `provided` scope: the web application already contains the libraries of OpenL Rule Services, and they must not be added to it once more.
 
 3.  Add the required points of configuration:
-    -   Spring configurations in the `org.openl.rules.ruleservice.spring` Java package or in the `META-INF/openl/extension-*.xml` files, as described in [Adding Spring Framework configurations](https://openl-tablets.github.io/openl-tablets/integration-guides/spring).
+    -   Spring configurations in the `org.openl.rules.ruleservice.spring` Java package or in the `META-INF/openl/extension-*.xml` files, as described in [Adding Spring Framework configurations](https://openl-tablets.org/integration-guides/spring).
     -   Java and Groovy classes, such as interceptors, advices, and listeners, described further in this section.
     -   Settings in the `application.properties` file in `src/main/resources`.
 4.  Build the project as a JAR file and put it to the `WEB-INF/lib` folder of the OpenL Rule Services web application, the `ruleservices.war` asset of the [OpenL Tablets release on GitHub](https://github.com/openl-tablets/openl-tablets/releases). In the `openltablets/ws` Docker image, the web application is unpacked to the `/opt/openl/app/webapps/ROOT` folder.

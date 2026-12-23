@@ -580,7 +580,7 @@ from Maven.
   at all, so a `war` dependency on them no longer resolves. Build the extension as a JAR file with the
   `org.openl.rules.ruleservice.ws` dependency in the `provided` scope, and put it into `WEB-INF/lib` of the web
   application, as the
-  [Advanced Configuration](https://openl-tablets.github.io/openl-tablets/user-guides/rule-services/advanced-configuration)
+  [Advanced Configuration](https://openl-tablets.org/user-guides/rule-services/advanced-configuration)
   guide describes. The jar of `org.openl.rules.ruleservice.ws` and the other libraries stay in Maven Central. A
   build of OpenL Tablets from source installs the OpenL Studio war as `org.openl.rules.studio:studio-backend`.
 * **The OpenL Maven Plugin names the deployment archive after `finalName`.** The `deploymentName` parameter is

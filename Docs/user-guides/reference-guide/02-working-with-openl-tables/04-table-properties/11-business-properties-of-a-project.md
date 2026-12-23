@@ -13,7 +13,7 @@ This section includes the following topics:
 -   [Sharing Business Properties between Projects](#sharing-business-properties-between-projects)
 
 The complete format of the files is described in the
-[Business Properties specification](https://openl-tablets.github.io/openl-tablets/ref/business-properties).
+[Business Properties specification](https://openl-tablets.org/ref/business-properties).
 
 ##### Declaring a Business Dimension
 

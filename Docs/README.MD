@@ -1,7 +1,7 @@
 # OpenL Tablets Documentation
 
 The documentation of OpenL Tablets: the rules engine, OpenL Studio, and OpenL Rule Services. The folder is published at
-<https://openl-tablets.github.io/openl-tablets/>, and the [user guides](user-guides/index.md) are also shipped inside OpenL
+<https://openl-tablets.org/>, and the [user guides](user-guides/index.md) are also shipped inside OpenL
 Studio.
 
 ## Using OpenL Tablets

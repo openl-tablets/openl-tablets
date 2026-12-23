@@ -53,7 +53,7 @@ run them after every change: `./mvnw test -pl STUDIO/studio-docs`. The decision 
 - **Links stay inside `user-guides/`**, and a page of `ref/` links only the pages beside it — the jar holds nothing
   else. A migration note links no other page of the site, and an image it shows is listed in the `includes` of
   `STUDIO/studio-docs/pom.xml`. Link any other page with an absolute address on the site:
-  `https://openl-tablets.github.io/openl-tablets/<path>`.
+  `https://openl-tablets.org/<path>`.
 - **External links** — the prefix must be listed in `STUDIO/studio-docs/test-resources/allowed-links.txt`. Write an
   example address (`localhost`, `example.com`) as code, not as a link.
 - **Names are case-sensitive** — a link and an image must match the file name exactly, even on macOS.

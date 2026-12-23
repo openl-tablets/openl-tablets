@@ -187,7 +187,7 @@ the developers.
   `application.properties` the same way. The SAML key pair is generated anew instead, with a warning, and the identity
   provider needs the new service provider metadata; in a cluster, start the instances one at a time after changing the
   key. See
-  [Encrypting Passwords](https://openl-tablets.github.io/openl-tablets/user-guides/installation-guide/configuration#encrypting-passwords).
+  [Encrypting Passwords](https://openl-tablets.org/user-guides/installation-guide/configuration#encrypting-passwords).
 
 * **An application at the root context reads only `application.properties`.** OpenL Studio and OpenL Rule Services
   deployed at the root context, as in the Docker images, have no application name, so in every location of the

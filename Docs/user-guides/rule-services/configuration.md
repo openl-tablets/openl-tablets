@@ -11,7 +11,7 @@ This section describes OpenL Rule Services configuration and includes the follow
 
 ### OpenL Rule Services Default Configuration
 
-OpenL Rule Services is configured by Spring configuration files and by properties. The properties are read from the sources that [Externalized Configuration](https://openl-tablets.github.io/openl-tablets/developer-guides/externalized-config) describes: the default values, the `application.properties` files, the environment variables, and the Java system properties. The later sources override the earlier ones.
+OpenL Rule Services is configured by Spring configuration files and by properties. The properties are read from the sources that [Externalized Configuration](https://openl-tablets.org/developer-guides/externalized-config) describes: the default values, the `application.properties` files, the environment variables, and the Java system properties. The later sources override the earlier ones.
 
 A running instance publishes the default values of all properties, with their descriptions, at `<context path>/admin/config/application.properties`. Use it as a reference of possible settings and redefine the required ones in your configuration file, such as the `application.properties` file located in a user’s home directory or in a working directory.
 
@@ -23,7 +23,7 @@ By default, OpenL Rule Services is configured as follows:
 
 ### OpenL Rule Services Default Configuration Files
 
-If necessary, extend or override the OpenL Rule Services configuration by adding own Spring configurations, as described in [Adding Spring Framework configurations](https://openl-tablets.github.io/openl-tablets/integration-guides/spring). The following table lists the files that configure OpenL Rule Services:
+If necessary, extend or override the OpenL Rule Services configuration by adding own Spring configurations, as described in [Adding Spring Framework configurations](https://openl-tablets.org/integration-guides/spring). The following table lists the files that configure OpenL Rule Services:
 
 | File                                         | Description                                                                                                                                                                                              |
 |----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -38,7 +38,7 @@ For more information on configuration files, see [Configuration Points](#configu
 
 ### Service Manager
 
-**Service Manager** is the main component of OpenL Rule Services frontend joining all major parts, such as a loader, rule service publishers, and Service Configurer. For more information on OpenL Rule Services frontend components, see [OpenL Tablets Developers Guide](https://openl-tablets.github.io/openl-tablets/developer-guides/).
+**Service Manager** is the main component of OpenL Rule Services frontend joining all major parts, such as a loader, rule service publishers, and Service Configurer. For more information on OpenL Rule Services frontend components, see [OpenL Tablets Developers Guide](https://openl-tablets.org/developer-guides/).
 
 Service Manager manages all currently running services and intelligently controls all operations for deploying, undeploying, and redeploying the services. These operations are only performed in the following cases:
 
@@ -49,7 +49,7 @@ Service Manager always acts as a data source listener as described in further se
 
 ### Configuration Points
 
-Any part of OpenL Rule Services frontend can be replaced by the user’s own implementation. For more information on the system architecture, see [OpenL Tablets Developers Guide](https://openl-tablets.github.io/openl-tablets/developer-guides/).
+Any part of OpenL Rule Services frontend can be replaced by the user’s own implementation. For more information on the system architecture, see [OpenL Tablets Developers Guide](https://openl-tablets.org/developer-guides/).
 
 If the common approach is used, the following components must be configured:
 
@@ -356,7 +356,7 @@ Some services can become unnecessary in the new version of the product.
 
 A service is exposed by the publishers listed in the `publishers` element of its `rules-deploy.xml` deployment configuration file. If the element is absent, the publishers of the `ruleservice.publishers` property are used. The default value of the property is `RESTFUL`.
 
-To add a publisher, use any framework by implementing the `org.openl.rules.ruleservice.publish.RuleServicePublisher` interface and register the implementation as a Spring bean, as described in [Adding Spring Framework configurations](https://openl-tablets.github.io/openl-tablets/integration-guides/spring).
+To add a publisher, use any framework by implementing the `org.openl.rules.ruleservice.publish.RuleServicePublisher` interface and register the implementation as a Spring bean, as described in [Adding Spring Framework configurations](https://openl-tablets.org/integration-guides/spring).
 
 OpenL Rule Services supports following publisher implementations out of the box:
 
@@ -367,7 +367,7 @@ OpenL Rule Services supports following publisher implementations out of the box:
 
 CXF REST Service Publisher implementation class is `org.openl.rules.ruleservice.jaxrs.JAXRSRuleServicePublisher`.
 
-The OpenAPI document of a REST service, which lists its methods, is available at `<service URL>/openapi.json` and `<service URL>/openapi.yaml`. The services and their URLs are listed at `<context path>/admin/services`. For more information, see the [Rule Services Admin API](https://openl-tablets.github.io/openl-tablets/api/rule-services-admin-api).
+The OpenAPI document of a REST service, which lists its methods, is available at `<service URL>/openapi.json` and `<service URL>/openapi.yaml`. The services and their URLs are listed at `<context path>/admin/services`. For more information, see the [Rule Services Admin API](https://openl-tablets.org/api/rule-services-admin-api).
 
 ###### Defining a Date Format for JSON Serialization and Deserialization
 
@@ -797,7 +797,7 @@ When the logging data is collected, the system invokes the storing services resp
 
 ##### Enabling Logging to an External Storage
 
-By default, there is no storing service, and logging requests to OpenL Rule Services and their responds is disabled. The storing service of the relational database is enabled by its own property, which is described in the next section. To add another storage, register an own `StoreLogDataService` implementation as a Spring bean, as described in [Adding Spring Framework configurations](https://openl-tablets.github.io/openl-tablets/integration-guides/spring).
+By default, there is no storing service, and logging requests to OpenL Rule Services and their responds is disabled. The storing service of the relational database is enabled by its own property, which is described in the next section. To add another storage, register an own `StoreLogDataService` implementation as a Spring bean, as described in [Adding Spring Framework configurations](https://openl-tablets.org/integration-guides/spring).
 
 ##### Storing Log Records in the Relational Database
 

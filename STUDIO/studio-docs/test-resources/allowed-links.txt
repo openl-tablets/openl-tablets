@@ -3,7 +3,6 @@
 
 # OpenL Tablets
 https://github.com/openl-tablets/openl-tablets/
-https://openl-tablets.github.io/openl-tablets/
 https://openl-tablets.org/
 
 # Videos
