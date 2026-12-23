@@ -15,11 +15,16 @@ layout: null
      | where_exp: "p", "p.path contains 'release-notes/'"
      | where_exp: "p", "p.name == 'index.md'"
      | where_exp: "p", "p.path != 'release-notes/index.md'"
+     | where_exp: "p", "p.date"
      | sort: "date"
      | reverse %}
   {% assign latest = releases | first %}
   {% if latest %}<updated>{{ latest.date | date_to_xmlschema }}</updated>{% endif %}
-  {% for rp in releases limit:20 %}
+  {% comment %} Only the releases of the past year, counted from the build of the site. {% endcomment %}
+  {% assign since = site.time | date: "%s" | minus: 31536000 | date: "%Y-%m-%d" %}
+  {% for rp in releases %}
+  {% assign published = rp.date | date: "%Y-%m-%d" %}
+  {% if published >= since %}
   <entry>
     <title>{{ rp.title | xml_escape }}</title>
     <link href="{{ rp.url | absolute_url }}" rel="alternate" type="text/html"/>
@@ -28,5 +33,6 @@ layout: null
     <updated>{{ rp.date | date_to_xmlschema }}</updated>
     {% if rp.description %}<summary>{{ rp.description | xml_escape }}</summary>{% endif %}
   </entry>
+  {% endif %}
   {% endfor %}
 </feed>
