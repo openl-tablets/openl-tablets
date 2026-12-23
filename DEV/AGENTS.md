@@ -92,6 +92,13 @@ same result in any order. A module takes the `SpreadsheetResult` types of its de
 their steps in the order of their names (`XlsModuleOpenClass.buildOrGetCombinedSpreadsheetResult`), never in the
 order of a hash set.
 
+**A step of a generic `SpreadsheetResult` is found by its name**: `result.$Premium` is looked up through
+`SpreadsheetSteps`, which keeps the Spreadsheet result types of the module by the names of their steps, not in every
+type of the module. A type tells the index about a step in `CustomSpreadsheetResultOpenClass.addField`: a new way to
+give such a type a step goes through `addField`, or tells the index too, or the step is not found. The lookup also
+binds the Spreadsheet tables that are not bound yet, in the order of the types of the module, as the search through
+every type did; `RulesModuleBindingContext.hasSpreadsheetsToBind` tells the types that still have such tables.
+
 ### Parser & Grammar (`org.openl.rules/grammar/bexgrammar.jj`)
 
 JavaCC grammar defining OpenL business expression syntax. Generated sources go to `target/generated-sources/`. After grammar changes:
