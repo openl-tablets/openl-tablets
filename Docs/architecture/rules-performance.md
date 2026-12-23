@@ -132,6 +132,10 @@ A regular expression is compiled once and kept, never compiled for each module o
 
 ### Reading of Markdown tables
 
+- **The files are ordered by their paths in the folder** — `MarkdownFolderModule` reads the files of a module
+  folder in one order on every file system. The path of a file in the folder is made once and is what the files
+  are ordered by, where each comparison made the whole path of both files again and compared the path of the
+  folder, which all the files share, before anything else.
 - **One set of YAML rules** — the front matter of every table file is YAML. A `Yaml` of SnakeYAML is made for one
   thread and prepares all that loading and dumping of objects needs, eight kilobytes that reading the nodes of a
   front matter never uses. `YamlNodes` keeps the options and the rules of the value types once for all threads and
