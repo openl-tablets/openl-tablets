@@ -163,6 +163,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   archive of the project in memory.
 * The versions of the projects of a repository with a long history are indexed faster, and the design revisions of the
   deployed projects are found faster.
+* After a change in a design repository, OpenL Studio reads only the new versions of the changed projects to index them.
+  Before, it read the history of every project in every branch.
 * Merging Excel files whose sheets have many cells and many styles is much faster.
 * Running, tracing and benchmarking rules no longer take more memory with every call until the project is compiled
   again.

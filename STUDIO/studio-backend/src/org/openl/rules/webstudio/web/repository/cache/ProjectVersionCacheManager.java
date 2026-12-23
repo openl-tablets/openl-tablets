@@ -65,7 +65,7 @@ public class ProjectVersionCacheManager implements InitializingBean {
      * @param project the deployed project
      * @return the design revision, or {@code null} when none matches
      */
-    public CachedProjectVersion getDesignVersionOfDeployedProject(AProject project) throws IOException {
+    public @Nullable CachedProjectVersion getDesignVersionOfDeployedProject(AProject project) throws IOException {
         if (!enabled) {
             return null;
         }
@@ -73,7 +73,7 @@ public class ProjectVersionCacheManager implements InitializingBean {
         // and hide that the design index has to be rebuilt.
         ensureCacheIsNotEmpty();
         var hash = getProjectHash(project, ProjectVersionH2CacheDB.RepoType.DEPLOY);
-        return hash != null ? projectVersionCacheDB
+        return StringUtils.isNotEmpty(hash) ? projectVersionCacheDB
                 .getVersion(project.getBusinessName(), hash, ProjectVersionH2CacheDB.RepoType.DESIGN) : null;
     }
 
@@ -101,9 +101,10 @@ public class ProjectVersionCacheManager implements InitializingBean {
      *
      * @param wsProject the project version to hash
      * @param fileHashCache file id to file content hash, shared by the versions of one project
-     * @return the project content hash, or {@code null} when the project has no file to hash
+     * @return the project content hash, an empty text when the project has no file to hash, or {@code null} when a
+     * file cannot be read
      */
-    String computeHash(AProject wsProject, Map<String, String> fileHashCache) {
+    @Nullable String computeHash(AProject wsProject, Map<String, String> fileHashCache) {
         var hashes = new ArrayList<String>();
         try {
             if (wsProject.getRepository().supports().folders()) {
@@ -115,7 +116,7 @@ public class ProjectVersionCacheManager implements InitializingBean {
             log.error("Error during computing hash", e);
             return null;
         }
-        return hashes.isEmpty() ? null
+        return hashes.isEmpty() ? ""
                 : DigestUtils.sha256Hex(hashes.stream().sorted().collect(Collectors.joining()));
     }
 

@@ -61,28 +61,4 @@
         <property name="projectFiles" ref="projectFiles"/>
     </bean>
 
-    <bean id="projectVersionCacheDB" class="org.openl.rules.webstudio.web.repository.cache.ProjectVersionH2CacheDB">
-        <property name="openLHome" value="${openl.home}"/>
-    </bean>
-
-    <bean id="projectVersionCacheManager"
-          class="org.openl.rules.webstudio.web.repository.cache.ProjectVersionCacheManager">
-        <property name="projectVersionCacheDB" ref="projectVersionCacheDB"/>
-        <property name="designRepository" ref="designTimeRepository"/>
-        <property name="projectFiles" ref="projectFiles"/>
-        <property name="enabled" value="${repository.cache.monitor.enabled}"/>
-    </bean>
-
-    <bean class="org.openl.rules.webstudio.web.repository.cache.ProjectVersionCacheMonitor" destroy-method="release">
-        <constructor-arg name="relevantSystemWideGrantedAuthority">
-            <bean class="org.springframework.security.core.authority.SimpleGrantedAuthority">
-                <constructor-arg name="role" value="ADMIN"/>
-            </bean>
-        </constructor-arg>
-        <property name="projectVersionCacheDB" ref="projectVersionCacheDB"/>
-        <property name="projectVersionCacheManager" ref="projectVersionCacheManager"/>
-        <property name="designRepository" ref="designTimeRepository"/>
-        <property name="enabled" value="${repository.cache.monitor.enabled}"/>
-    </bean>
-
 </beans>

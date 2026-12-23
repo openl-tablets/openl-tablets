@@ -428,6 +428,8 @@ class MappedRepositoryTest {
         when(repository.merge("feature", null, null)).thenReturn(outcome);
         var changes = new RevisionChanges(new FileData(), new FileData(), List.of(change));
         when(repository.listChanges("project", null, "after")).thenReturn(changes);
+        var revisions = List.of(new FileData());
+        when(repository.listNewRevisions("project", List.of("known"), "after")).thenReturn(revisions);
         when(repository.findConflicts("project", "ours", "theirs")).thenReturn(Set.of("project/rules.xml"));
 
         try (var mapped = MappedRepository.create(repository, "DESIGN/")) {
@@ -435,6 +437,8 @@ class MappedRepositoryTest {
             assertEquals(unmerged, ((BranchRepository) mapped).getUnmergedChanges("feature"));
             assertEquals(outcome, ((BranchRepository) mapped).merge("feature", null, null));
             assertEquals(changes, ((BranchRepository) mapped).listChanges("project", null, "after"));
+            assertEquals(revisions,
+                    ((BranchRepository) mapped).listNewRevisions("project", List.of("known"), "after"));
             assertEquals(Set.of("project/rules.xml"),
                     ((BranchRepository) mapped).findConflicts("project", "ours", "theirs"));
         }

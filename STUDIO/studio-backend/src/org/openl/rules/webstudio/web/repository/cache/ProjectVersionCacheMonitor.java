@@ -1,18 +1,19 @@
 package org.openl.rules.webstudio.web.repository.cache;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -90,76 +91,147 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
     }
 
     private void cacheDesignProject(AProject project) throws IOException, InterruptedException {
-        var repository = project.getRepository();
-        var repositoryId = repository.getId();
-        var versions = new ArrayList<ProjectVersionSource>();
-        if (repository.supports().branches()) {
-            designRepository.getBranchedProject(repositoryId, project.getName())
-                    .stream()
-                    .flatMap(branchedProject -> branchedProject.entries().values().stream())
-                    .map(BranchEntry::project)
-                    .forEach(branchProject -> readRevisions(branchProject)
-                            .forEach(revision -> versions.add(new ProjectVersionSource(branchProject, revision))));
-        } else {
-            readRevisions(project).forEach(revision -> versions.add(new ProjectVersionSource(project, revision)));
-        }
-        versions.sort(Comparator.comparing(source -> source.revision().getModifiedAt(), Comparator.reverseOrder()));
+        var repositoryId = project.getRepository().getId();
+        var path = project.getRealPath();
+        var indexed = projectVersionCacheDB.getIndexedStates(repositoryId, path);
         // Most files survive a revision untouched, so the versions of one project share their file hashes.
         var fileHashCache = new HashMap<String, String>();
-        for (ProjectVersionSource source : versions) {
-            if (Thread.currentThread().isInterrupted()) {
-                throw new InterruptedException("Project monitor cache task is interrupted.");
+        var sources = sourcesOf(project);
+        for (ProjectSource source : sources) {
+            var branch = source.branch();
+            var last = indexed.get(branch);
+            var home = indexed.get(sources.getFirst().branch());
+            if (!source.state().equals(last) && cacheNewRevisions(source, fileHashCache, last, home)) {
+                projectVersionCacheDB.saveIndexedState(repositoryId, path, branch, source.state());
+                indexed.put(branch, source.state());
             }
-            cacheVersionIfAbsent(source, fileHashCache);
-        }
-    }
-
-    private void cacheVersionIfAbsent(ProjectVersionSource source,
-                                      Map<String, String> fileHashCache) throws IOException {
-        var branchProject = source.project();
-        var revision = source.revision();
-        if (revision.isDeleted()) {
-            return;
-        }
-        var hash = projectVersionCacheDB.getHash(branchProject.getBusinessName(),
-                revision.getVersion(),
-                revision.getModifiedAt(),
-                ProjectVersionH2CacheDB.RepoType.DESIGN);
-        if (StringUtils.isEmpty(hash)) {
-            var repo = branchProject.getRepository();
-            String branch = repo.supports().branches() ? ((BranchRepository) repo).getBranch() : null;
-            var designProject = designRepository.getProjectByPath(repo.getId(),
-                    branch,
-                    branchProject.getRealPath(),
-                    revision.getVersion());
-            if (designProject == null || designProject.isDeleted()) {
-                return;
-            }
-            cacheProjectVersion(designProject, ProjectVersionH2CacheDB.RepoType.DESIGN, fileHashCache);
         }
     }
 
     /**
-     * The revisions that change the project. A technical one is left out: it holds the project as the revision before
-     * it does, and may be a commit of another project, as the head of a Git branch is.
+     * The project in every branch that holds it, the home branch first. A branch mostly holds the revisions of the
+     * home branch. Only a project that the branch changes has other revisions.
      */
-    private List<FileData> readRevisions(AProject project) {
-        // Snapshot projects are long-lived. Read through a disposable view so a complete Git history is not retained
-        // by every project/branch membership after the cache has been calculated.
-        return new AProject(project.getRepository(), project.getFolderPath()).getHistoryFileDatas()
-                .stream()
-                .filter(revision -> !revision.isTechnicalRevision())
+    private List<ProjectSource> sourcesOf(AProject project) {
+        var repository = project.getRepository();
+        if (!repository.supports().branches()) {
+            return List.of(new ProjectSource(project, "", IndexedState.of(project)));
+        }
+        return designRepository.getBranchedProject(repository.getId(), project.getName())
+                .map(branchedProject -> Stream
+                        .concat(Stream.of(branchedProject.homeEntry()), branchedProject.entries().values().stream())
+                        .distinct()
+                        .map(ProjectVersionCacheMonitor::sourceOf)
+                        .toList())
+                .orElse(List.of());
+    }
+
+    private static ProjectSource sourceOf(BranchEntry entry) {
+        var project = entry.project();
+        return new ProjectSource(project,
+                ((BranchRepository) project.getRepository()).getBranch(),
+                new IndexedState(project.getBusinessName(), entry.status().lastCommitRevision(), null));
+    }
+
+    /**
+     * A project read from one branch.
+     *
+     * @param branch the branch, or an empty text for a repository without branches
+     * @param state  the state the project is in now
+     */
+    private record ProjectSource(AProject project, String branch, IndexedState state) {
+    }
+
+    /**
+     * Caches the revisions of the project that no indexed state has, the latest first.
+     *
+     * @param indexed the states whose revisions are cached, {@code null} for none
+     * @return whether the cache holds every revision. A history that cannot be read is logged, and other projects are
+     * still cached
+     */
+    private boolean cacheNewRevisions(ProjectSource source,
+                                      Map<String, String> fileHashCache,
+                                      @Nullable IndexedState... indexed) throws IOException, InterruptedException {
+        List<FileData> revisions;
+        try {
+            revisions = newRevisions(source, indexed);
+        } catch (IOException e) {
+            log.error("Cannot read the history of the project '{}'.", source.project().getRealPath(), e);
+            return false;
+        }
+        var cached = true;
+        for (FileData revision : revisions.reversed()) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new InterruptedException("Project monitor cache task is interrupted.");
+            }
+            cached &= cacheRevisionIfAbsent(source, revision, fileHashCache);
+        }
+        return cached;
+    }
+
+    /**
+     * The revisions that change the project and that no indexed state has. Only a repository with branches leaves out
+     * the indexed ones. Any other repository tells the whole history.
+     */
+    private static List<FileData> newRevisions(ProjectSource source,
+                                               @Nullable IndexedState... indexed) throws IOException {
+        var project = source.project();
+        var repository = project.getRepository();
+        if (source.branch().isEmpty()) {
+            return repository.supports().versions() ? repository.listHistory(project.getFolderPath()) : List.of();
+        }
+        var state = source.state();
+        var head = Objects.requireNonNull(state.revision(), "A branch has a head.");
+        var known = Stream.of(indexed)
+                .filter(Objects::nonNull)
+                .filter(other -> other.name().equals(state.name()))
+                .map(IndexedState::revision)
+                .distinct()
                 .toList();
+        return ((BranchRepository) repository).listNewRevisions(project.getRealPath(), known, head);
     }
 
-    private record ProjectVersionSource(AProject project, FileData revision) {
+    /** Caches the revision unless it is cached or deleted. Answers {@code false} when it cannot be read. */
+    private boolean cacheRevisionIfAbsent(ProjectSource source,
+                                          FileData revision,
+                                          Map<String, String> fileHashCache) throws IOException {
+        if (revision.isDeleted()) {
+            return true;
+        }
+        var project = source.project();
+        var hash = projectVersionCacheDB.getHash(project.getBusinessName(),
+                revision.getVersion(),
+                revision.getModifiedAt(),
+                ProjectVersionH2CacheDB.RepoType.DESIGN);
+        if (StringUtils.isNotEmpty(hash)) {
+            return true;
+        }
+        var designProject = designRepository.getProjectByPath(project.getRepository().getId(),
+                source.branch(),
+                project.getRealPath(),
+                revision.getVersion());
+        if (designProject == null || designProject.isDeleted()) {
+            return false;
+        }
+        return cacheProjectVersion(designProject, ProjectVersionH2CacheDB.RepoType.DESIGN, fileHashCache);
     }
 
-    void cacheProjectVersion(AProject project,
-                             ProjectVersionH2CacheDB.RepoType repoType,
-                             Map<String, String> fileHashCache) throws IOException {
+    /**
+     * Caches the version of the project. A version without a file to hash is left out: no deployment is built from it.
+     *
+     * @return {@code false} when a file cannot be read
+     */
+    boolean cacheProjectVersion(AProject project,
+                                ProjectVersionH2CacheDB.RepoType repoType,
+                                Map<String, String> fileHashCache) throws IOException {
         var hash = projectVersionCacheManager.computeHash(project, fileHashCache);
-        projectVersionCacheDB.insertProject(project.getBusinessName(), project.getVersion(), hash, repoType);
+        if (hash == null) {
+            return false;
+        }
+        if (!hash.isEmpty()) {
+            projectVersionCacheDB.insertProject(project.getBusinessName(), project.getVersion(), hash, repoType);
+        }
+        return true;
     }
 
     public void setProjectVersionCacheDB(ProjectVersionH2CacheDB projectVersionCacheDB) {

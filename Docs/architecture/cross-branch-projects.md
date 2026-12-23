@@ -395,8 +395,28 @@ The design repository must expose branch-aware accessors for:
 - repository index health.
 
 Snapshot projection must not resolve Git audit versions for every membership. Audit metadata must remain lazy, and a
-completed lazy lookup must release retained commit references. Version-cache history reads must use disposable
-project views.
+completed lazy lookup must release retained commit references. A project entry must not
+keep the history that the version cache reads.
+
+The version cache (`ProjectVersionCacheMonitor`) must read only the revisions of a project that it does not hold yet.
+The cache keeps, for each project and branch, the last state up to which it holds all the revisions (`IndexedState`):
+
+- For a branch, the state is the head of the branch. When the head moved, `BranchRepository.listNewRevisions` lists
+  the new commits that change the project. It looks only at the commits that are not in the history of the kept head
+  or of the home branch.
+- For a repository without branches, the state is the version of the project and its date. When the state changed,
+  the monitor reads the whole history of the project.
+
+The content and the date of a project must not replace this check. A change that was reverted leaves new revisions and
+the same content, and Git keeps the time of a commit only in seconds. The file data of a project entry must not
+replace the check either. The index keeps the entry while the projects folder has the same tree.
+
+The monitor reads the home branch first. Thus a branch that does not change the project costs no full walk of the
+history. The monitor saves a state only after the cache holds all its revisions. Thus the next build of the index
+tries again to read a revision that it could not read before.
+
+The cache also keeps the values of `repository.ignored-paths` and `project.protected-files`. These settings decide which
+revisions are technical and which files a hash counts, so a change of them builds the cache anew.
 
 The folders read from one commit of a `GitRepository` find their audit versions together (`FirstCommits`). One walk
 over the history weighs each commit for every folder read from that commit before the first lookup, rather than once

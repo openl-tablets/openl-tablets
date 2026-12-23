@@ -60,6 +60,25 @@ public interface BranchRepository extends SearchableRepository {
     RevisionChanges listChanges(@NonNull String path, @Nullable String from, @NonNull String to) throws IOException;
 
     /**
+     * Lists the revisions of a folder that the histories of the known revisions do not have, the first one made first.
+     *
+     * <p>A change that a later revision reverted is listed. A revision that deleted the folder is listed as deleted. A
+     * technical revision is not listed, not even as the last one. No known revisions means the whole history.
+     *
+     * <p>A known revision that the repository does not have any more is left out, as after a branch was overwritten.
+     *
+     * @param path     the folder, from the root of the repository
+     * @param known    the revisions whose histories are known
+     * @param revision the revision to look back from
+     * @return the revisions as the history of the folder tells them, or an empty list when nothing is new
+     * @throws java.io.FileNotFoundException when the repository has no such revision
+     * @throws IOException                    when the history cannot be read
+     */
+    @NonNull List<FileData> listNewRevisions(@NonNull String path,
+                                             @NonNull Collection<String> known,
+                                             @NonNull String revision) throws IOException;
+
+    /**
      * Tells the revision the histories of two revisions parted at: the last one both of them were made on.
      *
      * <p>A revision made on the other one, or the same revision twice, parted at that revision. Two revisions of

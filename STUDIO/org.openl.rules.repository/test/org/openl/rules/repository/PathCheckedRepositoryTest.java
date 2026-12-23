@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -370,6 +371,17 @@ class PathCheckedRepositoryTest {
         assertEquals(new RevisionChanges(before, after, List.of(rules)), repository.listChanges("p", null, "after"));
         assertThrows(InvalidPathException.class, () -> repository.listChanges("../outside", null, "after"));
         verify(delegate, never()).listChanges("../outside", null, "after");
+    }
+
+    @Test
+    void tellsTheNewRevisionsOfAFolderOfTheRepository() throws Exception {
+        var delegate = mock(BranchRepository.class);
+        var revisions = List.of(new FileData());
+        when(delegate.listNewRevisions("p", List.of("known"), "tip")).thenReturn(revisions);
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of("**/pom.xml"));
+
+        assertSame(revisions, repository.listNewRevisions("p", List.of("known"), "tip"));
+        assertThrows(InvalidPathException.class, () -> repository.listNewRevisions("../outside", List.of(), "tip"));
     }
 
     @Test

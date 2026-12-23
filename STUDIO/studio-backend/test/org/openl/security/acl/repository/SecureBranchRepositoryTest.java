@@ -108,6 +108,19 @@ class SecureBranchRepositoryTest {
     }
 
     @Test
+    void tellsTheNewRevisionsOnlyOfAFolderTheUserMayRead() throws Exception {
+        var revisions = List.of(new FileData());
+        when(delegate.listNewRevisions("DESIGN/rules/Project", List.of("known"), "tip")).thenReturn(revisions);
+
+        assertThrows(AccessDeniedException.class,
+                () -> repository.listNewRevisions("DESIGN/rules/Project", List.of("known"), "tip"));
+
+        when(aclService.isGranted(REPOSITORY_ID, "DESIGN/rules/Project", List.of(BasePermission.READ)))
+                .thenReturn(true);
+        assertSame(revisions, repository.listNewRevisions("DESIGN/rules/Project", List.of("known"), "tip"));
+    }
+
+    @Test
     void tellsTheConflictsUnderAFolderTheUserMayRead() throws Exception {
         when(aclService.isGranted(REPOSITORY_ID, "DESIGN/rules/Project", List.of(BasePermission.READ)))
                 .thenReturn(true);
