@@ -1,5 +1,6 @@
 package org.openl.binding.impl;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -52,10 +53,18 @@ class TransformIndexNode extends ABoundNode {
                 }
             });
         } else {
-            result = new ArrayList<>();
+            result = new ArrayList<>(sizeOf(target));
             variables.forEachWithEmpty(elements, env, () -> result.add(transformer.evaluate(env)));
         }
         return CollectionUtils.toArray(result, transformer.getType().getInstanceClass());
+    }
+
+    /** The number of the elements of an array or of a collection, which is the number of the transformed ones. */
+    private static int sizeOf(Object target) {
+        if (target.getClass().isArray()) {
+            return Array.getLength(target);
+        }
+        return target instanceof Collection<?> collection ? collection.size() : 0;
     }
 
     @Override
