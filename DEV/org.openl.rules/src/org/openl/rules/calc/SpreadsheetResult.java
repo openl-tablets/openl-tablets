@@ -317,15 +317,14 @@ public class SpreadsheetResult implements Serializable {
      */
     public @Nullable Object getModelValue(String name) {
         var p = getPoint(name);
+        return p == null ? null : getModelValue(p);
+    }
 
-        if (p != null) {
-            var column = columnNamesForResultModel()[p.getColumn()];
-            var row = rowNamesForResultModel()[p.getRow()];
-            if (column != null && row != null) {
-                return getValue(p.getRow(), p.getColumn());
-            }
-        }
-        return null;
+    /** The value of a cell that the result model shows, or {@code null} for a cell it does not show. */
+    @Nullable Object getModelValue(Point p) {
+        var column = columnNamesForResultModel()[p.getColumn()];
+        var row = rowNamesForResultModel()[p.getRow()];
+        return column != null && row != null ? getValue(p.getRow(), p.getColumn()) : null;
     }
 
     public boolean hasField(String name) {
