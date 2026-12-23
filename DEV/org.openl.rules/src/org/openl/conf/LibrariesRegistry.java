@@ -6,8 +6,11 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +64,6 @@ import org.openl.types.IOpenMethod;
 import org.openl.types.impl.MethodKey;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.types.java.JavaOpenMethod;
-import org.openl.util.CollectionUtils;
 
 /**
  * @author Yury Molchan
@@ -195,15 +197,29 @@ public class LibrariesRegistry {
 
     public IMethodFactory asMethodFactory() {
         return new IMethodFactory() {
+            /**
+             * The methods of each name asked for, by their parameter types. A cast between two types is looked up
+             * among the hundreds of methods of one name, for every pair of types a module uses.
+             */
+            private final Map<String, Map<List<IOpenClass>, List<IOpenMethod>>> bySignature = new ConcurrentHashMap<>();
+
             @Override
             public IOpenMethod getMethod(String name, IOpenClass[] params) throws AmbiguousMethodException {
-                var candidates = CollectionUtils.findAll(methods(name), method -> Arrays.equals(method.getSignature().getParameterTypes(), params));
-                if (candidates == null || candidates.isEmpty()) {
+                var candidates = bySignature.computeIfAbsent(name, this::groupBySignature).get(Arrays.asList(params));
+                if (candidates == null) {
                     return null;
                 } else if (candidates.size() == 1) {
                     return candidates.getFirst();
                 }
                 throw new AmbiguousMethodException(name, params, candidates);
+            }
+
+            private Map<List<IOpenClass>, List<IOpenMethod>> groupBySignature(String name) {
+                var methods = getMethods(name, true);
+                return methods == null ? Map.of()
+                        : methods.stream()
+                                .collect(Collectors
+                                        .groupingBy(method -> Arrays.asList(method.getSignature().getParameterTypes())));
             }
 
             @Override

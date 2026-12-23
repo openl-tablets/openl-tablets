@@ -92,6 +92,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A project of many modules compiles faster: finding the modules a module depends on no longer takes time that
   grows with the square of the length of their names.
 * A module whose formulas name Java classes, as in `Math.max(a, b)`, compiles faster.
+* A module whose formulas mix values of many types compiles faster: the conversion between two types is found by
+  the types, not by a search through all conversions.
 * A sheet with a wide table and many narrow ones takes much less memory once compiled.
 * A project with many spreadsheet results builds the beans of its combined spreadsheet result types faster.
 * Decision tables without headers (Smart and Simple Rules) compile faster, a project of such tables by up to a tenth:
