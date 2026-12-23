@@ -1,10 +1,10 @@
 package org.openl.dependency;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
@@ -30,6 +30,8 @@ public class DependencyBindingContext extends BindingContextDelegator {
 
     private final Set<String> loadedDependencies = new HashSet<>();
     private final Map<CompiledDependency, DependencyVar> dependencyVarsCache = new HashMap<>();
+    /** The dependency each name asked for stands for, empty for a name that is no dependency. */
+    private final Map<String, Optional<ResolvedDependency>> resolvedDependencies = new HashMap<>();
 
     public DependencyBindingContext(IBindingContext delegate, IDependencyManager dependencyManager) {
         super(delegate);
@@ -150,25 +152,35 @@ public class DependencyBindingContext extends BindingContextDelegator {
         }
     }
 
-    private ResolvedDependency resolveDependency(String dependencyName) {
+    /**
+     * Finds the project or the module of a name, once for each name: the dependencies do not change while a module is
+     * bound, and a name that is none costs two exceptions with their stack traces.
+     */
+    private @Nullable ResolvedDependency resolveDependency(String dependencyName) {
+        return resolvedDependencies.computeIfAbsent(dependencyName, name -> Optional.ofNullable(findDependency(name)))
+                .orElse(null);
+    }
+
+    private @Nullable ResolvedDependency findDependency(String dependencyName) {
         try {
-            Collection<ResolvedDependency> resolvedDependencies = dependencyManager.resolveDependency(
-                    new Dependency(DependencyType.PROJECT, new IdentifierNode(null, null, dependencyName, null)),
-                    false);
-            return resolvedDependencies.isEmpty() ? null : resolvedDependencies.iterator().next();
+            return firstOf(DependencyType.PROJECT, dependencyName);
         } catch (AmbiguousDependencyException e) {
             throw new AmbiguousFieldException(dependencyName, null);
         } catch (DependencyNotFoundException e) {
             try {
-                Collection<ResolvedDependency> resolvedDependencies = dependencyManager.resolveDependency(
-                        new Dependency(DependencyType.MODULE, new IdentifierNode(null, null, dependencyName, null)),
-                        false);
-                return resolvedDependencies.isEmpty() ? null : resolvedDependencies.iterator().next();
+                return firstOf(DependencyType.MODULE, dependencyName);
             } catch (AmbiguousDependencyException e1) {
                 throw new AmbiguousFieldException(dependencyName, null);
             } catch (DependencyNotFoundException e1) {
                 return null;
             }
         }
+    }
+
+    private @Nullable ResolvedDependency firstOf(DependencyType type, String name)
+            throws AmbiguousDependencyException, DependencyNotFoundException {
+        var found = dependencyManager
+                .resolveDependency(new Dependency(type, new IdentifierNode(null, null, name, null)), false);
+        return found.isEmpty() ? null : found.iterator().next();
     }
 }

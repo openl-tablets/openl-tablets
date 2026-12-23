@@ -127,6 +127,9 @@ square of the number of modules.
   it. A name with a wildcard is matched in time of its length times the length of the name tried. A name without
   one, as that of a module is, is compared character by character, in time of its length. The slash alone sent
   every module name the long way, a twentieth of the time of a compilation of thirty modules.
+- **A name asked once** — a name of a formula that is no variable and no type, as `Math` of `Math.max`, may be a
+  project or a module, and the dependency manager answers "not found" with two exceptions. `DependencyBindingContext`
+  keeps the answer for each name while its module is bound.
 
 ### Headers of Smart and Simple rules tables
 
