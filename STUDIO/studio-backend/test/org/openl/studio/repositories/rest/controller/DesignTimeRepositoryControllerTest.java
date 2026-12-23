@@ -6,11 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -25,13 +27,14 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
-import org.openl.rules.lock.Lock;
-import org.openl.rules.lock.LockManager;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.ProjectStatus;
 import org.openl.rules.project.abstraction.RulesProject;
@@ -57,6 +60,7 @@ import org.openl.studio.repositories.model.CreateFromProjectModel;
 import org.openl.studio.repositories.model.CreateUpdateProjectModel;
 import org.openl.studio.repositories.model.RepositoryConfigModel;
 import org.openl.studio.repositories.service.DesignTimeRepositoryService;
+import org.openl.studio.repositories.service.ProjectCreationLock;
 import org.openl.studio.repositories.service.ProjectCreationService;
 import org.openl.studio.repositories.service.ProjectCreationTargetResolver;
 import org.openl.studio.repositories.service.RepositoryConfigService;
@@ -71,6 +75,9 @@ class DesignTimeRepositoryControllerTest {
     private static final String REPOSITORY_ID = "design";
     private static final String BRANCH = "main";
 
+    private ProjectCreationLock projectCreationLock;
+    private ProjectCreationLock.Held repositoryLock;
+    private ProjectCreationLock.Held projectLock;
     private BranchRepository repository;
     private RepositoryAclService designRepositoryAclService;
     private BeanValidationProvider validationProvider;
@@ -98,6 +105,12 @@ class DesignTimeRepositoryControllerTest {
         projectCreationTargetResolver = mock(ProjectCreationTargetResolver.class);
         createUpdateProjectModelValidator = mock(CreateUpdateProjectModelValidator.class);
 
+        projectCreationLock = mock(ProjectCreationLock.class);
+        repositoryLock = mock(ProjectCreationLock.Held.class);
+        projectLock = mock(ProjectCreationLock.Held.class);
+
+        when(projectCreationLock.acquire(REPOSITORY_ID)).thenReturn(repositoryLock);
+        when(projectCreationLock.acquireProject(eq(REPOSITORY_ID), nullable(String.class))).thenReturn(projectLock);
         when(repository.getId()).thenReturn(REPOSITORY_ID);
         when(repository.getBranch()).thenReturn(BRANCH);
         when(repository.supports()).thenReturn(new FeaturesBuilder(repository).build());
@@ -112,7 +125,7 @@ class DesignTimeRepositoryControllerTest {
                 createUpdateProjectModelValidator,
                 mock(ZipArchiveValidator.class),
                 zipProjectSaveStrategy,
-                "target",
+                projectCreationLock,
                 aclProjectsHelper,
                 mock(DesignTimeRepositoryService.class),
                 bypassService,
@@ -140,7 +153,7 @@ class DesignTimeRepositoryControllerTest {
     }
 
     @Test
-    void createProjectFromProjectRequiresBranchProtectionBypass() {
+    void createProjectFromProjectRequiresBranchProtectionBypass() throws IOException {
         var source = sourceProject("Source");
         when(projectCreationService.copyProject(repository, "Copy", null, source, "comment", "rev-1"))
                 .thenReturn(created("Copy"));
@@ -152,7 +165,7 @@ class DesignTimeRepositoryControllerTest {
     }
 
     @Test
-    void aCopyOnAProtectedBranchRecordsTheBypassOnceItIsMade() {
+    void aCopyOnAProtectedBranchRecordsTheBypassOnceItIsMade() throws IOException {
         var source = sourceProject("Source");
         when(repository.isBranchProtected(BRANCH)).thenReturn(true);
         when(projectCreationService.copyProject(repository, "Copy", null, source, "comment", null))
@@ -181,7 +194,7 @@ class DesignTimeRepositoryControllerTest {
     }
 
     @Test
-    void aBranchTheResolutionSpellsOtherwiseIsCheckedAsItResolves() {
+    void aBranchTheResolutionSpellsOtherwiseIsCheckedAsItResolves() throws IOException {
         var source = sourceProject("Source");
         when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setBranches(true).build());
         var resolved = mock(BranchRepository.class);
@@ -200,7 +213,7 @@ class DesignTimeRepositoryControllerTest {
     }
 
     @Test
-    void anOmittedCommentNamesTheProjectThatIsActuallyCopied() {
+    void anOmittedCommentNamesTheProjectThatIsActuallyCopied() throws IOException {
         // The request addresses its source by an id, which is no name to put in a commit comment.
         var source = sourceProject("Source");
         when(source.getBusinessName()).thenReturn("Source Rules");
@@ -214,7 +227,7 @@ class DesignTimeRepositoryControllerTest {
     }
 
     @Test
-    void projectCopyUsesTheResolvedTargetBranch() {
+    void projectCopyUsesTheResolvedTargetBranch() throws IOException {
         var target = mock(BranchRepository.class);
         var data = created("Copy");
         when(target.getId()).thenReturn(REPOSITORY_ID);
@@ -266,7 +279,7 @@ class DesignTimeRepositoryControllerTest {
                         "protected/new",
                         false));
 
-        verify(projectCreationTargetResolver, never()).resolve(repository, "protected/new", true);
+        verifyNoInteractions(projectCreationTargetResolver);
         verify(projectCreationService, never()).createFromTemplate(any(Repository.class), any(), any(), any(), any(),
                 any(), any(), any());
     }
@@ -321,7 +334,7 @@ class DesignTimeRepositoryControllerTest {
     }
 
     @Test
-    void copyAnswersTheIdOfTheCopyWithTheBranchAndTheRevisionOfItsCommit() {
+    void copyAnswersTheIdOfTheCopyWithTheBranchAndTheRevisionOfItsCommit() throws IOException {
         when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setBranches(true).build());
         var source = sourceProject("Source");
         var data = created("Copy:hash");
@@ -395,12 +408,7 @@ class DesignTimeRepositoryControllerTest {
         when(aclProjectsHelper.hasCreateProjectPermission(REPOSITORY_ID)).thenReturn(false);
         when(createUpdateProjectModelValidator.hasProjectInTarget(any(CreateUpdateProjectModel.class),
                 eq(repository))).thenReturn(true);
-        when(designRepositoryAclService.isGranted(REPOSITORY_ID, "Project", List.of(BasePermission.WRITE)))
-                .thenReturn(true);
-        var data = new FileData();
-        data.setName("Project");
-        when(zipProjectSaveStrategy.save(eq(repository), any(CreateUpdateProjectModel.class), any(Path.class)))
-                .thenReturn(data);
+        overwritingIsAllowed();
 
         overwrite(List.of(archive()));
 
@@ -413,80 +421,140 @@ class DesignTimeRepositoryControllerTest {
     }
 
     private static MultipartFile archive() throws IOException {
-        var archive = mock(MultipartFile.class);
-        when(archive.getOriginalFilename()).thenReturn("Project.zip");
-        when(archive.getInputStream()).thenReturn(InputStream.nullInputStream());
-        return archive;
+        return file("Project.zip");
     }
 
-    /** A failed upload leaves alone the lock of the project that another user holds. */
+    private static MultipartFile file(String name) throws IOException {
+        var file = mock(MultipartFile.class);
+        when(file.getOriginalFilename()).thenReturn(name);
+        when(file.getInputStream()).thenReturn(InputStream.nullInputStream());
+        return file;
+    }
+
+    /** Every creation waits for the lock of the repository before it writes. */
+    @ParameterizedTest
+    @EnumSource(CreationWay.class)
+    void aCreationIsRefusedWhileAnotherOneHoldsTheRepository(CreationWay way) {
+        sourceProject("Source");
+        when(projectCreationLock.acquire(REPOSITORY_ID))
+                .thenThrow(new ConflictException("project.create.busy.message"));
+
+        var refused = assertThrows(ConflictException.class, () -> create(way));
+
+        assertEquals("openl.error.409.project.create.busy.message", refused.getErrorCode());
+        verifyNoInteractions(projectCreationTargetResolver, projectCreationService, zipProjectSaveStrategy);
+    }
+
+    /** The previous request can take the name, so the check runs under the lock too. A refusal frees the lock. */
+    @ParameterizedTest
+    @EnumSource(CreationWay.class)
+    void aCreationIsCheckedUnderTheLockOfTheRepository(CreationWay way) {
+        sourceProject("Source");
+        doNothing().doThrow(new ConflictException("duplicated.project.message"))
+                .when(validationProvider)
+                .validate(any(), eq(createUpdateProjectModelValidator));
+
+        var refused = assertThrows(ConflictException.class, () -> create(way));
+
+        assertEquals("openl.error.409.duplicated.project.message", refused.getErrorCode());
+        var order = inOrder(projectCreationLock, validationProvider, repositoryLock);
+        order.verify(projectCreationLock).acquire(REPOSITORY_ID);
+        order.verify(validationProvider).validate(any(), eq(createUpdateProjectModelValidator));
+        order.verify(repositoryLock).close();
+        verifyNoInteractions(projectCreationTargetResolver, projectCreationService, zipProjectSaveStrategy);
+    }
+
+    /** A long upload does not hold the lock. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Project.zip", "rules.xml"})
+    void theContentIsReceivedBeforeTheLockIsTaken(String name) throws IOException {
+        var file = file(name);
+        when(projectCreationLock.acquire(REPOSITORY_ID))
+                .thenThrow(new ConflictException("project.create.busy.message"));
+
+        var files = List.of(file);
+        assertThrows(ConflictException.class, () -> createFrom(files, null));
+
+        verify(file).getInputStream();
+    }
+
+    /** Archives that overwrite different projects do not wait for each other. They do not wait for the creations. */
     @Test
-    void failedArchiveUploadKeepsTheLockOfAnotherUser() throws Exception {
+    void anArchiveOverwritingAProjectLocksThatProjectOnly() throws IOException {
+        when(createUpdateProjectModelValidator.hasProjectInTarget(any(CreateUpdateProjectModel.class),
+                eq(repository))).thenReturn(true);
+        overwritingIsAllowed();
+
+        overwrite(List.of(archive()));
+
+        verify(projectCreationLock).acquireProject(REPOSITORY_ID, BRANCH + "\nDESIGN/rules/Project");
+        verify(projectCreationLock, never()).acquire(any());
+        verify(projectLock).close();
+    }
+
+    @Test
+    void anArchiveOverwritingAMissingProjectIsACreation() throws IOException {
+        overwritingIsAllowed();
+
+        overwrite(List.of(archive()));
+
+        var order = inOrder(projectCreationLock, zipProjectSaveStrategy, repositoryLock, projectLock);
+        order.verify(projectCreationLock).acquireProject(REPOSITORY_ID, BRANCH + "\nDESIGN/rules/Project");
+        order.verify(projectLock).close();
+        order.verify(projectCreationLock).acquire(REPOSITORY_ID);
+        order.verify(projectCreationLock).acquireProject(REPOSITORY_ID, BRANCH + "\nDESIGN/rules/Project");
+        order.verify(zipProjectSaveStrategy).save(eq(repository), any(CreateUpdateProjectModel.class),
+                any(Path.class));
+        order.verify(projectLock).close();
+        order.verify(repositoryLock).close();
+    }
+
+    /** An archive that overwrites the new project waits until its creator has access to it. */
+    @ParameterizedTest
+    @EnumSource(CreationWay.class)
+    void aCreationLocksTheFolderOfTheProjectToo(CreationWay way) {
+        sourceProject("Source");
+        when(projectCreationLock.acquireProject(eq(REPOSITORY_ID), nullable(String.class)))
+                .thenThrow(new ConflictException("project.locked.message"));
+
+        var refused = assertThrows(ConflictException.class, () -> create(way));
+
+        assertEquals("openl.error.409.project.locked.message", refused.getErrorCode());
+        var order = inOrder(projectCreationLock, repositoryLock);
+        order.verify(projectCreationLock).acquire(REPOSITORY_ID);
+        order.verify(projectCreationLock).acquireProject(eq(REPOSITORY_ID), nullable(String.class));
+        order.verify(repositoryLock).close();
+        verifyNoInteractions(projectCreationService);
+    }
+
+    private void overwritingIsAllowed() throws IOException {
+        when(designRepositoryAclService.isGranted(REPOSITORY_ID, "Project", List.of(BasePermission.WRITE)))
+                .thenReturn(true);
         when(zipProjectSaveStrategy.folderOf(eq(repository), any(CreateUpdateProjectModel.class)))
                 .thenReturn("DESIGN/rules/Project");
-        var lock = folderLock("DESIGN/rules/Project");
-        assertTrue(lock.tryLock("other"));
-        try {
-            var archive = mock(MultipartFile.class);
-            when(archive.getOriginalFilename()).thenReturn("Project.zip");
-            when(archive.getInputStream()).thenThrow(new IOException("Upload is broken"));
-            var archives = List.of(archive);
-
-            assertThrows(IOException.class,
-                    () -> controller.createProject(repository, "Project", null, "comment", archives, null,
-                            null, null, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx",
-                            false, null, null, false));
-
-            assertEquals("other", lock.info().getLockedBy());
-        } finally {
-            lock.forceUnlock();
-        }
+        when(zipProjectSaveStrategy.save(eq(repository), any(CreateUpdateProjectModel.class), any(Path.class)))
+                .thenReturn(created("Project"));
     }
 
-    /** An archive of a project another user uploads meanwhile is refused as a conflict once the wait ends. */
-    @Test
-    void anArchiveUploadWaitingInVainForTheLockIsAConflict() throws Exception {
-        assertUploadRefusedWhileFolderLocked("DESIGN/rules/Project", "Project", null);
+    private enum CreationWay {
+        ARCHIVE, FILES, TEMPLATE, COPY
     }
 
-    /** Uploads into one folder exclude each other even when they name the project differently. */
-    @Test
-    void anArchiveUploadIntoAFolderAnotherUserWritesIsAConflict() throws Exception {
-        assertUploadRefusedWhileFolderLocked("rules/Shared", "Other", "rules/Shared");
+    private ProjectViewModel create(CreationWay way) throws IOException {
+        return switch (way) {
+            case ARCHIVE -> createFrom(List.of(file("Project.zip")), null);
+            case FILES -> createFrom(List.of(file("rules.xml")), null);
+            case TEMPLATE -> createFrom(null, "Sample Project");
+            case COPY -> controller.createProjectFromProject(repository, "Project",
+                    new CreateFromProjectModel(sourceId("Source"), null, "comment", null));
+        };
     }
 
-    private void assertUploadRefusedWhileFolderLocked(String folder, String projectName, @Nullable String path)
-            throws Exception {
-        when(zipProjectSaveStrategy.folderOf(eq(repository), any(CreateUpdateProjectModel.class))).thenReturn(folder);
-        var lock = folderLock(folder);
-        assertTrue(lock.tryLock("other"));
-        try {
-            var archive = mock(MultipartFile.class);
-            when(archive.getOriginalFilename()).thenReturn("Project.zip");
-            when(archive.getInputStream()).thenAnswer(invocation -> {
-                // An interrupted wait for the lock ends at once instead of after its time
-                Thread.currentThread().interrupt();
-                return InputStream.nullInputStream();
-            });
-            var archives = List.of(archive);
-
-            var refused = assertThrows(ConflictException.class,
-                    () -> controller.createProject(repository, projectName, path, "comment", archives, null,
-                            null, null, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx",
-                            false, null, null, false));
-
-            assertEquals("openl.error.409.project.locked.message", refused.getErrorCode());
-            verify(zipProjectSaveStrategy, never()).save(any(), any(), any());
-        } finally {
-            Thread.interrupted();
-            lock.forceUnlock();
-        }
-    }
-
-    /** The lock the controller takes for an archive saved to the folder on the branch under test. */
-    private static Lock folderLock(String folder) {
-        return new LockManager(Path.of("target", "locks", "api"))
-                .getLock(REPOSITORY_ID + "/[branches]/" + BRANCH + "/" + folder);
+    private ProjectViewModel createFrom(@Nullable List<MultipartFile> files, @Nullable String template)
+            throws IOException {
+        return controller.createProject(repository, "Project", null, "comment", files, "predefined", "templates",
+                template, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx", false, null, null,
+                false);
     }
 
     @Test

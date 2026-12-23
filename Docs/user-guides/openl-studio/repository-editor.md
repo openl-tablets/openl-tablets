@@ -249,6 +249,12 @@ After the project is created, its page opens and the project has the **No Change
 open and can be modified. When the project is not created, the dialog stays open with the message and with every field
 as it was filled in, so **Create** can be clicked again.
 
+OpenL Studio creates the projects of one repository one after another, also when several users create or copy them at
+the same time. OpenL Studio checks each project after it writes the previous one. So it also refuses a name or a folder
+that another user took a moment ago. When the previous projects take longer than 15 seconds, OpenL Studio does not
+create the project. A message tells the user to try again later. A ZIP archive that updates an existing project waits
+only for another update of that project.
+
 For a Git Design repository that supports branches, every creation method displays one **Branch** field after a repository is selected. Select an existing branch from the suggestions, or type a valid new branch name in the same field. When the name does not exist, OpenL Studio creates the branch from the repository default branch and then creates the project there. Its **Branch** value is the branch where it was created. A project created in another branch than the default one is listed once that branch is picked in the **Branch** filter, or while it is open in the workspace; see [Filtering and Grouping the Project Tree](#filtering-and-grouping-the-project-tree). In an empty repository, the first project creates the selected valid branch, including a non-default branch. Names that violate Git naming rules or the repository branch-name pattern are shown as errors below the field and are not submitted.
 
 Projects with the same name can be created in different repositories. These projects cannot be in the same status. If the first project is in the **No Changes** status, the second one is assigned the **Closed** status. After closing the first project, the second can be opened.
