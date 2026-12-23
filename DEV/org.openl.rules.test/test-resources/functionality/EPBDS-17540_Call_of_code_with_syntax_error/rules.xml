@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-17540_Call_of_code_with_syntax_error</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

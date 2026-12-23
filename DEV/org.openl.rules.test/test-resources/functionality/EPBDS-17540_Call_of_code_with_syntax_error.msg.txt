@@ -1,0 +1,5 @@
+ERROR: Encountered " <INTEGER_LITERAL> "2 "" at line 1, column 14.
+ERROR: Need to close '('
+ERROR: Encountered " <INTEGER_LITERAL> "2 "" at line 1, column 8.
+ERROR: Encountered " <INTEGER_LITERAL> "2 "" at line 1, column 8.
+ERROR: Method 'foo(java.lang.Integer)' is not found.

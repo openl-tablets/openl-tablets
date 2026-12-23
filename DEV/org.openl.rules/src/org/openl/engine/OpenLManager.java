@@ -6,6 +6,8 @@ import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundMethodNode;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.ANodeBinder;
+import org.openl.binding.impl.BlockNode;
+import org.openl.binding.impl.ErrorBoundNode;
 import org.openl.binding.impl.MethodCastNode;
 import org.openl.binding.impl.MethodHeaderNode;
 import org.openl.binding.impl.ParameterDeclarationNode;
@@ -19,6 +21,7 @@ import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.exception.CompositeOpenlException;
 import org.openl.syntax.exception.SyntaxNodeException;
+import org.openl.syntax.impl.EmptyNode;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethodHeader;
@@ -125,7 +128,7 @@ public final class OpenLManager {
             retType = topNode.getType();
         }
         header.setTypeClass(retType);
-        setMethodBody(compositeMethod, topNode, header, bindingContext);
+        setMethodBody(compositeMethod, topNode, source, bindingContext);
 
         return compositeMethod;
     }
@@ -147,7 +150,7 @@ public final class OpenLManager {
         var parsedCode = openl.getParser().parseAsMethodBody(source);
         IBoundNode topNode = getBoundNode(openl, methodBindingContext, parsedCode, true);
 
-        setMethodBody(compositeMethod, topNode, header, bindingContext);
+        setMethodBody(compositeMethod, topNode, source, bindingContext);
     }
 
     public static CompiledOpenClass compileModuleWithErrors(OpenL openl,
@@ -216,14 +219,25 @@ public final class OpenLManager {
         return boundMethodNode;
     }
 
-    /** Sets the bound body to the method, when the code was bound as a method body. */
+    /**
+     * Sets the bound body to the method.
+     *
+     * <p>A code that does not parse gives nothing to bind. The method takes then a body that fails when it runs, like
+     * the body of a code that parses and does not bind. So a call of the method reports the compile error in both
+     * cases.
+     */
     private static void setMethodBody(CompositeMethod compositeMethod,
                                       IBoundNode topNode,
-                                      IOpenMethodHeader header,
+                                      IOpenSourceCodeModule source,
                                       IBindingContext bindingContext) {
+        var header = compositeMethod.getHeader();
         if (topNode instanceof IBoundMethodNode node) {
             compositeMethod.setBodyType(topNode.getType());
             compositeMethod.setMethodBodyBoundNode(bindMethod(node, header, bindingContext));
+        } else {
+            var code = new EmptyNode("block.top", null, source);
+            var parameters = header.getSignature().getNumberOfParameters();
+            compositeMethod.setMethodBodyBoundNode(new BlockNode(code, parameters, new ErrorBoundNode(code)));
         }
     }
 
