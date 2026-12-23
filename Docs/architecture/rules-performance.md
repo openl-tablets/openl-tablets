@@ -117,6 +117,17 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   front matter never uses. `YamlNodes` keeps the options and the rules of the value types once for all threads and
   makes only the reader of a text.
 
+### Dependencies between modules
+
+Every module of a project depends on the other modules of it, each named `Project/Module`, and
+`AbstractDependencyManager.resolveDependency` tries each name on every module it knows: the work grows with the
+square of the number of modules.
+
+- **Names without wildcards** — a dependency may hold `*` and `?`, and a slash stands for one with spaces around
+  it. A name with a wildcard is matched in time of its length times the length of the name tried. A name without
+  one, as that of a module is, is compared character by character, in time of its length. The slash alone sent
+  every module name the long way, a twentieth of the time of a compilation of thirty modules.
+
 ### Headers of Smart and Simple rules tables
 
 A Smart or a Simple rules table has no header rows, so `DecisionTableHelper` writes them itself and puts them over
