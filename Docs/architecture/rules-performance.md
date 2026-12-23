@@ -313,6 +313,8 @@ A Spreadsheet result leaves OpenL Rule Services as a bean: a generated class wit
   gathers its values in a list of the size of the array, which never grows; `add` and `addAll` copy an array
   whose elements fit the result as they are in one move; `flatten` gathers the elements of all levels in one
   list.
+- **Texts** — `textJoin` and `toString` of an array read an array of objects directly: a read through
+  `java.lang.reflect.Array` is a native call of some 65 ns for each element, which the JIT compiler cannot remove.
 
 Some of these trade memory for time: `contains` of long arrays builds a set and `small` works on a copy, so they
 allocate more per call and return many times sooner.

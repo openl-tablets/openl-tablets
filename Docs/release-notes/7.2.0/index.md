@@ -64,6 +64,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * `order by` of an array takes a third of the memory it took and runs faster.
 * `transform to` of an array creates less garbage: 16% less for an array of 1000 numbers.
 * `add`, `addAll` and `flatten` join arrays about three times faster.
+* `textJoin` and `toString` of an array of texts are five to eight times faster.
 * `toString` of a `Double` or a `Float` is two to four times faster, and `toNumber` four times.
 * `small`, `big` and `median` find their value without sorting the whole array, several times faster on long
   arrays.
