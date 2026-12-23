@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -83,6 +84,13 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     private final List<IOpenMethod> internalMethods;
 
     private final PreBinderMethods preBinderMethods = new PreBinderMethods();
+
+    /**
+     * The number of the Spreadsheet tables with a result type of their own that were added to be bound. While it
+     * stays the same, a result type whose tables are all bound gets no table to bind.
+     */
+    @Getter
+    private int spreadsheetsAdded;
 
     /** The spreadsheet result type whose tables bind the bodies that build it, none while other tables are bound. */
     private @Nullable CustomSpreadsheetResultOpenClass typeInBinding;
@@ -337,15 +345,25 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     }
 
     public void preBindSpreadsheetsOf(CustomSpreadsheetResultOpenClass type) {
+        spreadsheetsToBind(type).forEach(openMethodBinder -> preBindMethod(openMethodBinder.getHeader()));
+    }
+
+    /**
+     * Tells whether a Spreadsheet table of the given result type is not bound yet. Looking the type up binds such
+     * tables, which adds their steps to the type.
+     */
+    public boolean hasSpreadsheetsToBind(CustomSpreadsheetResultOpenClass type) {
+        return spreadsheetsToBind(type).findAny().isPresent();
+    }
+
+    private Stream<RecursiveOpenMethodPreBinder> spreadsheetsToBind(CustomSpreadsheetResultOpenClass type) {
         // CSR class name is a conjunction of "SpreadsheetResult" and "MethodName"
         // If a class is CSR, then extract a method from the class name and process the Spreadsheet method
         final var methodName = type.getName()
                 .substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length());
-        preBinderMethods.findByMethodName(methodName).forEach(openMethodBinder -> {
-            if (openMethodBinder.isSpreadsheetWithCustomSpreadsheetResult()) {
-                preBindMethod(openMethodBinder.getHeader());
-            }
-        });
+        return preBinderMethods.findByMethodName(methodName)
+                .stream()
+                .filter(RecursiveOpenMethodPreBinder::isSpreadsheetWithCustomSpreadsheetResult);
     }
 
     @Override
@@ -375,6 +393,9 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             } else {
                 throw new IllegalStateException(MessageUtils.getTypeNotFoundMessage(sprTypeName));
             }
+        }
+        if (method.isSpreadsheetWithCustomSpreadsheetResult()) {
+            spreadsheetsAdded++;
         }
         preBinderMethods.put(openMethodHeader, method);
     }

@@ -11,6 +11,7 @@ import java.util.Stack;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
@@ -45,14 +46,19 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
     /** The fields of the type without a module, which all modules share, so concurrent compilations use them. */
     private final Map<String, IOpenField> sharedStrictFields = new ConcurrentHashMap<>();
     private final Map<String, IOpenField> sharedNoStrictFields = new ConcurrentHashMap<>();
+    /** The steps of the Spreadsheet tables of the module by name; none for the type without a module. */
+    @Getter(AccessLevel.PACKAGE)
+    private final @Nullable SpreadsheetSteps steps;
 
     public SpreadsheetResultOpenClass(Class<?> type) {
         super(SpreadsheetResult.class);
+        this.steps = null;
     }
 
     public SpreadsheetResultOpenClass(XlsModuleOpenClass module) {
         super(SpreadsheetResult.class);
         this.module = Objects.requireNonNull(module, "module cannot be null");
+        this.steps = new SpreadsheetSteps(module);
     }
 
     @Override
@@ -154,30 +160,27 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
      * Finds the cell field of the given name in the spreadsheets of the module and compiles it. The cell fields found
      * in several spreadsheets are merged into one field.
      *
+     * <p>The spreadsheets that are not bound yet are bound first, in the order of the types of the module. Only they
+     * and the spreadsheets that have a step of the name are looked at, see {@link SpreadsheetSteps}.
+     *
      * @return the found cell field, or {@code null} if no spreadsheet of the module has it
      */
     private IOpenField findCellField(String fieldName, boolean strictMatch, boolean g) {
         CustomSpreadsheetResultField mergedField = null;
-        for (IOpenClass openClass : module.getTypes()) {
-            if (openClass instanceof CustomSpreadsheetResultOpenClass spreadsheetType && spreadsheetType
-                    .isSpreadsheet()) {
-                try {
-                    startCellsLoopingPrevention(g);
-                    module.getRulesModuleBindingContext()
-                            .findType(openClass.getName());
-                } finally {
-                    stopCellsLoopingPrevention(g);
-                }
-                var f = spreadsheetType.getField(fieldName, strictMatch);
-                if (f instanceof CustomSpreadsheetResultField field) {
-                    if (mergedField == null) {
-                        mergedField = field;
-                    } else {
-                        mergedField = new CastingCustomSpreadsheetResultField(this,
-                                fieldName,
-                                f,
-                                mergedField);
-                    }
+        var lookup = steps.lookup(fieldName);
+        for (var spreadsheetType = lookup.next(); spreadsheetType != null; spreadsheetType = lookup.next()) {
+            try {
+                startCellsLoopingPrevention(g);
+                module.getRulesModuleBindingContext().findType(spreadsheetType.getName());
+            } finally {
+                stopCellsLoopingPrevention(g);
+            }
+            var f = spreadsheetType.getField(fieldName, strictMatch);
+            if (f instanceof CustomSpreadsheetResultField field) {
+                if (mergedField == null) {
+                    mergedField = field;
+                } else {
+                    mergedField = new CastingCustomSpreadsheetResultField(this, fieldName, f, mergedField);
                 }
             }
         }
@@ -190,6 +193,16 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
             }
         }
         return mergedField;
+    }
+
+    /**
+     * Drops what only a compilation needs: the steps of the Spreadsheet tables kept by name. A module compiled to be
+     * executed only resolves no step anymore.
+     */
+    public void clearForExecutionMode() {
+        if (steps != null) {
+            steps.forget();
+        }
     }
 
     private static void startCellsLoopingPrevention(boolean g) {

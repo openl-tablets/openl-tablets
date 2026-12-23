@@ -786,6 +786,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         super.clearForExecutionMode();
         dataBase.clearOddDataForExecutionMode();
         rulesModuleBindingContext = null;
+        spreadsheetResultOpenClass.clearForExecutionMode();
         for (IOpenMethod openMethod : getMethods()) {
             clearForExecutionMode(openMethod);
         }

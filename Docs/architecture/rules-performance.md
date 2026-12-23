@@ -197,6 +197,12 @@ each other make as many combined types as there are tables, each with the steps 
 - **The types of a module are listed once** — a step read from a generic `SpreadsheetResult` is looked for in the
   result types of all the Spreadsheet tables of the module. `ModuleOpenClass.getTypes` keeps the set of the types
   until a type is added, where it gathered a new set for each step.
+- **A step of a generic result is found by its name** — the module keeps which Spreadsheet result types have a
+  step of a name (`SpreadsheetSteps`), told by each type as a step is added to it. A step read from a generic
+  `SpreadsheetResult`, as in `result.$Premium`, is looked up only in those types and in the types whose tables are
+  not bound yet, in the order of the types of the module, so the merged step and the messages are those of a
+  search through every type. That search made a module of *n* Spreadsheet tables and *n* such steps cost *n²*:
+  6 400 tables compiled in 30 s and now compile in 1.3 s. The index is dropped in the execution mode.
 - **A combined type is resolved once** — after the tables are bound, `XlsBinder` resolves the types of the steps of
   the combined types. A resolved step may make one more combined type, so the binder goes on while new types
   appear, and takes only the new ones each time.

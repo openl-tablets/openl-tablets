@@ -129,6 +129,8 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     private @Nullable NamePlaces rowPlaces;
     @Getter
     private final boolean spreadsheet;
+    /** The index that keeps the steps of this type by name, to find a step of a generic result; none until asked. */
+    private @Nullable SpreadsheetSteps stepsKeptIn;
 
     /**
      * The rows and the columns each table added while the order of the tables is kept, with the place of the table in
@@ -221,6 +223,19 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                     field.getClass().getTypeName()));
         }
         super.addField(field);
+        if (stepsKeptIn != null) {
+            stepsKeptIn.stepAdded(this, field.getName());
+        }
+    }
+
+    /**
+     * Makes the type tell the given index about its steps: those it has now and each step added to it later.
+     */
+    void keepStepsIn(SpreadsheetSteps steps) {
+        if (stepsKeptIn == null) {
+            stepsKeptIn = steps;
+            fieldMap().keySet().forEach(name -> steps.stepAdded(this, name));
+        }
     }
 
     @Override
