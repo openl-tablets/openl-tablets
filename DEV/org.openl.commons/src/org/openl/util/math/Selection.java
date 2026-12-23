@@ -1,6 +1,7 @@
 package org.openl.util.math;
 
 import java.util.Arrays;
+import java.util.SplittableRandom;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,11 @@ import lombok.NoArgsConstructor;
  * <p>After a selection the values before the place are not above its value, and the values after it are not below.
  * The time grows with the length of the array, not with the length times its logarithm as a sort does.
  *
+ * <p>The array is divided by the middle of three of its values, taken at places no order of the values foresees. The
+ * places are the same for every array of one length, so a selection always leaves an array the same way. Values
+ * taken at the ends and in the middle made the time grow with the square of the length for a sorted array, for one
+ * that rises and falls, and for one that repeats a run of values.
+ *
  * @author Yury Molchan
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -18,10 +24,12 @@ final class Selection {
 
     /** Puts the value the sorted array has at the place there. */
     static void select(long[] a, int place) {
+        var places = new SplittableRandom(a.length);
         var from = 0;
         var to = a.length - 1;
         while (from < to) {
-            var pivot = middle(a[from], a[(from + to) >>> 1], a[to]);
+            var pivot = middle(a[places.nextInt(from, to + 1)], a[places.nextInt(from, to + 1)],
+                    a[places.nextInt(from, to + 1)]);
             var below = from;
             var above = to;
             var i = from;
@@ -52,10 +60,12 @@ final class Selection {
      * orders them: a negative zero goes before a positive one. The array holds no NaN.
      */
     static void select(double[] a, int place) {
+        var places = new SplittableRandom(a.length);
         var from = 0;
         var to = a.length - 1;
         while (from < to) {
-            var pivot = middle(a[from], a[(from + to) >>> 1], a[to]);
+            var pivot = middle(a[places.nextInt(from, to + 1)], a[places.nextInt(from, to + 1)],
+                    a[places.nextInt(from, to + 1)]);
             var below = from;
             var above = to;
             var i = from;
@@ -99,10 +109,12 @@ final class Selection {
 
     /** Puts the value the sorted array has at the place there. */
     static <T extends Comparable<T>> void select(T[] a, int place) {
+        var places = new SplittableRandom(a.length);
         var from = 0;
         var to = a.length - 1;
         while (from < to) {
-            var pivot = middle(a[from], a[(from + to) >>> 1], a[to]);
+            var pivot = middle(a[places.nextInt(from, to + 1)], a[places.nextInt(from, to + 1)],
+                    a[places.nextInt(from, to + 1)]);
             var below = from;
             var above = to;
             var i = from;
