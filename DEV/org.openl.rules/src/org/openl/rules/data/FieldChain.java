@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.syntax.impl.IdentifierNode;
@@ -19,9 +20,15 @@ public class FieldChain extends AOpenField {
 
     private final IOpenField[] fields;
 
+    /**
+     * The path of the object that holds the last field: the names of the fields before it, joined with dots. A chain
+     * of one field has none.
+     */
+    @Getter
+    private final @Nullable String ownerPath;
+
     public FieldChain(IOpenClass type, IOpenField[] fields) {
-        super(makeNames(fields), type);
-        this.fields = fields;
+        this(type, fields, new IdentifierNode[0], false);
     }
 
     public FieldChain(IOpenClass type,
@@ -30,6 +37,7 @@ public class FieldChain extends AOpenField {
                       boolean hasAccessByArrayId) {
         super(getFieldName(fields, fieldAccessorChainTokens, hasAccessByArrayId), type);
         this.fields = fields;
+        this.ownerPath = fields.length > 1 ? makeNames(Arrays.copyOf(fields, fields.length - 1)) : null;
     }
 
     private static String getFieldName(IOpenField[] fields,
