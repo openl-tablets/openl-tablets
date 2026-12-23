@@ -20,6 +20,7 @@ import org.openl.rules.testmethod.result.ComparedResult;
 import org.openl.rules.testmethod.result.TestResultComparator;
 import org.openl.rules.testmethod.result.TestResultComparatorFactory;
 import org.openl.types.IOpenField;
+import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleVM;
 
 public class BaseTestUnit implements ITestUnit {
@@ -152,9 +153,10 @@ public class BaseTestUnit implements ITestUnit {
         if (fields.isEmpty()) {
             addComparisonResult(new ComparedResult(null, expectedResult, actualErrorMessage, TR_NEQ));
         }
+        var env = new SimpleVM().getRuntimeEnv();
         for (IOpenField field : fields) {
             addComparisonResult(new ComparedResult(field.getName(),
-                    getFieldValueOrNull(expectedResult, field),
+                    getFieldValueOrNull(expectedResult, field, env),
                     actualErrorMessage,
                     TR_NEQ));
         }
@@ -163,10 +165,12 @@ public class BaseTestUnit implements ITestUnit {
 
     private TestStatus compareAndGetResult(Object expectedResult, Object actualResult, List<IOpenField> fieldsToTest) {
         var success = true;
+        // One environment reads all the fields: making one for each value cost more than reading the value
+        var env = new SimpleVM().getRuntimeEnv();
 
         for (IOpenField field : fieldsToTest) {
-            Object actualFieldValue = getFieldValueOrNull(actualResult, field);
-            Object expectedFieldValue = getFieldValueOrNull(expectedResult, field);
+            Object actualFieldValue = getFieldValueOrNull(actualResult, field, env);
+            Object expectedFieldValue = getFieldValueOrNull(expectedResult, field, env);
             success &= isFieldEqual(field, expectedFieldValue, actualFieldValue);
         }
         return success ? TR_OK : TR_NEQ;
@@ -197,11 +201,10 @@ public class BaseTestUnit implements ITestUnit {
         return true;
     }
 
-    private static Object getFieldValueOrNull(Object result, IOpenField field) {
+    private static Object getFieldValueOrNull(Object result, IOpenField field, IRuntimeEnv env) {
         Object fieldValue = null;
         if (result != null) {
             try {
-                var env = new SimpleVM().getRuntimeEnv();
                 fieldValue = field instanceof FieldChain chain ? chain.getOrNull(result, env) : field.get(result, env);
             } catch (Exception ex) {
                 fieldValue = ex;
