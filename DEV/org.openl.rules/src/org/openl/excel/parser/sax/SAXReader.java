@@ -35,9 +35,11 @@ import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlOptions;
 import org.jspecify.annotations.Nullable;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTRst;
+import org.xml.sax.ContentHandler;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.DefaultHandler;
 
 import org.openl.excel.parser.ExcelParseException;
 import org.openl.excel.parser.ExcelReader;
@@ -54,6 +56,7 @@ import org.openl.util.FileUtils;
 public class SAXReader implements ExcelReader {
 
     /** The element of the shared strings that holds one string. */
+    private static final ContentHandler NO_HANDLER = new DefaultHandler();
     private static final String SHARED_STRING = "si";
 
     /** Reads one shared string from where the stream stands: what its element holds, without the element. */
@@ -72,6 +75,8 @@ public class SAXReader implements ExcelReader {
     private @Nullable SharedStrings sharedStrings;
     /** The workbook, opened once for all the reads of this reader and closed with it. */
     private @Nullable OPCPackage pkg;
+
+    private @Nullable XMLReader parser;
 
     public SAXReader(String fileName) {
         this.fileName = fileName;
@@ -93,14 +98,12 @@ public class SAXReader implements ExcelReader {
     public List<SheetDescriptor> getSheets() {
         if (sheets == null) {
             try {
-                XMLReader parser = XMLHelper.newXMLReader();
                 var handler = new WorkbookHandler();
-                parser.setContentHandler(handler);
 
                 // process the first sheet
                 var r = new XSSFReader(pkg());
                 try (var workbookData = r.getWorkbookData()) {
-                    parser.parse(new InputSource(workbookData));
+                    parse(workbookData, handler);
                 }
 
                 use1904Windowing = handler.isUse1904Windowing();
@@ -122,7 +125,6 @@ public class SAXReader implements ExcelReader {
 
             initializeNeededData(r);
 
-            XMLReader parser = XMLHelper.newXMLReader();
             if (sharedStrings == null) {
                 sharedStrings = r.getSharedStringsTable();
             }
@@ -130,10 +132,9 @@ public class SAXReader implements ExcelReader {
                     use1904Windowing,
                     styleTable,
                     parserDateUtil);
-            parser.setContentHandler(handler);
 
             try (var sheetData = r.getSheet(saxSheet.getRelationId())) {
-                parser.parse(new InputSource(sheetData));
+                parse(sheetData, handler);
             }
 
             var start = handler.getStart();
@@ -165,12 +166,10 @@ public class SAXReader implements ExcelReader {
 
             initializeNeededData(r);
 
-            XMLReader parser = XMLHelper.newXMLReader();
             var styleIndexHandler = new StyleIndexHandler(tableRegion, saxSheet.getIndex());
-            parser.setContentHandler(styleIndexHandler);
 
             try (var sheetData = r.getSheet(saxSheet.getRelationId())) {
-                parser.parse(new InputSource(sheetData));
+                parse(sheetData, styleIndexHandler);
             }
 
             var stylesTable = r.getStylesTable();
@@ -262,6 +261,7 @@ public class SAXReader implements ExcelReader {
         styleTable = null;
         sharedStrings = null;
         sheets = null;
+        parser = null;
         use1904Windowing = false;
 
         FileUtils.deleteQuietly(tempFile);
@@ -287,10 +287,8 @@ public class SAXReader implements ExcelReader {
         }
 
         try (var stylesData = r.getStylesData()) {
-            XMLReader styleParser = XMLHelper.newXMLReader();
             var styleHandler = new StyleHandler();
-            styleParser.setContentHandler(styleHandler);
-            styleParser.parse(new InputSource(stylesData));
+            parse(stylesData, styleHandler);
             styleTable = styleHandler.getStyleTable();
         } catch (IOException | OpenXML4JException | SAXException | ParserConfigurationException e) {
             throw new ExcelParseException(e);
@@ -321,6 +319,24 @@ public class SAXReader implements ExcelReader {
             return null;
         } catch (InvalidFormatException | IOException e) {
             return null;
+        }
+    }
+
+    /**
+     * Reads a part of the workbook with the one XML parser of this reader. The workbook, its styles and each of its
+     * sheets are parts, and making a parser costs more than reading a small sheet.
+     */
+    private void parse(InputStream part,
+                       ContentHandler handler) throws IOException, SAXException, ParserConfigurationException {
+        if (parser == null) {
+            parser = XMLHelper.newXMLReader();
+        }
+        parser.setContentHandler(handler);
+        try {
+            parser.parse(new InputSource(part));
+        } finally {
+            // The parser outlives the part: it must not keep the cells the handler has read
+            parser.setContentHandler(NO_HANDLER);
         }
     }
 

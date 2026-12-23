@@ -119,6 +119,8 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
 - **Indents of the styles by index** — `SheetHandler` asks for the indent of the style of every cell of a sheet.
   `MinimalStyleTable` keeps the indents in a list by the index of the style, so the question costs no boxed key and
   no hash lookup.
+- **One XML parser for a workbook** — `SAXReader` reads the workbook part, the styles and every sheet with one
+  XML parser. Making a parser costs more than reading a small sheet, and a workbook of rules has many of them.
 
 ### Regular expressions
 
