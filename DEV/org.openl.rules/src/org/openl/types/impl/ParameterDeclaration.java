@@ -4,7 +4,7 @@ import java.util.Objects;
 
 import lombok.Getter;
 
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
 import org.openl.util.ClassUtils;
@@ -18,7 +18,7 @@ public class ParameterDeclaration implements IParameterDeclaration {
     private final IOpenClass type;
     @Getter
     private final String name;
-    private IOpenSourceCodeModule sourceCode;
+    private ITextSourceCodeModule sourceCode;
     @Getter
     private final String contextProperty;
 
@@ -30,14 +30,14 @@ public class ParameterDeclaration implements IParameterDeclaration {
         this(type, name, contextProperty, null);
     }
 
-    public ParameterDeclaration(IOpenClass type, String name, IOpenSourceCodeModule sourceCode) {
+    public ParameterDeclaration(IOpenClass type, String name, ITextSourceCodeModule sourceCode) {
         this(type, name, null, sourceCode);
     }
 
     public ParameterDeclaration(IOpenClass type,
                                 String name,
                                 String contextProperty,
-                                IOpenSourceCodeModule sourceCode) {
+                                ITextSourceCodeModule sourceCode) {
         this.type = type;
         this.name = name;
         this.contextProperty = contextProperty;
@@ -50,7 +50,7 @@ public class ParameterDeclaration implements IParameterDeclaration {
     }
 
     @Override
-    public IOpenSourceCodeModule getModule() {
+    public ITextSourceCodeModule getModule() {
         return sourceCode;
     }
 

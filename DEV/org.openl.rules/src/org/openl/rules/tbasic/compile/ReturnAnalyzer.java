@@ -7,7 +7,7 @@ import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.StringUtils;
@@ -131,7 +131,7 @@ public class ReturnAnalyzer {
         return operationNamesToGroup != null;
     }
 
-    private boolean hasTypeAsReturn(IOpenSourceCodeModule fieldContent) {
+    private boolean hasTypeAsReturn(ITextSourceCodeModule fieldContent) {
         if (returnType == JavaOpenClass.VOID) {
             // for void functions return must be empty
             return StringUtils.isEmpty(fieldContent.getCode());

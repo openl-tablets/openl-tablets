@@ -59,8 +59,8 @@ import org.openl.rules.table.CompositeGrid;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.ILogicalTable;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.syntax.impl.ISyntaxConstants;
@@ -375,7 +375,7 @@ public class SpreadsheetStructureBuilder {
         var spreadsheetCell = cells[logicalRow][logicalCol];
 
         var cell = tableBody.getCell(physicalCol + 1, physicalRow + 1);
-        var source = new CellSourceCodeModule(cell, tableBody);
+        var source = sourceOf(cell, tableBody);
         var code = source.getCode();
 
         String name = getSpreadsheetCellFieldName(columnHeaders.get(physicalCol).getDefinitionName(),
@@ -406,7 +406,7 @@ public class SpreadsheetStructureBuilder {
      * Compiles the formula of a cell into a method, and sets the type of the cell from it when the cell has no type.
      */
     private void extractFormulaValue(SpreadsheetCell spreadsheetCell,
-                                     CellSourceCodeModule source,
+                                     ITextSourceCodeModule source,
                                      String name,
                                      IBindingContext rowBindingContext,
                                      int physicalRow,
@@ -418,7 +418,7 @@ public class SpreadsheetStructureBuilder {
             end = -1;
         }
 
-        var srcCode = new SubTextSourceCodeModule(source, 1, end);
+        var srcCode = new StringSourceCodeModule(source, 1, end);
         var signature = spreadsheetHeader.getSignature();
         var declaringClass = spreadsheetHeader.getDeclaringClass();
         var header = new OpenMethodHeader(name, type, signature, declaringClass);
@@ -597,7 +597,7 @@ public class SpreadsheetStructureBuilder {
      */
     private void extractValue(SpreadsheetCell spreadsheetCell,
                               ICell cell,
-                              CellSourceCodeModule source,
+                              ITextSourceCodeModule source,
                               IBindingContext rowBindingContext,
                               int physicalRow,
                               int physicalCol) {
@@ -1009,7 +1009,7 @@ public class SpreadsheetStructureBuilder {
             var cell = tableBody.getCell(column, index + 1);
             var value = cell.getStringValue();
             if (!ParserUtils.isBlankOrCommented(value)) {
-                var node = new IdentifierNode(null, null, value, new CellSourceCodeModule(cell, tableBody));
+                var node = new IdentifierNode(null, null, value, sourceOf(cell, tableBody));
                 bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(NAMELESS_ROW, node));
                 return;
             }
@@ -1061,7 +1061,7 @@ public class SpreadsheetStructureBuilder {
             var value = text.trim().substring(2).trim();
             var kind = row ? "row" : "column";
             // A description is reported on its own cell
-            var node = new IdentifierNode(null, null, text, new CellSourceCodeModule(cell, tableBody));
+            var node = new IdentifierNode(null, null, text, sourceOf(cell, tableBody));
             var mappedRowIndex = names.get(value);
             if (mappedRowIndex != null) {
                 if (used.contains(value)) {
@@ -1083,7 +1083,7 @@ public class SpreadsheetStructureBuilder {
 
     private void parseHeader(ICell cell, int index, boolean row, Set<String> registered) {
         IdentifierNode[] nodes;
-        var source = new CellSourceCodeModule(cell, tableBody);
+        var source = sourceOf(cell, tableBody);
 
         try {
             nodes = Tokenizer.tokenize(source, SpreadsheetSymbols.TYPE_DELIMITER.toString());
@@ -1202,7 +1202,7 @@ public class SpreadsheetStructureBuilder {
      * @return cleaned type identifier
      */
     private IdentifierNode cutTypeIdentifier(IdentifierNode typeIdentifierNode) {
-        var typeSource = Objects.requireNonNull(typeIdentifierNode.getModule(), "The type has no source module");
+        var typeSource = typeIdentifierNode.getTextModule();
         try {
             IdentifierNode[] variableAndType = Tokenizer.tokenize(typeSource,
                     SpreadsheetSymbols.TYPE_DELIMITER.toString());
@@ -1511,23 +1511,17 @@ public class SpreadsheetStructureBuilder {
     }
 
     /**
-     * Keeps a spreadsheet diagnostic linked to the exact workbook cell range, including after table properties and
-     * across table parts.
+     * Returns the text of a cell as a source. Its URI keeps a diagnostic linked to the exact workbook cell range,
+     * including after table properties and across table parts.
      */
-    private static final class CellSourceCodeModule extends StringSourceCodeModule {
-
-        private CellSourceCodeModule(ICell cell, ILogicalTable table) {
-            super(cell.getStringValue(), getSourceUri(cell, table));
+    private static ITextSourceCodeModule sourceOf(ICell cell, ILogicalTable table) {
+        var grid = table.getSource().getGrid();
+        var region = grid instanceof CompositeGrid ? cell.getRegion() : cell.getAbsoluteRegion();
+        if (region == null) {
+            region = new GridRegion(cell.getRow(), cell.getColumn(), cell.getRow(), cell.getColumn());
         }
-
-        private static String getSourceUri(ICell cell, ILogicalTable table) {
-            var grid = table.getSource().getGrid();
-            var region = grid instanceof CompositeGrid ? cell.getRegion() : cell.getAbsoluteRegion();
-            if (region == null) {
-                region = new GridRegion(cell.getRow(), cell.getColumn(), cell.getRow(), cell.getColumn());
-            }
-            return grid.getRangeUri(region.getLeft(), region.getTop(), region.getRight(), region.getBottom());
-        }
+        var uri = grid.getRangeUri(region.getLeft(), region.getTop(), region.getRight(), region.getBottom());
+        return new StringSourceCodeModule(cell.getStringValue(), uri);
     }
 
 }

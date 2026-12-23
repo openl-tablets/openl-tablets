@@ -88,8 +88,8 @@ class GeneratedBytecodeKeptTest {
             | Total | = $Base + 1.0 |
             """);
         var source = new URLSourceCodeModule(project.toString());
-        source.setParams(parameters);
         var factory = new RulesEngineFactory<>(source);
+        factory.setExternalParams(parameters);
         factory.setExecutionMode(true);
         return factory.getCompiledOpenClass().getOpenClass().getTypes();
     }

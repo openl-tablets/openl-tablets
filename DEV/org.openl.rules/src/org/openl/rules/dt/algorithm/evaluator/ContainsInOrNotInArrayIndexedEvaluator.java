@@ -21,7 +21,7 @@ import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.index.ARuleIndex;
 import org.openl.rules.dt.index.EqualsIndex;
 import org.openl.rules.dt.type.BooleanTypeAdaptor;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.util.ArrayElements;
 import org.openl.vm.IRuntimeEnv;
 
@@ -36,7 +36,7 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
     // Validating an IN or NOT IN array condition needs a constraint expression the solver can evaluate.
     @SuppressWarnings("java:S1135")
     @Override
-    public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+    public ITextSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
         // TODO fix
         throw new UnsupportedOperationException("Not implemented yet.");
     }

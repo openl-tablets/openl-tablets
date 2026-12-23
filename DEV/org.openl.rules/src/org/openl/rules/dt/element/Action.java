@@ -23,7 +23,7 @@ import org.openl.rules.enumeration.DTEmptyResultProcessingEnum;
 import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
@@ -244,8 +244,8 @@ public class Action extends FunctionalRow implements IAction {
         var method = getMethod();
         var code = Optional.ofNullable(method.getMethodBodyBoundNode())
                 .map(IBoundNode::getSyntaxNode)
-                .map(ISyntaxNode::getModule)
-                .map(IOpenSourceCodeModule::getCode)
+                .map(ISyntaxNode::getTextModule)
+                .map(ITextSourceCodeModule::getCode)
                 .orElse(null);
 
         isSingleReturnParam = params.length == 1 && params[0]
@@ -323,7 +323,7 @@ public class Action extends FunctionalRow implements IAction {
     protected void prepareParams(IOpenClass declaringClass,
                                  IMethodSignature signature,
                                  IOpenClass methodType,
-                                 IOpenSourceCodeModule methodSource,
+                                 ITextSourceCodeModule methodSource,
                                  OpenL openl,
                                  IBindingContext bindingContext) {
 
@@ -341,7 +341,7 @@ public class Action extends FunctionalRow implements IAction {
     }
 
     @Override
-    protected IOpenSourceCodeModule getExpressionSource(TableSyntaxNode tableSyntaxNode,
+    protected ITextSourceCodeModule getExpressionSource(TableSyntaxNode tableSyntaxNode,
                                                         IMethodSignature signature,
                                                         IOpenClass methodType,
                                                         IOpenClass declaringClass,

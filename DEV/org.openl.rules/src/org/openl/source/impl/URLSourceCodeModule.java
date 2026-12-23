@@ -8,11 +8,8 @@ package org.openl.source.impl;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
@@ -45,11 +42,6 @@ public class URLSourceCodeModule extends ASourceCodeModule {
         } catch (IOException e) {
             throw RuntimeExceptionWrapper.wrap(e);
         }
-    }
-
-    @Override
-    public Reader getCharacterStream() {
-        return new InputStreamReader(getByteStream(), StandardCharsets.UTF_8);
     }
 
     // Escaping every character a URI disallows changes the source locations, and a URL may come partly escaped already.

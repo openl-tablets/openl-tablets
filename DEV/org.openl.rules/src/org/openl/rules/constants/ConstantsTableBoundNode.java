@@ -25,7 +25,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.ConstantsTableMetaInfoReader;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.FieldMetaInfo;
 import org.openl.types.IOpenClass;
@@ -173,7 +173,7 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
                                    IOpenClass constantType,
                                    String constantName,
                                    GridCellSourceCodeModule defaultValueSrc) {
-        var source = new SubTextSourceCodeModule(defaultValueSrc, 1);
+        var source = new StringSourceCodeModule(defaultValueSrc, 1);
         var methodHeader = new OpenMethodHeader(constantName,
                 constantType,
                 new MethodSignature(),

@@ -15,8 +15,8 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.MetaInfoReader;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
-import org.openl.source.IOpenSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
@@ -56,14 +56,14 @@ public abstract class AExecutableNodeBinder<T extends IMemberBoundNode> extends 
      *
      * @throws SyntaxNodeException if a binder finds the header invalid
      */
-    public IOpenSourceCodeModule createHeaderSource(TableSyntaxNode tableSyntaxNode,
+    public ITextSourceCodeModule createHeaderSource(TableSyntaxNode tableSyntaxNode,
                                                     IBindingContext bindingContext) throws SyntaxNodeException {
         var table = tableSyntaxNode.getGridTable();
         var source = new GridCellSourceCodeModule(table, bindingContext);
 
         var headerLocation = Objects.requireNonNull(tableSyntaxNode.getHeader().getHeaderToken().getSourceLocation(),
                 "The table header has no location");
-        return new SubTextSourceCodeModule(source,
+        return new StringSourceCodeModule(source,
                 headerLocation.getEnd().getAbsolutePosition(new TextInfo(source.getCode())));
     }
 

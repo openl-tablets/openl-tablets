@@ -5,7 +5,7 @@ import lombok.Setter;
 
 import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.ui.ICellStyle;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 
 /**
@@ -14,14 +14,14 @@ import org.openl.source.impl.StringSourceCodeModule;
 public class SubValue {
     @Getter
     private final String string;
-    private final IOpenSourceCodeModule cell;
+    private final ITextSourceCodeModule cell;
     @Getter
     private final int indent;
     @Getter
     @Setter
     private IGridRegion gridRegion;
 
-    public SubValue(String string, IOpenSourceCodeModule cell, ICellStyle cellStyle) {
+    public SubValue(String string, ITextSourceCodeModule cell, ICellStyle cellStyle) {
         this.string = string;
         this.cell = cell;
         indent = cellStyle == null ? 0 : cellStyle.getIndent();
@@ -30,7 +30,7 @@ public class SubValue {
     /**
      * The trimmed text as a source to compile or to report an error at. It points to the cell.
      */
-    public IOpenSourceCodeModule getSource() {
+    public ITextSourceCodeModule getSource() {
         return new StringSourceCodeModule(string, cell.getUri());
     }
 }

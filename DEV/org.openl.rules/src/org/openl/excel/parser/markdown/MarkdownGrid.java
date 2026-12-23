@@ -3,7 +3,6 @@ package org.openl.excel.parser.markdown;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -119,12 +118,7 @@ public final class MarkdownGrid extends TextGrid implements IWritableGrid {
      */
     public static MarkdownGrid open(XlsSheetSourceCodeModule sheetSource) {
         var workbook = sheetSource.getWorkbookSource();
-        byte[] content;
-        try (var stream = workbook.getByteStream()) {
-            content = stream.readAllBytes();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        var content = workbook.readFile();
         var text = new String(content, StandardCharsets.UTF_8);
         var mark = MarkdownTableWriter.markOf(text);
         var file = parse(text.substring(mark.length()));
@@ -197,7 +191,7 @@ public final class MarkdownGrid extends TextGrid implements IWritableGrid {
         void copy(XlsWorkbookSourceCodeModule workbook, OutputStream out) throws IOException {
             var copied = new CRC32C();
             long size;
-            try (var file = workbook.getByteStream()) {
+            try (var file = workbook.openFile()) {
                 file.skipNBytes(start);
                 size = new CheckedInputStream(file, copied).transferTo(out);
             } catch (EOFException e) {

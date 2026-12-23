@@ -1,5 +1,9 @@
 package org.openl.engine;
 
+import java.util.Map;
+
+import org.jspecify.annotations.Nullable;
+
 import org.openl.CompiledOpenClass;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
@@ -17,6 +21,7 @@ import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.module.MethodBindingContext;
 import org.openl.dependency.IDependencyManager;
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.exception.CompositeOpenlException;
@@ -47,7 +52,7 @@ public final class OpenLManager {
      * @return {@link CompositeMethod} instance
      */
     public static CompositeMethod makeMethod(OpenL openl,
-                                             IOpenSourceCodeModule source,
+                                             ITextSourceCodeModule source,
                                              IOpenMethodHeader methodHeader,
                                              IBindingContext bindingContext) {
 
@@ -65,7 +70,7 @@ public final class OpenLManager {
      * @return {@link IOpenMethodHeader} instance
      */
     public static IOpenMethodHeader makeMethodHeader(OpenL openl,
-                                                     IOpenSourceCodeModule source,
+                                                     ITextSourceCodeModule source,
                                                      IBindingContext bindingContext) {
         var parsedCode = openl.getParser().parseAsMethodHeader(source);
         IBoundNode topNode = getBoundNode(openl, bindingContext, parsedCode, true);
@@ -76,7 +81,7 @@ public final class OpenLManager {
     }
 
     public static IParameterDeclaration makeParameterDeclaration(OpenL openl,
-                                                                 IOpenSourceCodeModule source,
+                                                                 ITextSourceCodeModule source,
                                                                  IBindingContext bindingContext) {
         var parsedCode = openl.getParser().parseAsParameterDeclaration(source);
         IBoundNode topNode = getBoundNode(openl, bindingContext, parsedCode, false);
@@ -88,7 +93,7 @@ public final class OpenLManager {
 
     public static IOpenClass makeType(OpenL openl,
                                       String code,
-                                      IOpenSourceCodeModule source,
+                                      ITextSourceCodeModule source,
                                       IBindingContext bindingContext) {
         var parsedCode = openl.getParser()
                 .parseAsType(code != null ? new StringSourceCodeModule(code, source.getUri()) : source);
@@ -110,7 +115,7 @@ public final class OpenLManager {
      * @return {@link IOpenMethodHeader} instance
      */
     public static CompositeMethod makeMethodWithUnknownType(OpenL openl,
-                                                            IOpenSourceCodeModule source,
+                                                            ITextSourceCodeModule source,
                                                             String methodName,
                                                             IMethodSignature signature,
                                                             IOpenClass declaringClass,
@@ -141,7 +146,7 @@ public final class OpenLManager {
      * @param compositeMethod {@link CompositeMethod} instance
      */
     public static void compileMethod(OpenL openl,
-                                     IOpenSourceCodeModule source,
+                                     ITextSourceCodeModule source,
                                      CompositeMethod compositeMethod,
                                      IBindingContext bindingContext) {
 
@@ -156,9 +161,10 @@ public final class OpenLManager {
     public static CompiledOpenClass compileModuleWithErrors(OpenL openl,
                                                             IOpenSourceCodeModule source,
                                                             boolean executionMode,
-                                                            IDependencyManager dependencyManager) {
+                                                            IDependencyManager dependencyManager,
+                                                            @Nullable Map<String, Object> externalParams) {
         var compileManager = new OpenLCompileManager(openl);
-        return compileManager.compileModuleWithErrors(source, executionMode, dependencyManager);
+        return compileManager.compileModuleWithErrors(source, executionMode, dependencyManager, externalParams);
     }
 
     /**
@@ -168,7 +174,7 @@ public final class OpenLManager {
      * @return result of script execution
      * @throws CompositeOpenlException if errors in the source code
      */
-    public static Object run(OpenL openl, IOpenSourceCodeModule source) throws CompositeOpenlException {
+    public static Object run(OpenL openl, ITextSourceCodeModule source) throws CompositeOpenlException {
 
         var parsedCode = openl.getParser().parseAsMethodBody(source);
         var parsingErrors = parsedCode.getErrors();

@@ -10,18 +10,18 @@ import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.binding.AMethodBasedNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
-import org.openl.source.IOpenSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 
 public class ColumnMatchBoundNode extends AMethodBasedNode {
-    private final @Nullable SubTextSourceCodeModule nameOfAlgorithm;
+    private final @Nullable StringSourceCodeModule nameOfAlgorithm;
 
     public ColumnMatchBoundNode(TableSyntaxNode tsn,
                                 OpenL openl,
                                 IOpenMethodHeader header,
                                 ModuleOpenClass module,
-                                @Nullable SubTextSourceCodeModule nameOfAlgorithm) {
+                                @Nullable StringSourceCodeModule nameOfAlgorithm) {
         super(tsn, openl, header, module);
 
         this.nameOfAlgorithm = nameOfAlgorithm;
@@ -50,7 +50,7 @@ public class ColumnMatchBoundNode extends AMethodBasedNode {
                 : (nameOfAlgorithm.getStartPosition() + nameOfAlgorithm.getCode().length() + 1);
     }
 
-    public @Nullable IOpenSourceCodeModule getAlgorithm() {
+    public @Nullable ITextSourceCodeModule getAlgorithm() {
         return nameOfAlgorithm;
     }
 

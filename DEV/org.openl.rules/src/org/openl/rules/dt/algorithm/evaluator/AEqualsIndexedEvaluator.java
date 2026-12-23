@@ -9,7 +9,7 @@ import org.openl.domain.IIntSelector;
 import org.openl.rules.dt.IBaseCondition;
 import org.openl.rules.dt.element.ConditionCasts;
 import org.openl.rules.dt.element.ICondition;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.vm.IRuntimeEnv;
 
@@ -20,7 +20,7 @@ abstract class AEqualsIndexedEvaluator extends AConditionEvaluator {
     }
 
     @Override
-    public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+    public ITextSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
         if (indexExpressionUsed) {
             return indexSourceCode(condition);
         }

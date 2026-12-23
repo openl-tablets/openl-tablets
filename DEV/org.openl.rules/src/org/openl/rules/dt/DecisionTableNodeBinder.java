@@ -8,7 +8,7 @@ import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.DecisionTableMetaInfoReader;
 import org.openl.rules.lang.xls.types.meta.MetaInfoReader;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.impl.OpenMethodHeader;
@@ -27,7 +27,7 @@ public class DecisionTableNodeBinder extends AExecutableNodeBinder<DecisionTable
      * here. Otherwise the keyword would be read as the return type and the rest of the header as a syntax error.
      */
     @Override
-    public IOpenSourceCodeModule createHeaderSource(TableSyntaxNode tableSyntaxNode,
+    public ITextSourceCodeModule createHeaderSource(TableSyntaxNode tableSyntaxNode,
                                                     IBindingContext bindingContext) throws SyntaxNodeException {
         var source = super.createHeaderSource(tableSyntaxNode, bindingContext);
         var words = source.getCode().split("\\(", 2)[0].trim().split("\\s+");

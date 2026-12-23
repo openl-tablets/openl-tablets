@@ -5,6 +5,7 @@ import org.openl.grammar.bexgrammar.ParseException;
 import org.openl.grammar.bexgrammar.Token;
 import org.openl.grammar.bexgrammar.TokenMgrError;
 import org.openl.syntax.exception.SyntaxNodeException;
+import org.openl.util.fast.FastStringReader;
 
 class BExGrammarWithParsingHelp extends BExGrammar {
 
@@ -98,7 +99,7 @@ class BExGrammarWithParsingHelp extends BExGrammar {
         var be = new BExGrammar();
 
         be.setModule(module);
-        be.ReInit(module.getCharacterStream());
+        be.ReInit(new FastStringReader(module.getCode()));
 
         var bm = new BracketMatcher();
 

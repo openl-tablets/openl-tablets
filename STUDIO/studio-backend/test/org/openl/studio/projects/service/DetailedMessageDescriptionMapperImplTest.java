@@ -40,11 +40,10 @@ import org.openl.rules.ui.WebStudio;
 import org.openl.rules.webstudio.dependencies.MavenDependencyResolver;
 import org.openl.rules.webstudio.dependencies.WebStudioWorkspaceRelatedDependencyManager;
 import org.openl.rules.workspace.ProjectIds;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.SourceRange;
 import org.openl.source.impl.CompositeSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.studio.dependencies.service.MavenCoordinates;
 import org.openl.studio.projects.model.project.status.FilePlace;
 import org.openl.studio.projects.model.project.status.LocalizationFileMessageSource;
@@ -108,7 +107,7 @@ class DetailedMessageDescriptionMapperImplTest {
      * reports one: the piece ends at its last character.
      */
     private static OpenLMessage errorAbout(String cellText, int from, int to) {
-        var rule = new SubTextSourceCodeModule(new StringSourceCodeModule(cellText, cellC(5)), 1);
+        var rule = new StringSourceCodeModule(new StringSourceCodeModule(cellText, cellC(5)), 1);
         var location = LocationUtils.createTextInterval(from, to);
         return new OpenLErrorMessage(new OpenLCompilationException("Error", null, location, rule));
     }
@@ -148,7 +147,7 @@ class DetailedMessageDescriptionMapperImplTest {
     @Test
     void aMessageAboutAWholeRuleMarksAllOfItInTheCell() {
         tableHolding("=BlaBla+100");
-        var rule = new SubTextSourceCodeModule(new StringSourceCodeModule("=BlaBla+100", cellC(5)), 1);
+        var rule = new StringSourceCodeModule(new StringSourceCodeModule("=BlaBla+100", cellC(5)), 1);
         var error = new OpenLCompilationException("Error", null, null, rule);
 
         var result = mapper.mapSorted(List.of(new OpenLErrorMessage(error)), model);
@@ -205,7 +204,7 @@ class DetailedMessageDescriptionMapperImplTest {
     @Test
     void aMessageInAMethodBodyMarksThePieceInTheCellThatHoldsIt() {
         tableHolding("int a = 1;\nint b = 2;", "return format(a);");
-        var body = new CompositeSourceCodeModule(new IOpenSourceCodeModule[]{
+        var body = new CompositeSourceCodeModule(new ITextSourceCodeModule[]{
                 new StringSourceCodeModule("int a = 1;\nint b = 2;", cellC(5)),
                 new StringSourceCodeModule("return format(a);", cellC(6))}, "\n");
         // "format(a)" on the third line of the body, which is the first line of the second cell.

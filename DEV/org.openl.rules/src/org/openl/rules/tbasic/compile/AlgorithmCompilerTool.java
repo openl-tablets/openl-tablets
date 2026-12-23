@@ -11,7 +11,7 @@ import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmRow;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.java.JavaOpenClass;
 
@@ -69,7 +69,7 @@ public final class AlgorithmCompilerTool {
     public static Map<String, AlgorithmTreeNode> getAllDeclaredLables(List<AlgorithmTreeNode> nodesToSearch) {
         var labels = new HashMap<String, AlgorithmTreeNode>();
         for (AlgorithmTreeNode node : nodesToSearch) {
-            for (IOpenSourceCodeModule labelOfNode : node.getLabels()) {
+            for (ITextSourceCodeModule labelOfNode : node.getLabels()) {
                 labels.put(labelOfNode.getCode(), node);
             }
             labels.putAll(getAllDeclaredLables(node.getChildren()));
@@ -77,7 +77,7 @@ public final class AlgorithmCompilerTool {
         return labels;
     }
 
-    public static IOpenSourceCodeModule getCellContent(List<AlgorithmTreeNode> candidateNodes,
+    public static ITextSourceCodeModule getCellContent(List<AlgorithmTreeNode> candidateNodes,
                                                        String instruction,
                                                        IBindingContext bindingContext) {
         // Field of the AlgorithmRow.class, that also is the column in the TBasic table
@@ -100,7 +100,7 @@ public final class AlgorithmCompilerTool {
         //
         AlgorithmTreeNode executionNode = extractOperationNode(candidateNodes, instruction, bindingContext);
 
-        return (IOpenSourceCodeModule) codeField.get(executionNode.getAlgorithmRow(), null);
+        return (ITextSourceCodeModule) codeField.get(executionNode.getAlgorithmRow(), null);
     }
 
     public static AlgorithmTreeNode getLastExecutableOperation(List<AlgorithmTreeNode> nodes) {

@@ -17,9 +17,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.SourceRange;
 import org.openl.source.impl.CompositeSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.util.StringUtils;
 import org.openl.util.text.ILocation;
 import org.openl.util.text.TextInfo;
@@ -58,6 +59,15 @@ public final class SourceCodeURLTool {
     }
 
     /**
+     * Returns the text of a source.
+     *
+     * @return the text, or {@code null} when the source holds no text, as a file or a sheet
+     */
+    public static @Nullable String codeOf(@Nullable IOpenSourceCodeModule module) {
+        return module instanceof ITextSourceCodeModule text ? text.getCode() : null;
+    }
+
+    /**
      * Returns the piece of the code the location points at, in the source the code was read from. For code written
      * in a cell, it is the cell: the part after {@code =} is shifted to its place in the cell's text, and a Method
      * table body, which joins the texts of its cells, gives the cell that holds the piece.
@@ -68,7 +78,10 @@ public final class SourceCodeURLTool {
      * @return the piece, or {@code null} when the location cannot be read in the code or the source has no URI
      */
     public static @Nullable SourceRange rangeOf(@Nullable ILocation location, IOpenSourceCodeModule module) {
-        var code = module.getCode();
+        if (!(module instanceof ITextSourceCodeModule text)) {
+            return null;
+        }
+        var code = text.getCode();
         if (code == null) {
             return null;
         }
@@ -85,7 +98,7 @@ public final class SourceCodeURLTool {
                 return null;
             }
         }
-        var source = module;
+        var source = text;
         for (var part = partAt(source, start); part != null; part = partAt(source, start)) {
             source = part.module();
             start += part.shift();
@@ -99,9 +112,9 @@ public final class SourceCodeURLTool {
      * Returns the source the code of the module was cut from, with the shift from a position in the code to its
      * position in that source, or {@code null} when the module is the source itself.
      */
-    private static @Nullable Part partAt(IOpenSourceCodeModule module, int position) {
-        if (module instanceof SubTextSourceCodeModule subText) {
-            return new Part(subText.getBaseModule(), subText.getStartPosition());
+    private static @Nullable Part partAt(ITextSourceCodeModule module, int position) {
+        if (module instanceof StringSourceCodeModule part && part.getBaseModule() != null) {
+            return new Part(part.getBaseModule(), part.getStartPosition());
         }
         return module instanceof CompositeSourceCodeModule composite ? partOf(composite, position) : null;
     }
@@ -129,7 +142,7 @@ public final class SourceCodeURLTool {
     /**
      * The source a code was cut from, and the shift from a position in the code to its position in the source.
      */
-    private record Part(IOpenSourceCodeModule module, int shift) {
+    private record Part(ITextSourceCodeModule module, int shift) {
     }
 
     /**
@@ -147,13 +160,9 @@ public final class SourceCodeURLTool {
      * @param src      source code
      * @param pw       writer
      */
-    public static void printCodeAndError(@Nullable ILocation location, String src, PrintWriter pw) {
+    public static void printCodeAndError(@Nullable ILocation location, @Nullable String src, PrintWriter pw) {
 
-        if (location == null) {
-            return;
-        }
-
-        if (!location.isTextLocation()) {
+        if (location == null || src == null || !location.isTextLocation()) {
             return;
         }
 

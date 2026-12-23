@@ -70,7 +70,7 @@ public class OpenLRuntimeException extends RuntimeException implements OpenLExce
             initCause(cause);
         }
         var module = syntaxNode == null ? null : syntaxNode.getModule();
-        this.sourceCode = module == null ? null : module.getCode();
+        this.sourceCode = SourceCodeURLTool.codeOf(module);
         this.location = syntaxNode == null ? null : syntaxNode.getSourceLocation();
         this.sourceLocation = syntaxNode == null ? null : SourceCodeURLTool.makeSourceLocationURL(location, module);
         this.sourceRange = module == null ? null : SourceCodeURLTool.rangeOf(location, module);

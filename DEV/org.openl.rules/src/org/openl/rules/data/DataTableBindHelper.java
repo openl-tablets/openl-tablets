@@ -618,7 +618,7 @@ public final class DataTableBindHelper {
 
         if (foreignKeyTable != null) {
             accessorChainTokens = Tokenizer
-                    .tokenize(foreignKeyTable.getModule(), LINK_DELIMETERS, foreignKeyTable.getLocation());
+                    .tokenize(foreignKeyTable.getTextModule(), LINK_DELIMETERS, foreignKeyTable.getLocation());
 
             if (!ArrayUtils.isEmpty(accessorChainTokens)) {
                 foreignKeyTable = accessorChainTokens[0];

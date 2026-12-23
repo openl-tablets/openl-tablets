@@ -1442,3 +1442,6 @@ This section summarizes changes that may require action before or after upgradin
   `"abc" ==== "abc"`, or in cells, up to 500 characters long, are strictly equal, and `!===` is `false` for them. A rule
   that told them apart gets another result.
 * **`org.openl.util.StringPool` is removed** — Java code that calls `StringPool.intern(text)` no longer compiles.
+* **`IOpenSourceCodeModule` no longer reads the content of a source** — Java code that reads a text, a stream or the
+  parameters of a compilation through `org.openl.source.IOpenSourceCodeModule` no longer compiles. Rules and projects
+  are not affected.

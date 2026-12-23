@@ -1,11 +1,6 @@
 package org.openl.rules.lang.xls;
 
-import java.io.InputStream;
-import java.io.Reader;
-import java.util.Map;
-
 import lombok.Getter;
-import lombok.Setter;
 import org.apache.poi.ss.usermodel.Sheet;
 
 import org.openl.rules.lang.xls.load.SheetLoader;
@@ -25,10 +20,6 @@ public class XlsSheetSourceCodeModule implements IOpenSourceCodeModule {
     @Getter
     private final SheetLoader sheetLoader;
 
-    @Getter
-    @Setter
-    private Map<String, Object> params;
-
     public XlsSheetSourceCodeModule(int sheetIndex, XlsWorkbookSourceCodeModule workbookSource) {
         this(workbookSource.getWorkbookLoader().getSheetLoader(sheetIndex), workbookSource);
     }
@@ -38,32 +29,12 @@ public class XlsSheetSourceCodeModule implements IOpenSourceCodeModule {
         this.workbookSource = workbookSource;
     }
 
-    @Override
-    public InputStream getByteStream() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Reader getCharacterStream() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public String getCode() {
-        return null;
-    }
-
     public Sheet getSheet() {
         return sheetLoader.getSheet();
     }
 
     public String getSheetName() {
         return sheetLoader.getSheetName();
-    }
-
-    @Override
-    public int getStartPosition() {
-        return 0;
     }
 
     @Override

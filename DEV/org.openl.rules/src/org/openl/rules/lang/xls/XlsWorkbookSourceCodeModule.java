@@ -4,14 +4,12 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.util.Collection;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -20,15 +18,16 @@ import java.util.concurrent.atomic.AtomicReference;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.lang.xls.load.WorkbookLoader;
 import org.openl.rules.lang.xls.load.WorkbookLoaders;
+import org.openl.source.IBinarySourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.util.FileLockedException;
 import org.openl.util.FileReplacement;
@@ -69,10 +68,6 @@ public class XlsWorkbookSourceCodeModule implements IOpenSourceCodeModule {
     @Getter
     private final Collection<XlsWorkbookListener> listeners = new CopyOnWriteArrayList<>();
 
-    @Getter
-    @Setter
-    private Map<String, Object> params;
-
     /**
      * Whether the workbook was saved since it was read.
      *
@@ -97,7 +92,9 @@ public class XlsWorkbookSourceCodeModule implements IOpenSourceCodeModule {
     public XlsWorkbookSourceCodeModule(IOpenSourceCodeModule src) {
         this.src = src;
         fileVersion = new AtomicReference<>(compiled(src));
-        workbookLoader = WorkbookLoaders.getWorkbookLoader(new FileSnapshot());
+        // Only a file is read; a source without content, as the one of a generated module, has nothing to snapshot
+        workbookLoader = WorkbookLoaders
+                .getWorkbookLoader(src instanceof IBinarySourceCodeModule file ? new FileSnapshot(file) : src);
     }
 
     /**
@@ -344,6 +341,34 @@ public class XlsWorkbookSourceCodeModule implements IOpenSourceCodeModule {
         return src;
     }
 
+    /**
+     * Opens the file the workbook is read from. The caller closes the stream.
+     *
+     * @return a new stream at the start of the file
+     * @throws OpenlNotCheckedException when the workbook is read from no file, as the workbook of a generated module
+     */
+    public InputStream openFile() {
+        if (src instanceof IBinarySourceCodeModule file) {
+            return file.getByteStream();
+        }
+        throw new OpenlNotCheckedException("Cannot open source '%s': it is not a file.".formatted(getDisplayName()));
+    }
+
+    /**
+     * Reads the whole file the workbook is read from.
+     *
+     * @return the content of the file
+     * @throws OpenlNotCheckedException when the workbook is read from no file
+     * @throws UncheckedIOException     when the file cannot be read
+     */
+    public byte[] readFile() {
+        try (var stream = openFile()) {
+            return stream.readAllBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     public Set<Short> getWorkbookColors() {
         if (wbColors.isEmpty()) {
             initWorkbookColors();
@@ -351,37 +376,20 @@ public class XlsWorkbookSourceCodeModule implements IOpenSourceCodeModule {
         return wbColors;
     }
 
-    @Override
-    public InputStream getByteStream() {
-        return src.getByteStream();
-    }
-
-    @Override
-    public Reader getCharacterStream() {
-        return src.getCharacterStream();
-    }
-
-    @Override
-    public String getCode() {
-        return src.getCode();
-    }
-
-    @Override
-    public int getStartPosition() {
-        return src.getStartPosition();
-    }
-
     /**
      * The source of the workbook as its loader reads it: the content of the file is read at once, and what was read
      * is noted. A source that is no file on disk is read as it is.
      */
-    private final class FileSnapshot implements IOpenSourceCodeModule {
+    @RequiredArgsConstructor
+    private final class FileSnapshot implements IBinarySourceCodeModule {
+
+        private final IBinarySourceCodeModule source;
 
         @Override
         public InputStream getByteStream() {
-            var file = fileOf(src.getFileUri());
+            var file = fileOf(source.getFileUri());
             if (file == null || !file.isFile()) {
-                return src.getByteStream();
+                return source.getByteStream();
             }
             try {
                 return new ByteArrayInputStream(readSnapshot(file));
@@ -420,38 +428,13 @@ public class XlsWorkbookSourceCodeModule implements IOpenSourceCodeModule {
         }
 
         @Override
-        public Reader getCharacterStream() {
-            return src.getCharacterStream();
-        }
-
-        @Override
-        public String getCode() {
-            return src.getCode();
-        }
-
-        @Override
-        public int getStartPosition() {
-            return src.getStartPosition();
-        }
-
-        @Override
         public String getUri() {
-            return src.getUri();
+            return source.getUri();
         }
 
         @Override
         public String getFileUri() {
-            return src.getFileUri();
-        }
-
-        @Override
-        public Map<String, Object> getParams() {
-            return src.getParams();
-        }
-
-        @Override
-        public void setParams(Map<String, Object> params) {
-            src.setParams(params);
+            return source.getFileUri();
         }
     }
 }

@@ -302,6 +302,14 @@ class MarkdownModuleTest {
         assertEquals(List.of("The module folder holds no Markdown file."), errorsOf(dir.toString()));
     }
 
+    /** The project loader gives a module by its path: the error of the folder reads the folder as no text. */
+    @Test
+    void emptyModuleFolderGivenByItsPathIsAnError(@TempDir Path dir) {
+        var module = new RulesEngineFactory<>(new PathSourceCodeModule(dir)).getCompiledOpenClass();
+
+        assertEquals(List.of("The module folder holds no Markdown file."), errorsOf(module));
+    }
+
     @Test
     void fileReadFromAnArchiveNamesItsSheetAfterItsFolder(@TempDir Path dir) throws Exception {
         var archive = dir.resolve("project.zip");

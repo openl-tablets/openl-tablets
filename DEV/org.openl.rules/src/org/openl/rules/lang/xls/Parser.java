@@ -8,9 +8,11 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.IOpenParser;
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.code.impl.ParsedCode;
 import org.openl.syntax.exception.SyntaxNodeException;
+import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.syntax.grammar.IGrammar;
 import org.openl.util.fast.FastStringReader;
 
@@ -32,42 +34,46 @@ public class Parser implements IOpenParser {
     static final AtomicReference<@Nullable BExGrammarWithParsingHelp> SPARE = new AtomicReference<>();
 
     @Override
-    public IParsedCode parseAsMethodBody(IOpenSourceCodeModule source) {
+    public IParsedCode parseAsMethodBody(ITextSourceCodeModule source) {
         return parse(source, IGrammar::parseAsMethod);
     }
 
     @Override
-    public IParsedCode parseAsMethodHeader(IOpenSourceCodeModule source) {
+    public IParsedCode parseAsMethodHeader(ITextSourceCodeModule source) {
         return parse(source, IGrammar::parseAsMethodHeader);
     }
 
     @Override
     public IParsedCode parseAsModule(IOpenSourceCodeModule source) {
-        return parse(source, IGrammar::parseAsModule);
+        if (!(source instanceof ITextSourceCodeModule text)) {
+            var error = SyntaxNodeExceptionUtils.createError("The source is not a text to parse.", source);
+            return new ParsedCode(null, new SyntaxNodeException[]{error}, null);
+        }
+        return parse(text, IGrammar::parseAsModule);
     }
 
     @Override
-    public IParsedCode parseAsType(IOpenSourceCodeModule source) {
+    public IParsedCode parseAsType(ITextSourceCodeModule source) {
         return parse(source, IGrammar::parseAsType);
     }
 
     @Override
-    public IParsedCode parseAsParameterDeclaration(IOpenSourceCodeModule source) {
+    public IParsedCode parseAsParameterDeclaration(ITextSourceCodeModule source) {
         return parse(source, IGrammar::parseAsParamDeclaration);
     }
 
-    private IParsedCode parse(IOpenSourceCodeModule source, BiConsumer<IGrammar, Reader> rule) {
+    private IParsedCode parse(ITextSourceCodeModule source, BiConsumer<IGrammar, Reader> rule) {
         var kept = SPARE.getAndSet(null);
         var grammar = kept == null ? new BExGrammarWithParsingHelp() : kept;
         grammar.setModule(source);
-        var text = source.getCharacterStream();
+        var text = new FastStringReader(source.getCode());
         rule.accept(grammar, text);
 
         var error = grammar.getError();
         SyntaxNodeException[] nonNullError = error == null ? SyntaxNodeException.EMPTY_ARRAY
                 : new SyntaxNodeException[]{error};
         var parsed = new ParsedCode(grammar.getTopNode(), nonNullError, null);
-        if (text instanceof FastStringReader sized && sized.length() <= MAX_KEPT_TEXT) {
+        if (text.length() <= MAX_KEPT_TEXT) {
             grammar.release();
             SPARE.set(grammar);
         }

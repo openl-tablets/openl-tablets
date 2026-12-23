@@ -12,7 +12,7 @@ import org.openl.rules.tbasic.AlgorithmBuilder;
 import org.openl.rules.tbasic.AlgorithmSubroutineMethod;
 import org.openl.rules.tbasic.runtime.operations.OpenLEvaluationOperation;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.java.JavaOpenClass;
 
@@ -80,7 +80,7 @@ public class AlgorithmMetaInfoReader extends AMethodMetaInfoReader<AlgorithmBoun
         return NOT_FOUND;
     }
 
-    private CellMetaInfo checkMetaInfo(int row, int col, RuntimeOperation step, IOpenSourceCodeModule algorithmCell) {
+    private CellMetaInfo checkMetaInfo(int row, int col, RuntimeOperation step, ITextSourceCodeModule algorithmCell) {
         if (algorithmCell instanceof GridCellSourceCodeModule module) {
             var cell = module.getCell();
             if (isNeededCell(cell, row, col)) {
