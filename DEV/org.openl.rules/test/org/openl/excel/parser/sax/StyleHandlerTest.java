@@ -1,6 +1,7 @@
 package org.openl.excel.parser.sax;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -43,5 +44,19 @@ class StyleHandlerTest {
 
         assertEquals(164, table.getFormat(2).getFormatIndex());
         assertEquals(164, table.getFormat(-1).getFormatIndex());
+    }
+
+    @Test
+    void tellsTheIndentOfTheStylesThatHaveOne() throws Exception {
+        var table = read("""
+                <xf numFmtId="0"/>
+                <xf numFmtId="0"><alignment horizontal="left"/></xf>
+                <xf numFmtId="0"><alignment indent="3"/></xf>""");
+
+        assertNull(table.getIndent(0));
+        assertNull(table.getIndent(1));
+        assertEquals((short) 3, table.getIndent(2));
+        assertNull(table.getIndent(3));
+        assertNull(table.getIndent(-1));
     }
 }

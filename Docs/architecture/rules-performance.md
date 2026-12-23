@@ -116,6 +116,9 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   `XlsHelper.createTableSyntaxNode` reads no more of the cell. The words after it are read only for the rules
   tables that may `Collect`. Every word read becomes a node with an interned text, and the first cell of a table
   that is no rules table is often a long text.
+- **Indents of the styles by index** — `SheetHandler` asks for the indent of the style of every cell of a sheet.
+  `MinimalStyleTable` keeps the indents in a list by the index of the style, so the question costs no boxed key and
+  no hash lookup.
 
 ### Regular expressions
 
