@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +37,14 @@ public final class XlsHelper {
      */
     public static final String VIRTUAL_WORKBOOK_URI_PREFIX = "VIRTUAL_WORKBOOK@";
 
+    private static final IdentifierNode[] NO_TOKENS = {};
     private static final Map<String, String> TABLE_HEADERS;
+
+    /** The keywords of the rules tables that may collect the results of their rules. */
+    private static final Set<String> COLLECTING_TABLES = Set.of(IXlsTableNames.SIMPLE_DECISION_TABLE,
+            IXlsTableNames.SMART_DECISION_TABLE,
+            IXlsTableNames.SIMPLE_DECISION_LOOKUP,
+            IXlsTableNames.SMART_DECISION_LOOKUP);
 
     static {
         var tableHeaders = new HashMap<String, String>();
@@ -148,25 +156,18 @@ public final class XlsHelper {
     public static TableSyntaxNode createTableSyntaxNode(IGridTable table,
                                                         XlsSheetSourceCodeModule source) throws OpenLCompilationException {
         var src = new GridCellSourceCodeModule(table);
-        IdentifierNode[] headerTokens = Tokenizer.headerTokens(src);
-        if (headerTokens.length == 0) {
-            headerTokens = new IdentifierNode[]{Tokenizer.firstHeaderToken(src)};
-        }
-        var headerToken = headerTokens[0];
-        var header = headerTokens[0].getIdentifier();
-        var xlsType = TABLE_HEADERS.get(header);
-
-        if (xlsType == null) {
-            xlsType = XlsNodeTypes.XLS_OTHER.toString();
-        }
+        // The first word tells the type of the table. The first cell of a table that is no rules table may be a long
+        // text, so its other words are read only where they matter.
+        var headerToken = Tokenizer.firstHeaderToken(src);
+        var header = headerToken.getIdentifier();
+        var xlsType = TABLE_HEADERS.getOrDefault(header, XlsNodeTypes.XLS_OTHER.toString());
 
         // Collect token concatenation
         var collectParameters = new ArrayList<String>();
         var isCollect = false;
-        if ((header.equals(IXlsTableNames.SIMPLE_DECISION_TABLE) || header
-                .equals(IXlsTableNames.SMART_DECISION_TABLE) || header
-                .equals(IXlsTableNames.SIMPLE_DECISION_LOOKUP) || header.equals(IXlsTableNames.SMART_DECISION_LOOKUP))
-                && headerTokens.length > 1 && headerTokens[1].getIdentifier().equals(IXlsTableNames.COLLECT)) {
+        IdentifierNode[] headerTokens = COLLECTING_TABLES.contains(header) ? Tokenizer.headerTokens(src)
+                : NO_TOKENS;
+        if (headerTokens.length > 1 && headerTokens[1].getIdentifier().equals(IXlsTableNames.COLLECT)) {
             isCollect = true;
             if (headerTokens.length > 3 && headerTokens[2].getIdentifier().equals(IXlsTableNames.COLLECT_AS)) {
                 var i = 3;
