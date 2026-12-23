@@ -40,6 +40,11 @@ final class ArrayCast implements IOpenCast {
         }
         var length = Array.getLength(from);
         Object convertedArray = Array.newInstance(toClass, length);
+        if (openCast instanceof JavaDownCast && toClass.isAssignableFrom(fromClass.getComponentType())) {
+            // A down cast keeps an element of the target type as it is, so the array is copied in one move
+            System.arraycopy(from, 0, convertedArray, 0, length);
+            return convertedArray;
+        }
         for (var i = 0; i < length; i++) {
             Object fromValue = ArrayElements.get(from, i);
             var toValue = openCast.convert(fromValue, env);

@@ -313,6 +313,9 @@ A Spreadsheet result leaves OpenL Rule Services as a bean: a generated class wit
   gathers its values in a list of the size of the array, which never grows; `add` and `addAll` copy an array
   whose elements fit the result as they are in one move; `flatten` gathers the elements of all levels in one
   list.
+- **Results of array functions** — a function declared for any type, as `removeNulls`, `slice` or `sort`, gives
+  an `Object[]` to Java, which `ArrayCast` turns into the array of the caller. When the array holds the type of
+  the caller already, it is copied in one move, and not element by element through a cast each.
 - **Texts** — `textJoin` and `toString` of an array read an array of objects directly: a read through
   `java.lang.reflect.Array` is a native call of some 65 ns for each element, which the JIT compiler cannot remove.
 
