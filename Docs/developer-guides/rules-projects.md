@@ -445,7 +445,8 @@ To add a property validator, proceed as follows:
 
 1.  Define the constraint of the property in `OpenLPropertyDefinitions`, in the constraints field.
 2.  Create the constraint class and add it to `Constraints`, which reads the constraints of a property.
-3.  Create a class of the validator and register it in the constructor of `org.openl.xls.RulesCompileContext`.
+3.  Create a class of the validator and add it to the validators of `org.openl.xls.RulesCompileContext`. All the
+    modules share one validator, so it keeps nothing of the module it checks.
 4.  Write unit tests.
 
 #### Existing Validators

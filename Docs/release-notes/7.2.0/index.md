@@ -88,6 +88,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A workbook of many sheets and texts is read faster when a project is compiled.
 * A workbook of many tables, and of many notes between them, is read faster: only the first word of a table is
   read to tell what the table is.
+* A project of many modules compiles faster: the validators of the table properties are made once for all
+  modules.
 * A project of many Markdown table files is read faster and allocates less memory when it is compiled.
 * A project of many Spreadsheet tables compiles faster.
 * A project with many versions of one rule compiles faster.
