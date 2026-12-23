@@ -14,12 +14,15 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.rules.lang.xls.syntax.WorkbookSyntaxNode;
 import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
+import org.openl.rules.table.GridTable;
+import org.openl.rules.table.VirtualGrid;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
@@ -83,6 +86,36 @@ class XlsHelperTest {
         assertTrue(compiled.hasErrors());
         var module = compiled.getOpenClassWithErrors();
         assertNotNull(module.getMethod("hello", new IOpenClass[]{JavaOpenClass.getOpenClass(Integer.class)}));
+    }
+
+    /** The first word of the first cell tells the type of a table; a rules table may then say what it collects. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', nullValues = "-", value = {
+            "SmartRules Collect as String and Integer Map rates(int age) | xls.dt | true | String,Integer | [0,40]",
+            "SimpleRules Collect as String String[] rates(int age) | xls.dt | true | String | [0,29]",
+            "SmartLookup Collect Double[] rates(int age) | xls.dt | true | - | [0,19]",
+            "SimpleLookup Double rate(int age) | xls.dt | false | - | [0,12]",
+            "Rules Collect as String rates(int age) | xls.dt | false | - | [0,5]",
+            "Spreadsheet Collect calc() | xls.spreadsheet | false | - | [0,11]",
+            "'  Notes: Collect as much as you can, and read on.' | xls.other | false | - | [2,8]",
+            "'' | xls.other | false | - | [0,0]"
+    })
+    void readsTheTypeOfATableAndWhatItCollectsFromTheFirstCell(String firstCell,
+                                                               String type,
+                                                               boolean collects,
+                                                               String collected,
+                                                               String keywordPlace) throws Exception {
+        var grid = new VirtualGrid();
+        grid.setCellValue(0, 0, firstCell);
+        grid.setCellValue(0, 1, "Age");
+
+        var table = XlsHelper.createTableSyntaxNode(new GridTable(0, 0, 1, 0, grid), null);
+
+        assertEquals(type, table.getType());
+        assertEquals(collects, table.getHeader().isCollect());
+        assertEquals(collected == null ? List.of() : List.of(collected.split(",")),
+                List.of(table.getHeader().getCollectParameters()));
+        assertEquals(keywordPlace, table.getHeader().getHeaderToken().getLocation().toString());
     }
 
     private static String moduleNameOf(String uri) {

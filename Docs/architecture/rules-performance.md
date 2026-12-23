@@ -110,6 +110,13 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   Two threads never share it: a thread that finds the parser taken makes its own. A parser that read a text of more
   than 4096 characters is not kept, as it holds the buffers of that text.
 
+### Reading of tables
+
+- **The first word of a table** — the first word of the first cell tells what a table is, and
+  `XlsHelper.createTableSyntaxNode` reads no more of the cell. The words after it are read only for the rules
+  tables that may `Collect`. Every word read becomes a node with an interned text, and the first cell of a table
+  that is no rules table is often a long text.
+
 ### Reading of Markdown tables
 
 - **One set of YAML rules** — the front matter of every table file is YAML. A `Yaml` of SnakeYAML is made for one
