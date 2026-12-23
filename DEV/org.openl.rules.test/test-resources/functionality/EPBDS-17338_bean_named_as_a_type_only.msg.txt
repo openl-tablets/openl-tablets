@@ -1,0 +1,4 @@
+INFO: Field 'age' of datatype 'Dog' is not used in the current project.
+INFO: Field 'breed' of datatype 'Dog' is not used in the current project.
+INFO: Field 'kind' of datatype 'Dog' is not used in the current project.
+INFO: Field 'name' of datatype 'Dog' is not used in the current project.
