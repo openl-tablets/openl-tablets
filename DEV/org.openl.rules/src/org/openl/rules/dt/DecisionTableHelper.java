@@ -93,8 +93,8 @@ import org.openl.rules.table.GridTable;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
-import org.openl.rules.table.IWritableGrid;
 import org.openl.rules.table.LogicalTableHelper;
+import org.openl.rules.table.VirtualGrid;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.source.impl.StringSourceCodeModule;
@@ -241,7 +241,7 @@ public final class DecisionTableHelper {
                                                                ILogicalTable originalTable,
                                                                XlsModuleOpenClass module,
                                                                IBindingContext bindingContext) throws OpenLCompilationException {
-        IWritableGrid virtualGrid = createVirtualGrid();
+        var virtualGrid = new VirtualGrid();
         var isSmartLookupAndResultTitleInFirstRow = isSmartLookupAndResultTitleInFirstRow(tableSyntaxNode,
                 originalTable);
         writeVirtualHeaders(tableSyntaxNode,
@@ -258,7 +258,7 @@ public final class DecisionTableHelper {
         // If the new table header size bigger than the size of the old table we
         // use the new table size
         var originalWidth = originalTable.getSource().getWidth();
-        var sizeOfVirtualGridTable = Math.max(virtualGrid.getMaxColumnIndex(0), originalWidth) - 1;
+        var sizeOfVirtualGridTable = Math.max(virtualGrid.getMaxColumnIndex(0), originalWidth - 1);
         var virtualGridTable = new GridTable(0,
                 0,
                 IDecisionTableConstants.SIMPLE_DT_HEADERS_HEIGHT - 1,
@@ -324,7 +324,7 @@ public final class DecisionTableHelper {
     private static void writeVirtualHeaders(TableSyntaxNode tableSyntaxNode,
                                             DecisionTable decisionTable,
                                             ILogicalTable originalTable,
-                                            IWritableGrid grid,
+                                            VirtualGrid grid,
                                             boolean isSmartLookupAndResultTitleInFirstRow,
                                             XlsModuleOpenClass module,
                                             IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
@@ -693,7 +693,7 @@ public final class DecisionTableHelper {
     private static void writeReturnWithReturnDtHeader(TableSyntaxNode tableSyntaxNode,
                                                       ILogicalTable uncutOriginalTable,
                                                       ILogicalTable originalTable,
-                                                      IWritableGrid grid,
+                                                      VirtualGrid grid,
                                                       DeclaredDTHeader declaredReturn,
                                                       String header,
                                                       boolean lookupReturnHeader,
@@ -766,7 +766,7 @@ public final class DecisionTableHelper {
      * @return the type of the values of the column
      */
     private static IOpenClass writeReturnParameter(
-            IWritableGrid grid,
+            VirtualGrid grid,
             DeclaredDTHeader declaredReturn,
             IParameterDeclaration param,
             int c,
@@ -801,7 +801,7 @@ public final class DecisionTableHelper {
      * @return the column that follows the columns of the parameter
      */
     private static int nextReturnParameterColumn(ILogicalTable originalTable,
-                                                 IWritableGrid grid,
+                                                 VirtualGrid grid,
                                                  int c,
                                                  IOpenClass paramType,
                                                  int excessColumns,
@@ -1189,7 +1189,7 @@ public final class DecisionTableHelper {
     private static void writeFuzzyReturns(TableSyntaxNode tableSyntaxNode,
                                           DecisionTable decisionTable,
                                           ILogicalTable originalTable,
-                                          IWritableGrid grid,
+                                          VirtualGrid grid,
                                           FuzzyContext fuzzyContext,
                                           List<DTHeader> dtHeaders,
                                           IOpenClass compoundReturnType,
@@ -1308,7 +1308,7 @@ public final class DecisionTableHelper {
     private static void writeSimpleDTReturnHeader(TableSyntaxNode tableSyntaxNode,
                                                   DecisionTable decisionTable,
                                                   ILogicalTable originalTable,
-                                                  IWritableGrid grid,
+                                                  VirtualGrid grid,
                                                   SimpleReturnDTHeader simpleReturnDTHeader,
                                                   String header,
                                                   int collectParameterIndex,
@@ -1349,7 +1349,7 @@ public final class DecisionTableHelper {
                                      DecisionTable decisionTable,
                                      ILogicalTable uncutOriginalTable,
                                      ILogicalTable originalTable,
-                                     IWritableGrid grid,
+                                     VirtualGrid grid,
                                      FuzzyContext fuzzyContext,
                                      List<DTHeader> dtHeaders,
                                      DeclaredDTHeader lookupReturnDtHeader,
@@ -1470,7 +1470,7 @@ public final class DecisionTableHelper {
     private static void writeSimpleReturn(TableSyntaxNode tableSyntaxNode,
                                           DecisionTable decisionTable,
                                           ILogicalTable originalTable,
-                                          IWritableGrid grid,
+                                          VirtualGrid grid,
                                           DTHeader dtHeader,
                                           ReturnColumns returnColumns,
                                           IBindingContext bindingContext) {
@@ -1511,7 +1511,7 @@ public final class DecisionTableHelper {
     @SuppressWarnings("java:S107")
     private static void writeDeclaredDtHeader(DecisionTable decisionTable,
                                               ILogicalTable originalTable,
-                                              IWritableGrid grid,
+                                              VirtualGrid grid,
                                               DeclaredDTHeader declaredDtHeader,
                                               String header,
                                               int firstColumnHeight,
@@ -1618,7 +1618,7 @@ public final class DecisionTableHelper {
 
     private static void writeRule(DecisionTable decisionTable,
                                   ILogicalTable originalTable,
-                                  IWritableGrid grid,
+                                  VirtualGrid grid,
                                   List<DTHeader> dtHeaders,
                                   IBindingContext bindingContext) throws OpenLCompilationException {
         var rules = dtHeaders.stream()
@@ -1647,7 +1647,7 @@ public final class DecisionTableHelper {
     @SuppressWarnings("java:S107")
     private static void writeActions(DecisionTable decisionTable,
                                      ILogicalTable originalTable,
-                                     IWritableGrid grid,
+                                     VirtualGrid grid,
                                      List<DTHeader> dtHeaders,
                                      int firstColumnHeight,
                                      XlsModuleOpenClass module,
@@ -1780,7 +1780,7 @@ public final class DecisionTableHelper {
     private static void writeConditions(TableSyntaxNode tableSyntaxNode,
                                         DecisionTable decisionTable,
                                         ILogicalTable originalTable,
-                                        IWritableGrid grid,
+                                        VirtualGrid grid,
                                         NumberOfColumnsUnderTitleCounter numberOfColumnsUnderTitleCounter,
                                         List<DTHeader> dtHeaders,
                                         int firstColumnHeight,
@@ -1870,7 +1870,7 @@ public final class DecisionTableHelper {
      */
     private record ConditionsContext(DecisionTable decisionTable,
                                      ILogicalTable originalTable,
-                                     IWritableGrid grid,
+                                     VirtualGrid grid,
                                      NumberOfColumnsUnderTitleCounter numberOfColumnsUnderTitleCounter,
                                      int firstColumnHeight,
                                      XlsModuleOpenClass module,

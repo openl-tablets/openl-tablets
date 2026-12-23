@@ -14,7 +14,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -35,18 +34,16 @@ import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.lang.xls.XlsWorkbookSourceCodeModule;
 import org.openl.rules.lang.xls.load.CellLoader;
 import org.openl.rules.lang.xls.load.SheetLoader;
-import org.openl.rules.table.AGrid;
 import org.openl.rules.table.CellMove;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridRegionUtils;
-import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.IWritableGrid;
+import org.openl.rules.table.TextGrid;
 import org.openl.rules.table.ui.ICellStyle;
 import org.openl.rules.table.xls.PoiExcelHelper.ThemedColor;
 import org.openl.rules.table.xls.writers.XlsCellArrayWriter;
 import org.openl.util.StringTool;
-import org.openl.util.StringUtils;
 
 /**
  * The sheet of a Markdown file, opened for the table editor to write and saved back into the file.
@@ -63,7 +60,7 @@ import org.openl.util.StringUtils;
  * text the table reads back as the same value. The file keeps no formatting, so styles, fonts, borders and comments
  * are not kept, and it holds no Excel formulas, which are refused. Nothing reaches the file before the save.
  */
-public final class MarkdownGrid extends AGrid implements IWritableGrid {
+public final class MarkdownGrid extends TextGrid implements IWritableGrid {
 
     /** The cells of a file not written yet. */
     private static final SheetCells NO_CELLS = new SheetCells(new String[0][], List.of());
@@ -80,7 +77,6 @@ public final class MarkdownGrid extends AGrid implements IWritableGrid {
     private final String mark;
     /** Writes the file with the text of the table, the text after the table following as the file holds it. */
     private final Saver saver;
-    private final List<List<@Nullable String>> rows = new ArrayList<>();
     /** The merged ranges by their top left cell. */
     private final Map<Corner, IGridRegion> merges = new LinkedHashMap<>();
     /** The merged ranges over each row they cover, so a cell finds its range without looking through them all. */
@@ -338,36 +334,8 @@ public final class MarkdownGrid extends AGrid implements IWritableGrid {
     // Reading
 
     @Override
-    public ICell getCell(int column, int row) {
-        return new MarkdownCell(column, row, this);
-    }
-
-    /**
-     * Returns the value a cell holds itself, or {@code null} for a blank cell and a cell a merged range covers.
-     */
-    @Nullable
-    String valueAt(int column, int row) {
-        return row < rows.size() && column < rows.get(row).size() ? rows.get(row).get(column) : null;
-    }
-
-    @Override
     public int getMaxColumnIndex(int row) {
         return row < rows.size() ? rows.get(row).size() - 1 : 0;
-    }
-
-    @Override
-    public int getMaxRowIndex() {
-        return rows.size() - 1;
-    }
-
-    @Override
-    public int getMinColumnIndex(int row) {
-        return 0;
-    }
-
-    @Override
-    public int getMinRowIndex() {
-        return 0;
     }
 
     @Override
@@ -391,11 +359,6 @@ public final class MarkdownGrid extends AGrid implements IWritableGrid {
             }
         }
         return null;
-    }
-
-    @Override
-    public boolean isEmpty(int col, int row) {
-        return StringUtils.isBlank(valueAt(col, row));
     }
 
     // Writing
@@ -564,18 +527,7 @@ public final class MarkdownGrid extends AGrid implements IWritableGrid {
         if (value == null && valueAt(column, row) == null) {
             return;
         }
-        while (rows.size() <= row) {
-            rows.add(new ArrayList<>());
-        }
-        var cells = rows.get(row);
-        if (cells.size() > column) {
-            cells.set(column, value);
-        } else {
-            if (cells.size() < column) {
-                cells.addAll(Collections.nCopies(column - cells.size(), null));
-            }
-            cells.add(value);
-        }
+        setText(column, row, value);
     }
 
     /**
