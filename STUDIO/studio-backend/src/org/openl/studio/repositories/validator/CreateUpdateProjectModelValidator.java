@@ -120,22 +120,31 @@ public class CreateUpdateProjectModelValidator implements Validator {
             throw new ConflictException("duplicated.project.message");
         }
         if (repository.supports().mappedFolders()) {
-            try {
-                var fileData = ((FolderMapper) repository).getDelegate().check(model.getFullPath());
-                if (fileData != null && !fileData.isDeleted()) {
-                    throw new ConflictException("duplicated.project.1.message");
-                }
-                final Path currentPath = Path.of(model.getFullPath());
-                if (designTimeRepository.getProjects(model.getRepoName())
-                        .stream()
-                        .map(AProjectFolder::getRealPath)
-                        .map(Path::of)
-                        .anyMatch(path -> path.startsWith(currentPath) || currentPath.startsWith(path))) {
-                    throw new ConflictException("duplicated.project.2.message");
-                }
-            } catch (IOException e) {
-                throw RuntimeExceptionWrapper.wrap(e);
+            requireFree(((FolderMapper) repository).getDelegate(), model.getFullPath(), "duplicated.project.1.message");
+            final Path currentPath = Path.of(model.getFullPath());
+            if (designTimeRepository.getProjects(model.getRepoName())
+                    .stream()
+                    .map(AProjectFolder::getRealPath)
+                    .map(Path::of)
+                    .anyMatch(path -> path.startsWith(currentPath) || currentPath.startsWith(path))) {
+                throw new ConflictException("duplicated.project.2.message");
             }
+        } else {
+            // The list of the projects can miss a new project of another instance.
+            requireFree(repository, designTimeRepository.getRulesLocation() + model.getProjectName(),
+                    "duplicated.project.message");
+        }
+    }
+
+    /** Asks the repository itself whether it holds the folder. */
+    private static void requireFree(Repository repository, String folder, String takenMessage) {
+        try {
+            var written = repository.check(folder);
+            if (written != null && !written.isDeleted()) {
+                throw new ConflictException(takenMessage);
+            }
+        } catch (IOException e) {
+            throw RuntimeExceptionWrapper.wrap(e);
         }
     }
 

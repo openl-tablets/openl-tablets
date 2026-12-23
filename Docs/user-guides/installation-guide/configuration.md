@@ -113,7 +113,7 @@ Data that always belongs to this instance alone:
 Data that a cluster shares, written under `openl.home.shared` instead:
 
 - **`user-workspace/`** — local copies of the projects opened by users, together with their project history.
-- **`locks/`** — locks held on projects and settings.
+- **`locks/`** — locks held on projects and settings, and on repositories during the creation of a project.
 - **`repositories/settings/`** — settings saved in the **Administration** area and the project index,
   `openl-projects.yaml`.
 - **`<application-name>.properties`** — the values saved in the **Administration** area, for example,
@@ -881,7 +881,9 @@ the old location and requires moving it manually.
   provider the new service provider metadata once they all have started.
 - **User workspace and project history** — users see the same open projects and history on whichever instance serves
   them.
-- **Locks** — an instance sees projects locked by users on other instances.
+- **Locks** — an instance sees projects locked by users on other instances. Instances that create projects in one
+  repository at the same time wait for each other. The shared directory must support file locks for this, for example,
+  NFS version 4. Otherwise, only the requests of one instance wait for each other, and the log has a warning.
 - **Project index** and the broadcast notification.
 
 ### What Stays Local
@@ -894,6 +896,11 @@ instance.
 > `openl.home.shared`. Setting `openl.home.shared` alone therefore leaves every instance with its own users and its
 > own project storage. A cluster must additionally point `db.url` at an external database and configure the design and
 > deployment repositories to remote storage such as Git, a database, AWS S3, or Azure Blob Storage.
+
+> [!Note]
+> An instance learns of a project that another instance created in a remote Git repository when it next reads the
+> remote repository. Until then, it can accept a project with the same name in another folder. Rename or delete one of
+> the two projects in this case.
 
 Put a load balancer in front of the instances and enable sticky sessions.
 

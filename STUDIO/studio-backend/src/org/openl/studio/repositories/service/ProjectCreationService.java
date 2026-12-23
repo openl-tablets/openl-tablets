@@ -323,6 +323,8 @@ public class ProjectCreationService {
      * Create a project from a bundled or custom template, granting the creator a CONTRIBUTOR ACL. The
      * template's Excel files become the project content.
      *
+     * <p>The caller must hold the {@link ProjectCreationLock} and check the name and the folder of the project first.
+     *
      * @return the created project's file data (branch/revision)
      */
     // The method takes every field of the project creation request.
@@ -350,6 +352,8 @@ public class ProjectCreationService {
      * <p>When Excel files do not supply {@code rules.xml}, their workbooks are stored in the standard project layout
      * and a descriptor is created. An archive without {@code rules.xml} keeps its paths and receives a descriptor for
      * root-level workbooks.
+     *
+     * <p>The caller must hold the {@link ProjectCreationLock} and check the name and the folder of the project first.
      *
      * @return the created project's file data (branch/revision)
      */
@@ -498,6 +502,8 @@ public class ProjectCreationService {
      * project's folder is copied in the repository, not downloaded and re-uploaded). The descriptor is
      * renamed, the creator is granted a CONTRIBUTOR ACL, and the workspace is refreshed so the copy is
      * indexed.
+     *
+     * <p>The caller must hold the {@link ProjectCreationLock} and check the name and the folder of the project first.
      *
      * @return the created copy's file data (branch/revision)
      */

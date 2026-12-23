@@ -413,6 +413,19 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         assertNull(validateAndGetResult(model, validator));
     }
 
+    /** The repository holds a new project of another instance, but the list of the projects does not. */
+    @Test
+    void aProjectTheListDoesNotHoldYetIsNotOverwritten() throws IOException {
+        var mockedRepo = mockDesignRepository(Repository.class, "design-rating", NO_EXTRA_FEATURES);
+        when(designTimeRepository.getRulesLocation()).thenReturn("DESIGN/rules/");
+        var written = mock(FileData.class);
+        when(mockedRepo.check("DESIGN/rules/Example 1 - Bank Rating")).thenReturn(written);
+        var model = bankRating(null);
+
+        var exception = assertThrows(ConflictException.class, () -> validateAndGetResult(model, validator));
+        assertEquals("openl.error.409.duplicated.project.message", exception.getErrorCode());
+    }
+
     @Test
     void testCreateProject_NotValid7() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);

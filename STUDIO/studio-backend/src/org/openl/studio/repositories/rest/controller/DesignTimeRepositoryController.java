@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 
@@ -17,10 +16,9 @@ import io.swagger.v3.oas.annotations.media.Encoding;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -35,8 +33,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import org.openl.rules.lock.Lock;
-import org.openl.rules.lock.LockManager;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.Comments;
 import org.openl.rules.project.abstraction.ProjectStatus;
@@ -50,7 +46,6 @@ import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.security.acl.utils.AclPathUtils;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.BadRequestException;
-import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.model.GenericView;
@@ -66,6 +61,7 @@ import org.openl.studio.repositories.model.RepositoryConfigModel;
 import org.openl.studio.repositories.model.RepositoryViewModel;
 import org.openl.studio.repositories.rest.resolver.DesignRepository;
 import org.openl.studio.repositories.service.DesignTimeRepositoryService;
+import org.openl.studio.repositories.service.ProjectCreationLock;
 import org.openl.studio.repositories.service.ProjectCreationService;
 import org.openl.studio.repositories.service.ProjectCreationTargetResolver;
 import org.openl.studio.repositories.service.RepositoryConfigService;
@@ -85,14 +81,16 @@ import org.openl.util.StringUtils;
 @Validated
 @RequestMapping(value = "/repos", produces = MediaType.APPLICATION_JSON_VALUE)
 @Tag(name = "Design Repository")
+@RequiredArgsConstructor
 public class DesignTimeRepositoryController {
 
+    @Qualifier("designRepositoryAclService")
+    private final RepositoryAclService designRepositoryAclService;
     private final BeanValidationProvider validationProvider;
     private final CreateUpdateProjectModelValidator createUpdateProjectModelValidator;
     private final ZipArchiveValidator zipArchiveValidator;
     private final ZipProjectSaveStrategy zipProjectSaveStrategy;
-    private final LockManager lockManager;
-    private final RepositoryAclService designRepositoryAclService;
+    private final ProjectCreationLock projectCreationLock;
     private final AclProjectsHelper aclProjectsHelper;
     private final DesignTimeRepositoryService designTimeRepositoryService;
     private final ProtectedBranchBypassService bypassService;
@@ -101,37 +99,6 @@ public class DesignTimeRepositoryController {
     private final RepositoryConfigService repositoryConfigService;
     private final ProjectIdConverter projectIdConverter;
     private final ProjectAuditor auditor;
-
-    @Autowired
-    public DesignTimeRepositoryController(@Qualifier("designRepositoryAclService") RepositoryAclService designRepositoryAclService,
-                                          BeanValidationProvider validationService,
-                                          CreateUpdateProjectModelValidator createUpdateProjectModelValidator,
-                                          ZipArchiveValidator zipArchiveValidator,
-                                          ZipProjectSaveStrategy zipProjectSaveStrategy,
-                                          @Value("${openl.home.shared}") String homeDirectory,
-                                          AclProjectsHelper aclProjectsHelper,
-                                          DesignTimeRepositoryService designTimeRepositoryService,
-                                          ProtectedBranchBypassService bypassService,
-                                          ProjectCreationService projectCreationService,
-                                          ProjectCreationTargetResolver projectCreationTargetResolver,
-                                          RepositoryConfigService repositoryConfigService,
-                                          ProjectIdConverter projectIdConverter,
-                                          ProjectAuditor auditor) {
-        this.designRepositoryAclService = designRepositoryAclService;
-        this.validationProvider = validationService;
-        this.createUpdateProjectModelValidator = createUpdateProjectModelValidator;
-        this.zipArchiveValidator = zipArchiveValidator;
-        this.zipProjectSaveStrategy = zipProjectSaveStrategy;
-        this.lockManager = new LockManager(Path.of(homeDirectory).resolve("locks/api"));
-        this.aclProjectsHelper = aclProjectsHelper;
-        this.designTimeRepositoryService = designTimeRepositoryService;
-        this.bypassService = bypassService;
-        this.projectCreationService = projectCreationService;
-        this.projectCreationTargetResolver = projectCreationTargetResolver;
-        this.repositoryConfigService = repositoryConfigService;
-        this.projectIdConverter = projectIdConverter;
-        this.auditor = auditor;
-    }
 
     @GetMapping
     @Operation(summary = "repos.get-repository-list.summary", description = "repos.get-repository-list.desc")
@@ -181,45 +148,92 @@ public class DesignTimeRepositoryController {
             throw new BadRequestException("repos.create-project.no-source.message");
         }
 
-        var resolvedComment = resolveCreateComment(repository, projectName, comment);
-        var model = new CreateUpdateProjectModel(repository.getId(), getUserName(),
-                StringUtils.trimToNull(projectName), StringUtils.trimToNull(path), resolvedComment, overwrite, branch);
-        validationProvider.validate(model);
-        validationProvider.validate(model, createUpdateProjectModelValidator);
+        var model = validated(new CreateUpdateProjectModel(repository.getId(), getUserName(),
+                StringUtils.trimToNull(projectName), StringUtils.trimToNull(path),
+                resolveCreateComment(repository, projectName, comment), overwrite, branch));
 
-        // Overwrite only applies to re-uploading a project archive; otherwise a create grant is required.
+        // Only an archive overwrites a project. Any other request needs a create grant.
         var archiveOverwrite = overwrite && archiveUpload;
-        if (!archiveOverwrite && !aclProjectsHelper.hasCreateProjectPermission(repository.getId())) {
-            throw new ForbiddenException();
+        if (!archiveOverwrite) {
+            requireCreatePermission(repository);
         }
         allowedToPushRequestedBranch(repository, branch, force);
-        var targetRepository = projectCreationTargetResolver.resolve(repository, branch, !archiveOverwrite);
+
+        WrittenProject written;
         if (archiveOverwrite) {
-            // An archive that overwrites a project the target does not hold creates it, which takes a create grant.
-            if (!createUpdateProjectModelValidator.hasProjectInTarget(model, targetRepository)) {
-                requireCreatePermission(repository);
-            }
-            checkOverwritePermission(targetRepository, path, projectName);
-        }
-
-        allowedToPush(targetRepository, branch, force);
-
-        FileData data;
-        // An uploaded archive keeps the robust create/overwrite path (locking, overwrite).
-        if (archiveUpload) {
-            data = createFromArchive(targetRepository, projectName, files.getFirst(), model);
+            written = overwriteFromArchive(repository, files.getFirst(), model, path, force);
+        } else if (archiveUpload) {
+            written = withArchive(files.getFirst(), projectName, archive -> create(repository, model, force,
+                    target -> saveArchive(target, model, archive)));
+        } else if (hasFiles) {
+            written = createFromFiles(repository, model, files, modelsPath, algorithmsPath, modelsModuleName,
+                    algorithmsModuleName, force);
         } else {
-            data = createFromContent(targetRepository, projectName, path, resolvedComment, files,
-                    templateType, templateCategory, templateName, modelsPath, algorithmsPath, modelsModuleName,
-                    algorithmsModuleName);
+            written = create(repository, model, force, target -> projectCreationService.createFromTemplate(target,
+                    model.getProjectName(), model.getPath(), templateType, templateCategory, templateName,
+                    model.getComment(), null));
         }
-        recordBypass(targetRepository, model.getProjectName());
         // Content-based creation historically leaves a project opened. An archive stays closed unless the caller
         // explicitly requests otherwise.
         var effectiveStatus = status == null && !archiveUpload ? ProjectStatus.VIEWING : status;
-        projectCreationService.applyStatusAfterCreate(targetRepository, FileUtils.getName(data.getName()),
-                effectiveStatus);
-        return mapFileDataResponse(data, targetRepository);
+        projectCreationService.applyStatusAfterCreate(written.repository(),
+                FileUtils.getName(written.data().getName()), effectiveStatus);
+        return toViewModel(written);
+    }
+
+    /**
+     * Creates a project while no other request creates one in the repository.
+     *
+     * <p>The caller receives and verifies the content first, so a long upload does not hold the lock.
+     */
+    private WrittenProject create(Repository repository, CreateUpdateProjectModel model, boolean force,
+                                  ProjectWriter writer) throws IOException {
+        try (var ignored = projectCreationLock.acquire(repository.getId())) {
+            // The previous request can take the name or the folder during the wait.
+            validationProvider.validate(model, createUpdateProjectModelValidator);
+            var target = projectCreationTargetResolver.resolve(repository, model.getBranch());
+            allowedToPush(target, model.getBranch(), force);
+            // An archive can find the new project before its creator gets access to it. The archive then waits.
+            try (var ignoredToo = projectCreationLock.acquireProject(repository.getId(),
+                    lockedProject(target, model))) {
+                return written(target, model, writer.write(target));
+            }
+        }
+    }
+
+    /**
+     * Overwrites a project with an archive. Archives of different projects do not wait for each other.
+     *
+     * <p>When the target does not hold the project, the archive creates it, as any other request does.
+     */
+    private WrittenProject overwriteFromArchive(Repository repository, MultipartFile file,
+                                                CreateUpdateProjectModel model, String path,
+                                                boolean force) throws IOException {
+        var target = projectCreationTargetResolver.resolve(repository, model.getBranch(), false);
+        checkOverwritePermission(target, path, model.getProjectName());
+        allowedToPush(target, model.getBranch(), force);
+        return withArchive(file, model.getProjectName(), archive -> {
+            try (var ignored = projectCreationLock.acquireProject(repository.getId(), lockedProject(target, model))) {
+                if (createUpdateProjectModelValidator.hasProjectInTarget(model, target)) {
+                    validationProvider.validate(model, createUpdateProjectModelValidator);
+                    return written(target, model, saveArchive(target, model, archive));
+                }
+            }
+            // A creation takes the lock of the repository first, so the lock of the project is free by now.
+            requireCreatePermission(repository);
+            return create(repository, model, force, repo -> saveArchive(repo, model, archive));
+        });
+    }
+
+    /** The folder a request writes to, with its branch. */
+    private String lockedProject(Repository target, CreateUpdateProjectModel model) {
+        var folder = zipProjectSaveStrategy.folderOf(target, model);
+        return target.supports().branches() ? ((BranchRepository) target).getBranch() + '\n' + folder : folder;
+    }
+
+    private WrittenProject written(Repository target, CreateUpdateProjectModel model, FileData data) {
+        recordBypass(target, model.getProjectName());
+        return new WrittenProject(target, data);
     }
 
     private void checkOverwritePermission(Repository targetRepository, String path, String projectName) {
@@ -232,31 +246,21 @@ public class DesignTimeRepositoryController {
         }
     }
 
-    private FileData createFromArchive(Repository repository, String projectName, MultipartFile file,
-                                       CreateUpdateProjectModel model) throws IOException {
-        final Path archiveTmp = FileTool.createTempFile(projectName, ".zip");
+    /** Receives an archive into a temporary file, verifies the file and gives it to the writer. Then deletes it. */
+    private WrittenProject withArchive(MultipartFile file, String projectName,
+                                       ArchiveWriter writer) throws IOException {
+        var archive = FileTool.createTempFile(projectName, ".zip");
         try {
-            IOUtils.copyAndClose(file.getInputStream(), Files.newOutputStream(archiveTmp));
-            var lock = getLock(repository, model);
-            // Only a lock taken here is released: the lock of another user stays where it is.
-            if (!lock.tryLock(getUserName(), 15, TimeUnit.SECONDS)) {
-                // Another user writes into the same folder, and goes on longer than the wait
-                throw new ConflictException("project.locked.message");
-            }
-            try {
-                return saveArchive(repository, model, archiveTmp);
-            } finally {
-                lock.unlock();
-            }
+            IOUtils.copyAndClose(file.getInputStream(), Files.newOutputStream(archive));
+            validationProvider.validate(archive, zipArchiveValidator);
+            return writer.write(archive);
         } finally {
-            FileUtils.deleteQuietly(archiveTmp);
+            FileUtils.deleteQuietly(archive);
         }
     }
 
     private FileData saveArchive(Repository repository, CreateUpdateProjectModel model, Path archiveTmp)
             throws IOException {
-        validationProvider.validate(model, createUpdateProjectModelValidator);
-        validationProvider.validate(archiveTmp, zipArchiveValidator);
         var folderAcl = projectCreationService.folderAcl(repository,
                 zipProjectSaveStrategy.folderOf(repository, model));
         var data = zipProjectSaveStrategy.save(repository, model, archiveTmp);
@@ -268,16 +272,12 @@ public class DesignTimeRepositoryController {
         return data;
     }
 
-    // The method takes every field of the project creation form.
+    // The method takes the fields of the project creation form that uploaded files use.
     @SuppressWarnings("java:S107")
-    private FileData createFromContent(Repository repository, String projectName, String path, String comment,
-                                       List<MultipartFile> files, String templateType, String templateCategory,
-                                       String templateName, String modelsPath, String algorithmsPath,
-                                       String modelsModuleName, String algorithmsModuleName) throws IOException {
-        if (files == null || files.isEmpty()) {
-            return projectCreationService.createFromTemplate(repository, StringUtils.trimToNull(projectName),
-                    path, templateType, templateCategory, templateName, comment, null);
-        }
+    private WrittenProject createFromFiles(Repository repository, CreateUpdateProjectModel model,
+                                           List<MultipartFile> files, String modelsPath, String algorithmsPath,
+                                           String modelsModuleName, String algorithmsModuleName,
+                                           boolean force) throws IOException {
         var projectFiles = new ArrayList<ProjectFile>();
         try {
             for (MultipartFile file : files) {
@@ -285,8 +285,9 @@ public class DesignTimeRepositoryController {
                 projectFiles.add(projectFile);
                 verifyIntegrity(projectFile);
             }
-            return projectCreationService.createFromFiles(repository, StringUtils.trimToNull(projectName), path,
-                    projectFiles, comment, modelsPath, algorithmsPath, modelsModuleName, algorithmsModuleName, null);
+            return create(repository, model, force, target -> projectCreationService.createFromFiles(target,
+                    model.getProjectName(), model.getPath(), projectFiles, model.getComment(), modelsPath,
+                    algorithmsPath, modelsModuleName, algorithmsModuleName, null));
         } finally {
             projectFiles.forEach(ProjectFile::destroy);
         }
@@ -318,7 +319,8 @@ public class DesignTimeRepositoryController {
     @Operation(summary = "repos.create-from-project.summary", description = "repos.create-from-project.desc")
     public ProjectViewModel createProjectFromProject(@DesignRepository("repo-name") Repository repository,
                                                      @Parameter(description = "repos.create-from-project.param.project-name.desc") @PathVariable("project-name") String projectName,
-                                                     @Valid @RequestBody CreateFromProjectModel request) {
+                                                     @Valid @RequestBody CreateFromProjectModel request)
+            throws IOException {
         requireCreatePermission(repository);
         // The source is resolved first: the default comment names the project that is actually copied. Reading it is
         // the copy's own check to make, so that a refusal carries the endpoint's message.
@@ -335,12 +337,9 @@ public class DesignTimeRepositoryController {
         }
         var model = validatedCreateModel(repository, projectName, request.path(), comment, request.branch());
         allowedToPushRequestedBranch(repository, request.branch(), false);
-        var targetRepository = projectCreationTargetResolver.resolve(repository, request.branch());
-        allowedToPush(targetRepository, request.branch(), false);
-        var data = projectCreationService.copyProject(targetRepository, model.getProjectName(),
-                request.path(), source, model.getComment(), request.revision());
-        recordBypass(targetRepository, model.getProjectName());
-        return mapFileDataResponse(data, targetRepository);
+        var written = create(repository, model, false, target -> projectCreationService.copyProject(target,
+                model.getProjectName(), model.getPath(), source, model.getComment(), request.revision()));
+        return toViewModel(written);
     }
 
     private void requireCreatePermission(Repository repository) {
@@ -349,19 +348,19 @@ public class DesignTimeRepositoryController {
         }
     }
 
-    /**
-     * Build and validate a create model — project-name format, supported comments and the
-     * duplicate/path-conflict check — reused by the copy and publish flows so they match the archive path
-     * and the legacy repository tab. Never allows overwrite.
-     */
+    /** The checked model of a new project in the given folder. Such a project never overwrites another one. */
     private CreateUpdateProjectModel validatedCreateModel(Repository repository,
                                                           String projectName,
                                                           String path,
                                                           @Nullable String comment,
                                                           @Nullable String branch) {
-        var resolved = resolveCreateComment(repository, projectName, comment);
-        var model = new CreateUpdateProjectModel(repository.getId(), getUserName(),
-                StringUtils.trimToNull(projectName), StringUtils.trimToNull(path), resolved, false, branch);
+        return validated(new CreateUpdateProjectModel(repository.getId(), getUserName(),
+                StringUtils.trimToNull(projectName), StringUtils.trimToNull(path),
+                resolveCreateComment(repository, projectName, comment), false, branch));
+    }
+
+    /** Checks the name, the path and the comment of a project. Then checks that the repository can take the project. */
+    private CreateUpdateProjectModel validated(CreateUpdateProjectModel model) {
         validationProvider.validate(model);
         validationProvider.validate(model, createUpdateProjectModelValidator);
         return model;
@@ -376,29 +375,17 @@ public class DesignTimeRepositoryController {
     }
 
     /**
-     * The lock of the folder the archive is saved to, on the branch it is written to.
-     *
-     * <p>Uploads into the same folder share the lock whatever project name they carry.
-     */
-    private Lock getLock(Repository repository, CreateUpdateProjectModel model) {
-        var lockId = new StringBuilder(model.getRepoName()).append('/');
-        if (repository.supports().branches()) {
-            lockId.append("[branches]/").append(((BranchRepository) repository).getBranch()).append('/');
-        }
-        lockId.append(zipProjectSaveStrategy.folderOf(repository, model));
-        return lockManager.getLock(lockId.toString());
-    }
-
-    /**
      * The answer to a project create or copy: the id the project lists under, and the branch and the revision the
      * write made.
      */
-    private ProjectViewModel mapFileDataResponse(FileData src, Repository repository) {
-        var builder = ProjectViewModel.builder().id(projectCreationService.idOfWritten(repository, src));
+    private ProjectViewModel toViewModel(WrittenProject written) {
+        var repository = written.repository();
+        var data = written.data();
+        var builder = ProjectViewModel.builder().id(projectCreationService.idOfWritten(repository, data));
         if (repository.supports().branches()) {
-            builder.branch(src.getBranch());
+            builder.branch(data.getBranch());
         }
-        builder.revision(src.getVersion());
+        builder.revision(data.getVersion());
         return builder.build();
     }
 
@@ -440,4 +427,17 @@ public class DesignTimeRepositoryController {
         }
     }
 
+    /** A new or overwritten project, and the repository on the branch that holds it. */
+    private record WrittenProject(Repository repository, FileData data) {
+    }
+
+    @FunctionalInterface
+    private interface ProjectWriter {
+        FileData write(Repository target) throws IOException;
+    }
+
+    @FunctionalInterface
+    private interface ArchiveWriter {
+        WrittenProject write(Path archive) throws IOException;
+    }
 }
