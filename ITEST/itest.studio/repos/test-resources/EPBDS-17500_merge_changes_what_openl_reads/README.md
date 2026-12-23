@@ -1,0 +1,10 @@
+# A merge of branches keeps what OpenL reads from the cells
+
+Each scenario writes `base.xlsx` on master, branches from it, writes `theirs.xlsx` on the side branch and `yours.xlsx`
+on master, and receives the side branch into master. The merge has no conflicts. After it every table compiles and
+every test of the project passes, as they do in each branch before the merge.
+
+- **`020-number-formats`** — each branch adds its first custom number format, and Excel gives the id 164 to both.
+  Master adds a date format, and the side branch adds `0 "pts"` for whole numbers. The merge used to copy the id
+  alone, so the whole numbers of the side branch became dates, and the tables `points` and `fee` did not compile. The
+  sheet `Rules` changes in both branches, and the sheet `Fees` is taken whole from the side branch.

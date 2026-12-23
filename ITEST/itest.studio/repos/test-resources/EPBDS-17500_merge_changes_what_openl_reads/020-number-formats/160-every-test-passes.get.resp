@@ -1,0 +1,40 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "pageNumber": 0,
+  "pageSize": 50,
+  "numberOfElements": 5,
+  "total": 5,
+  "executionTimeMs": "*",
+  "numberOfTests": 10,
+  "numberOfFailures": 0,
+  "testCases": [
+    {
+      "name": "feeTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    },
+    {
+      "name": "limitTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    },
+    {
+      "name": "pointsTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    },
+    {
+      "name": "shareTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    },
+    {
+      "name": "startTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    }
+  ]
+}
+

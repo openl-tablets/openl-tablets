@@ -45,6 +45,8 @@ import org.openl.rules.xls.merge.diff.WorkbookDiffResult;
 final class MergeFixture {
 
     static final String RULES = "Rules";
+    /** The sheet beside the rules that the tests of whole sheets and of formulas add. */
+    static final String OTHER = "Other";
     private static final Consumer<Sheet> NO_EDIT = sheet -> {
     };
     private static final byte[] PNG = Base64.getDecoder()
@@ -261,6 +263,10 @@ final class MergeFixture {
     static boolean isBold(Sheet sheet, int row, int column) {
         var style = cell(sheet, row, column).getCellStyle();
         return sheet.getWorkbook().getFontAt(style.getFontIndex()).getBold();
+    }
+
+    static Sheet other(Sheet sheet) {
+        return sheet.getWorkbook().getSheet(OTHER);
     }
 
     static double number(Sheet sheet, int row, int column) {

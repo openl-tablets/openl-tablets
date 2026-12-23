@@ -1,0 +1,43 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "status": "success",
+  "summary": {
+    "sourceBranch": "${FORMATS_BRANCH}",
+    "targetBranch": "master",
+    "before": "***",
+    "after": "***",
+    "projects": [
+      {
+        "id": "${PROJECT_ID}",
+        "name": "${PROJECT_NAME}",
+        "path": "${PROJECT_NAME}",
+        "current": true,
+        "status": "modified",
+        "files": [
+          {
+            "path": "${PROJECT_NAME}/rules/Main.xlsx",
+            "type": "modified",
+            "sheets": [
+              {
+                "name": "Fees",
+                "takenFrom": "source"
+              },
+              {
+                "name": "Rules",
+                "takenFrom": "both"
+              },
+              {
+                "name": "Tests",
+                "takenFrom": "both"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hiddenProjects": 0
+  }
+}
+

@@ -46,6 +46,7 @@ import org.openl.util.CollectionUtils;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class XlsSheetsMatcher {
 
+    private static final Short GENERAL_FORMAT = 0;
     private static final Pattern THREADED_COMMENT_MARKER = Pattern
             .compile("^tc=\\{[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}}$");
 
@@ -698,25 +699,9 @@ public final class XlsSheetsMatcher {
     }
 
     private static boolean compareStyles(Cursor baseCursor, Cursor cursor) {
-        short dataFormat1 = baseCursor.cellStyle.getDataFormat();
-        short dataFormat2 = cursor.cellStyle.getDataFormat();
-        if (dataFormat1 != dataFormat2) {
-            var dataFormatStr1 = baseCursor.cellStyle.getDataFormatString();
-            var dataFormatStr2 = cursor.cellStyle.getDataFormatString();
-            // For some reason, dataformat index may not be equal, but String representation is equal
-            // In this case, there is no visual difference in MS Excel. So, it may sense to assume,
-            // if string representation of dataformat is equal, dataformat index may be ignored
-            if (!Objects.equals(dataFormatStr1, dataFormatStr2)) {
-                log.debug("Base sheet={}&cell={} DataFormat='{}', but second DataFormat='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        dataFormatStr1,
-                        dataFormatStr2);
-                return false;
-            }
-        }
-
-        if (differs(baseCursor, "horizontalAlignment",
+        if (differs(baseCursor, "DataFormat",
+                        numberFormatOf(baseCursor.cellStyle), numberFormatOf(cursor.cellStyle))
+                || differs(baseCursor, "horizontalAlignment",
                         baseCursor.cellStyle.getAlignment(), cursor.cellStyle.getAlignment())
                 || differs(baseCursor, "VerticalAlignment",
                         baseCursor.cellStyle.getVerticalAlignment(), cursor.cellStyle.getVerticalAlignment())
@@ -731,6 +716,24 @@ public final class XlsSheetsMatcher {
 
         return equalFontInCell(baseCursor, cursor) && equalBorderInCell(baseCursor,
                 cursor) && equalFillInCell(baseCursor, cursor);
+    }
+
+    /**
+     * What a number format is in every workbook: the {@code Short} id of a built-in format, or the {@code String} code
+     * of a custom one.
+     *
+     * <p>The id of a custom format is local to a workbook. The code of a built-in one is not reliable: Excel writes
+     * some by the regional settings, and others not at all. A custom format the workbook names and does not define is
+     * the general one, as Excel shows it.
+     */
+    static Object numberFormatOf(CellStyle style) {
+        var id = style.getDataFormat();
+        if (id < BuiltinFormats.FIRST_USER_DEFINED_FORMAT_INDEX) {
+            return id;
+        }
+        var code = style.getDataFormatString();
+        var builtin = code == null ? 0 : BuiltinFormats.getBuiltinFormat(code);
+        return builtin < 0 ? code : (short) builtin;
     }
 
     /**
@@ -886,7 +889,7 @@ public final class XlsSheetsMatcher {
      * Checks whether the cell style has the default format, alignment, rotation, borders, colors and fill.
      */
     static boolean isDefaultStyle(CellStyle cellStyle) {
-        if (!BuiltinFormats.getBuiltinFormat(0).equals(cellStyle.getDataFormatString())) {
+        if (!GENERAL_FORMAT.equals(numberFormatOf(cellStyle))) {
             return false;
         }
         if (cellStyle.getAlignment() != HorizontalAlignment.GENERAL) {
