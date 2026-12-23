@@ -96,6 +96,12 @@ each text.
   kilobytes for a formula of a few characters; that was more than half of the memory a compilation allocated.
 - **End of the text** — the parser learns of the end by an `IOException`. The reader of the text throws one
   shared exception without a stack trace, so the stream of JavaCC does not create one for every text.
+- **A lexer the JVM compiles** — JavaCC writes the states of all tokens into one method, `jjMoveNfa_0`, of more
+  than 20 000 bytes of bytecode for this grammar. HotSpot only interprets a method above 8 000 bytes
+  (`-XX:HugeMethodLimit`), so every character of every formula went through the interpreter, a fifth of the time
+  of a compilation. `grammar/LexerSplitter.java` runs in the build right after JavaCC and moves the cases of the
+  states into methods small enough to be compiled; `CompilableByJitTest` fails when a method of the lexer or of the
+  parser grows above the limit again. A new token of the grammar needs nothing else.
 
 ### Indexes of decision tables
 

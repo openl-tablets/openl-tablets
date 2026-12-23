@@ -14,6 +14,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A rule called through a module that does not define it no longer searches for it on every call.
 * A project whose dependencies hold many Data tables and constants compiles faster.
 * A project of many Datatypes compiles faster.
+* Every project compiles faster, a project of many formulas by a quarter: the JVM now compiles the code that reads the
+  text of a formula, a method header or a type name, which it only interpreted before because of its size.
 * A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
   merged region four times faster.
 * A large decision table compiles faster: when it finds the rules its values depend on, it reads only the columns that
