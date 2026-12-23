@@ -1,0 +1,25 @@
+PUT /rest/repos/design-flat/projects/{FIRST}?path={FOLDER}&overwrite=true HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+Content-Type: multipart/form-data; boundary=WebKitFormBoundary7MA4YWxkTrZu0gW
+
+--WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="comment"
+
+EPBDS-17524 Overwrite the first project
+--WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="templateType"
+
+predefined
+--WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="templateCategory"
+
+templates
+--WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="templateName"
+
+Empty Project
+--WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="status"
+
+CLOSED
+--WebKitFormBoundary7MA4YWxkTrZu0gW--

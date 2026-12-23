@@ -19,6 +19,7 @@ import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
@@ -34,6 +35,7 @@ import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.workspace.dtr.BranchedProject;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.rules.workspace.dtr.RepositoryProjects;
 import org.openl.rules.workspace.dtr.impl.MappedRepository;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
@@ -55,6 +57,11 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
 
     @Autowired
     private DesignTimeRepository designTimeRepository;
+
+    @BeforeEach
+    void noProjects() {
+        when(designTimeRepository.getProjectsInAllBranches(anyString())).thenReturn(RepositoryProjects.UNKNOWN);
+    }
 
     @AfterEach
     void reset_mocks() {
@@ -96,7 +103,8 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(mockProject.getRealPath()).thenReturn("foo/bar/foo");
         List res = new ArrayList<AProject>();
         res.add(mockProject);
-        when(designTimeRepository.getProjects(model.getRepoName())).thenReturn(res);
+        when(designTimeRepository.getProjectsInAllBranches(model.getRepoName()))
+                .thenReturn(new RepositoryProjects(res, true));
 
         assertNull(validateAndGetResult(model, validator));
     }
@@ -426,6 +434,42 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         assertEquals("openl.error.409.duplicated.project.message", exception.getErrorCode());
     }
 
+    /** The parent folder of a new project can exist and hold other projects. */
+    @Test
+    void aProjectIsCreatedInAFolderThatExists() throws IOException {
+        var mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
+        var folder = mock(FileData.class);
+        when(mockedRepo.check("foo/bar")).thenReturn(folder);
+        var neighbour = projectAt("foo/bar/Neighbour");
+        when(designTimeRepository.getProjectsInAllBranches("design-rating")).thenReturn(neighbour);
+
+        assertNull(validateAndGetResult(bankRatingInFolder("foo/bar"), validator));
+    }
+
+    @Test
+    void aProjectIsNotCreatedOverAFolderOfItsName() throws IOException {
+        var mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
+        var taken = mock(FileData.class);
+        when(mockedRepo.check("foo/bar/Example 1 - Bank Rating")).thenReturn(taken);
+        var model = bankRatingInFolder("foo/bar");
+
+        var exception = assertThrows(ConflictException.class, () -> validateAndGetResult(model, validator));
+        assertEquals("openl.error.409.duplicated.project.1.message", exception.getErrorCode());
+    }
+
+    /** The list of the projects that the user can see does not have the other project. */
+    @Test
+    void aProjectIsNotCreatedInTheFolderOfAnotherProject() throws IOException {
+        mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
+        var other = projectAt("foo/bar");
+        when(designTimeRepository.getProjectsInAllBranches("design-rating")).thenReturn(other);
+        when(designTimeRepository.getProjects("design-rating")).thenReturn(List.of());
+        var model = bankRatingInFolder("foo/bar");
+
+        var exception = assertThrows(ConflictException.class, () -> validateAndGetResult(model, validator));
+        assertEquals("openl.error.409.duplicated.project.2.message", exception.getErrorCode());
+    }
+
     @Test
     void testCreateProject_NotValid7() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
@@ -435,7 +479,8 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(mockProject.getRealPath()).thenReturn("foo");
         List res = new ArrayList<AProject>();
         res.add(mockProject);
-        when(designTimeRepository.getProjects(model.getRepoName())).thenReturn(res);
+        when(designTimeRepository.getProjectsInAllBranches(model.getRepoName()))
+                .thenReturn(new RepositoryProjects(res, true));
 
         var exception = assertThrows(ConflictException.class, () -> validateAndGetResult(model, validator));
         assertEquals("Cannot create a project because the path conflicts with the existing project.",
@@ -451,7 +496,8 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(mockProject.getRealPath()).thenReturn("foo/bar/Example 1 - Bank Rating/foo");
         List res = new ArrayList<AProject>();
         res.add(mockProject);
-        when(designTimeRepository.getProjects(model.getRepoName())).thenReturn(res);
+        when(designTimeRepository.getProjectsInAllBranches(model.getRepoName()))
+                .thenReturn(new RepositoryProjects(res, true));
 
         var exception = assertThrows(ConflictException.class, () -> validateAndGetResult(model, validator));
         assertEquals("Cannot create a project because the path conflicts with the existing project.",
@@ -575,6 +621,17 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
 
     private static CreateUpdateProjectModel bankRating(@Nullable String path) {
         return new CreateUpdateProjectModel("design-rating", "John Doe", "Example 1 - Bank Rating", path, null, false);
+    }
+
+    private static CreateUpdateProjectModel bankRatingInFolder(String folder) {
+        return CreateUpdateProjectModel.inFolder("design-rating", "John Doe", "Example 1 - Bank Rating", folder, null,
+                null);
+    }
+
+    private static RepositoryProjects projectAt(String folder) {
+        var project = mock(RulesProject.class);
+        when(project.getRealPath()).thenReturn(folder);
+        return new RepositoryProjects(List.of(project), true);
     }
 
     private static CreateUpdateProjectModel onBranch(String repository, String branch) {

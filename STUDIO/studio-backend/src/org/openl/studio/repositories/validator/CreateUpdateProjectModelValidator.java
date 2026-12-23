@@ -122,7 +122,9 @@ public class CreateUpdateProjectModelValidator implements Validator {
         if (repository.supports().mappedFolders()) {
             requireFree(((FolderMapper) repository).getDelegate(), model.getFullPath(), "duplicated.project.1.message");
             final Path currentPath = Path.of(model.getFullPath());
-            if (designTimeRepository.getProjects(model.getRepoName())
+            // The user cannot see every project, and a project can be in another folder on another branch.
+            if (designTimeRepository.getProjectsInAllBranches(model.getRepoName())
+                    .projects()
                     .stream()
                     .map(AProjectFolder::getRealPath)
                     .map(Path::of)

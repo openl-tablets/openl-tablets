@@ -768,6 +768,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   uploading its archive with `overwrite=true`.
 * Fixed the creation of projects at the same moment. Two projects could get the same name, or one project could go into
   another one or replace its files. OpenL Studio now creates the projects of one repository one after another.
+* Fixed the refusal to create or copy a project into a folder that already exists. The refusal applied to Excel files, a
+  template, an OpenAPI file and a copy.
+* Fixed a project creation request that added files to an existing project. The request had an Excel file or a template
+  and `overwrite=true`. Only a ZIP archive overwrites a project.
 * Fixed an uploaded ZIP archive that declares more than 2 GB being able to exhaust the memory of OpenL Studio with a
   workbook that unpacks to more than its recorded size.
 * Fixed a sign-in through Active Directory, SAML or OAuth2 failing when another user signed in at the same moment and
@@ -1335,3 +1339,5 @@ This section summarizes changes that may require action before or after upgradin
   credentials that allow `s3:GetObject` alone get `AccessDenied` on every file read from the bucket.
 * **A merge through the REST API needs a role on the project** — a user who can write only to some files of the project
   gets `403 Forbidden`. Before, the permission on one file was enough.
+* **Only a ZIP archive overwrites a project** — `PUT /rest/repos/{repo-name}/projects/{project-name}` with an Excel
+  file or a template and `overwrite=true` returns `409` when the project exists.

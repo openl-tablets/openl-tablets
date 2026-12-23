@@ -148,19 +148,20 @@ public class DesignTimeRepositoryController {
             throw new BadRequestException("repos.create-project.no-source.message");
         }
 
-        var model = validated(new CreateUpdateProjectModel(repository.getId(), getUserName(),
-                StringUtils.trimToNull(projectName), StringUtils.trimToNull(path),
-                resolveCreateComment(repository, projectName, comment), overwrite, branch));
+        var model = archiveUpload
+                ? validated(new CreateUpdateProjectModel(repository.getId(), getUserName(),
+                        StringUtils.trimToNull(projectName), StringUtils.trimToNull(path),
+                        resolveCreateComment(repository, projectName, comment), overwrite, branch))
+                : validatedCreateModel(repository, projectName, path, comment, branch);
 
         // Only an archive overwrites a project. Any other request needs a create grant.
-        var archiveOverwrite = overwrite && archiveUpload;
-        if (!archiveOverwrite) {
+        if (!model.isOverwrite()) {
             requireCreatePermission(repository);
         }
         allowedToPushRequestedBranch(repository, branch, force);
 
         WrittenProject written;
-        if (archiveOverwrite) {
+        if (model.isOverwrite()) {
             written = overwriteFromArchive(repository, files.getFirst(), model, path, force);
         } else if (archiveUpload) {
             written = withArchive(files.getFirst(), projectName, archive -> create(repository, model, force,
@@ -354,9 +355,9 @@ public class DesignTimeRepositoryController {
                                                           String path,
                                                           @Nullable String comment,
                                                           @Nullable String branch) {
-        return validated(new CreateUpdateProjectModel(repository.getId(), getUserName(),
+        return validated(CreateUpdateProjectModel.inFolder(repository.getId(), getUserName(),
                 StringUtils.trimToNull(projectName), StringUtils.trimToNull(path),
-                resolveCreateComment(repository, projectName, comment), false, branch));
+                resolveCreateComment(repository, projectName, comment), branch));
     }
 
     /** Checks the name, the path and the comment of a project. Then checks that the repository can take the project. */
