@@ -7,7 +7,7 @@ import java.util.Objects;
 
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.tbasic.TableParserSpecificationBean.ValueNecessity;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.util.StringUtils;
@@ -26,9 +26,9 @@ public class RowParser {
         this.specifications = Objects.requireNonNull(specifications, "specifications cannot be null");
     }
 
-    private void checkRowValue(IOpenSourceCodeModule operation,
+    private void checkRowValue(ITextSourceCodeModule operation,
                                String columnName,
-                               IOpenSourceCodeModule columnValue,
+                               ITextSourceCodeModule columnValue,
                                ValueNecessity columnNecessity) throws SyntaxNodeException {
 
         if (columnNecessity == ValueNecessity.REQUIRED && StringUtils.isBlank(columnValue.getCode())) {
@@ -48,7 +48,7 @@ public class RowParser {
         }
     }
 
-    private TableParserSpecificationBean getSpecification(IOpenSourceCodeModule operation,
+    private TableParserSpecificationBean getSpecification(ITextSourceCodeModule operation,
                                                           boolean multiline) throws SyntaxNodeException {
         var operationName = operation.getCode();
         var foundButNotMatch = false;
@@ -187,7 +187,7 @@ public class RowParser {
         return nodes;
     }
 
-    private static void addOperationLabel(AlgorithmTreeNode lastNode, IOpenSourceCodeModule label) {
+    private static void addOperationLabel(AlgorithmTreeNode lastNode, ITextSourceCodeModule label) {
         if (StringUtils.isNotBlank(label.getCode())) {
             lastNode.addLabel(label);
         } else {

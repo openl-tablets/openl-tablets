@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.tbasic.AlgorithmRow;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 
 /**
  * @author User
@@ -16,7 +16,7 @@ public class AlgorithmOperationSource {
     @Getter
     private final String operationFieldName;
 
-    public IOpenSourceCodeModule getSourceModule() {
+    public ITextSourceCodeModule getSourceModule() {
         return sourceNode.getAlgorithmRow().getOperation();
     }
 

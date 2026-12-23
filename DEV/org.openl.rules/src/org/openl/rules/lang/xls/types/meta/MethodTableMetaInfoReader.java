@@ -5,7 +5,7 @@ import org.openl.rules.method.table.MethodTableBoundNode;
 import org.openl.rules.method.table.TableMethod;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.CompositeSourceCodeModule;
 
 public class MethodTableMetaInfoReader extends AMethodMetaInfoReader<MethodTableBoundNode> {
@@ -34,9 +34,9 @@ public class MethodTableMetaInfoReader extends AMethodMetaInfoReader<MethodTable
         return null;
     }
 
-    private IOpenSourceCodeModule getSourceCodeModule(ILogicalTable bodyTable) {
+    private ITextSourceCodeModule getSourceCodeModule(ILogicalTable bodyTable) {
         var height = bodyTable.getHeight();
-        IOpenSourceCodeModule[] cellSources = new IOpenSourceCodeModule[height];
+        ITextSourceCodeModule[] cellSources = new ITextSourceCodeModule[height];
 
         for (var i = 0; i < height; i++) {
             cellSources[i] = new GridCellSourceCodeModule(bodyTable.getRow(i).getSource(), null);

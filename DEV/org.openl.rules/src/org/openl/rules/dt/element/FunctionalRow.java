@@ -38,7 +38,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.IMethodSignature;
@@ -125,15 +125,15 @@ public abstract class FunctionalRow implements IDecisionRow {
     }
 
     @Override
-    public IOpenSourceCodeModule getSourceCodeModule() {
+    public ITextSourceCodeModule getSourceCodeModule() {
         return getSourceCodeModule(method);
     }
 
-    protected IOpenSourceCodeModule getSourceCodeModule(CompositeMethod method) {
+    protected ITextSourceCodeModule getSourceCodeModule(CompositeMethod method) {
         return Optional.ofNullable(method)
                 .map(CompositeMethod::getMethodBodyBoundNode)
                 .map(IBoundNode::getSyntaxNode)
-                .map(ISyntaxNode::getModule)
+                .map(ISyntaxNode::getTextModule)
                 .orElse(null);
     }
 
@@ -234,7 +234,7 @@ public abstract class FunctionalRow implements IDecisionRow {
         }
     }
 
-    protected CompositeMethod compileExpressionSource(IOpenSourceCodeModule source,
+    protected CompositeMethod compileExpressionSource(ITextSourceCodeModule source,
                                            IOpenClass methodType,
                                            IMethodSignature signature,
                                            OpenL openl,
@@ -248,7 +248,7 @@ public abstract class FunctionalRow implements IDecisionRow {
     protected void prepareParams(IOpenClass declaringClass,
                                  IMethodSignature signature,
                                  IOpenClass methodType,
-                                 IOpenSourceCodeModule methodSource,
+                                 ITextSourceCodeModule methodSource,
                                  OpenL openl,
                                  IBindingContext bindingContext) {
         var length = paramsTable.getHeight();
@@ -560,7 +560,7 @@ public abstract class FunctionalRow implements IDecisionRow {
      */
     // A hook: conditions and actions override it and compile their parameters against the method header.
     @SuppressWarnings("java:S1172")
-    protected IOpenSourceCodeModule getExpressionSource(TableSyntaxNode tableSyntaxNode,
+    protected ITextSourceCodeModule getExpressionSource(TableSyntaxNode tableSyntaxNode,
                                                         IMethodSignature signature,
                                                         IOpenClass methodType,
                                                         IOpenClass declaringClass,
@@ -599,8 +599,8 @@ public abstract class FunctionalRow implements IDecisionRow {
      */
     // A parameter declaration compiles against the method header and the binding state of the row.
     @SuppressWarnings("java:S107")
-    private IParameterDeclaration getParameterDeclaration(IOpenSourceCodeModule paramSource,
-                                                          IOpenSourceCodeModule methodSource,
+    private IParameterDeclaration getParameterDeclaration(ITextSourceCodeModule paramSource,
+                                                          ITextSourceCodeModule methodSource,
                                                           IMethodSignature signature,
                                                           IOpenClass declaringClass,
                                                           IOpenClass methodType,

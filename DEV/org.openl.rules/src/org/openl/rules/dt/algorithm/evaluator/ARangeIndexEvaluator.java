@@ -19,7 +19,7 @@ import org.openl.rules.dt.IBaseCondition;
 import org.openl.rules.dt.element.ConditionCasts;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.type.IRangeAdaptor;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.vm.IRuntimeEnv;
 
@@ -37,7 +37,7 @@ public abstract class ARangeIndexEvaluator extends AConditionEvaluator {
     }
 
     @Override
-    public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+    public ITextSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
         if (rangeAdaptor != null && rangeAdaptor.useOriginalSource()) {
             return condition.getSourceCodeModule();
         }

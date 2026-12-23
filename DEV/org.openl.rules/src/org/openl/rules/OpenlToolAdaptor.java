@@ -8,7 +8,7 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.engine.OpenLManager;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 import org.openl.types.impl.CompositeMethod;
 
@@ -29,7 +29,7 @@ public class OpenlToolAdaptor {
     private final IBindingContext bindingContext;
     private final TableSyntaxNode tableSyntaxNode;
 
-    public CompositeMethod makeMethod(IOpenSourceCodeModule src) {
+    public CompositeMethod makeMethod(ITextSourceCodeModule src) {
         return OpenLManager.makeMethod(openl, src, header, bindingContext);
     }
 }

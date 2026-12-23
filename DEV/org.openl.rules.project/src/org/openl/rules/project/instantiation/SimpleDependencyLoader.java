@@ -138,12 +138,11 @@ public class SimpleDependencyLoader implements IDependencyLoader {
             }
         }
         putPropertyModel(parameters);
-        source.setParams(parameters);
 
         var oldValidationState = ValidationManager.isValidationEnabled();
         try {
             ValidationManager.turnOffValidation();
-            var compiledOpenClass = compile(source, classLoader);
+            var compiledOpenClass = compile(source, parameters, classLoader);
             var freshDependency = new CompiledDependency(dependency,
                     compiledOpenClass,
                     isProjectLoader() ? DependencyType.PROJECT : DependencyType.MODULE);
@@ -163,8 +162,11 @@ public class SimpleDependencyLoader implements IDependencyLoader {
         }
     }
 
-    private CompiledOpenClass compile(IOpenSourceCodeModule source, ClassLoader classLoader) {
+    private CompiledOpenClass compile(IOpenSourceCodeModule source,
+                                      Map<String, Object> parameters,
+                                      ClassLoader classLoader) {
         var engineFactory = new RulesEngineFactory<>(source);
+        engineFactory.setExternalParams(parameters);
         engineFactory.setExecutionMode(executionMode);
         engineFactory.setDependencyManager(dependencyManager);
         var oldClassLoader = Thread.currentThread().getContextClassLoader();

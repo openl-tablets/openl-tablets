@@ -620,8 +620,7 @@ public class XlsBinder implements IOpenBinder {
     private static String getSprResTypeNameIfCustomSpreadsheetResultTableSyntaxNode(TableSyntaxNode tableSyntaxNode) {
         var type = tableSyntaxNode.getNodeType();
         if (type == XlsNodeTypes.XLS_SPREADSHEET || type == XlsNodeTypes.XLS_DT) {
-            var headerModule = tableSyntaxNode.getHeader().getHeaderToken().getModule();
-            var headerCode = headerModule == null ? null : headerModule.getCode();
+            var headerCode = tableSyntaxNode.getHeader().getHeaderToken().getTextModule().getCode();
             if (headerCode == null) {
                 return null;
             }

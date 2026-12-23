@@ -7,7 +7,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 
 @Getter
 public class AlgorithmTreeNode {
@@ -16,7 +16,7 @@ public class AlgorithmTreeNode {
     private AlgorithmRow algorithmRow;
     @Setter
     private TableParserSpecificationBean specification;
-    private final List<IOpenSourceCodeModule> labels;
+    private final List<ITextSourceCodeModule> labels;
     private final List<AlgorithmTreeNode> children;
 
     public AlgorithmTreeNode() {
@@ -28,7 +28,7 @@ public class AlgorithmTreeNode {
         children.add(node);
     }
 
-    public void addLabel(IOpenSourceCodeModule label) {
+    public void addLabel(ITextSourceCodeModule label) {
         if (!"".equals(label.getCode())) {
             labels.add(label);
         }

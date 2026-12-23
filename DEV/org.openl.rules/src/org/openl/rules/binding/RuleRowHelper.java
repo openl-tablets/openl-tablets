@@ -41,7 +41,7 @@ import org.openl.rules.table.IGrid;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.impl.CompositeMethod;
@@ -368,7 +368,7 @@ public final class RuleRowHelper {
                     // The code is cut out where the text stands in the cell, so spaces around it do not count
                     var start = Math.max(0, gridSource.getCode().indexOf(source)) + 1;
                     var end = start - 1 + source.length() - (braces ? 1 : 0);
-                    var code = new SubTextSourceCodeModule(gridSource, start, end);
+                    var code = new StringSourceCodeModule(gridSource, start, end);
 
                     return openlAdaptor.makeMethod(code);
                 }

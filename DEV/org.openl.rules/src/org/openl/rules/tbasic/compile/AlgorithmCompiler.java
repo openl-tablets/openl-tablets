@@ -20,7 +20,7 @@ import org.openl.rules.tbasic.AlgorithmSubroutineMethod;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.NoParamMethodField;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
@@ -90,7 +90,7 @@ public class AlgorithmCompiler {
                                                CompileContext methodContext,
                                                IBindingContext bindingContext) {
         // method name will be at every label
-        for (IOpenSourceCodeModule label : nodesToCompile.getFirst().getLabels()) {
+        for (ITextSourceCodeModule label : nodesToCompile.getFirst().getLabels()) {
             var methodName = label.getCode();
             var methodHeader = new OpenMethodHeader(methodName,
                     returnType,
@@ -140,7 +140,7 @@ public class AlgorithmCompiler {
 
     // Kept as an open refactoring task: it needs a design change beyond this cleanup.
     @SuppressWarnings("java:S1135")
-    public IOpenClass getTypeOfField(IOpenSourceCodeModule fieldContent) {
+    public IOpenClass getTypeOfField(ITextSourceCodeModule fieldContent) {
         // TODO: make rational type detecting(without creating of
         // CompositeMethod)
         var openl = context.getOpenL();
@@ -178,7 +178,7 @@ public class AlgorithmCompiler {
         variablesStack.peek().add(field);
     }
 
-    public IMethodCaller makeMethod(IOpenSourceCodeModule src, String methodName) {
+    public IMethodCaller makeMethod(ITextSourceCodeModule src, String methodName) {
         var openl = context.getOpenL();
         var signature = header.getSignature();
         var cxt = getAlgorithmBindingContext();
@@ -186,7 +186,7 @@ public class AlgorithmCompiler {
         return OpenLManager.makeMethodWithUnknownType(openl, src, methodName, signature, thisTargetClass, cxt);
     }
 
-    public IMethodCaller makeMethodWithCast(IOpenSourceCodeModule src, String methodName, IOpenClass returnType) {
+    public IMethodCaller makeMethodWithCast(ITextSourceCodeModule src, String methodName, IOpenClass returnType) {
         var openl = context.getOpenL();
         var signature = header.getSignature();
         // create method header for newly created method
@@ -291,7 +291,7 @@ public class AlgorithmCompiler {
                                IBindingContext bindingContext) {
             var variableNameParameter = conversionStep.getOperationParam1();
             var variableAssignmentParameter = conversionStep.getOperationParam2();
-            IOpenSourceCodeModule variableName = AlgorithmCompilerTool
+            ITextSourceCodeModule variableName = AlgorithmCompilerTool
                     .getCellContent(nodesToCompile, variableNameParameter, bindingContext);
             var variableType = getTypeOfField(
                     AlgorithmCompilerTool.getCellContent(nodesToCompile, variableAssignmentParameter, bindingContext));
@@ -319,7 +319,7 @@ public class AlgorithmCompiler {
 
             // Extract the element name
             //
-            IOpenSourceCodeModule elementName = AlgorithmCompilerTool
+            ITextSourceCodeModule elementName = AlgorithmCompilerTool
                     .getCellContent(nodesToCompile, elementNameParameter, bindingContext);
 
             // Extract the type of the iterable array

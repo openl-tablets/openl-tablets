@@ -9,7 +9,7 @@ import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IOpenClass;
 import org.openl.util.StringUtils;
 
@@ -115,9 +115,9 @@ public class AlgoritmNodesCompiler {
 
         // apply user defined label to the first emitted operation
         // label can be defined only for the first operation in the group
-        List<IOpenSourceCodeModule> userDefinedLabels = nodesToCompile.getFirst().getLabels();
+        List<ITextSourceCodeModule> userDefinedLabels = nodesToCompile.getFirst().getLabels();
         if (!userDefinedLabels.isEmpty() && !emittedOperations.isEmpty()) {
-            for (IOpenSourceCodeModule userDefinedLabel : userDefinedLabels) {
+            for (ITextSourceCodeModule userDefinedLabel : userDefinedLabels) {
                 currentCompileContext
                         .setLabel(userDefinedLabel.getCode(), emittedOperations.getFirst(), bindingContext);
             }

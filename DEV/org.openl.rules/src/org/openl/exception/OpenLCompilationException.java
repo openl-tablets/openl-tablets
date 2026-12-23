@@ -35,13 +35,8 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
         super(message);
         this.insideCause = insideCause;
         this.location = location;
-        if (source != null) {
-            this.sourceCode = source.getCode();
-            this.sourceRange = SourceCodeURLTool.rangeOf(location, source);
-        } else {
-            this.sourceCode = null;
-            this.sourceRange = null;
-        }
+        this.sourceCode = SourceCodeURLTool.codeOf(source);
+        this.sourceRange = source == null ? null : SourceCodeURLTool.rangeOf(location, source);
         this.sourceLocation = SourceCodeURLTool.makeSourceLocationURL(location, source);
     }
 

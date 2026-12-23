@@ -25,7 +25,6 @@ import org.openl.rules.runtime.InterfaceClassGenerator;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
 import org.openl.rules.table.properties.model.PropertyModel;
-import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IDependency;
 import org.openl.util.IOUtils;
 import org.openl.util.StringUtils;
@@ -177,7 +176,8 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     @SuppressWarnings("java:S1452")
     protected RulesEngineFactory<?> getEngineFactory() {
         if (engineFactory == null) {
-            engineFactory = new RulesEngineFactory<>(createSource(), serviceClass);
+            engineFactory = new RulesEngineFactory<>(new VirtualSourceCodeModule(), serviceClass);
+            engineFactory.setExternalParams(createExternalParams());
             engineFactory.setInterfaceClassGenerator(interfaceClassGeneratorOf(modules, isProvideRuntimeContext()));
             engineFactory.setExecutionMode(executionMode);
             engineFactory.setDependencyManager(getDependencyManager());
@@ -256,9 +256,9 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     }
 
     /**
-     * @return Special empty virtual {@link IOpenSourceCodeModule} with dependencies on all modules.
+     * @return the external parameters of the compilation, with dependencies on all modules
      */
-    protected IOpenSourceCodeModule createSource() {
+    private Map<String, Object> createExternalParams() {
         List<IDependency> dependencies = modules.stream()
                 .map(AbstractDependencyManager::buildResolvedDependency)
                 .distinct()
@@ -276,9 +276,6 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
         }
         params.put(OpenLCompileManager.EXTERNAL_DEPENDENCIES_KEY, dependencies);
         putPropertyModel(params);
-
-        var source = new VirtualSourceCodeModule();
-        source.setParams(params);
-        return source;
+        return params;
     }
 }

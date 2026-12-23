@@ -12,7 +12,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.source.IOpenSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.util.text.ILocation;
 import org.openl.util.text.TextInfo;
@@ -81,11 +82,11 @@ public abstract class ASyntaxNode implements ISyntaxNode {
     }
 
     @Override
-    public IOpenSourceCodeModule getSourceCodeModule() {
-        var sourceModule = Objects.requireNonNull(getModule(), "The node has no source module");
+    public ITextSourceCodeModule getSourceCodeModule() {
+        var sourceModule = getTextModule();
         var sourceLocation = Objects.requireNonNull(getSourceLocation(), "The node has no source location");
         var info = new TextInfo(sourceModule.getCode());
-        return new SubTextSourceCodeModule(sourceModule,
+        return new StringSourceCodeModule(sourceModule,
                 sourceLocation.getStart().getAbsolutePosition(info),
                 sourceLocation.getEnd().getAbsolutePosition(info) + 1);
     }

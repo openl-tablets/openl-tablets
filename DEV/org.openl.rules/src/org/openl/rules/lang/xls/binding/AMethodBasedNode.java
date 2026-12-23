@@ -10,8 +10,8 @@ import org.openl.rules.lang.xls.binding.wrapper.AliasWrapperLogic;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
@@ -109,7 +109,7 @@ public abstract class AMethodBasedNode extends ATableBoundNode implements IMembe
             return;
         }
 
-        IOpenSourceCodeModule headerSyntaxNode = null;
+        ITextSourceCodeModule headerSyntaxNode = null;
         // Return type
         IOpenClass type = OpenClassUtils.getRootComponentClass(tableHeader.getType());
         if (!NullOpenClass.isAnyNull(type) && type.getInstanceClass() == null) {
@@ -133,17 +133,17 @@ public abstract class AMethodBasedNode extends ATableBoundNode implements IMembe
         }
     }
 
-    private IOpenSourceCodeModule getHeaderSyntaxNode(IBindingContext bindingContext) {
+    private ITextSourceCodeModule getHeaderSyntaxNode(IBindingContext bindingContext) {
         var src = new GridCellSourceCodeModule(getTableSyntaxNode().getGridTable(), bindingContext);
 
         var startPosition = getSignatureStartIndex();
-        return new SubTextSourceCodeModule(src, startPosition, src.getCode().length());
+        return new StringSourceCodeModule(src, startPosition, src.getCode().length());
     }
 
     protected void addTypeError(IBindingContext bindingContext,
                                 IOpenClass type,
                                 ILocation location,
-                                IOpenSourceCodeModule syntaxNode) {
+                                ITextSourceCodeModule syntaxNode) {
         String message = MessageUtils.getTypeDefinedErrorMessage(type.getName());
         SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, null, location, syntaxNode);
         bindingContext.addError(error);
