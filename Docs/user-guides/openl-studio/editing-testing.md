@@ -353,9 +353,12 @@ works with the projects as they were when it started. A change to the project, s
 execution of it that is still going on and drops the results of its last Test, Run and Benchmark, whether they
 ended or not, with the measurements of the benchmarks before them. A change that reloads the projects, such as a
 saved project or an uploaded file, does so for every project. The results window then says that a project was
-changed or reloaded since the execution started; start it again to see the results of the project as it is now.
-Closing the project, or switching its branch, stops the execution too, after the test case it is running. Tests of
-one module stop when another module is opened: the results show the tests that ran and say the tests were stopped.
+changed or reloaded, or another project was opened, since the execution started. Start it again to see the
+results of the project as it is now. Closing the project, or switching its branch, stops the execution too,
+after the test case it is running. When you open another project, in another browser tab for example, it waits
+for the execution for up to 10 seconds. Then the execution stops, and its results are dropped. The measurements
+of earlier benchmarks are kept. Tests of one module stop when another module is opened: the results show the
+tests that ran and say the tests were stopped.
 
 A fractional number is rounded when a decimal with at least two fewer digits lies within two floating-point steps of
 it, as the saved workbook does: a rule that computes `1.1 ** 3` returns `1.3310000000000004`, and the window shows

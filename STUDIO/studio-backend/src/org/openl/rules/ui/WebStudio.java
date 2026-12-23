@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -51,11 +53,13 @@ import org.openl.rules.webstudio.web.admin.AdministrationSettings;
 import org.openl.rules.webstudio.web.repository.ProjectDescriptorArtefactResolver;
 import org.openl.rules.webstudio.web.servlet.RulesUserSession;
 import org.openl.rules.webstudio.web.util.ProjectArtifactUtils;
+import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.dtr.DesignTimeRepositoryListener;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.rules.workspace.lw.LocalWorkspace;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.security.acl.repository.RepositoryAclService;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.service.history.ProjectHistoryService;
 import org.openl.util.CollectionUtils;
@@ -141,6 +145,8 @@ public class WebStudio implements DesignTimeRepositoryListener {
     /** Lets one write at a time into the workbooks this session holds. */
     @Getter
     private final WorkbookWrites workbookWrites = new WorkbookWrites();
+    /** Lets the requests of this session work with one project at a time. */
+    private final ProjectTurns projectTurns = new ProjectTurns(ProjectTurns.DEFAULT_PATIENCE);
     /** The projects downloaded from the Maven repository the session opened. */
     private final DownloadedProjects downloadedProjects = new DownloadedProjects();
 
@@ -232,7 +238,7 @@ public class WebStudio implements DesignTimeRepositoryListener {
                                String logicalName,
                                UserWorkspace userWorkspace) throws ProjectException, IOException {
         if (!project.getDesignRepository().supports().mappedFolders()) {
-            getModel().clearModuleInfo();
+            inTurn(project.getProjectId(), getModel()::clearModuleInfo);
 
             // Revert project name in rules.xml
             var artefact = (AProjectResource) project
@@ -587,7 +593,17 @@ public class WebStudio implements DesignTimeRepositoryListener {
         model.isModified();
     }
 
-    public synchronized void reset() {
+    /**
+     * Reads the projects of the session again after a change of the project, and lets go of the one open.
+     *
+     * <p>It waits only for the requests at work with another project. An execution of the changed project does not hold
+     * the reset up: the reset stops it.
+     */
+    public void reset(ProjectId changed) {
+        projectTurns.during(changed, this::resetInTurn);
+    }
+
+    private synchronized void resetInTurn() {
         doResetProjects();
         currentModule = null;
         currentProject = null;
@@ -612,6 +628,65 @@ public class WebStudio implements DesignTimeRepositoryListener {
 
     public void invokeManualCompile() {
         manualCompile = true;
+    }
+
+    /**
+     * Has the current request work with the project until it is answered. The requests at work with another project
+     * end first, and the project is read again then: it may have changed, or gone to another branch, meanwhile.
+     *
+     * <p>Operations of a bean ask for it with {@code @InProjectTurn}, before they open or change the project and
+     * before {@link #getWorkbookWrites() the workbook writes}.
+     *
+     * @return the project as it is now
+     * @see ProjectTurns
+     */
+    public RulesProject takeTurn(RulesProject project) {
+        projectTurns.take(project.getProjectId());
+        return getUserWorkspace().getProjectById(project.getProjectId(), false).orElse(project);
+    }
+
+    /**
+     * Runs work on the project once the requests at work with another project have ended. Another project can be opened
+     * as soon as the work is done, unless the current request keeps this one.
+     */
+    public <E extends Exception> void inTurn(ProjectId project, ProjectTurns.Action<E> work) throws E {
+        projectTurns.during(project, work);
+    }
+
+    /** Runs work on the project on the executor, as {@link #inTurn} does, and returns at once. */
+    public void launchInTurn(ProjectId project, String name, Executor executor, Runnable work) {
+        projectTurns.launch(project, name, executor, work);
+    }
+
+    /** Drops the launched work of the name that has not begun yet. */
+    public void cancelLaunched(ProjectId project, String name) {
+        projectTurns.cancelLaunched(project, name);
+    }
+
+    /**
+     * Waits for the project of the current request to be compiled. A request for another project does not wait long
+     * for the compilation: this request is refused then. A request that writes is never refused so, as it may have
+     * written already.
+     *
+     * @throws ConflictException when another project was opened meanwhile
+     */
+    public void awaitInTurn(Runnable compiled) {
+        if (workbookWrites.isWriting()) {
+            compiled.run();
+        } else {
+            projectTurns.await(compiled);
+        }
+    }
+
+    /**
+     * Keeps the project of the current request open while an execution of its rules runs in the background. A request
+     * for another project does not wait long for the execution: it is stopped then.
+     *
+     * @param execution the execution the current request started
+     * @param stop      stops the execution
+     */
+    public void keepTurnWhile(CompletableFuture<?> execution, Runnable stop) {
+        projectTurns.keepWhile(execution, stop);
     }
 
     public synchronized void init(String repositoryId, @Nullable String branchName, String projectName, String moduleName) {
@@ -676,9 +751,27 @@ public class WebStudio implements DesignTimeRepositoryListener {
      * Maven repository, as a snapshot gets, bears the name in another folder, and is another project to compile.
      */
     boolean isProjectOpened(@Nullable ProjectDescriptor project) {
-        var opened = model.getModuleInfo() == null ? null : model.getModuleInfo().getProject();
+        // Read once: the model may let go of its module meanwhile.
+        var module = model.getModuleInfo();
+        var opened = module == null ? null : module.getProject();
         return opened != null && project != null
                 && WebStudioWorkspaceDependencyManagerFactory.isSameProject(opened, project);
+    }
+
+    /**
+     * Whether the model holds the project, on the given branch. It does not wait for a compilation.
+     *
+     * <p>A project being opened is current before the model lets go of the previous one. It is held only after that.
+     */
+    public boolean holdsProject(ProjectId project, @Nullable String branch) {
+        var descriptor = currentProject;
+        var open = getCurrentProject();
+        // Another project may become current meanwhile. The answer is then about neither of them.
+        return open != null
+                && descriptor == currentProject
+                && open.getProjectId().equals(project)
+                && Objects.equals(open.getBranch(), branch)
+                && isProjectOpened(descriptor);
     }
 
     private void openModule(Module module,
@@ -758,6 +851,7 @@ public class WebStudio implements DesignTimeRepositoryListener {
     }
 
     public void destroy() {
+        projectTurns.cancelLaunched();
         model.destroy();
         rulesUserSession.getUserWorkspace().getDesignTimeRepository().removeListener(this);
     }

@@ -1,9 +1,11 @@
 package org.openl.studio.projects.service.project.compile;
 
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 import org.openl.rules.ui.ProjectModel;
+import org.openl.studio.common.exception.ConflictException;
 
 /**
  * Handle returned by {@code WorkspaceProjectService.openProject(...)}.
@@ -43,10 +45,26 @@ public interface ProjectHandle {
      * <p>A compilation the reader stopped counts as finished. What was compiled by then stays readable, and it
      * is the project status that says the rest was never built — a reader who ended the wait is not answered
      * with an error for every read afterwards.
+     *
+     * <p>A compilation that another project of the session replaced does not count as finished: nothing of this project
+     * is left to read.
+     *
+     * @throws ConflictException when a request opened another project meanwhile
      */
     default ProjectModel awaitCompiled() {
+        var end = compilation().future();
+        var studio = project().getStudio();
+        if (studio == null || end.isDone()) {
+            awaitEnd(end);
+        } else {
+            studio.awaitInTurn(() -> awaitEnd(end));
+        }
+        return project();
+    }
+
+    private static void awaitEnd(CompletableFuture<?> end) {
         try {
-            compilation().future().join();
+            end.join();
         } catch (CancellationException stopped) {
             // The reader asked for the wait to end; what was compiled by then is the answer.
         } catch (CompletionException failed) {
@@ -54,6 +72,5 @@ public interface ProjectHandle {
                 throw failed;
             }
         }
-        return project();
     }
 }

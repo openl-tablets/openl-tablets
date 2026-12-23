@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Set;
@@ -21,6 +23,7 @@ import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.studio.projects.model.trace.DebugStatus;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
@@ -97,8 +100,34 @@ class TraceDebugServiceImplTest {
         verify(parser).validateInput(eq(parsed), argThat(selection -> selection.version() == method));
     }
 
+    /** The model of the session holds one project: the export must not take the rules of the one opened since. */
+    @Test
+    void exportsTheTracedProjectAfterAnotherOneWasOpened() {
+        when(method.getName()).thenReturn("rule");
+        when(signature.getParameterTypes()).thenReturn(new IOpenClass[0]);
+        var openClass = mock(IOpenClass.class);
+        when(compiled.getOpenClassWithErrors()).thenReturn(openClass);
+        when(openClass.getMethod(eq("rule"), any(IOpenClass[].class))).thenReturn(method);
+        when(parser.parseInput(eq("{}"), eq(method), any()))
+                .thenReturn(new TableInputParserService.ParseResult(new Object[0],
+                        RulesRuntimeContextFactory.buildRulesRuntimeContext()));
+        var session = new TraceDebugServiceImpl(parser).startSession(request());
+        assertEquals(DebugStatus.COMPLETED, session.getDebugger().awaitInitialHalt(10_000));
+        clearInvocations(openClass, method);
+
+        var another = mock(IOpenClass.class);
+        var anotherProject = mock(CompiledOpenClass.class);
+        when(anotherProject.getOpenClassWithErrors()).thenReturn(another);
+        when(model.getCompiledOpenClass()).thenReturn(anotherProject);
+        session.getReplay().run(mock(DebugTracer.class));
+
+        verify(openClass).newInstance(any());
+        verify(method).invoke(any(), any(), any());
+        verifyNoInteractions(another);
+    }
+
     private TraceDebugStartRequest request() {
         return new TraceDebugStartRequest(model, table, method, null, "table", null, false, "{}",
-                new ObjectMapper(), Set.of(), Set.of(), false, false, false, false, null, "session");
+                new ObjectMapper(), Set.of(), Set.of(), false, false, false, false, DebugListener.NOOP, "session");
     }
 }

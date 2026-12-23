@@ -33,6 +33,7 @@ import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.rules.ui.WebStudio;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.uw.UserWorkspace;
@@ -80,6 +81,8 @@ class ProjectsRunControllerTest {
 
     @BeforeEach
     void init() {
+        var studio = mock(WebStudio.class);
+        when(projectService.getWebStudio()).thenReturn(studio);
         when(project.getProjectId()).thenReturn(projectId);
         var userWorkspace = mock(UserWorkspace.class);
         when(projectService.getUserWorkspace()).thenReturn(userWorkspace);

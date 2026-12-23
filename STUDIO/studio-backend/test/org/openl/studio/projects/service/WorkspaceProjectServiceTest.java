@@ -16,6 +16,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
@@ -118,6 +119,7 @@ import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.rules.ui.ProjectCompilationStatus;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.rules.ui.ProjectTurns;
 import org.openl.rules.ui.WebStudio;
 import org.openl.rules.ui.WorkbookWrites;
 import org.openl.rules.webstudio.dependencies.MavenDependencyResolver;
@@ -748,8 +750,11 @@ class WorkspaceProjectServiceTest {
         var project = project(repository(), "EmptyProject", "EmptyProject");
         when(project.isOpened()).thenReturn(true);
         when(project.isLocalOnly()).thenReturn(true);
+        var workspace = workspaceFor(project);
+        var webStudio = mock(WebStudio.class);
+        when(webStudio.getUserWorkspace()).thenReturn(workspace);
         var service = newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class),
-                workspaceFor(project), mock(ProjectStateValidator.class), mock(WebStudio.class));
+                workspace, mock(ProjectStateValidator.class), webStudio);
 
         assertNull(service.findProjectDescriptor(project));
     }
@@ -1833,6 +1838,44 @@ class WorkspaceProjectServiceTest {
 
         assertEquals("openl.error.409.project.close.modified.message", exception.getErrorCode());
         verify(project, never()).close();
+    }
+
+    /** A file uploaded while the request waits for another project of the session is not thrown away. */
+    @Test
+    void closing_and_switching_refuse_a_project_changed_while_they_waited() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var projectStateValidator = mock(ProjectStateValidator.class);
+        var webStudio = mock(WebStudio.class);
+        var projectModel = mock(ProjectModel.class);
+        when(webStudio.getModel()).thenReturn(projectModel);
+        var userWorkspace = mock(UserWorkspace.class);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), userWorkspace, projectStateValidator,
+                webStudio);
+        var project = mock(RulesProject.class);
+        fillProject(project, repository(), "PricingProject", "PricingProject");
+        when(project.getStatus()).thenReturn(ProjectStatus.VIEWING);
+        when(project.isOpened()).thenReturn(true);
+        when(project.isSupportsBranches()).thenReturn(true);
+        when(project.getBranch()).thenReturn("main");
+        when(projectStateValidator.canClose(project)).thenReturn(true);
+        when(acl.isGranted(project, List.of(BasePermission.READ))).thenReturn(true);
+        doAnswer(call -> {
+            when(project.isModified()).thenReturn(true);
+            call.<ProjectTurns.Action<Exception>>getArgument(1).run();
+            return null;
+        }).when(webStudio).inTurn(any(), any());
+
+        for (var model : List.of(ProjectStatusUpdateModel.builder().status(ProjectStatus.CLOSED).build(),
+                ProjectStatusUpdateModel.builder().branch("feature").build())) {
+            when(project.isModified()).thenReturn(false);
+            var exception = assertThrows(ConflictException.class, () -> service.updateProjectStatus(project, model));
+            assertEquals("openl.error.409.project.close.modified.message", exception.getErrorCode());
+        }
+
+        verify(webStudio, times(2)).inTurn(any(), any());
+        verify(projectModel, never()).clearModuleInfo();
+        verify(project, never()).close();
+        verify(userWorkspace, never()).setProjectBranch(any(), any());
     }
 
     @Test
@@ -3616,7 +3659,7 @@ class WorkspaceProjectServiceTest {
         assertThrows(IllegalStateException.class, () -> service.formatProject(project));
 
         // The first table was formatted and not saved: what the session holds of it is read from its file again, once.
-        verify(webStudio).reset();
+        verify(webStudio).reset(project.getProjectId());
         verify(webStudio, never()).rebuildCurrentModule();
     }
 
@@ -3765,6 +3808,26 @@ class WorkspaceProjectServiceTest {
         order.verify(uploads).formatOpened(model.getAllTableSyntaxNodes(), dir, uploaded);
     }
 
+    /** The files are stored: the request is not refused for another project while it waits for the compilation. */
+    @Test
+    void an_upload_waits_for_the_compilation_as_a_write_does(@TempDir Path dir) {
+        var uploads = mock(UploadFormatting.class);
+        when(uploads.formats(any())).thenReturn(true);
+        var writes = spy(new WorkbookWrites());
+        var webStudio = mock(WebStudio.class);
+        var service = spy(serviceFormattingUploads(webStudio, uploads));
+        when(webStudio.getWorkbookWrites()).thenReturn(writes);
+        var project = project(repository(), "PricingProject", "PricingProject");
+        stubCompiledProject(service, project, new LinkedHashSet<>());
+        service.getProjectDescriptor(project).setProjectFolder(dir);
+
+        service.formatUploaded(project, List.of("Rules.xlsx"));
+
+        var order = inOrder(writes, service);
+        order.verify(writes).writing(any());
+        order.verify(service).openProject(project);
+    }
+
     @Test
     void an_upload_of_the_module_open_is_formatted_in_the_compile_of_that_module(@TempDir Path dir) {
         var uploads = mock(UploadFormatting.class);
@@ -3814,6 +3877,22 @@ class WorkspaceProjectServiceTest {
         verify(uploads, never()).formatOpened(any(), any(), any());
     }
 
+    /** The files of the same names on the other branch are not the ones uploaded. */
+    @Test
+    void an_upload_into_a_project_switched_to_another_branch_meanwhile_stays_as_uploaded() {
+        var uploads = mock(UploadFormatting.class);
+        when(uploads.formats(any())).thenReturn(true);
+        var service = spy(serviceFormattingUploads(mock(WebStudio.class), uploads));
+        var project = project(repository(), "PricingProject", "PricingProject");
+        stubCompiledProject(service, project, new LinkedHashSet<>());
+        when(project.getBranch()).thenReturn("main", "feature");
+
+        service.formatUploaded(project, List.of("Rules.xlsx"));
+
+        verify(service, never()).openProject(project);
+        verify(uploads, never()).formatOpened(any(), any(), any());
+    }
+
     @Test
     void an_upload_failing_to_be_formatted_stays_as_uploaded_and_the_workbooks_are_read_again() {
         var uploads = mock(UploadFormatting.class);
@@ -3827,7 +3906,7 @@ class WorkspaceProjectServiceTest {
 
         assertDoesNotThrow(() -> service.formatUploaded(project, List.of("Rules.xlsx")));
 
-        verify(webStudio).reset();
+        verify(webStudio).reset(project.getProjectId());
     }
 
     /** A Datatype of the project that only tells its kind, its header, its address and its identifier. */
@@ -3841,6 +3920,7 @@ class WorkspaceProjectServiceTest {
     /** Stubs the project as compiled with the given tables, every one of them in a module of the project. */
     private static ProjectModel stubCompiledProject(WorkspaceProjectService service, RulesProject project,
                                                     Set<TableSyntaxNode> nodes) {
+        when(project.isOpened()).thenReturn(true);
         var model = mock(ProjectModel.class);
         when(model.getAllTableSyntaxNodes()).thenReturn(nodes);
         when(model.getTableSyntaxNodes()).thenReturn(new TableSyntaxNode[0]);
@@ -4062,7 +4142,7 @@ class WorkspaceProjectServiceTest {
         // Compiling a module takes minutes, so the request is answered as soon as the work is handed over.
         verify(webStudio, never()).init(any(), any(), any(), any());
         var work = forClass(Runnable.class);
-        verify(launcher).launch(eq("Claims"), work.capture());
+        verify(launcher).launch(same(webStudio), any(), eq("Claims"), work.capture());
 
         // The studio the work opens the module against was resolved here, where the session is in reach.
         work.getValue().run();
@@ -4070,6 +4150,40 @@ class WorkspaceProjectServiceTest {
         // The session's own registry is not carried along: asking it for a compilation job from a thread with no
         // session fails, and a read of the project status registers the compilation itself when it is asked about it.
         verify(registry, never()).acquire(any(), any());
+    }
+
+    @Test
+    void a_module_is_compiled_in_the_branch_the_project_is_on_when_its_turn_comes() {
+        var launcher = mock(ModuleCompilationLauncher.class);
+        var webStudio = mock(WebStudio.class);
+        var service = spy(serviceCompilingWith(webStudio, launcher));
+        var project = openedProject(webStudio, mock(ProjectModel.class), "Pricing", "Claims");
+        service.compileModule(project, "Claims", false);
+        var work = forClass(Runnable.class);
+        verify(launcher).launch(same(webStudio), any(), eq("Claims"), work.capture());
+
+        var switched = openedProject(webStudio, mock(ProjectModel.class), "Pricing", "Claims");
+        when(switched.getBranch()).thenReturn("feature");
+        when(webStudio.takeTurn(project)).thenReturn(switched);
+        work.getValue().run();
+
+        verify(webStudio).init("design", "feature", "Pricing", "Claims");
+    }
+
+    @Test
+    void a_module_the_branch_switched_to_does_not_declare_is_not_compiled() {
+        var launcher = mock(ModuleCompilationLauncher.class);
+        var webStudio = mock(WebStudio.class);
+        var service = spy(serviceCompilingWith(webStudio, launcher));
+        var project = openedProject(webStudio, mock(ProjectModel.class), "Pricing", "Claims");
+        service.compileModule(project, "Claims", true);
+        var work = forClass(Runnable.class);
+        verify(launcher).launch(same(webStudio), any(), eq("Claims"), work.capture());
+
+        openedProject(webStudio, mock(ProjectModel.class), "Pricing", "Renewals");
+
+        assertThrows(NotFoundException.class, work.getValue()::run);
+        verify(webStudio, never()).init(any(), any(), any(), any());
     }
 
     @Test
@@ -4085,7 +4199,7 @@ class WorkspaceProjectServiceTest {
         service.compileModule(project, "Claims", true);
 
         var work = forClass(Runnable.class);
-        verify(launcher).launch(eq("Claims"), work.capture());
+        verify(launcher).launch(same(webStudio), any(), eq("Claims"), work.capture());
         work.getValue().run();
 
         // Opening a module already open compiles nothing, so a refresh has to say that the module is to be
@@ -4127,7 +4241,7 @@ class WorkspaceProjectServiceTest {
         service.compileModule(project, "Claims", true);
 
         var work = forClass(Runnable.class);
-        verify(launcher).launch(eq("Claims"), work.capture());
+        verify(launcher).launch(same(webStudio), any(), eq("Claims"), work.capture());
         work.getValue().run();
 
         // Nothing is compiled in such a session, so the open below reads the workbook — which is what the
@@ -4149,7 +4263,7 @@ class WorkspaceProjectServiceTest {
         service.compileModule(project, "Claims", false);
 
         var work = forClass(Runnable.class);
-        verify(launcher).launch(eq("Claims"), work.capture());
+        verify(launcher).launch(same(webStudio), any(), eq("Claims"), work.capture());
         work.getValue().run();
 
         verify(projectModel, never()).reset(any(), any());
@@ -4165,7 +4279,7 @@ class WorkspaceProjectServiceTest {
         var error = assertThrows(NotFoundException.class, () -> service.compileModule(project, "Absent", false));
 
         assertEquals("openl.error.404.project.module.identifier.message", error.getErrorCode());
-        verify(launcher, never()).launch(any(), any());
+        verify(launcher, never()).launch(any(), any(), any(), any());
     }
 
     @Test
@@ -4584,6 +4698,8 @@ class WorkspaceProjectServiceTest {
 
         service.cancelModuleCompilation(project, "Claims");
 
+        // One that has not begun yet is dropped.
+        verify(webStudio).cancelLaunched(project.getProjectId(), "Claims");
         // What the session compiles now is what the module it moved to asked for, and that stays.
         verify(moduleModel, never()).cancelCompilation();
     }
@@ -4622,7 +4738,7 @@ class WorkspaceProjectServiceTest {
         return newService(
                 mock(RepositoryAclService.class),
                 mock(ProtectedBranchBypassService.class),
-                null,
+                mock(UserWorkspace.class),
                 mock(ProjectStateValidator.class),
                 webStudio,
                 mock(AclProjectsHelper.class),
@@ -4675,6 +4791,7 @@ class WorkspaceProjectServiceTest {
         descriptor.setName(projectName);
         descriptor.setModules(Arrays.stream(moduleNames).map(name -> {
             var module = new Module();
+            module.setProject(descriptor);
             module.setName(name);
             return module;
         }).collect(Collectors.toCollection(ArrayList::new)));
@@ -4880,6 +4997,8 @@ class WorkspaceProjectServiceTest {
         // Writes run through the session's queue, so the studio a test is given has a real one: stubbed away,
         // it would answer a write without running it.
         when(webStudio.getWorkbookWrites()).thenReturn(new WorkbookWrites());
+        // The work in the background runs in a turn of its own
+        OpenedProjectServices.runInTurn(webStudio);
 
         return new WorkspaceProjectService(
                 acl,
@@ -4913,6 +5032,7 @@ class WorkspaceProjectServiceTest {
                 environment(),
                 new ProjectTagsCache(mock(CacheManager.class)),
                 new ProjectListingContext(),
+                OpenedProjectServices.of(webStudio),
                 moduleCompilationLauncher,
                 () -> userWorkspace, uploadFormatting, mock(MarkdownTableFiles.class)) {
 

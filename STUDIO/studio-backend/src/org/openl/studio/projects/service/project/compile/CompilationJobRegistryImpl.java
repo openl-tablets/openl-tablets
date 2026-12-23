@@ -104,6 +104,10 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
     @Override
     @NonNull
     public synchronized Optional<CompilationJob> find(@NonNull ProjectId projectId, @Nullable String branch) {
+        // Asked first: the model is filled with another project before it registers a compilation of that project.
+        if (!webStudio.holdsProject(projectId, branch)) {
+            return Optional.empty();
+        }
         var current = entry;
         if (current != null
                 && current.projectId().equals(projectId)
@@ -117,21 +121,15 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
     /**
      * Wrap a compilation that was started outside of {@link #acquire(ProjectId, ProjectModel)}
      * (typically by opening a module, which calls {@code WebStudio.init} →
-     * {@code setModuleInfo} → {@code compileProject} directly). Returns empty when the
-     * WebStudio session has no current project, the current project does not match the
-     * requested project/branch, or no module is selected yet — opening a project
+     * {@code setModuleInfo} → {@code compileProject} directly). The session has the project open.
+     * Returns empty when no module is selected yet — opening a project
      * without selecting a module sets {@code currentProject} but skips the
      * {@code setModuleInfo} / {@code compileProject} branch in {@code WebStudio.init},
      * meaning no compilation has actually started. Returns empty as well while a write is waiting to be
      * compiled: what the session holds then was worked out from the workbook as it stood before the write.
      */
     private Optional<CompilationJob> adoptFromSession(ProjectId projectId, @Nullable String branch) {
-        var currentProject = webStudio.getCurrentProject();
-        if (currentProject == null || webStudio.getCurrentModule() == null) {
-            return Optional.empty();
-        }
-        if (!currentProject.getProjectId().equals(projectId)
-                || !Objects.equals(currentProject.getBranch(), branch)) {
+        if (webStudio.getCurrentModule() == null) {
             return Optional.empty();
         }
         // A write has changed a module the session has not built again yet. What it compiled was worked out from

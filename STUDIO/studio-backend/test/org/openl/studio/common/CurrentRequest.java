@@ -1,5 +1,7 @@
 package org.openl.studio.common;
 
+import java.util.concurrent.Callable;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -29,6 +31,21 @@ public final class CurrentRequest {
         var response = new MockHttpServletResponse();
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request, response));
         return response;
+    }
+
+    /**
+     * Does the work in a request of its own on the current thread, and ends the request as the end of serving it does:
+     * what the work registered with the request to be done at its end is done.
+     */
+    public static <T> T during(Callable<T> work) throws Exception {
+        var request = new ServletRequestAttributes(new MockHttpServletRequest());
+        RequestContextHolder.setRequestAttributes(request);
+        try {
+            return work.call();
+        } finally {
+            request.requestCompleted();
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     /** Unbinds the request, as the end of serving it does. */

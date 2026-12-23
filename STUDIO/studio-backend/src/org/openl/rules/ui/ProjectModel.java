@@ -276,6 +276,11 @@ public class ProjectModel {
         return studio.getCurrentProject();
     }
 
+    /** Whether the model still holds the project. It does not wait for a compilation. */
+    public boolean isOpen(RulesProject project) {
+        return studio.holdsProject(project.getProjectId(), project.getBranch());
+    }
+
     public synchronized TableSyntaxNode findNode(String url) {
         var parsedUrl = new XlsUrlParser(url);
 

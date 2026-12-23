@@ -54,6 +54,7 @@ import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.testmethod.result.ComparedResult;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.rules.ui.WebStudio;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.uw.UserWorkspace;
@@ -69,6 +70,7 @@ import org.openl.studio.projects.model.tests.TestCaseExecutionResult;
 import org.openl.studio.projects.model.tests.TestCaseValue;
 import org.openl.studio.projects.model.tests.TestUnitExecutionResult;
 import org.openl.studio.projects.model.tests.TestsExecutionSummary;
+import org.openl.studio.projects.service.OpenedProjectService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
@@ -117,6 +119,7 @@ class ProjectsControllerTestsSummaryTest {
         when(project.getProjectId()).thenReturn(projectId);
         when(objectMapperService.createObjectMapper()).thenReturn(new ObjectMapper());
         controller = new ProjectsController(projectService,
+                mock(OpenedProjectService.class),
                 mock(TestsExecutorService.class),
                 registry,
                 listeners,
@@ -128,6 +131,11 @@ class ProjectsControllerTestsSummaryTest {
                 mock(ProjectRevisionService.class),
                 mock(TableInputService.class),
                 new FieldProjectionSupport()) {
+            @Override
+            public WebStudio getWebStudio() {
+                return mock(WebStudio.class);
+            }
+
             @Override
             protected SchemaGenerator getSchemaGenerator(ObjectMapper objectMapper) {
                 return new ObjectSchemaGeneratorConfiguration().schemaGenerator(objectMapper);

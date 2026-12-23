@@ -10,11 +10,13 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import org.openl.CompiledOpenClass;
+import org.openl.rules.data.IDataBase;
 import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestSuite;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.studio.projects.model.ExecutionValueMapper;
 import org.openl.studio.projects.service.DispatchedVersionCheck;
+import org.openl.types.IOpenMethod;
 
 /**
  * Builds a debug session and runs it on a dedicated worker thread.
@@ -44,11 +46,12 @@ public class TraceDebugServiceImpl implements TraceDebugService {
         // Build the export replay's suite lazily, only if "Trace into File" is actually used. Building it
         // eagerly held a full second copy of the parsed input for the whole session — large for a big request,
         // and wasted whenever the run is never exported. Building it on demand also gives a distinct suite, so
-        // the export never re-enters the interactive suite while its worker is parked mid-run. Resolve the class
-        // to run against at export time too, from the same model buildTestSuite resolves the method from, so an
-        // in-place recompile between start and export cannot pair a fresh method with the stale start-time class.
+        // the export never re-enters the interactive suite while its worker is parked mid-run. It runs the method,
+        // the class and the data the trace started with: the model of the session may hold another project by then.
+        var tracedMethod = testSuite.getTest(0).getTestedMethod();
+        var db = getDb(request.projectModel(), request.currentOpenedModule());
         var session = new DebugSession(request.projectId(), request.tableId(), debugger, classLoader,
-                tracer -> buildTestSuite(request).invokeSequentially(compiledOf(request).getOpenClassWithErrors(), 1, tracer),
+                tracer -> replaySuite(request, tracedMethod, db).invokeSequentially(openClass, 1, tracer),
                 caseKeysOf(request, testSuite),
                 request.sessionId());
 
@@ -65,11 +68,9 @@ public class TraceDebugServiceImpl implements TraceDebugService {
 
     TestSuite buildTestSuite(TraceDebugStartRequest request) {
         if (request.method() instanceof TestSuiteMethod testSuiteMethod) {
-            // Trace exactly one test case: several cases just stack in the tree and rarely help, so a
-            // requested range (or the whole suite) collapses to its first case.
-            return new TestSuite(testSuiteMethod, firstTestIndex(testSuiteMethod, request.testRanges()));
+            return firstCaseOf(testSuiteMethod, request.testRanges());
         }
-        var parsed = inputParserService.parseInput(request.inputJson(), request.method(), request.objectMapper());
+        var parsed = parseInput(request);
         var selection = DispatchedVersionCheck.select(request.projectModel(), request.method(),
                 request.table().getUri(), parsed.runtimeContext(), parsed.params(), request.currentOpenedModule());
         var resolvedMethod = selection.executable();
@@ -79,6 +80,27 @@ public class TraceDebugServiceImpl implements TraceDebugService {
         inputParserService.validateInput(parsed, selection);
         var db = getDb(request.projectModel(), request.currentOpenedModule());
         return new TestSuite(new TestDescription(resolvedMethod, parsed.runtimeContext(), parsed.params(), db));
+    }
+
+    /** The traced case built anew, with input values of its own, on what the trace started with. */
+    private TestSuite replaySuite(TraceDebugStartRequest request, IOpenMethod tracedMethod, @Nullable IDataBase db) {
+        if (request.method() instanceof TestSuiteMethod testSuiteMethod) {
+            return firstCaseOf(testSuiteMethod, request.testRanges());
+        }
+        var parsed = parseInput(request);
+        return new TestSuite(new TestDescription(tracedMethod, parsed.runtimeContext(), parsed.params(), db));
+    }
+
+    private TableInputParserService.ParseResult parseInput(TraceDebugStartRequest request) {
+        return inputParserService.parseInput(request.inputJson(), request.method(), request.objectMapper());
+    }
+
+    /**
+     * The one test case to trace. Several cases just stack in the tree and rarely help, so a requested range, or the
+     * whole suite, collapses to its first case.
+     */
+    private static TestSuite firstCaseOf(TestSuiteMethod method, @Nullable String testRanges) {
+        return new TestSuite(method, firstTestIndex(method, testRanges));
     }
 
     /**

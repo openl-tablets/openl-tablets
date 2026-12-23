@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -41,6 +42,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.MergePublishing;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.rules.ui.ProjectTurns;
 import org.openl.rules.ui.WebStudio;
 import org.openl.rules.webstudio.dependencies.WebStudioWorkspaceRelatedDependencyManager;
 import org.openl.rules.workspace.ProjectId;
@@ -55,6 +57,7 @@ import org.openl.studio.projects.model.merge.MergeOpMode;
 import org.openl.studio.projects.model.merge.MergeResult;
 import org.openl.studio.projects.model.merge.MergeResultStatus;
 import org.openl.studio.projects.service.ExecutionStatus;
+import org.openl.studio.projects.service.OpenedProjectServices;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 
 /**
@@ -105,6 +108,8 @@ class ProjectsMergeLauncherTest {
         lenient().when(workspace.getProjectByPath("design", REAL_PATH)).thenReturn(Optional.of(project));
         studio = mock(WebStudio.class);
         lenient().when(studio.getModel()).thenReturn(model);
+        // The merged project is opened again in a turn of its own
+        OpenedProjectServices.runInTurn(studio);
         projectService = mock(WorkspaceProjectService.class);
         lenient().when(projectService.getUserWorkspace()).thenReturn(workspace);
         lenient().when(projectService.getWebStudio()).thenReturn(studio);
@@ -240,7 +245,7 @@ class ProjectsMergeLauncherTest {
         verify(project, never()).open();
         verify(project, never()).close();
         verify(compilation, never()).pause();
-        verify(studio).reset();
+        verify(studio).reset(projectId);
     }
 
     /**
@@ -274,7 +279,7 @@ class ProjectsMergeLauncherTest {
         order.verify(compilation).pause();
         order.verify(project).close();
         order.verify(mergedProject).open();
-        order.verify(studio).reset();
+        order.verify(studio).reset(projectId);
         verify(workspace).setProjectBranch(mergedProject, CURRENT);
         verify(model).clearModuleInfo();
         // The reset drops the dependency manager it paused.
@@ -316,7 +321,7 @@ class ProjectsMergeLauncherTest {
         assertEquals(MergeResultStatus.SUCCESS, launcher.result(project).orElseThrow().status());
 
         verify(project, never()).close();
-        verify(studio, never()).reset();
+        verify(studio, never()).reset(any());
         verify(compilation, never()).pause();
     }
 
@@ -360,7 +365,7 @@ class ProjectsMergeLauncherTest {
         assertEquals(MergeResultStatus.SUCCESS, launcher.result(project).orElseThrow().status());
 
         verify(compilation).resume();
-        verify(studio, never()).reset();
+        verify(studio, never()).reset(any());
         // Once is enough: the project is closed by now, and closing it again would find nothing to close.
         launcher.settleFinished();
         verify(project, times(1)).close();
@@ -391,7 +396,7 @@ class ProjectsMergeLauncherTest {
 
         verify(project).close();
         verify(workspace, never()).refresh();
-        verify(studio).reset();
+        verify(studio).reset(projectId);
     }
 
     @Test
@@ -407,7 +412,7 @@ class ProjectsMergeLauncherTest {
 
         assertSame(conflictInfo, conflictsSessionHolder.getConflictInfo(projectId));
         verify(compilation, never()).pause();
-        verify(studio, never()).reset();
+        verify(studio, never()).reset(any());
         assertEquals(MergeResultStatus.CONFLICTS, launcher.result(project).orElseThrow().status());
     }
 
@@ -421,7 +426,7 @@ class ProjectsMergeLauncherTest {
         launcher.result(project);
         launcher.settleFinished();
 
-        verify(studio, times(1)).reset();
+        verify(studio, times(1)).reset(projectId);
     }
 
     @Test
@@ -438,7 +443,7 @@ class ProjectsMergeLauncherTest {
         assertInstanceOf(IOException.class, failure.getCause());
         // A failed merge changed nothing, so the editor is left as it is.
         verify(compilation, never()).pause();
-        verify(studio, never()).reset();
+        verify(studio, never()).reset(any());
     }
 
     @Test
@@ -520,7 +525,7 @@ class ProjectsMergeLauncherTest {
         launcher.start(project, OTHER, MergeOpMode.SEND, false);
 
         // The editor is brought up to date after the first merge before the second one starts.
-        verify(studio).reset();
+        verify(studio).reset(projectId);
         assertEquals(Optional.empty(), launcher.result(project));
     }
 
@@ -571,7 +576,7 @@ class ProjectsMergeLauncherTest {
         assertEquals(MergeResultStatus.CANCELLED, launcher.result(project).orElseThrow().status());
         // The repository is as the merge found it, so the editor is left as it is.
         verify(compilation, never()).pause();
-        verify(studio, never()).reset();
+        verify(studio, never()).reset(any());
         // A cancelled merge refuses no later one.
         launcher.start(project, "release", MergeOpMode.SEND, false);
     }
@@ -622,7 +627,7 @@ class ProjectsMergeLauncherTest {
 
         verify(notifications).notifyMergeStatus(USER, projectId, ExecutionStatus.COMPLETED);
         assertEquals(MergeResultStatus.SUCCESS, launcher.result(project).orElseThrow().status());
-        verify(studio).reset();
+        verify(studio).reset(projectId);
     }
 
     /** A status the socket cannot send changes nothing in the merge: its result is read all the same. */
@@ -661,6 +666,42 @@ class ProjectsMergeLauncherTest {
         assertEquals(Optional.empty(), launcher.result(project));
     }
 
+    /** A request that holds the merge and waits for its turn stops the others that need the merge. */
+    @Test
+    void waitsForItsTurnBeforeItHoldsTheMerge() throws Exception {
+        whenMerging(MergeOpMode.SEND).thenReturn(MergeResult.builder().build());
+        launcher.start(project, OTHER, MergeOpMode.SEND, false);
+        runQueued();
+        var merge = registry.find(projectId).orElseThrow();
+        doAnswer(call -> {
+            assertFalse(Thread.holdsLock(merge));
+            call.<ProjectTurns.Action<Exception>>getArgument(1).run();
+            return null;
+        }).when(studio).inTurn(any(), any());
+
+        launcher.result(project);
+        launcher.result(project);
+
+        verify(studio, times(1)).inTurn(eq(projectId), any());
+        verify(studio, times(1)).reset(projectId);
+    }
+
+    /** A project that has moved is asked for under the id it had before, too. */
+    @Test
+    void leavesTheMergeOfAnotherProjectToARequestAboutIt() throws Exception {
+        whenMerging(MergeOpMode.SEND).thenReturn(MergeResult.builder().build());
+        launcher.start(project, OTHER, MergeOpMode.SEND, false);
+        runQueued();
+        var another = mock(RulesProject.class);
+        when(another.getProjectId()).thenReturn(ProjectIds.of("design", "Another"));
+
+        launcher.settleFinished(ProjectIds.of("design", "Another"), () -> another);
+        verify(studio, never()).inTurn(any(), any());
+
+        launcher.settleFinished(ProjectIds.of("design", "Earlier"), () -> project);
+        verify(studio).reset(projectId);
+    }
+
     /** A request that finds the merge ended while another one opens the project again waits until it is open. */
     @Test
     void waitsForTheEditorAnotherRequestBringsUpToDate() throws Exception {
@@ -691,7 +732,7 @@ class ProjectsMergeLauncherTest {
 
         assertEquals(MergeResultStatus.SUCCESS, read.get(5, TimeUnit.SECONDS).status());
         first.get(5, TimeUnit.SECONDS);
-        verify(studio, times(1)).reset();
+        verify(studio, times(1)).reset(projectId);
     }
 
     @Test

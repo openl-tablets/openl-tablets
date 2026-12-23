@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import org.openl.rules.workspace.ProjectId;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.projects.converter.ProjectIdConverter;
 import org.openl.studio.projects.rest.annotations.ChangesNothing;
@@ -26,7 +27,7 @@ import org.openl.studio.projects.service.merge.ProjectsMergeLauncher;
  * {@link ChangesNothing}. The endpoints of the merge itself stay open: they read its result, send it again or cancel
  * it.
  *
- * <p>Every request about a project of the client brings the editor up to date first when its merge has ended, so the
+ * <p>Every request about the merged project brings the editor up to date first when its merge has ended, so the
  * conflicts of that merge are kept before anything else reads or changes the project.
  */
 @Component
@@ -40,7 +41,7 @@ public class MergeInProgressInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         var identity = ProjectRequests.projectIdOf(request);
         if (identity != null) {
-            mergeLauncher.settleFinished();
+            mergeLauncher.settleFinished(ProjectId.of(identity), () -> projectIdConverter.convert(identity));
             if (ProjectRequests.mayChange(request, handler) && !isMergeEndpoint(handler)
                     && mergeLauncher.isRunning(() -> projectIdConverter.convert(identity))) {
                 throw new ConflictException("project.merge.running.message");

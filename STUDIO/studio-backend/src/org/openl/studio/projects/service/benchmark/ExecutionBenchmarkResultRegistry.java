@@ -129,6 +129,19 @@ public class ExecutionBenchmarkResultRegistry extends AbstractExecutionResultReg
     }
 
     /**
+     * Stops the benchmark. The measurements taken before it are kept, as they are when the user stops it. Without any,
+     * the project is told why it has none.
+     */
+    @Override
+    protected synchronized void drop(CompletableFuture<List<BenchmarkMeasurement>> task) {
+        if (measurements.isEmpty()) {
+            super.drop(task);
+        } else {
+            task.cancel(true);
+        }
+    }
+
+    /**
      * Forget every measurement, abandoning the benchmark that is still running.
      */
     @Override

@@ -76,6 +76,59 @@ class AbstractExecutionResultRegistryTest {
         assertTrue(first.isDone());
     }
 
+    @Test
+    void registerTask_tellsTheOtherProjectThatItsResultsAreDropped() {
+        registry.setTask(projectId, CompletableFuture.completedFuture("done"));
+
+        registry.setTask(otherProjectId, new CompletableFuture<>());
+
+        assertThrows(GoneException.class, () -> registry.refuseIfOutdated(projectId));
+        assertDoesNotThrow(() -> registry.refuseIfOutdated(otherProjectId));
+    }
+
+    // --- drop ---
+
+    @Test
+    void drop_stopsTheTaskAndTellsItsProject() {
+        var task = new CompletableFuture<String>();
+        registry.setTask(projectId, task);
+
+        registry.dropping(task).run();
+
+        assertTrue(task.isCancelled());
+        assertFalse(registry.hasTask(projectId));
+        assertThrows(GoneException.class, () -> registry.refuseIfOutdated(projectId));
+        assertDoesNotThrow(() -> registry.refuseIfOutdated(otherProjectId));
+    }
+
+    @Test
+    void drop_leavesTheTaskThatReplacedTheOneDropped() {
+        var replaced = new CompletableFuture<String>();
+        registry.setTask(projectId, replaced);
+        var next = new CompletableFuture<String>();
+        registry.setTask(projectId, next);
+
+        registry.dropping(replaced).run();
+
+        assertFalse(next.isDone());
+        assertTrue(registry.hasTask(projectId));
+        assertFalse(registry.isOutdated(projectId));
+    }
+
+    @Test
+    void drop_isToldThoughAnotherProjectStartsATaskAfterIt() {
+        var task = new CompletableFuture<String>();
+        registry.setTask(projectId, task);
+        registry.dropping(task).run();
+
+        registry.setTask(otherProjectId, new CompletableFuture<>());
+        registry.setTask(otherProjectId, new CompletableFuture<>());
+        assertThrows(GoneException.class, () -> registry.refuseIfOutdated(projectId));
+
+        registry.setTask(projectId, new CompletableFuture<>());
+        assertDoesNotThrow(() -> registry.refuseIfOutdated(projectId));
+    }
+
     // --- hasTask ---
 
     @Test

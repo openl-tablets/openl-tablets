@@ -235,6 +235,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     private static final Comparator<Module> MODULES_COMPARATOR = Comparator.comparing(Module::getName,
             Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
 
+    private final OpenedProjectService openedProjectService;
     private final ModuleCompilationLauncher moduleCompilationLauncher;
     private final ProjectStateValidator projectStateValidator;
     private final ProjectDependencyResolver projectDependencyResolver;
@@ -301,11 +302,13 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             Environment environment,
             ProjectTagsCache projectTagsCache,
             ProjectListingContext listingContext,
+            OpenedProjectService openedProjectService,
             ModuleCompilationLauncher moduleCompilationLauncher,
             ObjectFactory<UserWorkspace> userWorkspaceFactory,
             UploadFormatting uploadFormatting,
             MarkdownTableFiles markdownTableFiles) {
         super(designRepositoryAclService, projectAccessService);
+        this.openedProjectService = openedProjectService;
         this.moduleCompilationLauncher = moduleCompilationLauncher;
         this.projectStateValidator = projectStateValidator;
         this.projectDependencyResolver = projectDependencyResolver;
@@ -1271,7 +1274,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     }
 
     private void close(RulesProject project, boolean discardChanges) throws ProjectException {
-        var webStudio = getWebStudio();
         requireGranted(project, BasePermission.READ);
         if (project.isDeleted()) {
             throw new ConflictException("project.close.deleted.message", project.getBusinessName());
@@ -1280,15 +1282,13 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         } else if (!projectStateValidator.canClose(project)) {
             throw new ConflictException("project.close.conflict.message");
         }
-        requireDiscardForModifiedProject(project, discardChanges);
-        deleteProjectHistory(project.getBusinessName());
         // We must release module info because it can hold jars.
         // We cannot rely on studio.getProject() to determine if closing project is compiled inside
         // studio.getModel()
         // because project could be changed or cleared before (See studio.reset() usages). Also that project can be
         // a dependency of other. That's why we must always clear moduleInfo when closing a project.
-        webStudio.getModel().clearModuleInfo();
-        webStudio.getModel().forgetMessages();
+        releaseToDiscard(project, discardChanges);
+        deleteProjectHistory(project.getBusinessName());
         var branch = project.getBranch();
         var supportsBranches = project.isSupportsBranches();
         project.close();
@@ -1317,7 +1317,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         // The repository forgets the folder of a deleted project, so the audit log is told it beforehand.
         var path = localOnly ? null : Place.pathOf(project);
 
-        getWebStudio().getModel().clearModuleInfo();
+        var projectId = project.getProjectId();
+        releaseCompiled(project);
         closeProjectForAllUsers(project);
         try {
             deleteAuthorizedProject(project, normalizedComment);
@@ -1336,7 +1337,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             auditor.deleted(project, path, normalizedComment, removedPermissions);
         }
         workspaceManager.refreshWorkspaces();
-        getWebStudio().reset();
+        getWebStudio().reset(projectId);
         publishStateChanged(project);
         if (!indexPublished) {
             throw new ConflictException("project.delete.indexing.incomplete.message");
@@ -1495,12 +1496,10 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             throw new ConflictException("open.duplicated.project");
         }
 
-        var webStudio = getWebStudio();
         if (wasOpened && changeView) {
-            requireDiscardForModifiedProject(project, Boolean.TRUE.equals(model.discardChanges()));
             // We must clear module info and release project lock
             // because project was already opened and we are going to open it in another branch or revision
-            webStudio.getModel().clearModuleInfo();
+            releaseToDiscard(project, Boolean.TRUE.equals(model.discardChanges()));
             project.releaseMyLock();
         }
 
@@ -1549,11 +1548,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
 
         var wasOpened = project.isOpened();
         if (wasOpened) {
-            requireDiscardForModifiedProject(project, discardChanges);
-            var webStudio = getWebStudio();
             // We must clear module info and release project lock
             // because project was already opened and we are going to open it in another branch or revision
-            webStudio.getModel().clearModuleInfo();
+            releaseToDiscard(project, discardChanges);
             project.releaseMyLock();
         }
 
@@ -1577,6 +1574,33 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             }
         }
         publishStateChanged(project);
+    }
+
+    /**
+     * Lets go of what the session has compiled, once the requests at work with another project have ended.
+     *
+     * <p>The turn ends here. The work in the repository that follows takes long, and another project is read meanwhile.
+     */
+    private void releaseCompiled(RulesProject project) {
+        var webStudio = getWebStudio();
+        webStudio.inTurn(project.getProjectId(), () -> webStudio.getModel().clearModuleInfo());
+    }
+
+    /**
+     * Lets go of what the session has compiled, as {@link #releaseCompiled} does, before the changes of the project
+     * are discarded.
+     *
+     * <p>A project with changes that the caller did not agree to lose is refused before the wait for the turn. It is
+     * asked again after the wait, as another request may have changed the project meanwhile.
+     */
+    private void releaseToDiscard(RulesProject project, boolean discardChanges) {
+        requireDiscardForModifiedProject(project, discardChanges);
+        var webStudio = getWebStudio();
+        webStudio.inTurn(project.getProjectId(), () -> {
+            requireDiscardForModifiedProject(project, discardChanges);
+            webStudio.getModel().clearModuleInfo();
+            webStudio.getModel().forgetMessages();
+        });
     }
 
     private void deleteProjectHistory(String businessName) throws ProjectException {
@@ -2124,7 +2148,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * @throws ProjectException if the project cannot be closed
      */
     private boolean releaseProject(RulesProject project) throws ProjectException {
-        getWebStudio().getModel().clearModuleInfo();
+        releaseCompiled(project);
         var wasOpened = project.isOpened();
         if (wasOpened) {
             project.close();
@@ -2169,9 +2193,10 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * @param page    pagination parameters
      * @return project tables
      */
-    public PageResponse<SummaryTableView> getTables(RulesProject project,
+    public PageResponse<SummaryTableView> getTables(RulesProject asRequested,
                                                     ProjectTableCriteriaQuery query,
                                                     Pageable page) {
+        var project = openedProjectService.inTurn(asRequested);
         // A project declaring no module has no table to list and nothing to open. It is a project the table creator
         // is expected to work on — it is where the first module comes from — so it answers empty rather than 404.
         var projectDescriptor = getProjectDescriptor(project);
@@ -2382,9 +2407,10 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      *
      * @param notFound the refusal of a module name the project does not declare
      */
-    private ProjectHandle openProject(RulesProject project,
+    private ProjectHandle openProject(RulesProject asRequested,
                                       @Nullable String moduleName,
                                       Supplier<NotFoundException> notFound) {
+        var project = openedProjectService.inTurn(asRequested);
         var projectDescriptor = getProjectDescriptor(project);
         var asked = moduleName == null ? moduleAlreadyOpen(projectDescriptor) : moduleName;
         var moduleSelector = projectDescriptor.getModules().stream();
@@ -2536,16 +2562,20 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * when the session resolves no project in its folder, such as a folder whose {@code rules.xml} was deleted.
      */
     @Nullable ProjectDescriptor findProjectDescriptor(RulesProject project) {
+        return findProjectDescriptor(getWebStudio(), project);
+    }
+
+    /** The descriptor as the given session resolves it, on a thread that may have no request to find the session by. */
+    private static @Nullable ProjectDescriptor findProjectDescriptor(WebStudio webstudio, RulesProject project) {
         if (!project.isOpened()) {
             throw new ConflictException("project.not.opened.message");
         }
-        var webstudio = getWebStudio();
         var projectName = project.getName();
         if (project.isLocalOnly() && !project.isReadOnly()) {
             // The case when in local project is not linked to any design repository,
             // so project name is may not equal to it is business name.
             // In that case we should resolve project descriptor manually. and get real project name from it.
-            var localWorkspace = getUserWorkspace().getLocalWorkspace();
+            var localWorkspace = webstudio.getUserWorkspace().getLocalWorkspace();
             var repoRoot = localWorkspace.getRepository(project.getRepository().getId()).getRoot();
             var folder = repoRoot.resolve(project.getFolderPath());
             try {
@@ -2577,17 +2607,12 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * @param reset      compile it again from the workbook, dropping what was compiled before
      */
     public void compileModule(RulesProject project, String moduleName, boolean reset) {
-        var projectDescriptor = getProjectDescriptor(project);
-        var module = projectDescriptor.getModules()
-                .stream()
-                .filter(declared -> moduleName.equals(declared.getName()))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException(NO_SUCH_MODULE));
         // The work runs on a thread of its own, where a client-scoped bean cannot be resolved. The studio is
         // looked up here, while the request still holds the session, and the work carries it along. The
         // compilation job is not carried at all: asking the session's registry for one from such a thread fails,
         // and a read of the project status adopts a compilation started this way the moment it is asked about it.
         var webStudio = getWebStudio();
+        requireDeclaredModule(webStudio, project, moduleName);
         if (reset) {
             // Asking for the module to be built afresh is the manual compilation Verify stands for: with
             // automatic compilation off nothing else builds a module that has been written to. A read that
@@ -2595,7 +2620,11 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             // and must not compile the module the setting says to leave alone.
             webStudio.invokeManualCompile();
         }
-        moduleCompilationLauncher.launch(moduleName, () -> {
+        moduleCompilationLauncher.launch(webStudio, project.getProjectId(), moduleName, () -> {
+            // The project may have been switched to another branch while the work waited for its turn, and that branch
+            // may declare other modules.
+            var current = webStudio.takeTurn(project);
+            var module = requireDeclaredModule(webStudio, current, moduleName);
             var moduleModel = webStudio.getModel();
             // Opening a module already open compiles nothing, so a request to build it once more has to say so:
             // the dependencies are dropped and the module is built from the workbook. A compilation the reader
@@ -2615,8 +2644,21 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                     throw RuntimeExceptionWrapper.wrap(e);
                 }
             }
-            openModule(webStudio, projectDescriptor, project, module);
+            openModule(webStudio, current, module.getProject(), module);
         });
+    }
+
+    /** The module of the name that the project declares, resolved in the given session. */
+    private static Module requireDeclaredModule(WebStudio webStudio, RulesProject project, String moduleName) {
+        var descriptor = findProjectDescriptor(webStudio, project);
+        if (descriptor == null) {
+            throw new NotFoundException("project.identifier.message");
+        }
+        return descriptor.getModules()
+                .stream()
+                .filter(declared -> moduleName.equals(declared.getName()))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException(NO_SUCH_MODULE));
     }
 
     /**
@@ -2626,7 +2668,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * rather than sitting it out. The module being compiled at this moment is finished — a module cannot be
      * abandoned halfway — and nothing after it is started, so this answers at once.
      *
-     * <p>Nothing is stopped when the session has moved on to another module, or to a module of the same name in
+     * <p>A compilation that has not begun, because another project is at work or all threads are busy, is dropped.
+     *
+     * <p>Nothing else is stopped when the session has moved on to another module, or to a module of the same name in
      * another project or branch: what it compiles now is what that module asked for. What was compiled before the
      * stop stays readable, and the next request to compile the module builds it from the workbook.
      *
@@ -2635,6 +2679,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      */
     public void cancelModuleCompilation(RulesProject project, String moduleName) {
         var webStudio = getWebStudio();
+        webStudio.cancelLaunched(project.getProjectId(), moduleName);
         var currentModule = webStudio.getCurrentModule();
         if (currentModule == null || !moduleName.equals(currentModule.getName()) || !holds(webStudio, project)) {
             return;
@@ -2652,28 +2697,23 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 && Objects.equals(current.getBranch(), project.getBranch());
     }
 
-    private ProjectHandle openProject(ProjectDescriptor projectDescriptor, RulesProject project, @Nullable Module module) {
-        var moduleModel = openModule(getWebStudio(), projectDescriptor, project, module);
-        return ProjectHandle.of(moduleModel, getCompilationJobRegistry().acquire(project.getProjectId(),
-                moduleModel));
+    /** Opens a module in the session. The caller has taken the turn of the project. */
+    private static ProjectModel openModule(WebStudio webStudio, RulesProject project,
+                                           ProjectDescriptor projectDescriptor, Module module) {
+        webStudio.init(project.getRepository().getId(),
+                project.getBranch(),
+                projectDescriptor.getName(),
+                module.getName());
+        return webStudio.getModel();
     }
 
-    /**
-     * Opens a module against a studio the caller has already resolved, so that a thread without a session of its
-     * own can open one too.
-     *
-     * <p>Answers the model alone: the compilation job belongs to the session that asks about it, and is registered
-     * there rather than here.
-     */
-    private ProjectModel openModule(WebStudio webstudio,
-                                    ProjectDescriptor projectDescriptor,
-                                    RulesProject project,
-                                    @Nullable Module module) {
+    private ProjectHandle openProject(ProjectDescriptor projectDescriptor, RulesProject project, @Nullable Module module) {
         if (module == null) {
             throw new NotFoundException("project.identifier.message");
         }
-        webstudio.init(project.getRepository().getId(), project.getBranch(), projectDescriptor.getName(), module.getName());
-        return webstudio.getModel();
+        var moduleModel = openModule(getWebStudio(), project, projectDescriptor, module);
+        return ProjectHandle.of(moduleModel, getCompilationJobRegistry().acquire(project.getProjectId(),
+                moduleModel));
     }
 
     /**
@@ -3317,7 +3357,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             }
         }
         // A write refused halfway may have changed the workbooks of other modules too: every module is read again.
-        var written = writing(() -> formatAll(formatted), WebStudio::reset);
+        var written = writing(() -> formatAll(formatted), studio -> studio.reset(project.getProjectId()));
         return new TableFormatResultView(written, skipped);
     }
 
@@ -3327,16 +3367,28 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * <p>The upload is compiled as any upload is, and its {@code .xlsx} workbooks are formatted and saved again in the
      * working copy. The compile of the module open in the session answers for an upload of its own workbook, as Update
      * writes it; any other upload has the project compiled whole. Nothing is done while tables are not formatted on
-     * save, for an upload that holds no {@code .xlsx} file, and for a project whose compilation the reader stopped: its
-     * uploaded workbooks stay as uploaded.
+     * save, for an upload that holds no {@code .xlsx} file, for a project whose compilation the reader stopped, and for
+     * a project closed or switched to another branch meanwhile: its uploaded workbooks stay as uploaded.
      *
      * @param project  the project the upload wrote into, opened
      * @param uploaded the uploaded files, by their paths relative to the project
      */
     public void formatUploaded(RulesProject project, Collection<String> uploaded) {
-        if (!uploadFormatting.formats(uploaded)) {
-            return;
+        if (uploadFormatting.formats(uploaded)) {
+            // The files are stored already, so the wait for the compilation is a part of the write: the request is not
+            // refused for another project.
+            var branch = project.getBranch();
+            openedProjectService.write(project, () -> {
+                var current = openedProjectService.inTurn(project);
+                if (current.isOpened() && Objects.equals(current.getBranch(), branch)) {
+                    formatStored(current, uploaded);
+                }
+                return null;
+            });
         }
+    }
+
+    private void formatStored(RulesProject project, Collection<String> uploaded) {
         var model = openProject(project).awaitCompiled();
         var folder = getProjectDescriptor(project).getProjectFolder();
         Collection<TableSyntaxNode> compiled;
@@ -3352,7 +3404,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             writing(() -> {
                 uploadFormatting.formatOpened(compiled, folder, uploaded);
                 return null;
-            }, WebStudio::reset);
+            }, studio -> studio.reset(project.getProjectId()));
         } catch (RuntimeException e) {
             log.warn("The Excel files uploaded into project '{}' stay as uploaded.", project.getBusinessName(), e);
         }
@@ -3703,7 +3755,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                     request.modulePath(), sheetName);
             moduleCreated = true;
             // Recompile so the empty module carries a sheet to write into, then rebuild the copy there.
-            getWebStudio().reset();
+            getWebStudio().reset(project.getProjectId());
             var projectModel = openProject(project, request.moduleName()).awaitCompiled();
             // Through the queue like every other write: the copy is read out of the source table's workbook,
             // which is one this session already holds and another request may be writing.

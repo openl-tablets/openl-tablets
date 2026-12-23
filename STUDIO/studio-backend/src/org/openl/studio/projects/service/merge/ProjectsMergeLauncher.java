@@ -24,6 +24,7 @@ import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.messaging.ProjectSocketNotificationService;
 import org.openl.studio.projects.model.merge.MergeOpMode;
 import org.openl.studio.projects.model.merge.MergeResult;
+import org.openl.studio.projects.model.merge.MergeResultStatus;
 import org.openl.studio.projects.service.ExecutionLifecycle;
 import org.openl.studio.projects.service.ExecutionStatus;
 import org.openl.studio.projects.service.WorkspaceProjectService;
@@ -190,8 +191,26 @@ public class ProjectsMergeLauncher {
      * <p>Whatever request finds the merge ended does it, so a failure is logged rather than raised: it is no failure
      * of that request, and the result of the merge stays what it is.
      */
-    public void settleFinished() {
+    void settleFinished() {
         registry.current().filter(merge -> !merge.isRunning()).ifPresent(this::settleOnce);
+    }
+
+    /**
+     * Brings the editor up to date as {@link #settleFinished()} does, when the merge was of the given project.
+     *
+     * <p>The merge of another project waits for a request about that one. The project of this request does not give way
+     * for it.
+     *
+     * @param projectId the id the request names
+     * @param project   the project of the id. It is resolved only when the merge has the project under another id: a
+     *                  project that has moved is asked for under its earlier id too
+     */
+    public void settleFinished(ProjectId projectId, Supplier<RulesProject> project) {
+        registry.current()
+                .filter(merge -> !merge.isRunning() && !merge.isSettled())
+                .filter(merge -> merge.projectId().equals(projectId)
+                        || merge.projectId().equals(project.get().getProjectId()))
+                .ifPresent(this::settleOnce);
     }
 
     /**
@@ -214,15 +233,31 @@ public class ProjectsMergeLauncher {
      * is done, so none of them goes on with a project that is being opened again.
      */
     private void settleOnce(StartedMerge merge) {
-        merge.settleOnce(() -> {
-            try {
-                settle(merge);
-            } catch (ProjectException | RuntimeException e) {
-                log.error("Failed to bring the editor up to date after the merge of the project '{}'.",
-                        merge.editor().realPath(),
-                        e);
-            }
-        });
+        if (merge.isSettled()) {
+            return;
+        }
+        if (isMerged(merge)) {
+            // Waits for the turn before it holds the merge: a request that holds the merge stops the others.
+            merge.editor().studio().inTurn(merge.projectId(), () -> merge.settleOnce(() -> settleQuietly(merge)));
+        } else {
+            merge.settleOnce(() -> settleQuietly(merge));
+        }
+    }
+
+    /** Whether the merge succeeded, so the project is opened again. */
+    private static boolean isMerged(StartedMerge merge) {
+        var task = merge.task();
+        return task.state() == Future.State.SUCCESS && task.resultNow().status() == MergeResultStatus.SUCCESS;
+    }
+
+    private void settleQuietly(StartedMerge merge) {
+        try {
+            settle(merge);
+        } catch (ProjectException | RuntimeException e) {
+            log.error("Failed to bring the editor up to date after the merge of the project '{}'.",
+                    merge.editor().realPath(),
+                    e);
+        }
     }
 
     private void run(StartedMerge merge) {
@@ -360,7 +395,7 @@ public class ProjectsMergeLauncher {
         try {
             var nameBeforeMerge = project.getName();
             var nameAfterMerge = model == null ? nameBeforeMerge : reopenMergedProject(merge, project);
-            studio.reset();
+            studio.reset(merge.projectId());
             if (model != null) {
                 model.clearModuleInfo();
             }

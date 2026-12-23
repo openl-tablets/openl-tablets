@@ -1,8 +1,14 @@
 package org.openl.studio.projects.service.project.compile;
 
+import java.util.concurrent.Executor;
+
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import org.openl.rules.ui.WebStudio;
+import org.openl.rules.workspace.ProjectId;
 
 /**
  * Starts a module's compilation away from the request that asked for it.
@@ -16,24 +22,34 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ModuleCompilationLauncher {
 
+    @Qualifier("moduleCompileExecutor")
+    private final Executor moduleCompileExecutor;
+
     /**
-     * Runs the given work on a background thread.
+     * Runs the given work on a background thread, in the turn of the project.
+     *
+     * <p>The threads are shared by all users, so the work takes one only when its turn has come. When all of them are
+     * busy, the work waits for one, and another project of the client does not wait for it.
      *
      * <p>A failure is logged and goes no further. The caller has already been answered, and what the compilation
      * ended as is what the project's status channel reports.
      *
-     * @param moduleName module being opened, named in the log when the work fails
+     * @param studio     session the module is opened in
+     * @param project    project owning the module
+     * @param moduleName module being opened, which names the work until it begins
      * @param open       opens the module, and with it compiles it
      */
-    @Async("moduleCompileExecutor")
-    public void launch(String moduleName, Runnable open) {
-        try {
-            open.run();
-        } catch (RuntimeException | LinkageError e) {
-            log.warn("Failed to compile module '{}'", moduleName, e);
-        }
+    public void launch(WebStudio studio, ProjectId project, String moduleName, Runnable open) {
+        studio.launchInTurn(project, moduleName, moduleCompileExecutor, () -> {
+            try {
+                open.run();
+            } catch (RuntimeException | LinkageError e) {
+                log.warn("Failed to compile module '{}'", moduleName, e);
+            }
+        });
     }
 
 }

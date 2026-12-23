@@ -197,7 +197,7 @@ public class ProjectOpenApiGenerationService {
         history.recordWritten(project, model.path());
         // The session resolved and compiled the project as it stood before the generation: its module list,
         // its descriptor and its compiled tables all answer for workbooks that are no longer there.
-        projectService.getWebStudio().reset();
+        projectService.getWebStudio().reset(project.getProjectId());
     }
 
     /**

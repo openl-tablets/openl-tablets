@@ -18,6 +18,9 @@ import java.lang.annotation.Target;
  * <p>A project another user is already holding refuses the call with a conflict naming them, so a caller is
  * never left to guess whom to wait for.
  *
+ * <p>The operation is done in the turn of its project, as an {@link InProjectTurn} operation is. A caller who may not
+ * edit the project is refused before the turn is taken, so other projects do not give way for nothing.
+ *
  * @author Vladyslav Pikus
  * @see ProjectLockInterceptor
  */

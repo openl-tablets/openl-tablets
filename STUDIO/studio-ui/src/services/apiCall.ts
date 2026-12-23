@@ -6,6 +6,12 @@ import { CLIENT_ID, CLIENT_ID_HEADER } from './clientId'
 import { ResultNotReadyError } from './taskResult'
 import { useAppStore } from 'store'
 
+/**
+ * The code of a request refused because another project of the same session was opened while this one was compiled. The
+ * server refuses only a request that has changed nothing.
+ */
+const PROJECT_REPLACED = 'openl.error.409.project.replaced.message'
+
 /** The status a result endpoint answers with while the task producing the result goes on. */
 const ACCEPTED = 202
 
@@ -97,10 +103,13 @@ const getErrorMessage = (payload: unknown, fallbackMessage: string): string => {
 const isApiHttpError = (error: unknown): error is ApiHttpError =>
     error instanceof ApiHttpError
 
+/** The code the server names an error by, or undefined when the body carries none. */
+const errorCodeOf = (payload: unknown): unknown =>
+    typeof payload === 'object' && payload !== null && 'code' in payload ? payload.code : undefined
+
 /** Whether a request failed with an error the server names by one of the codes, as `openl.error.404.table.message`. */
 const hasErrorCode = (error: unknown, ...codes: string[]): boolean => {
-    const payload = isApiHttpError(error) ? error.payload : undefined
-    const code = typeof payload === 'object' && payload !== null && 'code' in payload ? payload.code : undefined
+    const code = isApiHttpError(error) ? errorCodeOf(error.payload) : undefined
     return typeof code === 'string' && codes.includes(code)
 }
 
@@ -197,6 +206,19 @@ const throwResponseError = async (response: Response, opts: ApiCallOptions): Pro
     throw responseError(status, payload)
 }
 
+/**
+ * Sends the request, and sends it once more when it was refused for another project of the session. The second one
+ * waits for its turn on the server, so the reader never sees the first refusal.
+ */
+const send = async (url: string, params: RequestInit): Promise<Response> => {
+    const response = await fetch(url, params)
+    if (response.status !== 409) {
+        return response
+    }
+    const payload = await tryParseJsonBody(response.clone())
+    return errorCodeOf(payload) === PROJECT_REPLACED ? fetch(url, params) : response
+}
+
 const apiCall = async (
     url: string,
     params?: RequestInit,
@@ -219,7 +241,7 @@ const apiCall = async (
         responseParams.headers = headers
     }
 
-    return fetch(`${CONFIG.API_ROOT}${url}`, responseParams)
+    return send(`${CONFIG.API_ROOT}${url}`, responseParams)
         .then(response => {
             const { status } = response
             if (status >= 200 && status < 300) {

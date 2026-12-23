@@ -3,5 +3,5 @@ Content-Type: application/json
 
 {
   "code": "openl.error.410.execution.outdated.message",
-  "message": "A project was changed or reloaded since the execution started, so its results were dropped. Start it again."
+  "message": "A project was changed or reloaded, or another project was opened, since the execution started, so its results were dropped. Start it again."
 }

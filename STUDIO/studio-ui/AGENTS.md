@@ -89,7 +89,8 @@ The build writes two pages (`build.rollupOptions.input`):
 - **REST**: always use `services/apiCall.ts` — it prepends `CONFIG.API_ROOT` (the deployment context path plus
   `/rest`, the one prefix the REST API is served on), handles JSON/text, surfaces validation errors, and updates
   `useAppStore` flags for 401/403/404/500. A call that needs a raw URL instead — a browser download, a viewer
-  source — builds it from `CONFIG.API_ROOT` too, never from a literal.
+  source — builds it from `CONFIG.API_ROOT` too, never from a literal. `apiCall` sends a request once more when the
+  server refused it for another project of the session (`409` `project.replaced.message`).
 - **Numbers**: a JSON answer is read with `parseJson` of `utils/exactJson.ts`, in `apiCall` and in the reads of
   `services/execution.ts`. A number a `double` does not hold — a `BigDecimal` of many digits, a whole number beyond
   2^53, a negative zero — arrives as an `ExactNumber` holding its text; every other number stays a `number`, a
@@ -163,11 +164,12 @@ The build writes two pages (`build.rollupOptions.input`):
   list; a missing project while a benchmark is pending remains an error. The server reports a benchmark failure only
   once, so the screen shows the failure of a read that was replaced.
   While an execution goes on, its screen offers Stop (`useStopExecution`, `stopExecution` of `services/execution.ts`)
-  and, once it is stopped, says so; a stopped benchmark shows the measurements before it, and a test run that stopped by
-  itself shows the tables that ran under a note that it stopped. Polling of tests and of a run ends once Stop answers; a
-  stopped benchmark is polled on until its measurements are read, as Stop does not wait for them. A `410` from a read
-  says a project was changed or reloaded since the execution started (`isOutdatedExecution`): the server dropped what it
-  produced, and the screen says why instead of showing no results, or the results it showed.
+  and, once it is stopped, says so. A stopped benchmark shows the measurements before it. A test run that stopped by
+  itself shows the tables that ran under a note that it stopped. Polling of tests and of a run ends once Stop answers.
+  Polling of a stopped benchmark goes on until its measurements are read, as Stop does not wait for them. A `410` from a
+  read says a project was changed or reloaded, or another project was opened, since the execution started
+  (`isOutdatedExecution`). The server dropped what it produced. The screen says why instead of showing no results, or
+  the results it showed.
   The results are shown only at `/execution-results`, the one named browser window Test, Run and Benchmark share; the
   editor shows no results dialog. A launch opens the window in the click handler, before the execution starts
   (`launchInWindow` of `services/executionWindow.ts`): starting waits for the project to compile, and a browser refuses

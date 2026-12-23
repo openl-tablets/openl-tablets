@@ -134,6 +134,7 @@ public class ProjectsRunController {
                 currentOpenedModule);
 
         runResultRegistry.setTask(projectId, runTask);
+        projectService.getWebStudio().keepTurnWhile(runTask, runResultRegistry.dropping(runTask));
     }
 
     private static void refuseIfNotCompiled(ProjectModel projectModel, String uri, boolean currentOpenedModule) {

@@ -38,6 +38,10 @@ public class ProjectStatusWebSocketPublisher {
             var status = event.isProgressOnly()
                     ? projectStatusMapper.mapProgress(project, event.getProjectModel())
                     : projectStatusMapper.map(project, event.getProjectModel());
+            if (!event.getProjectModel().isOpen(project)) {
+                // Another project was opened meanwhile: the status may tell of that one.
+                return;
+            }
             var projectId = project.getProjectId();
             notificationService.notifyProjectStatus(event.getUserName(), projectId, project.getBranch(), status);
             // The same status also rides the user's workspace-wide stream, so the projects list holds

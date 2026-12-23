@@ -52,6 +52,7 @@ final class StartedMerge {
     /** The thread running the merge, which a cancel stops. */
     private final Execution execution = new Execution();
 
+    /** Whether the update of the editor is over. */
     @Getter(AccessLevel.NONE)
     private final AtomicBoolean settled = new AtomicBoolean();
 
@@ -67,9 +68,18 @@ final class StartedMerge {
      * @param update what brings the editor up to date
      */
     synchronized void settleOnce(Runnable update) {
-        if (settled.compareAndSet(false, true)) {
-            update.run();
+        if (!settled.get()) {
+            try {
+                update.run();
+            } finally {
+                settled.set(true);
+            }
         }
+    }
+
+    /** Whether the editor has been brought up to date after the merge, so nobody has to wait for it. */
+    boolean isSettled() {
+        return settled.get();
     }
 
     /** Whether this is the merge of the same branches of the project, in the same direction. */

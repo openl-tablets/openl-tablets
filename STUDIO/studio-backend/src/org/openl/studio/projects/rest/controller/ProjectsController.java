@@ -127,6 +127,7 @@ import org.openl.studio.projects.model.tests.TestsExecutionSummary;
 import org.openl.studio.projects.model.tests.TestsExecutionSummaryResponseMapper;
 import org.openl.studio.projects.rest.annotations.ChangesNothing;
 import org.openl.studio.projects.rest.annotations.ProjectId;
+import org.openl.studio.projects.service.OpenedProjectService;
 import org.openl.studio.projects.service.ProjectCriteriaQuery;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
@@ -174,6 +175,7 @@ public class ProjectsController {
     private static final String APPLICATION_XLSX_MEDIATYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     private final WorkspaceProjectService projectService;
+    private final OpenedProjectService openedProjectService;
     private final TestsExecutorService testsExecutorService;
     private final ExecutionTestsResultRegistry executionTestsResultRegistry;
     private final SocketProjectAllTestsExecutionProgressListenerFactory socketProjectAllTestsExecutionProgressListenerFactory;
@@ -202,11 +204,11 @@ public class ProjectsController {
      *
      * @param intoAModuleOfItsOwn whether the write landed in a module the project already had
      */
-    private void recompileWrittenModule(boolean intoAModuleOfItsOwn) {
+    private void recompileWrittenModule(RulesProject project, boolean intoAModuleOfItsOwn) {
         if (intoAModuleOfItsOwn) {
             getWebStudio().recompileCurrentModule();
         } else {
-            getWebStudio().reset();
+            getWebStudio().reset(project.getProjectId());
         }
     }
 
@@ -327,7 +329,7 @@ public class ProjectsController {
                     || Boolean.TRUE.equals(normalized.save())
                     || normalized.comment() != null
                     || normalized.revision() != null) {
-                getWebStudio().reset();
+                getWebStudio().reset(project.getProjectId());
             }
         } catch (ProjectException e) {
             // The answer carries a code only, so without this the failure leaves no trace anywhere.
@@ -340,7 +342,7 @@ public class ProjectsController {
     @Operation(summary = "projects.unlock.summary")
     public void unlockProject(@ProjectId @PathVariable("projectId") RulesProject project) {
         projectService.unlockProject(project);
-        getWebStudio().reset();
+        getWebStudio().reset(project.getProjectId());
     }
 
     @PostMapping("/{projectId}/branches")
@@ -349,7 +351,7 @@ public class ProjectsController {
                              @Valid @RequestBody CreateBranchModel request) {
         try {
             projectService.createBranch(project, request);
-            getWebStudio().reset();
+            getWebStudio().reset(project.getProjectId());
         } catch (ProjectException e) {
             throw new ConflictException("project.branch.create.failed.message").causedBy(e);
         }
@@ -400,7 +402,7 @@ public class ProjectsController {
             throw new BadRequestException("project.branch.name.empty.message");
         }
         projectService.deleteBranch(project, branchName, force);
-        getWebStudio().reset();
+        getWebStudio().reset(project.getProjectId());
     }
 
     @GetMapping("/{projectId}/tables")
@@ -491,11 +493,12 @@ public class ProjectsController {
      *
      * @param intoAModuleOfItsOwn whether the write changed one module rather than what the project is made of
      */
-    private <T extends @Nullable Object> T written(boolean intoAModuleOfItsOwn,
+    private <T extends @Nullable Object> T written(RulesProject project,
+                                                   boolean intoAModuleOfItsOwn,
                                                    WorkbookWrites.Write<T, RuntimeException> write) {
-        return getWebStudio().getWorkbookWrites().writing(() -> {
+        return openedProjectService.edit(project, () -> {
             var result = write.run();
-            recompileWrittenModule(intoAModuleOfItsOwn);
+            recompileWrittenModule(project, intoAModuleOfItsOwn);
             return result;
         });
     }
@@ -517,12 +520,12 @@ public class ProjectsController {
     private SummaryTableView created(RulesProject project, String moduleName,
                                      WorkbookWrites.Write<WrittenTable, ProjectException> write)
             throws ProjectException {
-        return getWebStudio().getWorkbookWrites().writing(() -> {
+        return openedProjectService.edit(project, () -> {
             var written = write.run();
             if (written.id() != null) {
                 getWebStudio().rebuildCurrentModule();
             } else {
-                getWebStudio().reset();
+                getWebStudio().reset(project.getProjectId());
             }
             var table = projectService.getCreatedTable(project, moduleName, written.id(), written.name());
             if (table == null) {
@@ -549,7 +552,7 @@ public class ProjectsController {
     public void migrate(@ProjectId @PathVariable("projectId") RulesProject project,
             @Parameter(description = "projects.migration.migrate.param.scope.desc") @RequestParam("scope") MigrationScope scope) {
         migrationService.migrate(project, scope);
-        getWebStudio().reset();
+        getWebStudio().reset(project.getProjectId());
     }
 
     @ChangesNothing
@@ -796,8 +799,10 @@ public class ProjectsController {
                                                    @Valid @RequestBody EditableTableView editTable,
                                                    @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                                    @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) @Parameter(description = "project.table.if-match.desc") @Nullable String ifMatch) {
-        var newTableId = written(true, () -> projectService.updateTable(project, tableId, editTable, module,
-                EntityVersions.expectedVersion(ifMatch)));
+        var newTableId = written(project,
+                true,
+                () -> projectService.updateTable(project, tableId, editTable, module,
+                        EntityVersions.expectedVersion(ifMatch)));
         return tableWriteResponse(tableId, newTableId);
     }
 
@@ -810,8 +815,10 @@ public class ProjectsController {
                                                    @Valid @RequestBody AppendTableView editTable,
                                                    @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                                    @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) @Parameter(description = "project.table.if-match.desc") @Nullable String ifMatch) {
-        var newTableId = written(true, () -> projectService.appendTableLines(project, tableId, editTable, module,
-                EntityVersions.expectedVersion(ifMatch)));
+        var newTableId = written(project,
+                true,
+                () -> projectService.appendTableLines(project, tableId, editTable, module,
+                        EntityVersions.expectedVersion(ifMatch)));
         return tableWriteResponse(tableId, newTableId);
     }
 
@@ -824,8 +831,10 @@ public class ProjectsController {
                                                        @Valid @RequestBody RawTableSourceAction action,
                                                        @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                                        @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) @Parameter(description = "project.table.if-match.desc") @Nullable String ifMatch) {
-        var newTableId = written(true, () -> projectService.editTableSource(project, tableId, List.of(action), module,
-                EntityVersions.expectedVersion(ifMatch)));
+        var newTableId = written(project,
+                true,
+                () -> projectService.editTableSource(project, tableId, List.of(action), module,
+                        EntityVersions.expectedVersion(ifMatch)));
         return tableWriteResponse(tableId, newTableId);
     }
 
@@ -838,8 +847,10 @@ public class ProjectsController {
                                                             @Valid @RequestBody RawTableSourceActions actions,
                                                             @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                                             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) @Parameter(description = "project.table.if-match.desc") @Nullable String ifMatch) {
-        var newTableId = written(true, () -> projectService.editTableSource(project, tableId, actions.actions(), module,
-                EntityVersions.expectedVersion(ifMatch)));
+        var newTableId = written(project,
+                true,
+                () -> projectService.editTableSource(project, tableId, actions.actions(), module,
+                        EntityVersions.expectedVersion(ifMatch)));
         return tableWriteResponse(tableId, newTableId);
     }
 
@@ -848,7 +859,7 @@ public class ProjectsController {
     @PostMapping("/{projectId}/format")
     public TableFormatResultView formatProject(@ProjectId @PathVariable("projectId") RulesProject project) {
         // Every module of the project is formatted, so each is built again rather than the open one alone.
-        return written(false, () -> projectService.formatProject(project));
+        return written(project, false, () -> projectService.formatProject(project));
     }
 
     @Operation(summary = "project.table.properties.update.summary", description = "project.table.properties.update.desc")
@@ -860,8 +871,10 @@ public class ProjectsController {
                                                              @Valid @RequestBody TablePropertiesUpdate update,
                                                              @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                                              @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) @Parameter(description = "project.table.if-match.desc") @Nullable String ifMatch) {
-        var newTableId = written(true, () -> projectService.updateTableProperties(project, tableId, update.properties(),
-                module, EntityVersions.expectedVersion(ifMatch)));
+        var newTableId = written(project,
+                true,
+                () -> projectService.updateTableProperties(project, tableId, update.properties(),
+                        module, EntityVersions.expectedVersion(ifMatch)));
         return tableWriteResponse(tableId, newTableId);
     }
 
@@ -872,7 +885,7 @@ public class ProjectsController {
                                             @PathVariable("tableId") @Parameter(description = "project.table.id.desc") String tableId,
                                             @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) @Parameter(description = "project.table.if-match.desc") @Nullable String ifMatch) {
-        written(true, () -> {
+        written(project, true, () -> {
             projectService.deleteTable(project, tableId, module, EntityVersions.expectedVersion(ifMatch));
             return null;
         });
@@ -960,6 +973,7 @@ public class ProjectsController {
             }
         }
         executionTestsResultRegistry.setTask(projectId, testTask);
+        getWebStudio().keepTurnWhile(testTask, executionTestsResultRegistry.dropping(testTask));
     }
 
     @Operation(summary = "projects.tests.stop.summary", description = "projects.tests.stop.desc")

@@ -32,7 +32,9 @@ import org.openl.studio.projects.model.files.FsNode;
 import org.openl.studio.projects.rest.annotations.ChangesNothing;
 import org.openl.studio.projects.rest.annotations.ProjectId;
 import org.openl.studio.projects.service.WorkspaceProjectService;
+import org.openl.studio.projects.service.files.FileRoot;
 import org.openl.studio.projects.service.files.FileSearchQuery;
+import org.openl.studio.projects.service.files.ProjectFileRoot;
 import org.openl.studio.projects.service.files.ProjectFileRootFactory;
 import org.openl.studio.projects.service.files.ProjectFilesService;
 import org.openl.studio.projects.validator.file.FileSearchQueryValidator;
@@ -80,8 +82,10 @@ public class ProjectFileOperationsController extends AbstractFileOperationsContr
     }
 
     @Override
-    protected void postWrite() {
-        getWebStudio().reset();
+    protected void postWrite(FileRoot root) {
+        if (root instanceof ProjectFileRoot projectRoot) {
+            getWebStudio().reset(projectRoot.getProject().getProjectId());
+        }
     }
 
     @GetMapping("/file-history/{*path}")

@@ -95,7 +95,7 @@ public class ProjectOpenApiService {
         declareReconciliation(project, root, descriptor, path);
         // What the session resolved and compiled was worked out before the descriptor named this file, so it
         // answers for the project as it stood a moment ago.
-        projectService.getWebStudio().reset();
+        projectService.getWebStudio().reset(project.getProjectId());
         return new OpenApiSchemaView(path, kept == null);
     }
 
