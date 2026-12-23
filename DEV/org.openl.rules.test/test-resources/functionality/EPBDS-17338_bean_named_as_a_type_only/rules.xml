@@ -1,0 +1,16 @@
+<project>
+    <name>EPBDS-17338_bean_named_as_a_type_only</name>
+    <modules>
+        <module>
+            <name>Model</name>
+            <rules-root path="rules/Model"/>
+        </module>
+        <module>
+            <name>Check</name>
+            <rules-root path="rules/Check"/>
+        </module>
+    </modules>
+    <classpath>
+        <entry path="classes"/>
+    </classpath>
+</project>
