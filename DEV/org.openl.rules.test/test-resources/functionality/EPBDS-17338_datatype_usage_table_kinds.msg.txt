@@ -1,0 +1,5 @@
+INFO: Field 'email' of datatype 'Applicant' is not used in the current project.
+INFO: Field 'level' of datatype 'Client' is not used in the current project.
+INFO: Field 'note' of datatype 'Claim' is not used in the current project.
+INFO: Field 'phone' of datatype 'Person' is not used in the current project.
+INFO: Field 'plate' of datatype 'Car' is not used in the current project.

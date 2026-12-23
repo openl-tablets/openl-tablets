@@ -1,0 +1,2 @@
+ERROR: Cannot parse cell value 'Big'. Expected value of type 'Integer'.
+INFO: Vocabulary 'Shade' is not used in the current project.

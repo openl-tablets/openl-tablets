@@ -1,0 +1,1 @@
+ERROR: Field 'color' is not found in type 'Dog'.
