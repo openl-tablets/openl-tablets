@@ -117,6 +117,16 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   front matter never uses. `YamlNodes` keeps the options and the rules of the value types once for all threads and
   makes only the reader of a text.
 
+### Casts between types
+
+`CastFactory` keeps the cast it found for every pair of types of a module. A pair met for the first time asks the
+libraries for the methods `autocast`, `cast` and `distance` of exactly these two types, for the wrapper types and
+for their primitives.
+
+- **Methods by their parameter types** — each of these names has hundreds of methods, one for a pair of types.
+  `LibrariesRegistry.asMethodFactory()` groups the methods of a name by their parameter types when the name is first
+  asked for, so the next pair of types finds its method by a key and not by comparing the types of every method.
+
 ### Dependencies between modules
 
 Every module of a project depends on the other modules of it, each named `Project/Module`, and
