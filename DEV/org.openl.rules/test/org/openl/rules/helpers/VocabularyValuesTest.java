@@ -17,8 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openl.rules.runtime.RulesEngineFactory;
 
 /**
- * {@code getValues} of a vocabulary gathers the values once, and still gives every call an array of its own
- * (EPBDS-13968).
+ * {@code getValues} of a vocabulary is computed when the rules compile, and still gives every call an array of its
+ * own (EPBDS-13968).
  *
  * @author Yury Molchan
  */
