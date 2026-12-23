@@ -22,21 +22,17 @@ import java.util.stream.Collectors;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Color;
 import org.apache.poi.ss.usermodel.ConditionalFormatting;
 import org.apache.poi.ss.usermodel.ConditionalFormattingRule;
 import org.apache.poi.ss.usermodel.DataValidation;
 import org.apache.poi.ss.usermodel.ExtendedColor;
-import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellUtil;
@@ -72,7 +68,6 @@ import org.openl.rules.xls.merge.diff.SheetMergePlan;
  * or when THEIR revision changed the data validation or the hyperlinks of the sheet otherwise than OUR revision did.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@Slf4j
 final class XlsSheetMerger {
 
     /**
@@ -259,40 +254,6 @@ final class XlsSheetMerger {
     }
 
     /**
-     * Recalculates the formulas of a workbook with merged sheets: a formula may refer to a cell taken from THEIR
-     * revision, on its own sheet or on another one, and OpenL reads the value a formula cell keeps. A formula that
-     * cannot be calculated keeps its value.
-     */
-    static void recalculate(Workbook workbook) {
-        var evaluator = workbook.getCreationHelper().createFormulaEvaluator();
-        // a formula that reads another workbook keeps the value it was saved with
-        evaluator.setIgnoreMissingWorkbooks(true);
-        for (Sheet sheet : workbook) {
-            for (Row row : sheet) {
-                for (Cell cell : row) {
-                    if (cell.getCellType() == CellType.FORMULA) {
-                        recalculate(cell, evaluator);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Recalculates a formula cell. A formula that cannot be calculated keeps its value.
-     */
-    static void recalculate(Cell cell, FormulaEvaluator evaluator) {
-        try {
-            evaluator.evaluateFormulaCell(cell);
-        } catch (RuntimeException e) {
-            log.debug("Formula of sheet={}&cell={} keeps its value: {}",
-                    cell.getSheet().getSheetName(),
-                    cell.getAddress(),
-                    e.getMessage());
-        }
-    }
-
-    /**
      * Writes the content a cell of the merged sheet takes: a copy of a cell of BASE revision, or a copy of another cell
      * of OUR revision, or nothing, and then the parts of a cell of THEIR revision, and last the value the user typed
      * for it. A part a revision has not got is cleared, and a cell left with nothing in it is removed.
@@ -328,6 +289,7 @@ final class XlsSheetMerger {
         var typed = source.typed();
         if (typed != null) {
             TypedValues.write(our.cell, typed);
+            our.valueTyped();
         }
         if (XlsSheetsMatcher.isEmptyCell(our)) {
             our.row.removeCell(our.cell);

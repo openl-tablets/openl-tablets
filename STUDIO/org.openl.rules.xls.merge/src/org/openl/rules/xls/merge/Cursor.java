@@ -1,7 +1,6 @@
 package org.openl.rules.xls.merge;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -60,7 +59,10 @@ class Cursor {
      */
     public @Nullable XSSFPicture picture;
 
-    public final @Nullable Collection<Cell> formulas;
+    /**
+     * The results of the formulas of current {@code workbook}, which note the formulas copied into it
+     */
+    private final @Nullable FormulaResults formulas;
 
     /**
      * The cells of {@code sheet} that array formulas copied into it span. Each is written as plain formulas, cell by
@@ -220,9 +222,22 @@ class Cursor {
                 .toList();
     }
 
-    public void addFormulaCell(Cell formulaCell) {
+    /**
+     * Notes that current {@code cell} got a formula, with its stored result, of a cell of a revision as it was
+     * before the merge.
+     */
+    public void formulaCopied(Cell from) {
         if (formulas != null) {
-            formulas.add(formulaCell);
+            formulas.copied(from, cell);
+        }
+    }
+
+    /**
+     * Notes that a typed value was written into current {@code cell}.
+     */
+    public void valueTyped() {
+        if (formulas != null) {
+            formulas.written(cell);
         }
     }
 

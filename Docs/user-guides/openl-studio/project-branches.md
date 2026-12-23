@@ -259,6 +259,9 @@ loads the branches that contain the project when it is opened. Proceed as follow
     table** builds is formatted before it is saved; an `.xls` workbook is left as merged. See
     [Reformatting Excel Files](rules-editor.md#reformatting-excel-files).
 
+    A formula keeps the result Excel stored in it, unless the merge changes a value the formula reads. Then OpenL
+    Studio calculates the formula again.
+
     A formula taken from their branch that reads another workbook comes with the link to that workbook and keeps the
     value it was saved with: OpenL Studio does not open the other workbook. A workbook Sync cannot merge by itself,
     such as one where such a formula would read the workbook your branch links under the same number, stays a
