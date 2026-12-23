@@ -339,24 +339,30 @@ export const ModuleSearchResults = memo(({
         )
     }
 
+    const summary = found === null
+        ? t('browser.module.found_searching', { text })
+        : t('browser.module.found', { count: listed.length, text })
+    const searched = t(`browser.module.found_scope_${scope}`, { project: projectName })
+    const wider = t('browser.module.found_wider_all')
+
     return (
         <>
             <div className={band.bar} data-testid="module-found">
                 <span className={styles.summary}>
                     <SearchOutlined />
-                    <span className={styles.text} data-testid="module-found-summary">
-                        {found === null
-                            ? t('browser.module.found_searching', { text })
-                            : t('browser.module.found', { count: listed.length, text })}
+                    <span className={styles.text} data-testid="module-found-summary" title={summary}>
+                        {summary}
                     </span>
-                    <span className={styles.scope}>
-                        {t(`browser.module.found_scope_${scope}`, { project: projectName })}
+                    <span className={styles.scope} data-testid="module-found-scope" title={searched}>
+                        {searched}
                     </span>
                     {/* Enter pressed again on the text the project was searched for reaches the projects it depends on. */}
                     {scope === 'project' && (
                         <span className={styles.hint} data-testid="module-found-wider">
                             <kbd className={styles.key}>↵</kbd>
-                            {t('browser.module.found_wider_all')}
+                            <span className={styles.hintText} title={wider}>
+                                {wider}
+                            </span>
                         </span>
                     )}
                 </span>

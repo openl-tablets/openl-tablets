@@ -10,45 +10,80 @@ import { paperToken } from '../../styles/paper'
  * of a table opened under it.
  */
 export const useStyles = createStyles(({ css, token }) => ({
-    /** What was looked for and how much was found, read as the name of the band. */
+    /**
+     * What was looked for and how much was found, read as the name of the band: one line, the height of a control.
+     *
+     * <p>A part with no room to be read is hidden. The parts are hidden one at a time, last to first, and none is drawn
+     * over the band beside it.
+     */
     summary: css`
         display: flex;
         flex: 1;
+        flex-wrap: wrap;
+        align-content: flex-start;
         align-items: center;
-        gap: ${token.marginXS}px;
+        column-gap: ${token.marginXS}px;
         min-width: 0;
-        min-height: ${token.controlHeight}px;
+        height: ${token.controlHeight}px;
+        overflow: hidden;
+        line-height: ${token.controlHeight}px;
         font-weight: 600;
+
+        > .anticon {
+            flex: none;
+            align-items: center;
+            height: ${token.controlHeight}px;
+        }
     `,
     /**
-     * How many tables hold the text looked for, quoted as it was typed: the last to give way, where the band is narrow,
-     * and then only a long text.
+     * How many tables hold the text looked for, quoted as it was typed: the last to give way, where the band is narrow.
+     *
+     * <p>A long text is cut where it would take more than its share of a wide band, the count at its start still read.
      */
     text: css`
         flex: none;
-        max-width: 50%;
+        min-width: 0;
+        max-width: min(60ch, calc(100% - 1em - ${token.marginXS * 2}px));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     `,
-    /** Where the search looked, said quietly beside what it found; the first to give way where the band is narrow. */
+    /**
+     * Where the search looked, said quietly beside what it found. It takes the room left by the count first, and gives
+     * way after the hint: cut short down to a width still read, then hidden.
+     */
     scope: css`
-        min-width: 0;
+        flex: 1000 1 0;
+        min-width: 10em;
+        max-width: max-content;
         overflow: hidden;
         color: ${token.colorTextSecondary};
         font-weight: normal;
         text-overflow: ellipsis;
         white-space: nowrap;
     `,
-    /** What Enter pressed again reaches, offered after what was searched. */
+    /**
+     * What Enter pressed again reaches, offered after what was searched: the first to give way, cut short down to a
+     * width still read, then hidden.
+     */
     hint: css`
         display: inline-flex;
+        flex: 1 0 10em;
         align-items: center;
         gap: ${token.marginXXS}px;
+        min-width: 0;
+        max-width: max-content;
         margin-left: ${token.marginXS}px;
+        overflow: hidden;
         color: ${token.colorTextTertiary};
         font-weight: normal;
         white-space: nowrap;
+    `,
+    /** The words of the hint after the Enter key, cut short where they do not fit. */
+    hintText: css`
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     `,
     /** The Enter key, drawn as the search field of the header draws it. */
     key: css`

@@ -223,6 +223,33 @@ describe('ModuleSearchResults', () => {
             expect(searchTables).toHaveBeenLastCalledWith('p1', expect.objectContaining({ scope: 'all' }))
         })
 
+        // A hint that never gave way was drawn over Close Results, and the count was cut while the hint was shown
+        // whole. jsdom lays nothing out, so the rules each part gives way by are read instead. See EPBDS-17358.
+        it('keeps the count of the tables found in sight, the scope and the hint giving way to it', async () => {
+            show({ scope: 'project' })
+
+            await screen.findByTestId('module-found-rate')
+            const hint = screen.getByTestId('module-found-wider')
+            const count = screen.getByTestId('module-found-summary')
+            const line = getComputedStyle(count.parentElement as HTMLElement)
+            expect(line.flexWrap).toBe('wrap')
+            expect(line.overflow).toBe('hidden')
+            expect(line.height).toBe(line.lineHeight)
+            expect(getComputedStyle(count).flexShrink).toBe('0')
+            const scope = getComputedStyle(screen.getByTestId('module-found-scope'))
+            expect(scope.flexBasis).toMatch(/^0(px|%)?$/)
+            expect(Number.parseFloat(scope.minWidth)).toBeGreaterThan(0)
+            expect(scope.maxWidth).toBe('max-content')
+            const wider = getComputedStyle(hint)
+            expect(wider.flexShrink).toBe('0')
+            expect(wider.flexBasis).toBe(scope.minWidth)
+            expect(wider.maxWidth).toBe('max-content')
+            expect(Number(scope.flexGrow)).toBeGreaterThan(Number(wider.flexGrow))
+            expect(within(hint).getByTitle('browser.module.found_wider_all'))
+                .toHaveTextContent('browser.module.found_wider_all')
+            expect(count).toHaveAttribute('title', 'browser.module.found {"count":3,"text":"region"}')
+        })
+
         it('says the search waits for the project to be compiled while it is on its way', () => {
             vi.mocked(searchTables).mockReturnValue(new Promise(() => {}))
             show({ scope: 'project' })
