@@ -30,7 +30,7 @@ public class TraceExportServiceImpl implements TraceExportService {
             throw new NotFoundException("trace.execution.task.message");
         }
         var hook = new TraceExportHook(new DefaultSourceClassifier(), smartNumbers, MAX_NODES);
-        replayUnderClassLoader(session.getClassLoader(), replay, hook);
+        session.withLibraries(() -> replayUnderClassLoader(session.getClassLoader(), replay, hook));
         hook.writeTo(writer);
     }
 

@@ -182,6 +182,8 @@ public class ProjectModel {
 
     /** How long the notifier waits for the next update before its thread ends. */
     private static final Duration NOTIFIER_KEEP_ALIVE = Duration.ofMinutes(1);
+    private static final Runnable NOTHING_TO_CLOSE = () -> {
+    };
 
     /**
      * Delivers {@link ProjectStatusChangedEvent}s outside the compilation threads.
@@ -220,6 +222,8 @@ public class ProjectModel {
     private final WebStudioWorkspaceDependencyManagerFactory webStudioWorkspaceDependencyManagerFactory;
     @Getter
     private volatile WebStudioWorkspaceRelatedDependencyManager webStudioWorkspaceDependencyManager;
+    /** Ends each keeping of the libraries of a trace, see {@link #keepLibraries()}. */
+    private final Set<Runnable> keptLibraries = ConcurrentHashMap.newKeySet();
 
     /** The session this model belongs to, which knows the projects of the workspace and how they are addressed. */
     @Getter
@@ -1409,7 +1413,39 @@ public class ProjectModel {
         releasing(this::letGoOfModule);
     }
 
+    /**
+     * Keeps the libraries of what is compiled now open for a trace, which goes on after another project is opened.
+     *
+     * <p>They are closed once the trace ends. {@link #clearModuleInfo()} closes them before that: the files of a
+     * project are about to be changed or removed.
+     */
+    public synchronized KeptLibraries keepLibraries() {
+        var dependencyManager = webStudioWorkspaceDependencyManager;
+        var kept = dependencyManager == null ? NOTHING_TO_CLOSE : dependencyManager.keepClassLoaders();
+        if (dependencyManager != null) {
+            keptLibraries.add(kept);
+        }
+        return new KeptLibraries() {
+            @Override
+            public boolean areOpen() {
+                return keptLibraries.contains(kept);
+            }
+
+            @Override
+            public void release() {
+                closeLibraries(kept);
+            }
+        };
+    }
+
+    /** Forgets the libraries before they are closed, so nobody takes closed libraries for open ones. */
+    private void closeLibraries(Runnable kept) {
+        keptLibraries.remove(kept);
+        kept.run();
+    }
+
     private void letGoOfModule() {
+        keptLibraries.forEach(this::closeLibraries);
         this.moduleInfo = null;
         localization.clear();
         lint.set(Lint.NONE);

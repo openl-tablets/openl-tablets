@@ -1,6 +1,8 @@
 package org.openl.studio.projects.service.trace;
 
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
@@ -11,7 +13,9 @@ import lombok.Locked;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.ui.KeptLibraries;
 import org.openl.rules.workspace.ProjectId;
+import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.model.trace.TraceDebugMapper;
 
 /**
@@ -45,6 +49,17 @@ public final class DebugSession {
      * session's terminal event (reaped in the background) from its own.
      */
     private final String id;
+
+    /** The libraries of the traced project. */
+    @Getter(AccessLevel.NONE)
+    private final KeptLibraries libraries;
+
+    /** Whoever needs the libraries now: the session until it ends, and each export. */
+    @Getter(AccessLevel.NONE)
+    private final AtomicInteger libraryUsers = new AtomicInteger(1);
+
+    @Getter(AccessLevel.NONE)
+    private final AtomicBoolean terminated = new AtomicBoolean();
 
     /**
      * Serialises controller-side stack inspection against the commands that unpark the worker. A frame's
@@ -94,8 +109,46 @@ public final class DebugSession {
         return mapperCache.updateAndGet(current -> current != null ? current : factory.get());
     }
 
-    /** Cancel the session, releasing the worker thread. Never blocks on the session lock so it preempts. */
+    /**
+     * Runs the action with the libraries of the traced project open. A session that ends meanwhile leaves them open
+     * until the action ends.
+     *
+     * <p>When the project is closed or deleted, or its branch is switched, its libraries are closed at once. The rules
+     * may fail then, so what the action did is refused.
+     *
+     * @throws NotFoundException when the session has ended already, or when the libraries were closed under the action
+     */
+    public void withLibraries(Runnable action) {
+        if (libraryUsers.getAndUpdate(users -> users == 0 ? 0 : users + 1) == 0) {
+            throw new NotFoundException("trace.execution.task.message");
+        }
+        try {
+            action.run();
+            if (!libraries.areOpen()) {
+                throw new NotFoundException("trace.execution.task.message");
+            }
+        } finally {
+            endLibraryUse();
+        }
+    }
+
+    /**
+     * Cancel the session, releasing the worker thread and the libraries it runs on. Never blocks on the session lock
+     * so it preempts.
+     */
     public void terminate() {
-        debugger.terminate(TERMINATE_JOIN_MILLIS);
+        try {
+            debugger.terminate(TERMINATE_JOIN_MILLIS);
+        } finally {
+            if (terminated.compareAndSet(false, true)) {
+                endLibraryUse();
+            }
+        }
+    }
+
+    private void endLibraryUse() {
+        if (libraryUsers.decrementAndGet() == 0) {
+            libraries.release();
+        }
     }
 }

@@ -1,10 +1,14 @@
 package org.openl.rules.webstudio.dependencies;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.poi.util.LocaleUtil;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.DependencyType;
@@ -27,6 +32,7 @@ import org.openl.dependency.ResolvedDependency;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.project.instantiation.AbstractDependencyManager;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
+import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolvingException;
 import org.openl.syntax.code.Dependency;
 import org.openl.syntax.impl.IdentifierNode;
@@ -198,5 +204,48 @@ class WebStudioWorkspaceRelatedDependencyManagerTest {
                 .next();
         manager.reset(dependency);
         manager.loadDependency(dependency);
+    }
+
+    /** A trace runs on after its project is let go of, and may need a class of a library for the first time. */
+    @Test
+    void theClassLoadersKeptOpenAreClosedOnceTheLastKeeperEnds(@TempDir Path folder) throws Exception {
+        var project = projectWithResources(folder);
+        var manager = new WebStudioWorkspaceRelatedDependencyManager(List.of(project),
+                Thread.currentThread().getContextClassLoader(), false, Map.of(), true, null, any -> null);
+        var classLoader = manager.getExternalJarsClassLoader(project);
+        var first = manager.keepClassLoaders();
+        var second = manager.keepClassLoaders();
+
+        manager.shutdown();
+        assertNotNull(classLoader.findResource("first.txt"));
+
+        first.run();
+        first.run();
+        assertNotNull(classLoader.findResource("second.txt"), "the other keeper needs it still");
+
+        second.run();
+        assertNull(classLoader.findResource("first.txt"));
+    }
+
+    @Test
+    void aClassLoaderNobodyKeepsIsClosedAtOnce(@TempDir Path folder) throws Exception {
+        var project = projectWithResources(folder);
+        var manager = new WebStudioWorkspaceRelatedDependencyManager(List.of(project),
+                Thread.currentThread().getContextClassLoader(), false, Map.of(), true, null, any -> null);
+        var classLoader = manager.getExternalJarsClassLoader(project);
+        manager.keepClassLoaders().run();
+
+        manager.shutdown();
+
+        assertNull(classLoader.findResource("first.txt"));
+    }
+
+    private static ProjectDescriptor projectWithResources(Path folder) throws IOException {
+        Files.writeString(folder.resolve("first.txt"), "1");
+        Files.writeString(folder.resolve("second.txt"), "2");
+        var project = new ProjectDescriptor();
+        project.setName("Rating");
+        project.setProjectFolder(folder);
+        return project;
     }
 }

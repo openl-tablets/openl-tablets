@@ -718,7 +718,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         for (ProjectDescriptor projectDescriptor : projectClassloaderToReset) {
             var cl = externalJarsClassloaders.get(projectDescriptor);
             if (cl != null) {
-                OpenClassUtil.releaseClassLoader(cl);
+                releaseClassLoader(cl);
             }
             externalJarsClassloaders.remove(projectDescriptor);
             projectDescriptor.releaseClassPath();
@@ -797,18 +797,23 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
     @Override
     public synchronized void resetAll() {
         for (var entry : externalJarsClassloaders.entrySet()) {
-            OpenClassUtil.releaseClassLoader(entry.getValue());
+            releaseClassLoader(entry.getValue());
             entry.getKey().releaseClassPath();
         }
         externalJarsClassloaders.clear();
         propertyModels.clear();
         if (providedClassLoader != null) {
-            OpenClassUtil.releaseClassLoader(providedClassLoader);
+            releaseClassLoader(providedClassLoader);
             providedClassLoader = null;
         }
         providedLibrariesRead = false;
         getDependencyLoaders().forEach(IDependencyLoader::reset);
         dependencyRelations.clear();
+    }
+
+    /** Lets go of a class loader this manager built, once nothing is compiled with it any more. */
+    protected void releaseClassLoader(ClassLoader classLoader) {
+        OpenClassUtil.releaseClassLoader(classLoader);
     }
 
     private synchronized void addDependencyRelation(DependencyRelation dependencyRelation) {

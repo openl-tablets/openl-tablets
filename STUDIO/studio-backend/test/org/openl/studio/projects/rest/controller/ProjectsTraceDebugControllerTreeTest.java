@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.table.IOpenLTable;
+import org.openl.rules.ui.KeptLibraries;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
@@ -174,7 +175,8 @@ class ProjectsTraceDebugControllerTreeTest {
         var debugger = mock(TraceDebugger.class);
         when(debugger.status()).thenReturn(DebugStatus.COMPLETED);
         when(debugger.completedTree()).thenReturn(completed);
-        var session = new DebugSession(projectId, TABLE_ID, debugger, null, null, Map.of(), runId);
+        var session = new DebugSession(projectId, TABLE_ID, debugger, null, null, Map.of(), runId,
+                mock(KeptLibraries.class));
         when(traceDebugService.startSession(any())).thenReturn(session);
     }
 

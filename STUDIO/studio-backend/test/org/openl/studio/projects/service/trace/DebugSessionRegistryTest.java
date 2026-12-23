@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -17,6 +18,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.rules.ui.KeptLibraries;
 import org.openl.rules.ui.WorkspaceResetEvent;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
@@ -30,7 +32,7 @@ class DebugSessionRegistryTest {
 
     private static DebugSession session(ProjectId projectId) {
         return new DebugSession(projectId, "table", new TraceDebugger(DebugListener.NOOP), null, null, Map.of(),
-                "session-1");
+                "session-1", mock(KeptLibraries.class));
     }
 
     private static DebugSessionRegistry registry() {

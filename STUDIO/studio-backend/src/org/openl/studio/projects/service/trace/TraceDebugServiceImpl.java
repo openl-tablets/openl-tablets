@@ -14,6 +14,8 @@ import org.openl.rules.data.IDataBase;
 import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestSuite;
 import org.openl.rules.testmethod.TestSuiteMethod;
+import org.openl.rules.ui.KeptLibraries;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.projects.model.ExecutionValueMapper;
 import org.openl.studio.projects.service.DispatchedVersionCheck;
 import org.openl.types.IOpenMethod;
@@ -34,6 +36,26 @@ public class TraceDebugServiceImpl implements TraceDebugService {
     @Override
     public DebugSession startSession(TraceDebugStartRequest request) {
         var compiled = compiledOf(request);
+        var libraries = request.projectModel().keepLibraries();
+        var started = false;
+        try {
+            // Another request may have closed the project, or compiled it again, before its libraries were kept.
+            if (compiled == null || compiledOf(request) != compiled) {
+                throw new ConflictException("project.replaced.message");
+            }
+            var session = startSession(request, compiled, libraries);
+            started = true;
+            return session;
+        } finally {
+            if (!started) {
+                libraries.release();
+            }
+        }
+    }
+
+    private DebugSession startSession(TraceDebugStartRequest request,
+                                      CompiledOpenClass compiled,
+                                      KeptLibraries libraries) {
         var openClass = compiled.getOpenClassWithErrors();
         var classLoader = compiled.getClassLoader();
 
@@ -50,17 +72,19 @@ public class TraceDebugServiceImpl implements TraceDebugService {
         // the class and the data the trace started with: the model of the session may hold another project by then.
         var tracedMethod = testSuite.getTest(0).getTestedMethod();
         var db = getDb(request.projectModel(), request.currentOpenedModule());
+        var caseKeys = caseKeysOf(request, testSuite);
         var session = new DebugSession(request.projectId(), request.tableId(), debugger, classLoader,
                 tracer -> replaySuite(request, tracedMethod, db).invokeSequentially(openClass, 1, tracer),
-                caseKeysOf(request, testSuite),
-                request.sessionId());
+                caseKeys,
+                request.sessionId(),
+                libraries);
 
         debugger.start("trace-debug-" + request.tableId(), classLoader, request.stopAtEntry(), request.profiling(),
                 request.detailedTitles(), () -> testSuite.invokeSequentially(openClass, 1, debugger.tracer()));
         return session;
     }
 
-    private CompiledOpenClass compiledOf(TraceDebugStartRequest request) {
+    private static @Nullable CompiledOpenClass compiledOf(TraceDebugStartRequest request) {
         return request.currentOpenedModule()
                 ? request.projectModel().getOpenedModuleCompiledOpenClass()
                 : request.projectModel().getCompiledOpenClass();
