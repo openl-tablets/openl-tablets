@@ -99,10 +99,8 @@ final class DirectCalls {
 
     private static boolean isCallable(Method method) {
         var owner = method.getDeclaringClass();
-        var loader = owner.getClassLoader();
-        var jdk = loader == null || loader == ClassLoader.getPlatformClassLoader();
         var exported = owner.getModule().isExported(owner.getPackageName(), DirectCalls.class.getModule());
-        return !jdk && exported && !owner.isHidden() && Modifier.isPublic(method.getModifiers())
+        return !ClassUtils.isOfJdk(owner) && exported && !owner.isHidden() && Modifier.isPublic(method.getModifiers())
                 && Modifier.isPublic(owner.getModifiers());
     }
 

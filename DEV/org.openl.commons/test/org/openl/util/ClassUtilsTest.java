@@ -19,6 +19,17 @@ import org.junit.jupiter.api.Test;
 class ClassUtilsTest {
 
     @Test
+    void tellsTheClassesOfTheJdkFromTheOthers() {
+        assertTrue(ClassUtils.isOfJdk(String.class));
+        assertTrue(ClassUtils.isOfJdk(double.class));
+        assertTrue(ClassUtils.isOfJdk(java.util.Map[].class));
+        // Loaded by the platform class loader, not by the boot one
+        assertTrue(ClassUtils.isOfJdk(java.sql.Date.class));
+        assertFalse(ClassUtils.isOfJdk(ClassUtils.class));
+        assertFalse(ClassUtils.isOfJdk(ClassUtilsTest[].class));
+    }
+
+    @Test
     void testGetPackageName() {
         assertEquals("", ClassUtils.getPackageName(null));
         assertEquals("", ClassUtils.getPackageName(double.class));

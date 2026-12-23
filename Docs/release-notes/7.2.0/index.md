@@ -97,6 +97,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   compiles many times faster and takes far less memory to compile: 300 such tables in 0.13 s instead of 1.2 s.
 * A project of many Spreadsheet tables whose rules read the steps of a generic SpreadsheetResult compiles up to a
   third faster.
+* A project of many modules that depend on each other compiles faster: a chain of 400 modules in 1.4 s instead of
+  2.4 s.
 * A project with many versions of one rule compiles faster.
 * A project of many modules compiles faster: finding the modules a module depends on no longer takes time that
   grows with the square of the length of their names.

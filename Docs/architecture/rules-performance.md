@@ -175,6 +175,14 @@ the body of the table.
   compilation of a project of such tables, for three rows of a few cells. A grid the engine fills for itself holds
   no workbook.
 
+### Context properties of rule parameters
+
+- **A parameter of a JDK type is not searched for context properties** — each rule is wrapped with the fields of
+  its parameters that put their values into the runtime context. Only an annotation of OpenL makes a property of a
+  Java class a context one, so `ContextPropertiesInjector` does not list the fields of a class of the JDK, as
+  `Double` or `String`. Listing them gathered the properties of the class and of all its super types into a new
+  map for every such parameter of every rule, in every module that takes the rule from a dependency.
+
 ### Combined types of Spreadsheet results
 
 A step that holds the result of one of several Spreadsheet tables has the type that combines their types, and a

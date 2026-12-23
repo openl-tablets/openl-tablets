@@ -34,6 +34,14 @@ public final class ClassUtils {
     private ClassUtils() {
     }
 
+    /**
+     * Tells whether a class comes with the JDK: no library and no project brings it.
+     */
+    public static boolean isOfJdk(Class<?> type) {
+        var loader = type.getClassLoader();
+        return loader == null || loader == ClassLoader.getPlatformClassLoader();
+    }
+
     public static ClassLoader getCurrentClassLoader(Class<?> clazz) {
         ClassLoader cl = null;
         try {

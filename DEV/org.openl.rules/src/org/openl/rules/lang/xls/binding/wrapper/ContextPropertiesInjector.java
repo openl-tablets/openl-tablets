@@ -14,6 +14,8 @@ import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.impl.MethodSignature;
+import org.openl.types.java.JavaOpenClass;
+import org.openl.util.ClassUtils;
 import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleRuntimeEnv;
 
@@ -60,9 +62,14 @@ class ContextPropertiesInjector {
     /**
      * The fields of the type that put their values into the runtime context.
      *
-     * <p>A type whose fields cannot be read has none.
+     * <p>A type whose fields cannot be read has none. Neither has a class of the JDK, as only an annotation of OpenL
+     * makes a property a context one: its fields are not read at all. Such a class, as {@code Double} or
+     * {@code String}, is the type of most of the parameters of the rules.
      */
     private static List<IOpenField> contextFields(IOpenClass type) {
+        if (type instanceof JavaOpenClass && ClassUtils.isOfJdk(type.getInstanceClass())) {
+            return List.of();
+        }
         try {
             return type.getFields().stream().filter(IOpenField::isContextProperty).toList();
         } catch (Exception | LinkageError e) {
