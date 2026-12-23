@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -11,6 +12,7 @@ import java.io.StringReader;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.grammar.bexgrammar.BExGrammar;
@@ -75,6 +77,27 @@ class JavaCC30GrammarTest {
         assertEquals(describe(parse("c * (d - 1)", new StringReader("c * (d - 1)")).getTopNode()), second);
         assertNotNull(type);
         assertNull(grammar.getError());
+    }
+
+    /**
+     * The arguments of a call are parsed once the name and the bracket are read, so an error in them is told where
+     * it is, not at the bracket.
+     */
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+        foo(1 2)     | 7
+        a.foo(1,)    | 9
+        a.foo(1 +)   | 10
+        f(,)         | 3
+        x.f(;)       | 5
+        f(g(h(1 2))) | 9
+        foo(1,       | 6
+        """, delimiter = '|')
+    void tellsAnErrorInTheArgumentsOfACallWhereItIs(String code, int column) {
+        var error = parse(code, new FastStringReader(code)).getError();
+
+        assertNotNull(error);
+        assertTrue(error.getMessage().contains("at line 1, column %d.".formatted(column)), error.getMessage());
     }
 
     /** A grammar that knows nothing of buffer sizes still gets the text, ended by an exception. */
