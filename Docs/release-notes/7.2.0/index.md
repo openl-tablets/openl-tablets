@@ -16,6 +16,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A project of many Datatypes compiles faster.
 * Every project compiles faster, a project of many formulas by a quarter: the JVM now compiles the code that reads the
   text of a formula, a method header or a type name, which it only interpreted before because of its size.
+* A formula of function calls inside function calls is parsed up to three times faster: the parser no longer reads
+  a call to its closing bracket before it parses it, once more for every call around it. A syntax error in the
+  arguments of a call, as in `contains(values, 1 2)`, is now reported at the wrong argument, not at the opening
+  bracket.
 * A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
   merged region four times faster.
 * A large decision table compiles faster: when it finds the rules its values depend on, it reads only the columns that

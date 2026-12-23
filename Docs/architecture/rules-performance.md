@@ -102,6 +102,10 @@ each text.
   of a compilation. `grammar/LexerSplitter.java` runs in the build right after JavaCC and moves the cases of the
   states into methods small enough to be compiled; `CompilableByJitTest` fails when a method of the lexer or of the
   parser grows above the limit again. A new token of the grammar needs nothing else.
+- **Short lookahead** — the parser tells a function call by its name and the bracket after it, two tokens. A
+  lookahead of a whole rule of the grammar, as `LOOKAHEAD(function())`, reads the call to its closing bracket, and
+  again for every call around it: the time grows with the square of the nesting. A rule of the grammar asks for no
+  more tokens than it needs to choose.
 
 ### Indexes of decision tables
 

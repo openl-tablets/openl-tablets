@@ -1018,7 +1018,7 @@ void PrimaryPrefix() :
 | 
   AllocationExpression()
 | 
-  LOOKAHEAD(function())
+  LOOKAHEAD(< IDENTIFIER > < LPAREN >)
   function()
 | 
   LOOKAHEAD(2)
@@ -1074,7 +1074,7 @@ void PrimarySuffix() :
   {
     bop("chain.suffix.dot.index", null);
   }
-| LOOKAHEAD(< DOT_OPERATOR > function())
+| LOOKAHEAD(< DOT_OPERATOR > < IDENTIFIER > < LPAREN >)
   < DOT_OPERATOR > function()
   {
     bop("chain.suffix.dot.function", null);
