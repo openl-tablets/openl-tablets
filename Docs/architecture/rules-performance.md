@@ -117,6 +117,16 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   tables that may `Collect`. Every word read becomes a node with an interned text, and the first cell of a table
   that is no rules table is often a long text.
 
+### Regular expressions
+
+A regular expression is compiled once and kept, never compiled for each module or each name.
+
+- **Validators of the properties** — the validators of `RulesCompileContext` keep nothing of the module they check,
+  so one set of them serves all the compile contexts. A context of its own for each module compiled the expressions
+  of five property validators every time.
+- **Names of the Spreadsheet steps** — `JavaKeywordUtils.toJavaIdentifier` runs for every row and column name of
+  every Spreadsheet table. It makes the identifier in one pass over the name, without an expression for the spaces.
+
 ### Reading of Markdown tables
 
 - **One set of YAML rules** — the front matter of every table file is YAML. A `Yaml` of SnakeYAML is made for one

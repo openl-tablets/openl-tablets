@@ -19,17 +19,24 @@ public final class JavaKeywordUtils {
         return s != null && JAVA_KEYWORDS.contains(s);
     }
 
+    /**
+     * Makes a Java identifier of a text. Whitespaces in a row become one underscore, the other characters that an
+     * identifier cannot hold are dropped, and an underscore is put before a keyword or a wrong first character.
+     */
     public static String toJavaIdentifier(String s) {
         if (s == null) {
             return null;
         }
         if (!s.isEmpty()) {
-            s = s.replaceAll("\\s+", "_"); // Replace whitespaces
-            var sb = new StringBuilder();
+            var sb = new StringBuilder(s.length());
+            var afterSpace = false;
             for (var i = 0; i < s.length(); i++) {
-                if (Character.isJavaIdentifierPart(s.charAt(i))) {
-                    sb.append(s.charAt(i));
+                var c = s.charAt(i);
+                var space = c == ' ' || c >= '\t' && c <= '\r';
+                if (space ? !afterSpace : Character.isJavaIdentifierPart(c)) {
+                    sb.append(space ? '_' : c); // Whitespaces in a row become one underscore
                 }
+                afterSpace = space;
             }
             s = sb.toString();
             if (isJavaKeyword(s) || (!s.isEmpty() && !Character.isJavaIdentifierStart(s.charAt(0)))) {

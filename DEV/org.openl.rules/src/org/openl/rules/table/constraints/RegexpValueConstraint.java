@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class RegexpValueConstraint extends Constraint {
     public static final String CONSTRAINT_MATCH = "^\\s*regexp\\s*:\\s*(\\S+)\\s*";
+    private static final Pattern CONSTRAINT = Pattern.compile(CONSTRAINT_MATCH);
     @Getter
     private final String regexp;
 
@@ -39,8 +40,7 @@ public class RegexpValueConstraint extends Constraint {
     }
 
     public static String getRegexPattern(String value) {
-        Pattern p = Pattern.compile(CONSTRAINT_MATCH);
-        var m = p.matcher(value);
+        var m = CONSTRAINT.matcher(value);
         if (m.find()) {
             return m.group(1);
         }
