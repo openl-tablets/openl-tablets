@@ -117,6 +117,16 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   front matter never uses. `YamlNodes` keeps the options and the rules of the value types once for all threads and
   makes only the reader of a text.
 
+### Headers of Smart and Simple rules tables
+
+A Smart or a Simple rules table has no header rows, so `DecisionTableHelper` writes them itself and puts them over
+the body of the table.
+
+- **A grid in memory** — the rows are written into a `VirtualGrid`, lists of texts and of merged ranges. They were
+  written into a new Apache POI workbook for every table, about a hundred kilobytes and a tenth of the time of a
+  compilation of a project of such tables, for three rows of a few cells. A grid the engine fills for itself holds
+  no workbook.
+
 ### Indexes of decision tables
 
 A condition of a decision table is turned into a lookup structure when the table compiles, so a call does not

@@ -1,39 +1,36 @@
-package org.openl.excel.parser.markdown;
+package org.openl.rules.table;
 
 import java.util.Date;
 
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.table.GridRegion;
-import org.openl.rules.table.ICell;
-import org.openl.rules.table.ICellComment;
-import org.openl.rules.table.IGrid;
-import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.ui.ICellFont;
 import org.openl.rules.table.ui.ICellStyle;
 
 /**
- * A cell of the sheet of a Markdown file opened for writing.
+ * A cell of a grid of texts.
  *
  * <p>The cell holds text, or nothing. A cell a merged range covers reads as the top left cell of the range, and is one
- * cell wide and high, as a cell of a workbook is: the size of the range is that of its top left cell. The file keeps no
- * formatting, so the cell has no style, font, formula or comment.
+ * cell wide and high, as a cell of a workbook is: the size of the range is that of its top left cell. The grid keeps
+ * no formatting, so the cell has no style, font, formula or comment.
  */
+@NullMarked
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class MarkdownCell implements ICell {
+final class TextCell implements ICell {
 
     @Getter
     private final int column;
     @Getter
     private final int row;
-    private final MarkdownGrid grid;
+    private final TextGrid grid;
 
     @Override
     public int getAbsoluteRow() {
-        // The sheet of a file is its own grid: a cell stands where the grid has it
+        // The grid is a sheet of its own: a cell stands where the grid has it
         return getRow();
     }
 
@@ -81,13 +78,13 @@ final class MarkdownCell implements ICell {
 
     @Override
     public @Nullable Object getObjectValue() {
-        var region = getRegion();
-        return region == null ? grid.valueAt(column, row) : grid.valueAt(region.getLeft(), region.getTop());
+        return getStringValue();
     }
 
     @Override
     public @Nullable String getStringValue() {
-        return (String) getObjectValue();
+        var region = getRegion();
+        return region == null ? grid.valueAt(column, row) : grid.valueAt(region.getLeft(), region.getTop());
     }
 
     @Override

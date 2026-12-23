@@ -91,7 +91,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A project with many versions of one rule compiles faster.
 * A sheet with a wide table and many narrow ones takes much less memory once compiled.
 * A project with many spreadsheet results builds the beans of its combined spreadsheet result types faster.
-* Decision tables without headers (Smart Rules) compile faster.
+* Decision tables without headers (Smart and Simple Rules) compile faster, a project of such tables by up to a tenth:
+  the engine no longer makes an Excel workbook in memory for each of them.
 * A module of many spreadsheets compiles faster.
 * A module of many tables compiles faster.
 * Reading a step of the result of another spreadsheet, such as quote.$Total, is twice as fast.
