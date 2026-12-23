@@ -257,7 +257,7 @@ final class ImportUsageCheck implements LintCheck {
                     && !usage.getUsed().contains(target)
                     && !packages.exists(module.getClassLoader(), name)) {
                 // A package that does not exist gives nothing. Its removal changes the order of the other imports.
-                return Told.warning("OpenL finds no class or package '%s'.".formatted(name));
+                return Told.warning("Class or package '%s' is not found.".formatted(name));
             }
             if (first != null) {
                 // The module keeps the same imports when it drops a cell that repeats the text of another one
@@ -273,7 +273,9 @@ final class ImportUsageCheck implements LintCheck {
                         : null;
             }
             if (isDefault(target)) {
-                return removable(target) ? Told.warning("OpenL imports '%s' by default.".formatted(text)) : null;
+                return removable(target)
+                        ? Told.warning("Import '%s' is not needed: it is available by default.".formatted(text))
+                        : null;
             }
             return usageFinding(text, target);
         }

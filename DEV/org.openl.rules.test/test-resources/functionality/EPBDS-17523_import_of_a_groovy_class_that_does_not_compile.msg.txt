@@ -4,5 +4,5 @@ ERROR: Rates.groovy: 4: unable to resolve class MissingRate @ line 4, column 12.
 ERROR: Local.groovy: 4: unable to resolve class MissingLocal @ line 4, column 12.
 ERROR: Method 'twice(java.lang.Integer)' is not found.
 ERROR: Type 'Calc' is not found.
-WARN: OpenL finds no class or package 'com.example.missing'.
-WARN: OpenL finds no class or package 'com.example.Missing'.
+WARN: Class or package 'com.example.missing' is not found.
+WARN: Class or package 'com.example.Missing' is not found.
