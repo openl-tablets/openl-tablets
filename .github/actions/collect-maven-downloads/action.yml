@@ -1,0 +1,43 @@
+# Hands the third-party artifacts this job downloaded over to the 'maven-cache' job of the Quick Build, which adds
+# them to the cache - see the setup-maven action. Uploads nothing when the cache already held all the job needed,
+# and nothing for a pull request: a cache saved there is visible to that pull request only.
+#
+# Left out: the artifacts this project builds (org.openl of the 'build' job, com.example of the invoker tests) and
+# every SNAPSHOT, the records of failed downloads, and a job that only refreshed the metadata of a repository.
+name: Collect Maven downloads
+description: Shares the third-party artifacts the job downloaded, to add them to the Maven cache
+
+inputs:
+  name:
+    description: The name of the job, unique in the workflow run
+    required: true
+
+runs:
+  using: composite
+  steps:
+
+    # By the change time: the modification time of a downloaded file may be the one the server reports for it
+    - id: downloads
+      if: github.event_name != 'pull_request'
+      shell: bash
+      run: |
+        set -euo pipefail
+        marker="$RUNNER_TEMP/maven-cache-restored"
+        if [ ! -f "$marker" ] || [ ! -d ~/.m2/repository ]; then exit 0; fi
+        cd ~/.m2/repository
+        find . -type f -cnewer "$marker" \
+          ! -path './org/openl/*' ! -path './com/example/*' ! -path '*-SNAPSHOT/*' ! -name '*.lastUpdated' \
+          > "$RUNNER_TEMP/maven-downloads.txt"
+        if grep -qvE '/(maven-metadata-[^/]*|resolver-status\.properties)$' "$RUNNER_TEMP/maven-downloads.txt"; then
+          mkdir "$RUNNER_TEMP/maven-downloads"
+          xargs -d '\n' -a "$RUNNER_TEMP/maven-downloads.txt" cp --parents -t "$RUNNER_TEMP/maven-downloads"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - if: steps.downloads.outputs.found
+      uses: actions/upload-artifact@v7
+      with:
+        name: maven-downloads-${{ inputs.name }}
+        path: ${{ runner.temp }}/maven-downloads
+        compression-level: 0
+        retention-days: 1

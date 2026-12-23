@@ -56,12 +56,11 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch }}
 
+        # Reads the Maven cache that the Quick Build fills, and saves none
       - name: Setup Java and cache
-        uses: actions/setup-java@v6
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: Set the release candidate version
         if: ${{ inputs.tag }}

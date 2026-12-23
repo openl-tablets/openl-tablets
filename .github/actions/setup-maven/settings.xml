@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The Maven settings of the GitHub workflows: the setup-maven action installs them as ~/.m2/settings.xml.
+
+  Maven Central limits the downloads of the addresses the GitHub runners share, so the workflows read it through
+  the copy that Google hosts. The mirror keeps the id of the repository it stands for.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+    <mirrors>
+        <mirror>
+            <id>central</id>
+            <name>Maven Central hosted by Google</name>
+            <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+            <mirrorOf>central</mirrorOf>
+        </mirror>
+    </mirrors>
+</settings>

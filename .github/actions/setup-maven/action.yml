@@ -1,0 +1,66 @@
+# Prepares a job to run ./mvnw without loading Maven Central, which rejects the runners that download too often:
+#   - the artifacts of Maven Central and the Maven of the wrapper come from the copy that Google hosts;
+#   - a download the server refuses for a while (429, 503) is repeated more times than Maven does by default;
+#   - ~/.m2/repository starts from the cache of third-party artifacts.
+#
+# The cache holds only what the jobs downloaded - no artifact this project builds and no SNAPSHOT. A job never
+# saves it: the jobs of the Quick Build need different artifacts, and a cache entry cannot be changed once it is
+# saved, so the entry of a single job misses what the others need. Each job hands its new downloads over with the
+# collect-maven-downloads action, and the 'maven-cache' job of the Quick Build saves them all as one new entry.
+# An entry is thus saved when artifacts were downloaded, not when a pom.xml changed or a day passed.
+#
+# The key starts with the month, and only a pull request falls back to the entries of the earlier months. The
+# branches start every month from an empty cache, which drops the versions no pom.xml refers to any more.
+name: Setup Maven
+description: Installs the JDK, points Maven at a mirror of Maven Central and restores the cache of third-party artifacts
+
+inputs:
+  java-version:
+    description: The version of the JDK to install
+    required: true
+
+outputs:
+  cache-key:
+    description: The key to save the cache of third-party artifacts under
+    value: ${{ steps.maven.outputs.key }}
+
+runs:
+  using: composite
+  steps:
+
+    # setup-java writes a settings.xml of its own otherwise
+    - uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: ${{ inputs.java-version }}
+        overwrite-settings: false
+
+    # ~/.m2/settings.xml rather than a command-line option: the Maven that the invoker and the archetype tests
+    # start reads it as well
+    - id: maven
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p ~/.m2
+        cp "$GITHUB_ACTION_PATH/settings.xml" ~/.m2/settings.xml
+        {
+          echo "MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2"
+          echo "MAVEN_ARGS=-Daether.transport.http.retryHandler.count=6"
+        } >> "$GITHUB_ENV"
+        month=$(date -u +%Y-%m)
+        {
+          echo "month=$month"
+          echo "key=maven-$month-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+        } >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: ${{ steps.maven.outputs.key }}
+        restore-keys: |
+          maven-${{ steps.maven.outputs.month }}-
+          ${{ github.event_name == 'pull_request' && 'maven-' || '' }}
+
+    # Whatever changes in ~/.m2/repository after this moment is new - see collect-maven-downloads
+    - shell: bash
+      run: touch "$RUNNER_TEMP/maven-cache-restored"

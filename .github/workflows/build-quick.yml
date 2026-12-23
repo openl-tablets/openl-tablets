@@ -14,6 +14,8 @@
 #   frontend - the vitest suites of studio-ui and studio-mcp, in parallel with the 'build' track
 #   sonar    - waits for 'tests', 'itest', 'maven-plugin' and 'frontend', combines their coverage into one
 #              JaCoCo report and runs the SonarCloud analysis
+#   maven-cache - adds the third-party artifacts the jobs downloaded to the Maven cache, which no job saves
+#              itself - see .github/actions/setup-maven
 #
 # The unit tests run in legs after 'build' rather than in one reactor build of their own. Maven starts a
 # module only after the modules it depends on have run their tests, so that build ran the tests of the rules
@@ -139,12 +141,10 @@ jobs:
           fi
           exit "$fail"
 
-      - name: Setup Java 25
-        uses: actions/setup-java@v6
+      - name: Setup Java 25 and Maven
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
         # The packages of studio-ui and studio-mcp are fetched by every job that builds them, and the Maven
         # cache does not cover the npm one. All of them share this entry, keyed by the lockfiles.
@@ -158,14 +158,15 @@ jobs:
       - name: Maven version
         run: ./mvnw -v
 
-        # The restored cache may contain project artifacts of previous commits: OpenL builds
-        # and the com.example artifacts installed by the openl-maven-plugin integration tests.
-        # Drop them so the shared artifact contains only this commit's build.
-      - name: Purge cached project artifacts
-        run: rm -rf ~/.m2/repository/org/openl ~/.m2/repository/com/example
-
       - name: Build with Maven
         run: ./mvnw -B "-Dstyle.color=always" -T1C install -DskipTests
+
+        # Also after failed tests: what they downloaded is as good for the cache
+      - name: Collect Maven downloads
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-maven-downloads
+        with:
+          name: build
 
       - name: Create DEMO package
         run: |
@@ -233,12 +234,10 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Setup Java 25
-        uses: actions/setup-java@v6
+      - name: Setup Java 25 and Maven
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: Download OpenL artifacts
         uses: actions/download-artifact@v8
@@ -250,6 +249,13 @@ jobs:
         # every module of the reactor, even of one -pl leaves out, and theirs need build extensions of their own.
       - name: Run tests
         run: ./mvnw -B "-Dstyle.color=always" -T1C verify -P 'sonar,!itest' -nsu -pl "${{ matrix.modules }}"
+
+        # Also after failed tests: what they downloaded is as good for the cache
+      - name: Collect Maven downloads
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-maven-downloads
+        with:
+          name: tests-${{ matrix.name }}
 
         # The root pom.xml anchors the artifact at the repository root - see the itest job.
         # The class files spare the 'sonar' job a recompilation. Only *.class: target/test-classes also holds
@@ -398,12 +404,10 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Setup Java 25
-        uses: actions/setup-java@v6
+      - name: Setup Java 25 and Maven
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: Download OpenL artifacts
         uses: actions/download-artifact@v8
@@ -413,6 +417,13 @@ jobs:
 
       - name: Run integration tests
         run: ./mvnw -B "-Dstyle.color=always" verify -Psonar -nsu -pl "${{ matrix.modules }}"
+
+        # Also after failed tests: what they downloaded is as good for the cache
+      - name: Collect Maven downloads
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-maven-downloads
+        with:
+          name: itest-${{ matrix.name }}
 
         # The root pom.xml anchors the artifact at the repository root, so every coverage
         # artifact restores to the same workspace locations by a single download step.
@@ -492,12 +503,10 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Setup Java 25
-        uses: actions/setup-java@v6
+      - name: Setup Java 25 and Maven
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: Download OpenL artifacts
         uses: actions/download-artifact@v8
@@ -527,6 +536,13 @@ jobs:
             args+=("-Dinvoker.mavenHome=$RUNNER_TEMP/apache-maven-${{ matrix.maven }}")
           fi
           ./mvnw -B "-Dstyle.color=always" verify -Psonar -nsu "${args[@]}"
+
+        # Also after failed tests: what they downloaded is as good for the cache
+      - name: Collect Maven downloads
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-maven-downloads
+        with:
+          name: maven-plugin-${{ matrix.id }}
 
         # The plugin legs write the same target/*.exec files, so each leg names them after itself before
         # they merge in the 'sonar' job. The class files are the same in all legs - see the tests job.
@@ -733,12 +749,10 @@ jobs:
           # branch and treats already-merged code as "new code", inflating coverage/duplication.
           fetch-depth: 0
 
-      - name: Setup Java 25
-        uses: actions/setup-java@v6
+      - name: Setup Java 25 and Maven
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: Cache SonarCloud packages
         uses: actions/cache@v6
@@ -829,3 +843,67 @@ jobs:
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           "-Dsonar.organization=openl-tablets"
           -Psonar
+
+        # Also after failed tests: what they downloaded is as good for the cache
+      - name: Collect Maven downloads
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-maven-downloads
+        with:
+          name: sonar
+
+  maven-cache:
+
+    name: Maven cache
+
+    needs: [ build, tests, itest, maven-plugin, sonar ]
+
+    # Also after failed or skipped jobs: what the others downloaded is as good for the cache.
+    # Never for a pull request: a cache saved there is visible to that pull request only.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+
+    # Checks out the actions; the artifacts and the cache are not reached with the GITHUB_TOKEN
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Download the Maven downloads of the jobs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: maven-downloads-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/maven-downloads
+
+        # No job downloaded an artifact: the cache is complete, and the steps below are skipped
+      - name: Check for new artifacts
+        id: downloads
+        run: |
+          if [ -n "$(find "$RUNNER_TEMP/maven-downloads" -type f -print -quit 2>/dev/null)" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.downloads.outputs.found
+
+        # Restores the entry the jobs started from, or a newer one of a build that ended meanwhile
+      - name: Restore the Maven cache
+        id: maven
+        if: steps.downloads.outputs.found
+        uses: ./.github/actions/setup-maven
+        with:
+          java-version: 25
+
+      - name: Add the new artifacts
+        if: steps.downloads.outputs.found
+        run: |
+          mkdir -p ~/.m2/repository
+          cp -a "$RUNNER_TEMP/maven-downloads/." ~/.m2/repository/
+
+      - name: Save the Maven cache
+        if: steps.downloads.outputs.found
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ steps.maven.outputs.cache-key }}

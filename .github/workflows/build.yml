@@ -50,12 +50,11 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch }}
 
+        # Reads the Maven cache that the Quick Build fills, and saves none
       - name: Setup Java ${{ matrix.java }}
-        uses: actions/setup-java@v6
+        uses: ./.github/actions/setup-maven
         with:
-          distribution: 'temurin'
           java-version: ${{ matrix.java }}
-          cache: 'maven'
 
         # bash on every runner, as PowerShell on Windows does not run the mvnw script
       - name: Maven version
