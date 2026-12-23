@@ -11,6 +11,7 @@ search: false
    * GitHub Pages serves this page for every unknown address, so it also redirects /files/ to the site of the
    * openl-tablets/files repository. The documents are kept there per release, in the folder x.y.0, so a patch version
    * x.y.z without the requested document opens the one of x.y.0.
+   * The releases 6.x have no documents there: the guides they link open on this site instead.
    *
    * OpenL Studio links the news of OpenL Tablets as /news, which the release notes replace.
    */
@@ -29,6 +30,19 @@ search: false
       return;
     }
     if (!/^\/files(\/|$)/.test(path)) {
+      return;
+    }
+
+    var guide = path.match(/^\/files\/openl-tablets\/6\.\d+\.\d+(?:\/(?:OpenL%20Tablets%20-%20(.+)\.pdf)?|$)/);
+    if (guide) {
+      var guides = {
+        "Installation%20Guide": "{{ '/user-guides/installation-guide/' | relative_url }}",
+        "Reference%20Guide": "{{ '/user-guides/reference-guide/' | relative_url }}",
+        "Developer%20Guide": "{{ '/developer-guides/' | relative_url }}",
+        "OpenL%20Studio%20User%20Guide": "{{ '/user-guides/openl-studio/' | relative_url }}",
+        "Rule%20Services%20Usage%20and%20Customization%20Guide": "{{ '/user-guides/rule-services/' | relative_url }}"
+      };
+      open(guides[guide[1]] || "{{ '/user-guides/' | relative_url }}");
       return;
     }
 

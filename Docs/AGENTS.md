@@ -27,8 +27,9 @@ Jekyll 3.10 + Minimal Mistakes 4.28.0 remote theme on GitHub Pages.
 - **`migration-notes.md`** — lists every migration note dynamically, ordered by release date from newest to oldest
 - **`404.html`** — the page of every unknown address; redirects `/files/**` to the site of the `openl-tablets/files`
   repository (`https://openl-tablets.github.io/files/**`). A document missing in `/files/openl-tablets/x.y.z/` opens
-  from `x.y.0`. Do not add a `files/` folder to `Docs/`: its pages would hide the redirect. `/news`, which OpenL Studio
-  links, opens the release notes
+  from `x.y.0`, and the guides of `6.x`, which has no documents there, open from `user-guides/` and
+  `developer-guides/`: keep the map in step when a guide folder is renamed. Do not add a `files/` folder to `Docs/`:
+  its pages would hide the redirect. `/news`, which OpenL Studio links, opens the release notes
 - **`_includes/nav_list`** — theme override, routes `"auto"` → `nav_auto.html`
 - **`_includes/nav_auto.html`** — generates sidebar from `user-guides/` folder tree
 - **`_layouts/release-notes.html`** — auto ToC from `##` headings + auto-includes `migration.md`
