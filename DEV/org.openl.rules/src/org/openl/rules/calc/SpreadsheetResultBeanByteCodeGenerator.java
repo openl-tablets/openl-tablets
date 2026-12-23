@@ -1,6 +1,7 @@
 package org.openl.rules.calc;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +37,7 @@ final class SpreadsheetResultBeanByteCodeGenerator {
     public static final Type VALUES_TYPE = Type.getType(HashMap.class);
     public static final Method GET_VALUE = Method.getMethod("Object get(Object)");
     public static final Method SET_VALUE = Method.getMethod("Object put(Object, Object)");
+    private static final Method FILLED_CELLS = Method.getMethod("java.util.Set filledCells()");
     private static final Method VALUES_CONSTRUCTOR = Method.getMethod("void <init> (java.util.HashMap)");
     private static final Type RESULT_CLASS_TYPE = Type.getType(CustomSpreadsheetResultOpenClass.class);
     private static final Method BEAN_VALUES = Method.getMethod(
@@ -89,6 +91,7 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         visitClassDescription(classWriter);
         visitClassAnnotations(classWriter);
         visitConstructor(classWriter);
+        visitFilledCells(classWriter);
         visitFields(classWriter);
         visitValueOf(classWriter);
         return classWriter.toByteArray();
@@ -122,7 +125,7 @@ final class SpreadsheetResultBeanByteCodeGenerator {
                 beanType.getInternalName(),
                 null,
                 "java/lang/Object",
-                new String[]{"java/io/Serializable"});
+                new String[]{"java/io/Serializable", Type.getInternalName(SpreadsheetResultBean.class)});
     }
 
     private void visitClassAnnotations(ClassWriter classWriter) {
@@ -172,6 +175,18 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         mg.push(1.0f);
         mg.invokeConstructor(VALUES_TYPE, Method.getMethod("void <init> (int, float)"));
         mg.invokeConstructor(beanType, VALUES_CONSTRUCTOR);
+        mg.returnValue();
+        mg.endMethod();
+    }
+
+    private void visitFilledCells(ClassWriter classWriter) {
+        // public Set filledCells() { return Collections.unmodifiableSet(this.values.keySet()); }
+        var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC, FILLED_CELLS, null, null, classWriter);
+        mg.loadThis();
+        mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
+        mg.invokeVirtual(VALUES_TYPE, Method.getMethod("java.util.Set keySet()"));
+        mg.invokeStatic(Type.getType(Collections.class),
+                Method.getMethod("java.util.Set unmodifiableSet(java.util.Set)"));
         mg.returnValue();
         mg.endMethod();
     }

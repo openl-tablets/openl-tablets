@@ -44,6 +44,7 @@ import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.ruleservice.databinding.annotation.JacksonBindingConfigurationUtils;
 import org.openl.rules.ruleservice.databinding.annotation.MixInClass;
 import org.openl.rules.serialization.jackson.SubtypeMixin;
+import org.openl.rules.serialization.spr.SpreadsheetResultBeanSerializer;
 import org.openl.util.StringUtils;
 import org.openl.util.generation.InterfaceTransformer;
 
@@ -189,7 +190,8 @@ public class JacksonObjectMapperFactoryBean {
                 .addSerializer(Double.TYPE, new PlainDoubleSerializer(Double.TYPE))
                 .addSerializer(Float.class, new PlainFloatSerializer())
                 .addSerializer(Float.TYPE, new PlainFloatSerializer())
-                .addDeserializer(Comparable.class, new ComparableDeserializer()));
+                .addDeserializer(Comparable.class, new ComparableDeserializer())
+                .setSerializerModifier(SpreadsheetResultBeanSerializer.modifier()));
 
         AnnotationIntrospector primaryIntrospector = new JacksonAnnotationIntrospector();
         var secondaryIntrospector = new JakartaXmlBindAnnotationIntrospector(

@@ -294,6 +294,13 @@ A Spreadsheet result leaves OpenL Rule Services as a bean: a generated class wit
   25 µs to convert in a module of 3 Spreadsheets and 9.4 ms in a module of 200 more. They take 10 µs in both.
 - **A bean class has no code for each cell** — one method gathers the values for all the bean classes, so the
   class of a bean is its properties and one line of `valueOf`.
+- **A bean is written by its values** — Jackson reads every property of a bean to write it, each through a
+  reflective call of its getter, and finds the thousands of properties of `AnySpreadsheetResult` empty.
+  `SpreadsheetResultBeanSerializer` reads the properties of the cells the bean has values for
+  (`SpreadsheetResultBean.filledCells`), in the order Jackson writes them: the same 10 nested results
+  took 37 ms to write in the module of 200 more Spreadsheets and take 33 µs. It leaves the work to the serializer
+  of Jackson when empty properties are written too (`jackson.serializationInclusion=ALWAYS`), for a view and for
+  a bean that has values for half of its properties or more.
 
 ### Functions
 
