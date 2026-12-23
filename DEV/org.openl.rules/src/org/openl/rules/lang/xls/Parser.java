@@ -1,6 +1,7 @@
 package org.openl.rules.lang.xls;
 
 import java.io.Reader;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 
 import org.openl.IOpenParser;
@@ -9,6 +10,7 @@ import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.code.impl.ParsedCode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.grammar.IGrammar;
+import org.openl.util.fast.FastStringReader;
 
 /**
  * Default implementation of {@link IOpenParser}.
@@ -16,6 +18,16 @@ import org.openl.syntax.grammar.IGrammar;
  * @author snshor
  */
 public class Parser implements IOpenParser {
+
+    /** A parser keeps the buffers of the last text it read: one that read a longer text is not kept. */
+    private static final int MAX_KEPT_TEXT = 4096;
+
+    /**
+     * The parser the last text was read by, waiting for the next one. A new parser allocates eight kilobytes of
+     * tables before it reads a formula of a few characters; the one kept allocates them once. A thread that finds
+     * none, as another thread is parsing with it, makes its own.
+     */
+    private final AtomicReference<BExGrammarWithParsingHelp> spare = new AtomicReference<>();
 
     @Override
     public IParsedCode parseAsMethodBody(IOpenSourceCodeModule source) {
@@ -42,14 +54,21 @@ public class Parser implements IOpenParser {
         return parse(source, IGrammar::parseAsParamDeclaration);
     }
 
-    private static IParsedCode parse(IOpenSourceCodeModule source, BiConsumer<IGrammar, Reader> rule) {
-        IGrammar grammar = new BExGrammarWithParsingHelp();
+    private IParsedCode parse(IOpenSourceCodeModule source, BiConsumer<IGrammar, Reader> rule) {
+        var kept = spare.getAndSet(null);
+        var grammar = kept == null ? new BExGrammarWithParsingHelp() : kept;
         grammar.setModule(source);
-        rule.accept(grammar, source.getCharacterStream());
+        var text = source.getCharacterStream();
+        rule.accept(grammar, text);
 
         var error = grammar.getError();
         SyntaxNodeException[] nonNullError = error == null ? SyntaxNodeException.EMPTY_ARRAY
                 : new SyntaxNodeException[]{error};
-        return new ParsedCode(grammar.getTopNode(), nonNullError, null);
+        var parsed = new ParsedCode(grammar.getTopNode(), nonNullError, null);
+        if (text instanceof FastStringReader sized && sized.length() <= MAX_KEPT_TEXT) {
+            grammar.release();
+            spare.set(grammar);
+        }
+        return parsed;
     }
 }

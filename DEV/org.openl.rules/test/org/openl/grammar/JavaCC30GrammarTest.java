@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
+import java.util.ArrayDeque;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,6 +18,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.grammar.bexgrammar.BExGrammar;
+import org.openl.rules.lang.xls.Parser;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.util.fast.FastStringReader;
@@ -100,6 +103,41 @@ class JavaCC30GrammarTest {
         assertTrue(error.getMessage().contains("at line 1, column %d.".formatted(column)), error.getMessage());
     }
 
+    @Test
+    void forgetsTheErrorAndTheNodesOfTheTextBefore() {
+        var grammar = new BExGrammar();
+        grammar.setModule(new StringSourceCodeModule("a + ", null));
+        grammar.parseAsMethod(new FastStringReader("a + "));
+        assertNotNull(grammar.getError());
+
+        grammar.parseAsMethod(new FastStringReader("\"not closed"));
+        assertNotNull(grammar.getError());
+
+        grammar.parseAsMethod(new FastStringReader("b * 2"));
+
+        assertNull(grammar.getError());
+        assertEquals(describe(parse("b * 2", new StringReader("b * 2")).getTopNode()), describe(grammar.getTopNode()));
+
+        grammar.release();
+        assertNull(grammar.getTopNode());
+    }
+
+    /** The parser of the engine reads every text with the parser the text before left, when that one is free. */
+    @ParameterizedTest
+    @ValueSource(ints = {10, 5000})
+    void parsesTextAfterTextOfAnyLengthAndAfterAnError(int terms) {
+        var parser = new Parser();
+        var sum = "1" + " + 1".repeat(terms);
+
+        for (var round = 0; round < 3; round++) {
+            assertEquals(1, parser.parseAsMethodBody(new StringSourceCodeModule("f(1 2)", null)).getErrors().length);
+            var parsed = parser.parseAsMethodBody(new StringSourceCodeModule(sum, null));
+            assertEquals(0, parsed.getErrors().length);
+            assertEquals(count(parse(sum, new StringReader(sum)).getTopNode()), count(parsed.getTopNode()));
+            assertEquals(0, parser.parseAsType(new StringSourceCodeModule("String[]", null)).getErrors().length);
+        }
+    }
+
     /** A grammar that knows nothing of buffer sizes still gets the text, ended by an exception. */
     @Test
     void givesAGrammarWithoutSizedBuffersTheTextEndedByAnException() throws IOException {
@@ -138,6 +176,20 @@ class JavaCC30GrammarTest {
     private static String describe(BExGrammar grammar) {
         var error = grammar.getError();
         return error == null ? "no error" : error.getMessage() + " at " + error.getLocation();
+    }
+
+    /** The number of nodes under a node, itself included; unlike {@link #describe} it suits a tree of any depth. */
+    private static int count(ISyntaxNode top) {
+        var left = new ArrayDeque<ISyntaxNode>(List.of(top));
+        var nodes = 0;
+        while (!left.isEmpty()) {
+            var node = left.pop();
+            nodes++;
+            for (var i = 0; i < node.getNumberOfChildren(); i++) {
+                left.push(node.getChild(i));
+            }
+        }
+        return nodes;
     }
 
     /** The types, the texts and the places of a node and of all nodes under it. */
