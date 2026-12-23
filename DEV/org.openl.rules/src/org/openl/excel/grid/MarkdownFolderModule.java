@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import lombok.AccessLevel;
@@ -49,9 +50,12 @@ public final class MarkdownFolderModule {
             new ModuleTable(XlsNodeTypes.XLS_ENVIRONMENT, "Environment"),
             new ModuleTable(XlsNodeTypes.XLS_CONSTANTS, "Constants"));
 
-    /** The order the files of a folder are read in, the same on every file system. */
-    private static final Comparator<Path> READING_ORDER = Comparator.comparing(
-            path -> path.toString().replace('\\', '/'), NumericStringComparator.INSTANCE);
+    /**
+     * The order the files of a folder are read in, the same on every file system: by their paths in the folder,
+     * numbers by value.
+     */
+    private static final Comparator<Map.Entry<String, Path>> READING_ORDER = Map.Entry
+            .comparingByKey(NumericStringComparator.INSTANCE);
 
     /**
      * Returns the file or the folder of the file system a source is read from, or {@code null} for any other source.
@@ -73,10 +77,21 @@ public final class MarkdownFolderModule {
      * @throws UncheckedIOException when the folder cannot be read
      */
     public static List<Path> markdownFiles(Path folder) {
+        return filesByPath(folder).stream().map(Map.Entry::getValue).toList();
+    }
+
+    /**
+     * Returns the Markdown files of a folder in the reading order, each with its path in the folder, written with
+     * slashes. The paths in the folder are what the files are ordered by: they are made once for each file, and
+     * are compared without the path of the folder, which all the files share.
+     */
+    private static List<Map.Entry<String, Path>> filesByPath(Path folder) {
         try (var paths = Files.find(folder,
                 Integer.MAX_VALUE,
                 (path, attributes) -> attributes.isRegularFile() && FileTypeHelper.isMarkdownFile(path.toString()))) {
-            return paths.sorted(READING_ORDER).toList();
+            return paths.map(path -> Map.entry(folder.relativize(path).toString().replace('\\', '/'), path))
+                    .sorted(READING_ORDER)
+                    .toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -90,10 +105,9 @@ public final class MarkdownFolderModule {
     static List<ModuleFile> files(IOpenSourceCodeModule module, Path folder) {
         var uri = module.getUri();
         var base = uri.endsWith("/") ? uri : uri + "/";
-        return markdownFiles(folder).stream().map(path -> {
-            var inFolder = folder.relativize(path).toString().replace('\\', '/');
-            var source = new MarkdownFileSource(path, base + MarkdownGrid.uriPath(inFolder));
-            return new ModuleFile(inFolder, path, source);
+        return filesByPath(folder).stream().map(file -> {
+            var source = new MarkdownFileSource(file.getValue(), base + MarkdownGrid.uriPath(file.getKey()));
+            return new ModuleFile(file.getKey(), file.getValue(), source);
         }).toList();
     }
 
