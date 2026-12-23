@@ -294,6 +294,12 @@ defined.
 Some of these trade memory for time: `contains` of long arrays builds a set and `small` works on a copy, so they
 allocate more per call and return many times sooner.
 
+### Test runs
+
+- **One environment for a comparison** — a test case compares each tested field of the result with the expected
+  one. `BaseTestUnit` reads all the fields of a test case through one runtime environment, where it made a new
+  one, with its stacks, for each of the two values of each field.
+
 ## Rules for a change of the engine
 
 - **Measure before and after.** A change of a hot path comes with a JMH benchmark next to the code
