@@ -13,7 +13,6 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.function.Predicate;
@@ -24,6 +23,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.impl.cast.IOpenCast;
+import org.openl.binding.impl.cast.JavaIdentityCast;
 import org.openl.binding.impl.cast.MethodDetailsMethodCaller;
 import org.openl.binding.impl.cast.MethodSearchTuner;
 import org.openl.binding.impl.cast.VOID;
@@ -1460,8 +1460,7 @@ public final class RulesUtils {
         var missing = true;
         for (var i = 0; i < data.length; i++) {
             missing &= dims[i] > 0 && data[i] == null;
-            var openCast = flattenMethodDetails.getOpenCasts()[i];
-            values.addAll(flattenInternal(dims[i], data[i]).stream().map(openCast::convert).toList());
+            flattenInto(values, dims[i], data[i], flattenMethodDetails.getOpenCasts()[i]);
         }
         if (missing) {
             return null;
@@ -1474,18 +1473,16 @@ public final class RulesUtils {
         return result;
     }
 
-    private static List<Object> flattenInternal(int dim, Object v) {
+    /** Adds the converted elements of an array of the given depth to the values; of depth 0, the value itself. */
+    private static void flattenInto(List<Object> values, int dim, @Nullable Object v, IOpenCast openCast) {
         if (dim == 0) {
-            return Collections.singletonList(v);
+            values.add(openCast.convert(v));
+            return;
         }
-        if (v == null || Array.getLength(v) == 0) {
-            return Collections.emptyList();
+        var length = v == null ? 0 : Array.getLength(v);
+        for (var i = 0; i < length; i++) {
+            flattenInto(values, dim - 1, ArrayElements.get(v, i), openCast);
         }
-        var values = new ArrayList<>();
-        for (var i = 0; i < Array.getLength(v); i++) {
-            values.addAll(flattenInternal(dim - 1, ArrayElements.get(v, i)));
-        }
-        return values;
     }
 
     /**
@@ -1525,23 +1522,34 @@ public final class RulesUtils {
                 totalLength);
         var p = 0;
         for (var i = 0; i < arrays.length; i++) {
-            if (!addAllMethodDetails.getParamsAsElement()[i]) {
-                if (arrays[i] != null) {
-                    var length = Array.getLength(arrays[i]);
-                    for (var j = 0; j < length; j++) {
-                        var openCast = addAllMethodDetails.getOpenCasts()[i];
-                        Object v = ArrayElements.get(arrays[i], j);
-                        ArrayElements.set(result, p, castElement(openCast, v));
-                        p++;
-                    }
-                }
-            } else {
-                var openCast = addAllMethodDetails.getOpenCasts()[i];
+            var openCast = addAllMethodDetails.getOpenCasts()[i];
+            if (addAllMethodDetails.getParamsAsElement()[i]) {
                 ArrayElements.set(result, p, castElement(openCast, arrays[i]));
                 p++;
+            } else if (arrays[i] != null) {
+                p += append(result, p, arrays[i], openCast);
             }
         }
         return result;
+    }
+
+    /**
+     * Writes the elements of an array to the result from the position, and returns their number. Elements that stay
+     * as they are and fit the result are copied in one move.
+     */
+    private static int append(Object result, int position, Object array, @Nullable IOpenCast openCast) {
+        var length = Array.getLength(array);
+        var asTheyAre = (openCast == null || openCast instanceof JavaIdentityCast) && result.getClass()
+                .getComponentType()
+                .isAssignableFrom(array.getClass().getComponentType());
+        if (asTheyAre) {
+            System.arraycopy(array, 0, result, position, length);
+            return length;
+        }
+        for (var j = 0; j < length; j++) {
+            ArrayElements.set(result, position + j, castElement(openCast, ArrayElements.get(array, j)));
+        }
+        return length;
     }
 
     /**

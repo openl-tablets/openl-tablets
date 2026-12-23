@@ -310,7 +310,9 @@ A Spreadsheet result leaves OpenL Rule Services as a bean: a generated class wit
   numbers do not box each step; a number is written as a text and read back without a format per call.
 - **Arrays** — `contains` and `intersection` look long arrays up in a set; `small`, `big` and `median` select the
   value without sorting; `order by` is one stable sort; many elements are removed in one pass; `transform to`
-  gathers its values in a list of the size of the array, which never grows.
+  gathers its values in a list of the size of the array, which never grows; `add` and `addAll` copy an array
+  whose elements fit the result as they are in one move; `flatten` gathers the elements of all levels in one
+  list.
 
 Some of these trade memory for time: `contains` of long arrays builds a set and `small` works on a copy, so they
 allocate more per call and return many times sooner.
