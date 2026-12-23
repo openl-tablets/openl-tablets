@@ -1,9 +1,7 @@
 package org.openl.excel.parser.sax;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -14,7 +12,10 @@ public class MinimalStyleTable {
      * Contains number format indexes only.
      */
     private final List<Integer> numberFormatIdList = new ArrayList<>();
-    private final Map<Integer, Short> indentMap = new HashMap<>();
+    /**
+     * The indent of each style, {@code null} for a style without one. Asked for every cell of a sheet.
+     */
+    private final List<Short> indents = new ArrayList<>();
 
     /**
      * Contains number format string for each number format index.
@@ -40,11 +41,12 @@ public class MinimalStyleTable {
     }
 
     public Short getIndent(int styleIndex) {
-        return indentMap.get(styleIndex);
+        return styleIndex >= 0 && styleIndex < indents.size() ? indents.get(styleIndex) : null;
     }
 
     void addStyle(Integer numberFormatId) {
         numberFormatIdList.add(numberFormatId);
+        indents.add(null);
     }
 
     void addFormatString(Integer numberFormatId, String formatString) {
@@ -52,7 +54,6 @@ public class MinimalStyleTable {
     }
 
     void addIndent(short indent) {
-        var lastStyleIndex = numberFormatIdList.size() - 1;
-        indentMap.put(lastStyleIndex, indent);
+        indents.set(indents.size() - 1, indent);
     }
 }
