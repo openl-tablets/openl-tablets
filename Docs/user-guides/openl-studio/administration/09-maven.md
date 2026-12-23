@@ -52,6 +52,6 @@ A dependency that cannot be downloaded shows as an error of the project, which s
 five minutes.
 
 For the coordinates and the rules OpenL Studio follows, see
-[Maven Dependencies in OpenL Studio](https://openl-tablets.github.io/openl-tablets/ref/rules.xml#maven-dependencies-in-openl-studio).
+[Maven Dependencies in OpenL Studio](https://openl-tablets.org/ref/rules.xml#maven-dependencies-in-openl-studio).
 For the properties of these settings and the folder that keeps the downloaded files, see
 [OpenL Tablets Installation Guide > Maven Repository](../../installation-guide/configuration.md#maven-repository).

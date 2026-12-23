@@ -1,6 +1,6 @@
 # OpenL Tablets Installation Guide
 
-Installation guide for setting up OpenL Tablets for **development and testing** environments. For production deployment, see the [Deployment Guide](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT).
+Installation guide for setting up OpenL Tablets for **development and testing** environments. For production deployment, see the [Deployment Guide](https://openl-tablets.org/DEPLOYMENT).
 
 ## Purpose and Scope
 
@@ -12,7 +12,7 @@ This guide covers installing OpenL Tablets on a **single node** for development 
 - Basic database configuration (single node)
 - Development and testing scenarios
 
-❌ **Not covered (see [Deployment Guide](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT)):**
+❌ **Not covered (see [Deployment Guide](https://openl-tablets.org/DEPLOYMENT)):**
 - Production deployment and scaling
 - Docker/Kubernetes deployment
 - Cloud platform deployment (AWS, Azure)
@@ -25,7 +25,7 @@ This guide covers installing OpenL Tablets on a **single node** for development 
 Try the [Demo Package](../getting-started/demo-package/) first - it's the quickest way to explore OpenL Tablets with zero configuration.
 
 **Ready for production?**
-Skip this guide and go directly to [Deployment Guide](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT) for production-ready deployment options.
+Skip this guide and go directly to [Deployment Guide](https://openl-tablets.org/DEPLOYMENT) for production-ready deployment options.
 
 ---
 
@@ -168,13 +168,13 @@ Once OpenL Tablets is installed:
 
 When you're ready to deploy to production:
 
-1. **Review production requirements** - [Deployment Guide](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT)
+1. **Review production requirements** - [Deployment Guide](https://openl-tablets.org/DEPLOYMENT)
 2. **Choose deployment platform**:
-   - [Docker](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT#docker-deployment) - Container-based deployment
-   - [Kubernetes](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT#kubernetes-deployment) - Orchestrated deployment
-   - [Application server](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT#application-server-deployment) - WAR on Jetty or Tomcat
-3. **Configure for production** - [Configuration Guide](https://openl-tablets.github.io/openl-tablets/configuration/)
-4. **Secure your deployment** - [Security Guide](https://openl-tablets.github.io/openl-tablets/configuration/security)
+   - [Docker](https://openl-tablets.org/DEPLOYMENT#docker-deployment) - Container-based deployment
+   - [Kubernetes](https://openl-tablets.org/DEPLOYMENT#kubernetes-deployment) - Orchestrated deployment
+   - [Application server](https://openl-tablets.org/DEPLOYMENT#application-server-deployment) - WAR on Jetty or Tomcat
+3. **Configure for production** - [Configuration Guide](https://openl-tablets.org/configuration/)
+4. **Secure your deployment** - [Security Guide](https://openl-tablets.org/configuration/security)
 
 ---
 
@@ -191,8 +191,8 @@ When you're ready to deploy to production:
 
 - [Demo Package Guide](../getting-started/demo-package/) - Try before you install
 - [System Requirements](system-requirements.md) - Prerequisites
-- [Configuration Guide](https://openl-tablets.github.io/openl-tablets/configuration/) - Configuration options
-- **[Deployment Guide](https://openl-tablets.github.io/openl-tablets/DEPLOYMENT)** - Production deployment
+- [Configuration Guide](https://openl-tablets.org/configuration/) - Configuration options
+- **[Deployment Guide](https://openl-tablets.org/DEPLOYMENT)** - Production deployment
 - [OpenL Studio User Guide](../openl-studio/) - Using OpenL Studio
 
 ---

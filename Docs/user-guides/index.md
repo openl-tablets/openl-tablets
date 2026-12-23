@@ -54,9 +54,9 @@ Learn how to deploy and use OpenL Tablets rules as web services.
 ## Quick Links
 
 - **Getting Started**: New to OpenL Tablets? Start with the [Installation Guide](installation-guide/index.md)
-- **Developers**: See [Developer Guides](https://openl-tablets.github.io/openl-tablets/developer-guides/)
-- **Integration**: Check [Integration Guides](https://openl-tablets.github.io/openl-tablets/integration-guides/)
-- **Configuration**: Visit [Configuration](https://openl-tablets.github.io/openl-tablets/configuration/)
+- **Developers**: See [Developer Guides](https://openl-tablets.org/developer-guides/)
+- **Integration**: Check [Integration Guides](https://openl-tablets.org/integration-guides/)
+- **Configuration**: Visit [Configuration](https://openl-tablets.org/configuration/)
 
 ---
 

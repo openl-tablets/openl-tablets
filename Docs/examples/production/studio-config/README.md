@@ -86,7 +86,7 @@ This will:
 This setup defines a repository named `example` in OpenL Studio using environment variables. It protects the `main`
 and `release-*` branches and commits to the `develop` branch.
 
-For a detailed explanation of configuration parameters, refer to the [OpenL Studio Git Integration Guide](https://openl-tablets.github.io/openl-tablets/user-guides/openl-studio/administration/01-repository-settings/02-git-repository-settings#setting-up-a-connection-to-a-git-repository).
+For a detailed explanation of configuration parameters, refer to the [OpenL Studio Git Integration Guide](https://openl-tablets.org/user-guides/openl-studio/administration/01-repository-settings/02-git-repository-settings#setting-up-a-connection-to-a-git-repository).
 
 ---
 
@@ -107,7 +107,7 @@ docker compose -f compose.yaml -f compose.ad.yaml up
 ```
 
 The other **USER_MODE** values and their properties are described in the
-[Security](https://openl-tablets.github.io/openl-tablets/user-guides/installation-guide/configuration#security) section
+[Security](https://openl-tablets.org/user-guides/installation-guide/configuration#security) section
 of the OpenL Studio configuration guide.
 
 

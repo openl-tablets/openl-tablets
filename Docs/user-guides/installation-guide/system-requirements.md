@@ -1,7 +1,7 @@
 ## System Requirements
 
 The versions below are the ones that OpenL Tablets is built and tested with. The
-[Supported Platforms](https://openl-tablets.github.io/openl-tablets/supported-platforms) page is the authoritative list.
+[Supported Platforms](https://openl-tablets.org/supported-platforms) page is the authoritative list.
 
 ### Operating Systems
 - **Linux**: Ubuntu 24.04 LTS

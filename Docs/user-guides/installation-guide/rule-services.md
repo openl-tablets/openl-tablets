@@ -21,7 +21,7 @@ Configure the data source for deployed rules. It is a repository, which Rule Ser
 - **AWS S3**, **Azure Blob Storage**, and **Git**: Available in the *all* web application of Rule Services
 
 **Key Configuration File:**
-- `application.properties`, placed in the working directory, in a `config` folder of it, or in the user's home directory. See [Externalized Configuration](https://openl-tablets.github.io/openl-tablets/developer-guides/externalized-config) for all locations.
+- `application.properties`, placed in the working directory, in a `config` folder of it, or in the user's home directory. See [Externalized Configuration](https://openl-tablets.org/developer-guides/externalized-config) for all locations.
 - The default values of all properties are published at `<context path>/admin/config/application.properties` of a running instance.
 
 **Example Configuration:**

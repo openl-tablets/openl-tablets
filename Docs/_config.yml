@@ -10,8 +10,8 @@ subtitle: "Open Source Business Rules Engine"
 description: >-
   OpenL Tablets is an open source business rules engine and decision management system.
   Write business rules in Excel, manage them in OpenL Studio, and deploy as REST services.
-url: "https://openl-tablets.github.io"
-baseurl: "/openl-tablets"
+url: "https://openl-tablets.org"
+baseurl: ""
 repository: "openl-tablets/openl-tablets"
 logo: "/assets/logo.svg"
 

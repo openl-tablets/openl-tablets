@@ -33,7 +33,7 @@ Access Studio at `http://localhost:8080` (Rancher Desktop routes the LoadBalance
 
 - **Single replica** — the example runs one pod: its sessions stay in the memory of the pod, and its volumes are
   ReadWriteOnce. Several instances need the setup of
-  [Cluster Mode Configuration](https://openl-tablets.github.io/openl-tablets/user-guides/installation-guide/configuration#cluster-mode-configuration).
+  [Cluster Mode Configuration](https://openl-tablets.org/user-guides/installation-guide/configuration#cluster-mode-configuration).
   The Deployment strategy is set to `Recreate` to avoid PVC conflicts during rollout.
 - **Rootless** — the container runs as UID 1000 (`openl` system user baked into the image). Pod and container security
   contexts enforce `runAsNonRoot` and drop all Linux capabilities.
