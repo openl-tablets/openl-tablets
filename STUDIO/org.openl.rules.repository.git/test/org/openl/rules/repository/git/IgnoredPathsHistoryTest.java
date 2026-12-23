@@ -69,7 +69,11 @@ class IgnoredPathsHistoryTest {
 
     /** Saves a file of another project, which makes the head of the branch a commit that leaves this one alone. */
     private String saveOtherProject() throws IOException {
-        return repo.save(createFileData("Other/rules.xml", "<project/>"), IOUtils.toInputStream("<project/>"))
+        return saveOtherProject("Other");
+    }
+
+    private String saveOtherProject(String name) throws IOException {
+        return repo.save(createFileData(name + "/rules.xml", "<project/>"), IOUtils.toInputStream("<project/>"))
                 .getVersion();
     }
 
@@ -131,6 +135,29 @@ class IgnoredPathsHistoryTest {
         assertFalse(repo.isCheckoutOldVersion(project, opened));
         // The folder of the project is the same tree at both heads, so a working copy opened at the older one is current
         assertEquals(repo.check(project).getUniqueId(), repo.checkHistory(project, opened).getUniqueId());
+    }
+
+    /**
+     * A project read at a commit of another project stands on that commit, and tells who changed the project last. A
+     * deployment of it names that author and date in its manifest.
+     */
+    @ParameterizedTest
+    @CsvSource({"rules/Rating, false", "Rating, false", "rules/Rating, true", "Rating, true"})
+    void aProjectReadAtACommitOfAnotherProjectTellsItsOwnLatestChange(String project, boolean protectedFile)
+            throws IOException {
+        init(project, protectedFile);
+        var opened = saveOtherProject();
+        var latest = repo.check(project);
+        saveOtherProject("Third");
+
+        var revision = repo.checkHistory(project, opened);
+
+        assertEquals(opened, revision.getVersion());
+        assertEquals(comment("rules.xml"), revision.getComment());
+        assertEquals(latest.getModifiedAt(), revision.getModifiedAt());
+        assertEquals(latest.getAuthor(), revision.getAuthor());
+        // A file is read as the commit has it
+        assertEquals(opened, repo.checkHistory(project + "/rules.xml", opened).getVersion());
     }
 
     /**

@@ -1,0 +1,21 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "id": "***",
+  "name": "${DEPLOYMENT}",
+  "repository": "production-file",
+  "items": [
+    {
+      "name": "${DEPLOYED_PROJECT}",
+      "modifiedBy": "***",
+      "modifiedAt": "***",
+      "designRevision": {
+        "revision": "${DEPLOYED_REVISION}",
+        "modifiedBy": "***",
+        "modifiedAt": "***"
+      }
+    }
+  ]
+}
+

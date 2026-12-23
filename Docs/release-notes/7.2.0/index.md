@@ -848,6 +848,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   schema named after a simple type, such as String, had been imported.
 * Fixed the design revision of a deployed project not being found when it was committed while OpenL Studio indexed the
   design repository.
+* Fixed the REST API and the MCP server reporting a commit of another project as the design revision of a deployed
+  project, when that commit was the latest one of the Git branch.
 * Fixed a user not being able to sign in when the identity provider reported one of the user's groups twice.
 * Fixed the pages no longer refreshing on the changes of a workspace when a folder of the workspaces could not be read.
 * Fixed the downloaded Maven dependencies never being removed when a folder of the local Maven repository could not be

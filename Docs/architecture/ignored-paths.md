@@ -111,8 +111,12 @@ flowchart LR
   current, as a technical revision when it leaves the project unchanged (`iterateHistory`). The history of a single file
   lists only its changes, and a deleted project ends with the commit that deleted it. A folder carries the id of its
   tree as its unique id, so a working copy opened at an older head stays at the latest version while the folder is the
-  same tree at both (`AProject.isLastVersion`): a commit of another project leaves it current. A merge conflict in an
-  ignored file keeps the version of the branch merged into: no one resolves it in OpenL Studio, as no one sees the file.
+  same tree at both (`AProject.isLastVersion`): a commit of another project leaves it current. A project read at such an
+  older revision still tells that revision, with the author and the date of the latest change of the project at it
+  (`AProject.getFileData`, `GitRepository.checkHistory`). The index that finds the design revision of a deployment
+  leaves the technical revisions out (`ProjectVersionCacheMonitor`): the head may be a commit of another project, and a
+  deployment is built from a revision of its own project. A merge conflict in an ignored file keeps the version of the
+  branch merged into: no one resolves it in OpenL Studio, as no one sees the file.
   `validateMergeConflict` leaves such files out of the conflict a user is asked to resolve, and `resolveConflict` writes
   the version the tip of the branch holds, or deletes the file when the branch holds none, whoever resolves the rest: a
   resolution given for an ignored file is left out.

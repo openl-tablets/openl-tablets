@@ -4719,12 +4719,24 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             var tree = commit.getTree();
 
             try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
-                result = createFileData(rootWalk, commit);
+                result = FileMode.TREE.equals(rootWalk.getFileMode()) && StringUtils.isNotEmpty(fullPath)
+                        ? createFolderData(rootWalk, commit)
+                        : createFileData(rootWalk, commit);
             } catch (FileNotFoundException e) {
                 result = null;
             }
 
             return true;
+        }
+
+        /**
+         * The folder at the commit. The commit is its version. The folder tells who changed it last, as the commit may
+         * be one of another project. It finds that alone, so the folders of the head keep the walk they share.
+         */
+        private FileData createFolderData(TreeWalk dirWalk, RevCommit commit) {
+            var fullPath = dirWalk.getPathString();
+            var commits = new FirstCommits(GitRepository.this, commit, fullPath);
+            return withFolderId(new LazyFileData(branch, fullPath, GitRepository.this, commits, commit, null), dirWalk);
         }
     }
 

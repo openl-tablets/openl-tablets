@@ -1,0 +1,11 @@
+POST /rest/deployments HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+Content-Type: application/json
+
+{
+  "productionRepositoryId": "production-file",
+  "deploymentName": "${DEPLOYMENT}",
+  "projectId": "${DEPLOYED_ID}",
+  "comment": "EPBDS-17513 Deploy a project while the head is a commit of another one"
+}
+

@@ -118,7 +118,7 @@ public class AProject extends AProjectFolder implements IProject {
         FileData fileData;// In the case of FolderRepository we can retrieve FileData using check()/checkHistory() for a
         // folder.
         try {
-            if (!isHistoric() || isLastVersion()) {
+            if (!isHistoric() || isLatestRevision()) {
                 fileData = repository.check(getFolderPath());
                 if (fileData == null) {
                     // A project or deploy configuration doesn't exist yet. Probably we are creating it now.
@@ -194,11 +194,16 @@ public class AProject extends AProjectFolder implements IProject {
      */
     public boolean isLastVersion() {
         var historyVersion = getHistoryVersion();
-        if (historyVersion == null) {
-            return true;
-        }
+        return historyVersion == null || isLatestRevision() || isHeldAsLast(historyVersion, getLastHistoryVersion());
+    }
+
+    /**
+     * Whether the project stands on the latest revision itself. An older revision that holds the project alike is
+     * another one: it has a version, an author and a date of its own.
+     */
+    private boolean isLatestRevision() {
         var lastVersion = getLastHistoryVersion();
-        return lastVersion == null || historyVersion.equals(lastVersion) || isHeldAsLast(historyVersion, lastVersion);
+        return lastVersion == null || lastVersion.equals(getHistoryVersion());
     }
 
     private boolean isHeldAsLast(String version, String lastVersion) {
