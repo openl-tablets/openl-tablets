@@ -11,9 +11,23 @@ search: false
    * GitHub Pages serves this page for every unknown address, so it also redirects /files/ to the site of the
    * openl-tablets/files repository. The documents are kept there per release, in the folder x.y.0, so a patch version
    * x.y.z without the requested document opens the one of x.y.0.
+   *
+   * OpenL Studio links the news of OpenL Tablets as /news, which the release notes replace.
    */
   (function () {
     var path = location.pathname;
+    var open = function (url) {
+      var link = document.createElement("a");
+      link.href = url;
+      link.textContent = url;
+      document.getElementById("not-found").replaceChildren("The page has moved to ", link);
+      location.replace(url);
+    };
+
+    if (/^\/news(\/|$)/.test(path)) {
+      open("{{ '/release-notes/' | relative_url }}");
+      return;
+    }
     if (!/^\/files(\/|$)/.test(path)) {
       return;
     }
@@ -21,14 +35,6 @@ search: false
     var toFiles = function (filePath) {
       return "https://openl-tablets.github.io" + filePath + location.search + location.hash;
     };
-    var open = function (url) {
-      var link = document.createElement("a");
-      link.href = url;
-      link.textContent = url;
-      document.getElementById("not-found").replaceChildren("The document has moved to ", link);
-      location.replace(url);
-    };
-
     var exact = toFiles(path);
     var release = toFiles(path.replace(/^(\/files\/openl-tablets\/\d+\.\d+)\.\d+(?=\/|$)/, "$1.0"));
     if (exact === release) {
