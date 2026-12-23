@@ -102,7 +102,7 @@ class JavaCC30GrammarTest {
             var end = assertThrows(IOException.class, () -> reader.read(buffer, 0, buffer.length));
             assertEquals(0, end.getStackTrace().length);
         }
-        assertThrows(IOException.class, () -> given[0].read());
+        assertThrows(IOException.class, given[0]::read);
     }
 
     private static BExGrammar parse(String code, Reader reader) {

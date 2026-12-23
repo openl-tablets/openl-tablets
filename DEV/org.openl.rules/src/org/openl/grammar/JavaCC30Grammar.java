@@ -96,7 +96,7 @@ public abstract class JavaCC30Grammar implements IGrammar {
     private void start(Reader reader) {
         if (reader instanceof FastStringReader text) {
             // one character more, so that the end of the text is met before the buffers are full
-            reInit(new EndingReader(text), text.length() + 1);
+            startReading(new EndingReader(text), text.length() + 1);
         } else {
             ReInit(reader);
         }
@@ -141,8 +141,13 @@ public abstract class JavaCC30Grammar implements IGrammar {
 
     /**
      * Starts reading a text with buffers of the given size. They grow when the text is longer.
+     *
+     * <p>A parser that cannot size its buffers reads the text with its own ones.
+     *
+     * @param reader     the text to parse
+     * @param bufferSize the size of the buffers, in characters
      */
-    protected void reInit(Reader reader, int bufferSize) {
+    protected void startReading(Reader reader, int bufferSize) {
         ReInit(reader);
     }
 

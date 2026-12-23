@@ -2,6 +2,7 @@ package org.openl.rules.runtime;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
 import org.openjdk.jmh.annotations.Benchmark;
@@ -13,7 +14,10 @@ import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.TearDown;
 import org.openjdk.jmh.annotations.Warmup;
+
+import org.openl.util.FileUtils;
 
 /**
  * Compiles a project of datatypes, Spreadsheets and decision tables that call each other, the functions of the rules
@@ -35,11 +39,12 @@ public class CompilationBenchmark {
     private static final int SHEETS = 300;
     private static final int TABLES = 60;
 
+    private Path folder;
     private String project;
 
     @Setup
     public void setup() throws IOException {
-        var folder = Files.createTempDirectory("compilation-benchmark");
+        folder = Files.createTempDirectory("compilation-benchmark");
         for (var i = 0; i < TYPES; i++) {
             Files.writeString(folder.resolve("Type%d.md".formatted(i)), type(i));
         }
@@ -50,6 +55,12 @@ public class CompilationBenchmark {
             Files.writeString(folder.resolve("rate%d.md".formatted(i)), table(i));
         }
         project = folder.toString();
+    }
+
+    /** Removes the generated project. */
+    @TearDown
+    public void tearDown() {
+        FileUtils.deleteQuietly(folder);
     }
 
     private static String type(int i) {

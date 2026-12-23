@@ -24,7 +24,7 @@ public class BExGrammar extends org.openl.grammar.JavaCC30Grammar
   }
 
   @Override
-  protected void reInit(java.io.Reader stream, int bufferSize)
+  protected void startReading(java.io.Reader stream, int bufferSize)
   {
     BExGrammarTokenManager tokens = new BExGrammarTokenManager(new SimpleCharStream(stream, 1, 1, bufferSize));
     if (token_source == null)
