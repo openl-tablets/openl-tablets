@@ -447,6 +447,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the startup information log reporting more elements than shown for a list of exactly 10 items or listing 51
   entries of a map it says it cut at 50.
 * Fixed the startup information log with `OPENL_INFO=all` listing no libraries for the application class loader.
+* Fixed an import of a Groovy class that does not compile, which told nothing about the cause: the rules only said "Type
+  'Calc' is not found". The import now has the error of the Groovy compiler with the file, the line and the cause.
 * Fixed `toMap()` and the copy constructor of a SpreadsheetResult failing with a NullPointerException when the result
   was built by its setters or read back by JAXB, Jackson or Java deserialization.
 
@@ -1335,6 +1337,8 @@ This section summarizes changes that may require action before or after upgradin
 * **A return column after the one that gave the result is not calculated** — in a decision table of several return
   columns, a formula of a later return column that changed data or wrote a log no longer runs once an earlier column
   has returned.
+* **An import of a Groovy class that does not compile is an error** — a project with such an import no longer compiles.
+  The same applies when no rule uses the class.
 * **Reading an AWS S3 repository needs `s3:GetObjectVersion`** — OpenL reads a file at the version it listed, so
   credentials that allow `s3:GetObject` alone get `AccessDenied` on every file read from the bucket.
 * **A merge through the REST API needs a role on the project** — a user who can write only to some files of the project

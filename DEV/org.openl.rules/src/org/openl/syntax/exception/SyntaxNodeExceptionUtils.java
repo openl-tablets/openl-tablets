@@ -1,12 +1,16 @@
 package org.openl.syntax.exception;
 
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
+import org.codehaus.groovy.control.MultipleCompilationErrorsException;
+import org.codehaus.groovy.control.messages.Diagnostic;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
+import org.openl.util.FileUtils;
 import org.openl.util.text.ILocation;
 
 @Slf4j
@@ -67,8 +71,36 @@ public final class SyntaxNodeExceptionUtils {
             message = "Cannot load type '%s'.".formatted(ex.getCause().getMessage());
         } else if (type == ClassCastException.class) {
             message = classCastMessage(message);
+        } else if (ex instanceof MultipleCompilationErrorsException groovyErrors) {
+            message = groovyMessage(groovyErrors);
         }
         return message == null ? type.getSimpleName() : message;
+    }
+
+    /**
+     * The errors of a Groovy script, one on a line, each with its cause and, when known, the name of its file and its
+     * place.
+     *
+     * <p>The text that Groovy gives also has the full path of the script on the server, a piece of its code or a stack
+     * trace.
+     */
+    private static String groovyMessage(MultipleCompilationErrorsException ex) {
+        return ex.getErrorCollector()
+                .getErrors()
+                .stream()
+                .map(error -> groovyErrorMessage(error.toDiagnostic()))
+                .collect(Collectors.joining("\n"));
+    }
+
+    private static String groovyErrorMessage(Diagnostic error) {
+        var text = error.text().strip();
+        if (error.file() == null) {
+            return text;
+        }
+        var file = FileUtils.getName(error.file());
+        return error.line() > 0
+                ? "%s: %d: %s @ line %d, column %d.".formatted(file, error.line(), text, error.line(), error.column())
+                : "%s: %s".formatted(file, text);
     }
 
     private static @Nullable String arrayIndexMessage(@Nullable String msg) {

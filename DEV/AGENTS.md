@@ -238,7 +238,10 @@ about only when each of these modules can do without the import. It then gets th
 
 **Rules**: `ImportTarget.of` is the one place that reads an import as a package, a class or the static members of a
 class. The binder calls it and keeps the result in `ImportUsage`. An import of a class that exists but does not load,
-such as a Groovy class that does not compile, is not kept, and the check tells nothing about it. The check reads
+such as a Groovy class that does not compile, is not kept, and the check tells nothing about it. The binder tells its
+error on the cell of the import, in the module that writes the import. A module that gets the import from a dependency
+tells an error only when no message of its dependencies has the same text. Such a class can fail only in the module,
+as the class loader of the dependency does not see the classes of the module. The check reads
 `ImportUsage` and loads no class again. `TypeResolver` records each short type name it looks for among the imports, with the class of that name in each
 imported package. It only loads these classes, so a class the module does not take fails nothing. It also records the
 import that gives a type, unless OpenL gives the same type by default. `LibrariesRegistry` records the class of each

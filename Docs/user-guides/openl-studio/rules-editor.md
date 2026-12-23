@@ -417,6 +417,9 @@ import too and can use it. Thus OpenL Studio is not sure that the import can go.
 
 ![The Environment table of the module Common with the warnings about its imports java.time.*, java.time.LocalDate and java.util.List in the Problems block above the table](images/unused-imports.png "Warnings about imports that the project does not need")
 
+A class can exist but not load, such as a Groovy class that does not compile. An import of such a class gets an error of
+the compilation instead. For more information, see [Reference Guide > Import Configuration](../reference-guide/04-working-with-projects/02-project-module-and-rule-dependencies.md#import-configuration).
+
 An import gets one message at most, the first one of the list that applies. A message tells what you can remove with
 no compilation error. OpenL Studio does not tell you to replace class imports with one package import. A package import
 makes the search for each type name slower. Also, two packages can have classes with the same short name.

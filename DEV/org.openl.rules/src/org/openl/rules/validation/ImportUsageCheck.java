@@ -59,8 +59,8 @@ import org.openl.syntax.impl.IdentifierNode;
  * module, only an import that repeats the text of an import above it in the same module gets a message. While a table
  * of the checked modules has a compilation error, what that table uses is not known. Then only a repeated import and
  * an import of no class and no package get a message. An import of a class that cannot be loaded, such as a Groovy
- * class that does not compile, gets no message. A compilation in the execution mode keeps no record of the
- * imports, so nothing is told after it.
+ * class that does not compile, gets no message, as the compilation tells its error. A compilation in the execution
+ * mode keeps no record of the imports, so nothing is told after it.
  *
  * <p>Every finding is a message of the linter, {@link OpenLLintMessage}, on the cell of the import. An import that no
  * table uses gets an information message: a project that depends on this one can use it. Every other finding is a
