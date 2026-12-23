@@ -226,6 +226,18 @@ The conditions of a rule are checked when an action first asks for that rule, no
 condition must therefore not read what an action of the same table changes: which rules such a table matches is not
 defined.
 
+### Validation of tables
+
+After a module is bound, the validators of `RulesCompileContext` check it.
+
+- **One collection of the tables** — the validators of the tables (`TablesValidator`: the unique `name` and `id`,
+  the patterns of the property values, the active versions, the gaps and overlaps of decision tables) are
+  registered with `TablesValidator.together`. It collects the tables of the module and of its dependencies once
+  and gives the same array to each validator. Registered one by one, each of the nine validators collected the
+  tables again into a set of its own. The array lives for one validation of one module and is kept nowhere.
+- **The same messages** — the validators run in the order they are registered and their messages come in that
+  order, as before. A validator must not change the array it is given.
+
 ### What a compiled module keeps
 
 - **Execution mode** — the meta info of the cells, the syntax nodes of compiled expressions and the binding

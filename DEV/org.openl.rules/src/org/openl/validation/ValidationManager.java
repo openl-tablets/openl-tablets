@@ -59,16 +59,28 @@ public final class ValidationManager {
                 try {
                     result = validator.validate(openClass);
                 } catch (Exception e) {
-                    result = new ValidationResult(
-                            List.of(
-                                    OpenLMessagesUtils.newErrorMessage("Failed to execute validator: %s. %s".formatted(
-                                            validator.getClass().getTypeName(),
-                                            ExceptionUtils.getRootCauseMessage(e)))));
+                    result = failureOf(validator, e);
                 }
                 results.add(result);
             }
         }
         return results;
+    }
+
+    /**
+     * The result of a validator that failed with an exception: one error message that names the validator and the
+     * root cause of the failure.
+     *
+     * @param validator the validator that failed
+     * @param failure   the exception it threw
+     * @return the result with the error message
+     */
+    public static ValidationResult failureOf(IOpenLValidator validator, Exception failure) {
+        return new ValidationResult(
+                List.of(
+                        OpenLMessagesUtils.newErrorMessage("Failed to execute validator: %s. %s".formatted(
+                                validator.getClass().getTypeName(),
+                                ExceptionUtils.getRootCauseMessage(failure)))));
     }
 
 }

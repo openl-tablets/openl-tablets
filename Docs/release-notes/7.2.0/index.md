@@ -95,6 +95,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   read to tell what the table is.
 * A project of many modules compiles faster: the validators of the table properties are made once for all
   modules.
+* A project of many tables is validated faster after it is compiled and allocates half the memory for it: the
+  tables are collected once for all the validators of the tables, not once for each of them.
 * A project of many Markdown table files is read faster and allocates less memory when it is compiled.
 * A project of many Spreadsheet tables compiles faster.
 * A project whose Spreadsheet tables return SpreadsheetResult with the results of each other in the steps
