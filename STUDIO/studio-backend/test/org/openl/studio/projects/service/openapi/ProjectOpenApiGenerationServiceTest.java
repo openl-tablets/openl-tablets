@@ -254,7 +254,7 @@ class ProjectOpenApiGenerationServiceTest {
         verify(files, never()).deleteResource(any(), any());
         verify(history).recordWritten(project, "rules/Alg12.xlsx");
         verify(history).recordWritten(project, "rules/Mod.xlsx");
-        verify(studio).reset();
+        verify(studio).reset(any());
     }
 
     @Test
@@ -268,7 +268,7 @@ class ProjectOpenApiGenerationServiceTest {
 
         // Nothing was written, so no version of either workbook is recorded, and the session keeps what it compiled.
         verify(history, never()).recordWritten(any(), any());
-        verify(studio, never()).reset();
+        verify(studio, never()).reset(any());
     }
 
     @Test

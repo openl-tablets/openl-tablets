@@ -72,12 +72,12 @@ public class ProjectStatusMapperImpl implements ProjectStatusMapper {
 
     @Override
     public ProjectStatusViewModel map(RulesProject project) {
-        return map(project, resolveModel(project), Detail.FULL);
+        return mapOpen(project, Detail.FULL);
     }
 
     @Override
     public ProjectStatusViewModel mapSummary(RulesProject project) {
-        return map(project, resolveModel(project), Detail.SUMMARY);
+        return mapOpen(project, Detail.SUMMARY);
     }
 
     @Override
@@ -104,13 +104,30 @@ public class ProjectStatusMapperImpl implements ProjectStatusMapper {
         return builder.build();
     }
 
+    /**
+     * The status of the project as the session holds it now, idle when the session does not have it open.
+     *
+     * <p>A status does not wait for the requests at work with another project. The session may open another project
+     * while the status is read, and the status is then read again.
+     */
+    private ProjectStatusViewModel mapOpen(RulesProject project, Detail detail) {
+        CompilationJob job;
+        ProjectStatusViewModel status;
+        do {
+            job = findJob(project);
+            status = map(project, modelOf(job), detail);
+        } while (job != null && findJob(project) != job);
+        return status;
+    }
+
     // Read-only check: do not initiate any compilation. A status read must only
     // report whatever is already registered in the client-scoped compilation registry.
-    private @Nullable ProjectModel resolveModel(RulesProject project) {
-        var projectId = project.getProjectId();
-        return compilationJobRegistry.find(projectId, project.getBranch())
-                .map(CompilationJob::project)
-                .orElse(null);
+    private @Nullable CompilationJob findJob(RulesProject project) {
+        return compilationJobRegistry.find(project.getProjectId(), project.getBranch()).orElse(null);
+    }
+
+    private static @Nullable ProjectModel modelOf(@Nullable CompilationJob job) {
+        return job == null ? null : job.project();
     }
 
     private ProjectStatusViewModel map(RulesProject project, @Nullable ProjectModel model, Detail detail) {

@@ -106,10 +106,11 @@ class ProjectLockInterceptorTest {
         // The session of the caller, whose workbook writes come one after another
         var studio = mock(WebStudio.class);
         when(studio.getWorkbookWrites()).thenReturn(new WorkbookWrites());
+        when(studio.takeTurn(any())).thenAnswer(call -> call.getArgument(0));
         var factory = new ProxyFactory(target);
         factory.addAdvisor(new DefaultPointcutAdvisor(
                 AnnotationMatchingPointcut.forMethodAnnotation(LockForEditing.class),
-                new ProjectLockInterceptor(acl) {
+                new ProjectLockInterceptor(new ProjectEditAccess(acl)) {
                     @Override
                     protected WebStudio getWebStudio() {
                         return studio;

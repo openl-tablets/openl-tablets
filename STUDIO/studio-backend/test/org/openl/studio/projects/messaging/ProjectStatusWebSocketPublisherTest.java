@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.openl.rules.project.abstraction.RulesProject;
+import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.ui.ProjectStatusChangedEvent;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
@@ -36,8 +37,11 @@ class ProjectStatusWebSocketPublisherTest {
         var event = mock(ProjectStatusChangedEvent.class);
         when(event.getUserName()).thenReturn("jane");
         when(event.getProject()).thenReturn(project);
+        var model = mock(ProjectModel.class);
+        when(event.getProjectModel()).thenReturn(model);
+        when(model.isOpen(project)).thenReturn(true);
         var status = mock(ProjectStatusViewModel.class);
-        when(projectStatusMapper.map(project, event.getProjectModel())).thenReturn(status);
+        when(projectStatusMapper.map(project, model)).thenReturn(status);
         var projectId = ProjectIds.of("design", "Alpha");
         when(project.getProjectId()).thenReturn(projectId);
 
@@ -47,6 +51,21 @@ class ProjectStatusWebSocketPublisherTest {
         verify(notificationService).notifyProjectStatus("jane", projectId, "main", status);
         // …and the projects list reads the same status from the one workspace-wide stream.
         verify(notificationService).notifyWorkspaceProjectStatus("jane", status);
+    }
+
+    @Test
+    void a_status_read_while_another_project_is_opened_goes_nowhere() {
+        var project = mock(RulesProject.class);
+        var event = mock(ProjectStatusChangedEvent.class);
+        when(event.getUserName()).thenReturn("jane");
+        when(event.getProject()).thenReturn(project);
+        var model = mock(ProjectModel.class);
+        when(event.getProjectModel()).thenReturn(model);
+        when(model.isOpen(project)).thenReturn(false);
+
+        publisher.onProjectStatusChanged(event);
+
+        verifyNoInteractions(notificationService);
     }
 
     @Test

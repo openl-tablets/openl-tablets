@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -47,10 +48,12 @@ import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
+import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.model.PageResponse;
 import org.openl.studio.common.projection.FieldNode;
 import org.openl.studio.common.projection.FieldProjectionSupport;
+import org.openl.studio.projects.lock.ProjectEditAccess;
 import org.openl.studio.projects.messaging.SocketProjectAllTestsExecutionProgressListenerFactory;
 import org.openl.studio.projects.model.ModuleViewModel;
 import org.openl.studio.projects.model.ProjectInclude;
@@ -71,6 +74,8 @@ import org.openl.studio.projects.model.tables.TablePropertiesView;
 import org.openl.studio.projects.model.tables.TableSort;
 import org.openl.studio.projects.model.tables.TestCaseView;
 import org.openl.studio.projects.model.tables.UpdateTarget;
+import org.openl.studio.projects.service.OpenedProjectService;
+import org.openl.studio.projects.service.OpenedProjectServices;
 import org.openl.studio.projects.service.ProjectCriteriaQuery;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
@@ -386,7 +391,7 @@ class ProjectsControllerTest {
         // A write touches one module's workbook. Resetting the session would drop every module compiled from
         // the workspace and read all of it again, which costs a minute for one changed cell.
         verify(webStudio).recompileCurrentModule();
-        verify(webStudio, never()).reset();
+        verify(webStudio, never()).reset(any());
     }
 
     @Test
@@ -405,7 +410,7 @@ class ProjectsControllerTest {
         // Nothing was written, so nothing has to be compiled again: asking for it would throw away a module
         // the session had compiled, and the next read would wait for it to be built from the workbook afresh.
         verify(webStudio, never()).recompileCurrentModule();
-        verify(webStudio, never()).reset();
+        verify(webStudio, never()).reset(any());
     }
 
     @Test
@@ -424,7 +429,7 @@ class ProjectsControllerTest {
 
         controller.createNewTable(project, request);
 
-        verify(webStudio).reset();
+        verify(webStudio).reset(any());
         verify(webStudio, never()).recompileCurrentModule();
     }
 
@@ -446,7 +451,7 @@ class ProjectsControllerTest {
         // only in what the compiler made of it.
         verify(webStudio).rebuildCurrentModule();
         verify(webStudio, never()).recompileCurrentModule();
-        verify(webStudio, never()).reset();
+        verify(webStudio, never()).reset(any());
     }
 
     @Test
@@ -482,7 +487,7 @@ class ProjectsControllerTest {
         // must reach neither the lock of the user holding the project nor the session's compiled state.
         verify(projectService).stopEditing(project);
         verify(projectService, never()).unlockProject(project);
-        verify(webStudio, never()).reset();
+        verify(webStudio, never()).reset(any());
     }
 
     @Test
@@ -495,14 +500,41 @@ class ProjectsControllerTest {
         controller.unlockProject(project);
 
         verify(projectService).unlockProject(project);
-        verify(webStudio).reset();
+        verify(webStudio).reset(any());
         verify(webStudio, never()).recompileCurrentModule();
     }
 
+    /** The other project of the session goes on: a write that is refused neither waits for it nor stops its tests. */
+    @Test
+    void aRefusedWriteTakesNoTurnOfTheProject() {
+        var projectService = mock(WorkspaceProjectService.class);
+        var webStudio = mock(WebStudio.class);
+        var access = mock(ProjectEditAccess.class);
+        var project = mock(RulesProject.class);
+        doThrow(new ForbiddenException("default.message")).when(access).requireMayEdit(project);
+        var controller = controller(projectService, webStudio, OpenedProjectServices.of(webStudio, access));
+        var action = new RawTableSourceAction.Update(new UpdateTarget.Cell(1, 1, "Buenos Dias"));
+        var copy = new CopyTableRequest("Main", "Rules", null, "GreetingCopy", null);
+
+        assertThrows(ForbiddenException.class,
+                () -> controller.editTableSource(project, "table-id", action, "Main", null));
+        assertThrows(ForbiddenException.class, () -> controller.copyTable(project, "table-id", copy));
+
+        verify(webStudio, never()).takeTurn(any());
+        verifyNoInteractions(projectService);
+    }
+
     private static ProjectsController controller(WorkspaceProjectService projectService, WebStudio webStudio) {
+        return controller(projectService, webStudio, OpenedProjectServices.of(webStudio));
+    }
+
+    private static ProjectsController controller(WorkspaceProjectService projectService,
+                                                 WebStudio webStudio,
+                                                 OpenedProjectService openedProjectService) {
         when(webStudio.getWorkbookWrites()).thenReturn(new WorkbookWrites());
         return new ProjectsController(
                 projectService,
+                openedProjectService,
                 mock(TestsExecutorService.class),
                 mock(ExecutionTestsResultRegistry.class),
                 mock(SocketProjectAllTestsExecutionProgressListenerFactory.class),
@@ -557,6 +589,7 @@ class ProjectsControllerTest {
         when(webStudio.getWorkbookWrites()).thenReturn(new WorkbookWrites());
         return new ProjectsController(
                 projectService,
+                OpenedProjectServices.of(webStudio),
                 testsExecutorService,
                 testsResultRegistry,
                 listeners,

@@ -42,6 +42,11 @@ public class WorkbookWrites {
         return write.run();
     }
 
+    /** Whether the current thread runs a write. */
+    boolean isWriting() {
+        return oneAtATime.isHeldByCurrentThread();
+    }
+
     /**
      * A write of the session's workbooks, which may refuse with an exception of its own.
      *

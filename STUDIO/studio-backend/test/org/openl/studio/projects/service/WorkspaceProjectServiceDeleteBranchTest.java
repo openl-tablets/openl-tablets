@@ -160,6 +160,7 @@ class WorkspaceProjectServiceDeleteBranchTest {
                 mock(Environment.class),
                 mock(ProjectTagsCache.class),
                 new ProjectListingContext(),
+                mock(OpenedProjectService.class),
                 mock(ModuleCompilationLauncher.class),
                 () -> userWorkspace, mock(UploadFormatting.class), mock(MarkdownTableFiles.class));
     }

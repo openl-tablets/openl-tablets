@@ -132,6 +132,7 @@ public class ProjectsBenchmarkController {
                 runtimeContext, currentOpenedModule);
 
         benchmarkResultRegistry.setTask(projectId, benchmarkTask);
+        projectService.getWebStudio().keepTurnWhile(benchmarkTask, benchmarkResultRegistry.dropping(benchmarkTask));
     }
 
     @Operation(summary = "benchmark.list.summary", description = "benchmark.list.desc")

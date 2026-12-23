@@ -1,12 +1,15 @@
 package org.openl.studio.projects.rest;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
@@ -14,12 +17,14 @@ import java.util.function.Supplier;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerMapping;
 
 import org.openl.rules.project.abstraction.RulesProject;
+import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.projects.converter.ProjectIdConverter;
@@ -101,7 +106,7 @@ class MergeInProgressInterceptorTest {
 
         assertTrue(preHandle("DELETE", ProjectsMergeController.class));
         assertTrue(preHandle("POST", ProjectsMergeController.class));
-        verify(mergeLauncher, times(2)).settleFinished();
+        verify(mergeLauncher, times(2)).settleFinished(eq(ProjectId.of(PROJECT_ID)), any());
     }
 
     /** A compilation, a run, a trace or a comparison changes nothing: the editor keeps showing and running the project. */
@@ -138,7 +143,9 @@ class MergeInProgressInterceptorTest {
     void bringsAnEndedMergeToTheEditorFirst() {
         assertTrue(preHandle("GET", ProjectsController.class));
 
-        verify(mergeLauncher).settleFinished();
+        var asked = ArgumentCaptor.<Supplier<RulesProject>>captor();
+        verify(mergeLauncher).settleFinished(eq(ProjectId.of(PROJECT_ID)), asked.capture());
+        assertSame(project, asked.getValue().get());
     }
 
     @Test
@@ -147,6 +154,6 @@ class MergeInProgressInterceptorTest {
 
         assertTrue(interceptor.preHandle(request, new MockHttpServletResponse(), handlerOf(ProjectsController.class)));
 
-        verify(mergeLauncher, never()).settleFinished();
+        verifyNoInteractions(mergeLauncher);
     }
 }

@@ -123,11 +123,21 @@ A project is addressed by `ProjectId`, a deployment by `DeploymentId`. Both trav
   still work in it.
 - **A project is read-only for a client while the client merges it.** `MergeInProgressInterceptor` refuses every
   request with a `projectId` path variable but a read with `409` `project.merge.running.message` while the client's
-  merge of that project runs in the background, and brings an ended merge to the editor before any request about the
+  merge of that project runs in the background, and brings an ended merge to the editor before any request about that
   project. A new endpoint of a project needs nothing for it, unless it changes nothing though it is no `GET` — a
   compilation, a run, a trace, a comparison: it carries `@ChangesNothing`, or the editor can neither show nor run
   the project while it is merged. See
   [`Docs/api/projects-merge-architecture.md`](../../Docs/api/projects-merge-architecture.md).
+- **A request works with the open project in its turn.** A bean method that opens a project, changes it or lets go of it
+  carries `@InProjectTurn` and names the `RulesProject` in its arguments. `@LockForEditing` takes the turn by itself.
+  Open a project through `WorkspaceProjectService.openProject`, never with `WebStudio.init` in a request. Write its
+  workbooks through `OpenedProjectService.edit`, which refuses a caller who may not edit before it takes the turn. Use
+  `OpenedProjectService.write` only after files are stored already. A call within the same bean goes past the
+  annotation. Work in the background uses `WebStudio.inTurn`, and on a shared pool `WebStudio.launchInTurn`. An
+  operation with long work in the repository takes a turn only for the step that lets go of the compiled project, and
+  ends with `WebStudio.reset(ProjectId)`. Turns are taken in one order: the turn, then `WorkbookWrites`, then the lock
+  of the project, then the monitors below. A thread that holds a monitor never waits for a turn. See
+  [`Docs/architecture/client-sessions.md`](../../Docs/architecture/client-sessions.md).
 - **The session's monitors are taken in one order: `WebStudio`, then `ProjectModel`.** A request opening a module
   holds the studio while it waits for the model (`WebStudio.init` → `openModule`), and a compilation holds the model
   for minutes. Whatever the model calls under its own monitor never waits for the studio's: the projects of the
@@ -163,6 +173,11 @@ A project is addressed by `ProjectId`, a deployment by `DeploymentId`. Both trav
   clears the run of that project alone (`clear(ProjectId)`): the MCP server calls it to leave no run behind, and
   `task_EPBDS-15752` reads no result after it. The window hides Stop once the run reports its end, so a Stop clearing a
   run that has just ended is left to the time of one request.
+- **An execution keeps its project open.** The controller that starts one calls `WebStudio.keepTurnWhile`, so another
+  project is not opened under it. The execution gives way once a request for another project has waited for 10 seconds
+  and no request still reads or writes the first project. Then the registry drops the execution
+  (`AbstractExecutionResultRegistry.dropping`), and a read of its results gets `410`. Benchmarks measured before it stay
+  readable, with `200`. Ask the registry for `dropping` in the request: a background thread cannot reach the registry.
 - **A reset of the workspace ends the execution.** A `WorkspaceResetEvent` cancels the execution of the session and
   drops what it produced, finished or not, the earlier benchmarks included. An edit of the module open
   (`WebStudio.rebuildCurrentModule`, `recompileCurrentModule`) names its project, and an execution of another project

@@ -284,7 +284,7 @@ sequenceDiagram
   answered, and an opened project stays open and compiled in the editor meanwhile: a client that reloads the page in
   the middle of a merge keeps a working editor. `POST /merge` does not wait for the compilation either: the editor
   model is the one of `WebStudio`, read when the merge ends. The editor state belongs to the requests of the client:
-  `WebStudio.reset()` publishes `WorkspaceResetEvent` to `@ClientSessionScope` listeners, which no thread outside a
+  `WebStudio.reset` publishes `WorkspaceResetEvent` to `@ClientSessionScope` listeners, which no thread outside a
   request finds.
 - **A merge that waited for a thread asks again what other users can change.** When it starts, a target branch where
   another user has taken up the project, or that holds the other branch already, refuses it with
@@ -346,7 +346,11 @@ the editor state to keep consistent. `ProjectsMergeLauncher`:
     - after a failure or a cancel, leaves the editor as it is: the merge changed nothing.
 
 Requests that find the merge ended while another one brings the editor up to date wait until it is done
-(`StartedMerge.settleOnce`), so none of them goes on with a project that is being opened again.
+(`StartedMerge.settleOnce`), so none of them goes on with a project that is being opened again. The request that opens
+the project again waits for its turn in the session first (see
+[client-sessions.md](../architecture/client-sessions.md)), before it holds the merge. A request about another project
+leaves the ended merge alone (`settleFinished(ProjectId, Supplier)`), so its project does not give way to the merged
+one. A request that names the merged project by the id it had before a move is a request about the merged project.
 `DELETE /merge/conflicts` brings an ended merge to the editor before it looks for its conflicts: a merge that ended
 after the request was let in keeps them only then.
 

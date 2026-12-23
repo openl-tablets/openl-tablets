@@ -108,15 +108,17 @@ public class ProjectFilesController extends AbstractFilesController {
      */
     @Override
     protected void postWrite(FileRoot root, String path, @Nullable List<String> written) {
-        var localization = root instanceof ProjectFileRoot projectRoot && writesLocalizationOnly(written)
-                ? projectRoot.getProject()
-                : null;
-        if (localization != null) {
-            forgetMessages(localization, path);
+        if (!(root instanceof ProjectFileRoot projectRoot)) {
+            return;
         }
-        var model = localization == null ? null : compiledModelOf(localization);
+        var project = projectRoot.getProject();
+        var localizationOnly = writesLocalizationOnly(written);
+        if (localizationOnly) {
+            forgetMessages(project, path);
+        }
+        var model = localizationOnly ? compiledModelOf(project) : null;
         if (model == null) {
-            getWebStudio().reset();
+            getWebStudio().reset(project.getProjectId());
         } else {
             model.checkLocalizationAgain();
         }

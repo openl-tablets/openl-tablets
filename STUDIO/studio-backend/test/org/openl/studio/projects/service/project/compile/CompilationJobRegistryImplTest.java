@@ -10,7 +10,6 @@ import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.ui.RegisteredCompilation;
@@ -30,12 +29,9 @@ class CompilationJobRegistryImplTest {
         webStudio = mock(WebStudio.class);
         registry = new CompilationJobRegistryImpl(webStudio);
 
-        var project = mock(RulesProject.class);
-        when(project.getBranch()).thenReturn("main");
-        when(webStudio.getCurrentProject()).thenReturn(project);
+        when(webStudio.holdsProject(PROJECT, "main")).thenReturn(true);
         var module = mock(Module.class);
         when(webStudio.getCurrentModule()).thenReturn(module);
-        when(project.getProjectId()).thenReturn(PROJECT);
 
         var compilation = mock(RegisteredCompilation.class);
         when(compilation.future()).thenReturn(CompletableFuture.completedFuture(null));
@@ -57,6 +53,17 @@ class CompilationJobRegistryImplTest {
     @Test
     void reportsWhatTheSessionIsCompilingWhenNothingHasChangedUnderIt() {
         assertTrue(registry.find(PROJECT, "main").isPresent());
+    }
+
+    /** The model is filled with the project being opened long before its compilation is registered. */
+    @Test
+    void reportsNothingOnceTheSessionOpensAnotherProject() {
+        registry.acquire(PROJECT, webStudio.getModel());
+        assertTrue(registry.find(PROJECT, "main").isPresent());
+
+        when(webStudio.holdsProject(PROJECT, "main")).thenReturn(false);
+
+        assertTrue(registry.find(PROJECT, "main").isEmpty());
     }
 
     @Test

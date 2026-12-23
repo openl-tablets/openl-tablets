@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -205,7 +207,7 @@ class ProjectHistoryServiceTest {
         var currentModule = mock(Module.class);
         when(currentModule.getRulesPath()).thenReturn(otherModuleFile);
         var model = mock(ProjectModel.class);
-        var webStudio = mock(WebStudio.class);
+        var webStudio = session();
         when(webStudio.getCurrentModule()).thenReturn(currentModule);
         when(webStudio.getModel()).thenReturn(model);
 
@@ -228,7 +230,7 @@ class ProjectHistoryServiceTest {
         Files.writeString(history.resolve("2000_current"), "saved last");
 
         // The version saved last was the current one, yet the file holds another: it is restored, not skipped.
-        service.restore(project, "Bank Rating", "2000_current", mock(WebStudio.class));
+        service.restore(project, "Bank Rating", "2000_current", session());
 
         assertEquals("saved last", Files.readString(moduleFile));
         try (var versions = Files.list(history)) {
@@ -267,7 +269,7 @@ class ProjectHistoryServiceTest {
         var currentModule = mock(Module.class);
         when(currentModule.getRulesPath()).thenReturn(moduleFile);
         var model = mock(ProjectModel.class);
-        var webStudio = mock(WebStudio.class);
+        var webStudio = session();
         when(webStudio.getCurrentModule()).thenReturn(currentModule);
         when(webStudio.getModel()).thenReturn(model);
 
@@ -288,14 +290,16 @@ class ProjectHistoryServiceTest {
         when(currentModule.getRulesPath()).thenReturn(Files.writeString(projectFolder.resolve("Other.xlsx"), "other"));
         var model = mock(ProjectModel.class);
         when(model.isCompiledFrom(moduleFile)).thenReturn(true);
-        var webStudio = mock(WebStudio.class);
+        var webStudio = session();
         when(webStudio.getCurrentModule()).thenReturn(currentModule);
         when(webStudio.getModel()).thenReturn(model);
 
         service.restore(project, "Bank Rating", "Revision Version", webStudio);
 
         assertEquals("revision version", Files.readString(moduleFile));
-        verify(model).reset(ReloadType.RELOAD);
+        var order = inOrder(webStudio, model);
+        order.verify(webStudio).takeTurn(project);
+        order.verify(model).reset(ReloadType.RELOAD);
     }
 
     @Test
@@ -307,7 +311,7 @@ class ProjectHistoryServiceTest {
         Files.writeString(history.resolve("2000_current"), "current version");
         doThrow(new ProjectException("The project folder cannot be read.")).when(project).settleLocalChanges();
 
-        service.restore(project, "Bank Rating", "Revision Version", mock(WebStudio.class));
+        service.restore(project, "Bank Rating", "Revision Version", session());
 
         assertEquals("revision version", Files.readString(moduleFile));
         verify(project).setModified();
@@ -324,7 +328,7 @@ class ProjectHistoryServiceTest {
         try {
             // An administrator writes a read-only file all the same: there is nothing to refuse then.
             assumeFalse(Files.isWritable(moduleFile));
-            var webStudio = mock(WebStudio.class);
+            var webStudio = session();
 
             var refused = assertThrows(LockedException.class,
                     () -> service.restore(project, "Bank Rating", "Revision Version", webStudio));
@@ -345,10 +349,11 @@ class ProjectHistoryServiceTest {
         Files.writeString(history.resolve("2000_current"), "current version");
         when(aclService.isGranted(project, List.of(BasePermission.WRITE))).thenReturn(false);
 
-        service.restore(project, "Bank Rating", "Revision Version", mock(WebStudio.class));
+        service.restore(project, "Bank Rating", "Revision Version", session());
 
         assertEquals("revision version", Files.readString(moduleFile));
-        verify(aclService).isGranted(moduleArtefact, List.of(BasePermission.WRITE));
+        // Before the wait for the project, and again for the branch it is on after it
+        verify(aclService, times(2)).isGranted(moduleArtefact, List.of(BasePermission.WRITE));
         verify(aclService, never()).isGranted(project, List.of(BasePermission.WRITE));
     }
 
@@ -356,7 +361,7 @@ class ProjectHistoryServiceTest {
     void rejectsRestoreWithoutModuleWritePermission() {
         when(aclService.isGranted(moduleArtefact, List.of(BasePermission.WRITE))).thenReturn(false);
 
-        var webStudio = mock(WebStudio.class);
+        var webStudio = session();
 
         var error = assertThrows(ForbiddenException.class,
                 () -> service.restore(project, "Bank Rating", "Revision Version", webStudio));
@@ -465,5 +470,30 @@ class ProjectHistoryServiceTest {
         return workspace.resolve(FolderHelper.HISTORY_FOLDER)
                 .resolve("TestProject")
                 .resolve("rules/Bank Rating.xlsx");
+    }
+
+    /** Refused while it waits, a restore leaves the workbook as it is. */
+    @Test
+    void changesNoFileBeforeTheTurnOfTheProject() throws Exception {
+        var moduleFile = Files.createDirectories(projectFolder.resolve("rules")).resolve("Bank Rating.xlsx");
+        Files.writeString(moduleFile, "current version");
+        var history = Files.createDirectories(historyFolder(workspace));
+        Files.writeString(history.resolve("Revision Version"), "revision version");
+        Files.writeString(history.resolve("2000_current"), "current version");
+        var webStudio = session();
+        when(webStudio.takeTurn(any())).thenThrow(new ConflictException("project.replaced.message"));
+
+        assertThrows(ConflictException.class,
+                () -> service.restore(project, "Bank Rating", "Revision Version", webStudio));
+
+        assertEquals("current version", Files.readString(moduleFile));
+        assertTrue(Files.exists(history.resolve("2000_current")));
+    }
+
+    /** A session that has the turn of the project already. */
+    private static WebStudio session() {
+        var webStudio = mock(WebStudio.class);
+        when(webStudio.takeTurn(any())).thenAnswer(call -> call.getArgument(0));
+        return webStudio;
     }
 }

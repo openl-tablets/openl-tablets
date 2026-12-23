@@ -93,6 +93,56 @@ release fails, so a failure never keeps the workspace from being released later.
 
 ## Concurrent Use of One Client
 
-Clients never share a `WebStudio`, but the requests of one client do. `WebStudio` holds one current project, so two
-parallel callers with the same credential on different projects switch it back and forth and compile on every
-switch — as two browser tabs of one session do. Clients that work in parallel use a credential each.
+Clients never share a `WebStudio`, but the requests of one client do. `WebStudio` holds one project open, so the
+requests of a client work with one project at a time (`ProjectTurns`). Two browser tabs of one session, or two agents
+with one token, are one client. In single-user mode, all clients of the user are.
+
+- **A request keeps the project it opened until it is answered.** Requests for the same project work together. A
+  request for another project waits until they end, so each request is answered for the project it names.
+- **A compilation gives way after 10 seconds.** A request that only waits for its project to be compiled does not keep
+  another project waiting longer. It is refused with `409` `project.replaced.message`, never answered with a part of the
+  project. OpenL Studio in the browser repeats it once by itself. Any other client repeats it on its own. A request that
+  has stored something, such as a workbook written or a file uploaded, is never refused this way.
+- **An execution gives way after 10 seconds too.** Tests, a run or a benchmark that still run in the background stop
+  then. A read of their results gets `410` `execution.outdated.message`. The measurements of earlier benchmarks are
+  kept: a read of the benchmarks gets them with `200`, not `410`, when the project has any.
+- **A request that reads or writes its project never gives way.** Another project waits until such a request ends, also
+  after the 10 seconds.
+- **A trace lets the next project in at once.** A trace in progress does not keep the project. It goes on with the rules
+  it started with, and its export runs the same rules. A client has one trace: the start of another one ends it.
+  A rule that then needs a class of a project library for the first time fails, because the library is closed.
+- **A status waits for nobody.** The status of a project is read without a turn, so the list of projects never waits for
+  a compilation. When another project is opened meanwhile, the status is read again, and the project is `idle`.
+- **Reads of one project go first for the same 10 seconds.** After that, a request for the open project waits behind the
+  other project. A client that reads one project all the time cannot keep another one closed.
+
+An operation asks for the project with an annotation, as it asks for a transaction:
+
+- `@InProjectTurn` on a method of a Spring bean takes the turn of its `RulesProject` argument. An operation called by
+  another one goes on in the same turn.
+- `@LockForEditing` takes the turn too, once it is known that the caller may edit the project
+  (`ProjectEditAccess`). An edit that is refused stops nothing in another project.
+- A write of tables that is compiled in the same step runs in `OpenedProjectService.edit`. It asks for the right to
+  edit before it takes the turn, as `@LockForEditing` does.
+- The turn ends with the request, not with the method, because the answer is written from the open project.
+- The annotation works only on a call from another bean. A turn to open or to write a project is therefore asked for
+  through `OpenedProjectService`.
+- A request that has waited reads the project again: it may be on another branch now. The annotated method gets the
+  project read again as its argument. `@LockForEditing` asks again whether that branch is read-only or held by another
+  user.
+- An operation that only lets go of what is compiled takes a turn for that step alone, with `WebStudio.inTurn`. A
+  switch of the branch, a deletion and the save of a renamed project do so. Any other save lets go of nothing and takes
+  no turn. Another project can be read while the repository works. To close a project or to switch its branch asks for
+  unsaved changes again after the wait, so a file uploaded meanwhile is kept.
+- After a change of a project, `WebStudio.reset(ProjectId)` reads the projects again. It does not wait for the
+  executions of that project.
+- Work in the background has no request. It takes a turn with `WebStudio.inTurn`. On a pool that all users share, it
+  takes one with `WebStudio.launchInTurn`, so no thread of the pool waits for a turn.
+- Launched work keeps other projects waiting only once it has begun. While it waits for a thread of the pool, its turn
+  gives way after the same 10 seconds. The work stays in the queue of the pool then, and the thread that takes it
+  launches it again. When the pool has no room, the work is offered again after a second. `WebStudio.cancelLaunched`
+  drops the work that has not begun, and so does the end of the session.
+
+Each change of the project compiles again what the session let go of. Clients that work on different projects at the
+same time are faster with a credential each, which gives each one a session of its own. Single-user mode has one
+session.

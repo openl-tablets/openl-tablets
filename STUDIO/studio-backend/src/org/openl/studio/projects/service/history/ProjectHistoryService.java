@@ -102,12 +102,20 @@ public class ProjectHistoryService {
         return versions.stream().map(version -> getHistoryVersion(historyFolder, version)).toList();
     }
 
-    public void restore(RulesProject project,
+    /**
+     * Restores a version of a workbook from the local history.
+     *
+     * <p>A caller who may not write the workbook is refused at once. The files change only in the turn of the project,
+     * so a request refused while it waits changes nothing.
+     */
+    public void restore(RulesProject asRequested,
                         @Nullable String moduleName,
                         String versionToRestore,
                         WebStudio webStudio) throws IOException, ProjectException, ProjectResolvingException {
-        var location = resolveHistoryLocation(project, moduleName);
-        requireWriteAccess(project.getArtefact(location.module().getRulesRootPath()));
+        resolveWritable(asRequested, moduleName);
+        // Another request may open another project meanwhile, and the model would then compile that one again.
+        var project = webStudio.takeTurn(asRequested);
+        var location = resolveWritable(project, moduleName);
         var requested = getHistoryVersion(location.historyFolder(), versionToRestore);
         var currentSourceFile = location.module().getRulesPath().toFile();
         // Another program may have written the file since the last save: the history keeps that version too, so
@@ -131,6 +139,13 @@ public class ProjectHistoryService {
         markAsCurrent(fileToRestore);
         removeCurrentVersion(currentVersion);
         settleLocalChanges(project);
+    }
+
+    /** Where the history of the module is, once the caller may write the module. */
+    private HistoryLocation resolveWritable(RulesProject project, @Nullable String moduleName) throws ProjectException {
+        var location = resolveHistoryLocation(project, moduleName);
+        requireWriteAccess(project.getArtefact(location.module().getRulesRootPath()));
+        return location;
     }
 
     /**

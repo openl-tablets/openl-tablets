@@ -1,7 +1,9 @@
 package org.openl.studio.projects.service;
 
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -23,7 +25,8 @@ import org.openl.util.RuntimeExceptionWrapper;
  * </p>
  * <p>
  * Compiling the project again drops the task and what it produced, and the registry remembers that it did, so a
- * reader is told why there is nothing to read rather than that there never was. Registering the next task forgets it.
+ * reader is told why there is nothing to read rather than that there never was. Registering the next task of the
+ * project forgets it. A task of another project that it replaces is remembered the same way.
  * A task registered while the project is compiled again is either dropped with it or kept whole, never marked as
  * dropped while it goes on.
  * </p>
@@ -37,7 +40,8 @@ public abstract class AbstractExecutionResultRegistry<T> {
     }
 
     private final AtomicReference<Entry<T>> ref = new AtomicReference<>();
-    private final AtomicReference<@Nullable ProjectId> outdated = new AtomicReference<>();
+    /** The projects whose last execution was dropped. */
+    private final Set<ProjectId> outdated = ConcurrentHashMap.newKeySet();
 
     /**
      * Register a new task; cancels previous one if still running.
@@ -49,10 +53,13 @@ public abstract class AbstractExecutionResultRegistry<T> {
         Objects.requireNonNull(projectId, "projectId");
         Objects.requireNonNull(task, "task");
 
-        outdated.set(null);
         var previous = ref.getAndSet(new Entry<>(projectId, task));
-        if (previous != null && !previous.task.isDone()) {
-            previous.task.cancel(true);
+        outdated.remove(projectId);
+        if (previous != null) {
+            if (!previous.projectId().equals(projectId)) {
+                outdated.add(previous.projectId());
+            }
+            previous.task().cancel(true);
         }
     }
 
@@ -116,20 +123,42 @@ public abstract class AbstractExecutionResultRegistry<T> {
                 return;
             }
             clear();
-            outdated.set(dropped.projectId());
+            outdated.add(dropped.projectId());
         } catch (Exception e) {
             log.warn("onWorkspaceReset failed", e);
         }
     }
 
     /**
-     * Tells whether the last execution of the project was dropped because the project was compiled again.
+     * What stops an execution that another project of the session replaces, and drops what it produced. A task that
+     * was replaced or forgotten meanwhile is left as it is.
+     *
+     * <p>It runs on any thread. The registry itself is found only by a request of its client.
+     *
+     * @param task the task to drop
+     */
+    public Runnable dropping(CompletableFuture<T> task) {
+        return () -> drop(task);
+    }
+
+    /** Stops the execution and drops what it produced, unless it was replaced or forgotten meanwhile. */
+    protected synchronized void drop(CompletableFuture<T> task) {
+        var dropped = ref.get();
+        if (dropped != null && dropped.task() == task) {
+            clear();
+            outdated.add(dropped.projectId());
+        }
+    }
+
+    /**
+     * Tells whether the last execution of the project was dropped because the project was compiled again, or
+     * because another project replaced it.
      *
      * @param projectId the project identifier
-     * @return true until the next execution is registered
+     * @return true until the next execution of the project is registered
      */
     public boolean isOutdated(ProjectId projectId) {
-        return projectId.equals(outdated.get());
+        return outdated.contains(projectId);
     }
 
     /**
@@ -137,7 +166,7 @@ public abstract class AbstractExecutionResultRegistry<T> {
      * compiled again.
      *
      * @param projectId the project identifier
-     * @throws GoneException {@code execution.outdated.message} until the next execution is registered
+     * @throws GoneException {@code execution.outdated.message} until the next execution of the project is registered
      */
     public void refuseIfOutdated(ProjectId projectId) {
         if (isOutdated(projectId)) {

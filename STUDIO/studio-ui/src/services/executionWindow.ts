@@ -29,7 +29,10 @@ const hasStatus = (error: unknown, status: number): boolean =>
 /** A saved window may outlive the result retained by the server. */
 export const isMissingExecution = (error: unknown): boolean => hasStatus(error, 404)
 
-/** A project was changed or reloaded since the execution started, so the server dropped what it produced. */
+/**
+ * A project was changed or reloaded, or another project was opened, since the execution started, so the server dropped
+ * what it produced.
+ */
 export const isOutdatedExecution = (error: unknown): boolean => hasStatus(error, 410)
 
 /** The id of the execution published last, or null when there is none. */

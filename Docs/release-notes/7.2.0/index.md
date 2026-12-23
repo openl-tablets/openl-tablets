@@ -462,6 +462,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### OpenL Studio
 
+* Fixed wrong answers without an error when one client sent requests to two projects at the same time. A request got the
+  tables of the other project, no tables or no tests. This happened to agents with one token and in single-user mode.
+  OpenL Studio now answers each request for the project it names, or refuses it with an error.
 * Fixed the SAML sign-in answered with HTTP 401 when two tabs of one browser were at the sign-in page of the identity
   provider at once: a session kept one pending sign-in, so the second tab replaced the one of the first. A session now
   keeps the last ten sign-ins it started and finds each by its relay state.

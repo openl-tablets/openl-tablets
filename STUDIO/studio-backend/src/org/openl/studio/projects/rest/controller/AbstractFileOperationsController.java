@@ -18,7 +18,7 @@ import org.openl.studio.projects.validator.file.FileSearchQueryValidator;
  *
  * <p>Subclasses keep the framework-bound endpoint methods so each mount resolves its own
  * {@link FileRoot}; the request handling lives here once. A mount with a working copy refreshes its
- * derived state through {@link #postWrite()}.
+ * derived state through {@link #postWrite(FileRoot)}.
  *
  * @author Yury Molchan
  */
@@ -33,7 +33,7 @@ public abstract class AbstractFileOperationsController {
      * Refreshes state derived from the mount after a write. The default does nothing; a mount backed
      * by a working copy overrides it.
      */
-    protected void postWrite() {
+    protected void postWrite(FileRoot root) {
         // no-op by default
     }
 
@@ -41,7 +41,7 @@ public abstract class AbstractFileOperationsController {
         try {
             filesService.copyResource(root, request.sourcePath(), request.destinationPath());
         } finally {
-            postWrite();
+            postWrite(root);
         }
     }
 
@@ -49,7 +49,7 @@ public abstract class AbstractFileOperationsController {
         try {
             filesService.moveResource(root, request.sourcePath(), request.destinationPath());
         } finally {
-            postWrite();
+            postWrite(root);
         }
     }
 

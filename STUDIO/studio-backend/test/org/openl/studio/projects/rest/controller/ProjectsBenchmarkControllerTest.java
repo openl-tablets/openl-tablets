@@ -29,6 +29,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.rules.ui.WebStudio;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.uw.UserWorkspace;
@@ -96,6 +97,8 @@ class ProjectsBenchmarkControllerTest {
         lenient().when(handle.awaitCompiled()).thenReturn(model);
 
         var projectService = mock(WorkspaceProjectService.class);
+        var studio = mock(WebStudio.class);
+        when(projectService.getWebStudio()).thenReturn(studio);
         var userWorkspace = mock(UserWorkspace.class);
         lenient().when(projectService.openProject(eq(project), any())).thenReturn(handle);
         lenient().when(projectService.getUserWorkspace()).thenReturn(userWorkspace);

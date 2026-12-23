@@ -295,4 +295,17 @@ class ProjectStatusMapperImplTest {
 
         assertEquals(Boolean.TRUE, mapper.map(project, model).changedOnDisk());
     }
+
+    /** The one model of the session tells of the other project once that one is opened, whichever is asked for. */
+    @Test
+    void theStatusIsReadAgainWhenAnotherProjectIsOpenedMeanwhile() {
+        var job = mock(CompilationJob.class);
+        when(job.project()).thenReturn(model);
+        when(compilationJobRegistry.find(any(), any())).thenReturn(Optional.of(job), Optional.empty());
+
+        var status = mapper.mapSummary(project);
+
+        assertEquals(CompileState.IDLE, status.compileState());
+        assertNull(status.compilation());
+    }
 }

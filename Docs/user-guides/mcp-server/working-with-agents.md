@@ -31,6 +31,10 @@ OpenL Studio keeps what the agent works on between its requests — the compiled
 session, and the merge conflicts — for its token. Agents that send the same token share them; create a token for each
 agent that works in parallel. In single-user mode, every agent and every browser shares them.
 
+Agents that share a token work with one project at a time. A request for another project waits until the requests for
+the first project are answered. After 10 seconds, a compilation or a test run of the first project gives way: its
+request is refused, and the agent repeats it. An agent never gets the tables or the test results of another project.
+
 A table is read and written as the grid of its cells, so the agent edits any kind of table and keeps its layout,
 merged cells, and comments. The cell formatting, such as colors and fonts, is shown to the agent but cannot be changed
 by it. Long work, such as tests, a table run, or a merge, is waited for inside one call: the agent gets the result,

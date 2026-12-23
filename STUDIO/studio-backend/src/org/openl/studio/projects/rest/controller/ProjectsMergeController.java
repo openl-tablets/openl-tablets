@@ -48,6 +48,7 @@ import org.openl.studio.common.utils.WebTool;
 import org.openl.studio.compare.model.ComparisonStartedView;
 import org.openl.studio.compare.service.ComparisonContent;
 import org.openl.studio.compare.service.ComparisonLauncher;
+import org.openl.studio.projects.lock.InProjectTurn;
 import org.openl.studio.projects.model.merge.CheckMergeResult;
 import org.openl.studio.projects.model.merge.ConflictBase;
 import org.openl.studio.projects.model.merge.ConflictCellsDecision;
@@ -335,6 +336,7 @@ public class ProjectsMergeController {
     @PostMapping(value = "/conflicts/resolve", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "projects.merge.resolve-conflicts.summary", description = "projects.merge.resolve-conflicts.desc")
     @ApiResponse(responseCode = "200", description = "projects.merge.resolve-conflicts.200.desc")
+    @InProjectTurn
     public ResolveConflictsResponse resolveConflicts(@ProjectId @PathVariable("projectId") RulesProject project,
                                                      @Parameter(description = "projects.merge.param.resolution-request.desc")
                                                      @ModelAttribute @NotNull @Valid ResolveConflictsRequest request) throws IOException, ProjectException {
@@ -376,7 +378,7 @@ public class ProjectsMergeController {
                 conflictsSessionHolder.remove(projectId);
                 mergeLauncher.forget(projectId);
                 refreshResolvedProject(project, wasOpened, mergeOperation, repositoryId, realPath, currentBranch);
-                studio.reset();
+                studio.reset(projectId);
                 if (model != null) {
                     model.clearModuleInfo();
                 }
@@ -439,8 +441,8 @@ public class ProjectsMergeController {
         }
         // A merge that ended a moment ago keeps its conflicts only once it reaches the editor: they are what is
         // cancelled.
-        mergeLauncher.settleFinished();
         var projectId = project.getProjectId();
+        mergeLauncher.settleFinished(projectId, () -> project);
         if (!conflictsSessionHolder.hasConflictInfo(projectId)) {
             throw new NotFoundException("project.merge.result.not.found.message");
         }

@@ -81,7 +81,50 @@ describe('apiCall', () => {
                 jsonData === undefined || jsonData instanceof Error ? textData : JSON.stringify(jsonData)
             ),
             blob: vi.fn().mockResolvedValue(blobData),
+            clone() {
+                return this
+            },
         }) as unknown as Response
+
+    describe('refused for another project of the session', () => {
+        const refused = () => mockResponse({
+            status: 409,
+            jsonData: { code: 'openl.error.409.project.replaced.message', message: 'Repeat the request.' },
+        })
+
+        it('repeats the request once and answers with the second response', async () => {
+            fetchMock.mockResolvedValueOnce(refused())
+            fetchMock.mockResolvedValueOnce(mockResponse({ status: 200, jsonData: { ok: 1 } }))
+
+            await expect(apiCall('/tables', { method: 'POST', body: '{}' }, { throwError: true }))
+                .resolves.toEqual({ ok: 1 })
+
+            expect(fetchMock).toHaveBeenCalledTimes(2)
+            expect(fetchMock.mock.calls[1]).toEqual(fetchMock.mock.calls[0])
+        })
+
+        it('reports the second refusal', async () => {
+            fetchMock.mockResolvedValueOnce(refused())
+            fetchMock.mockResolvedValueOnce(refused())
+
+            await expect(apiCall('/tables', undefined, { throwError: true })).rejects.toMatchObject({
+                status: 409,
+                message: 'Repeat the request.',
+            })
+
+            expect(fetchMock).toHaveBeenCalledTimes(2)
+        })
+
+        it('does not repeat a request refused for another reason', async () => {
+            const locked = { code: 'other', message: 'Locked' }
+            fetchMock.mockResolvedValueOnce(mockResponse({ status: 409, jsonData: locked }))
+
+            await expect(apiCall('/tables', undefined, { throwError: true }))
+                .rejects.toMatchObject({ message: 'Locked' })
+
+            expect(fetchMock).toHaveBeenCalledTimes(1)
+        })
+    })
 
     it('addresses the request to the deployment context plus the API prefix', async () => {
         fetchMock.mockResolvedValueOnce(mockResponse({ status: 200, jsonData: {} }))

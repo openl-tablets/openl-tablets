@@ -100,6 +100,30 @@ class ExecutionBenchmarkResultRegistryTest {
     }
 
     @Test
+    void drop_keepsTheMeasurementsTakenBefore() {
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        var running = new CompletableFuture<List<BenchmarkMeasurement>>();
+        registry.setTask(projectId, running);
+
+        registry.dropping(running).run();
+
+        assertTrue(running.isCancelled());
+        assertFalse(registry.isOutdated(projectId));
+        assertIterableEquals(List.of("m1"), idsOf(registry.collect(projectId)));
+    }
+
+    @Test
+    void drop_tellsAProjectWithoutMeasurementsWhyItHasNone() {
+        var running = new CompletableFuture<List<BenchmarkMeasurement>>();
+        registry.setTask(projectId, running);
+
+        registry.dropping(running).run();
+
+        assertTrue(running.isCancelled());
+        assertTrue(registry.isOutdated(projectId));
+    }
+
+    @Test
     void setTask_anotherProjectStartsANewList() {
         registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
         registry.collect(projectId);

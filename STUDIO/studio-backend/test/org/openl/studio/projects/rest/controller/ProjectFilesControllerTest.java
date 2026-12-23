@@ -160,17 +160,17 @@ class ProjectFilesControllerTest {
         controller.updateResourceRaw(project, "/Raw.xlsx", null, new ByteArrayInputStream(new byte[]{1}), null);
 
         var order = inOrder(studio, workspace);
-        order.verify(studio).reset();
+        order.verify(studio).reset(any());
         order.verify(workspace).formatUploaded(project, List.of("rules/Main.xlsx"));
-        order.verify(studio).reset();
+        order.verify(studio).reset(any());
         order.verify(workspace).formatUploaded(project, List.of("Main.xlsx"));
-        order.verify(studio).reset();
+        order.verify(studio).reset(any());
         order.verify(workspace).formatUploaded(project, List.of("Raw.xlsx"));
-        order.verify(studio).reset();
+        order.verify(studio).reset(any());
         order.verify(workspace).formatUploaded(project, List.of("Main.xlsx", "rules.xml"));
-        order.verify(studio).reset();
+        order.verify(studio).reset(any());
         order.verify(workspace).formatUploaded(project, List.of("Main.xlsx"));
-        order.verify(studio).reset();
+        order.verify(studio).reset(any());
         order.verify(workspace).formatUploaded(project, List.of("Raw.xlsx"));
     }
 
@@ -203,7 +203,7 @@ class ProjectFilesControllerTest {
         // A module does not read the files when compiled: what was compiled stays, and only the files are read.
         verify(model, times(3)).checkLocalizationAgain();
         // Any other file, of their folder too, is compiled again as usual.
-        verify(studio, times(2)).reset();
+        verify(studio, times(2)).reset(any());
     }
 
     @Test
@@ -225,7 +225,7 @@ class ProjectFilesControllerTest {
                 new byte[]{1})), true, ConflictPolicy.OVERWRITE, null);
         controller.createFolder(project, "/i18n/", true, null);
 
-        verify(studio, times(2)).reset();
+        verify(studio, times(2)).reset(any());
         verify(model, never()).checkLocalizationAgain();
     }
 
@@ -277,7 +277,7 @@ class ProjectFilesControllerTest {
         controller.createResource(project, "/i18n/", List.of(messages), true, ConflictPolicy.OVERWRITE, null);
 
         // Nothing compiles it: the session forgets what it read, and a screen asks for a compilation when it needs one.
-        verify(studio).reset();
+        verify(studio).reset(any());
         verify(workspace, never()).compileModule(any(), any(), anyBoolean());
     }
 
@@ -341,7 +341,7 @@ class ProjectFilesControllerTest {
         assertThrows(ConflictException.class,
                 () -> controller.createResourceRaw(project, "/Raw.xlsx", false, ConflictPolicy.FAIL, null, content));
 
-        verify(studio).reset();
+        verify(studio).reset(any());
         verify(workspace, never()).formatUploaded(any(), any());
     }
 

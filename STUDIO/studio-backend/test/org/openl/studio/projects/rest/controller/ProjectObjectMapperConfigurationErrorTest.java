@@ -34,6 +34,7 @@ import org.openl.studio.projects.messaging.SocketDebugListenerFactory;
 import org.openl.studio.projects.messaging.SocketProjectAllTestsExecutionProgressListenerFactory;
 import org.openl.studio.projects.messaging.SocketRunExecutionProgressListenerFactory;
 import org.openl.studio.projects.model.trace.StackViewMode;
+import org.openl.studio.projects.service.OpenedProjectService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
@@ -114,6 +115,7 @@ class ProjectObjectMapperConfigurationErrorTest {
     private ProjectsController createTestsController(TestsExecutorService testsExecutorService) {
         return new ProjectsController(
                 projectService,
+                mock(OpenedProjectService.class),
                 testsExecutorService,
                 mock(ExecutionTestsResultRegistry.class),
                 mock(SocketProjectAllTestsExecutionProgressListenerFactory.class),
