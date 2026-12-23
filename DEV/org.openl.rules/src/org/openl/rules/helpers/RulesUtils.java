@@ -33,7 +33,6 @@ import org.openl.rules.annotations.ArrayResultType;
 import org.openl.rules.annotations.IgnoreNonVarargsMatching;
 import org.openl.rules.annotations.Pure;
 import org.openl.rules.cloner.Cloner;
-import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.impl.StaticDomainOpenClass;
 import org.openl.util.ArrayElements;
 import org.openl.util.ArrayTool;
@@ -1576,12 +1575,19 @@ public final class RulesUtils {
     /**
      * The values a vocabulary datatype allows, in the order it declares them, as an array of its base type.
      *
-     * <p>Every call gives an array of its own, which the caller may change.
+     * <p>The values never change after the rules compile, so a call in a rule is computed once, when the rules
+     * compile. Every run gets an array of its own, which the rule may change.
      */
     @Pure
     @MethodSearchTuner(wrapper = GetValuesMethodCallerWrapper.class)
     public static Object getValues(StaticDomainOpenClass staticDomainOpenClass) {
-        return ((DomainOpenClass) staticDomainOpenClass.getDelegate()).newValuesArray();
+        var values = new ArrayList<Object>();
+        staticDomainOpenClass.getDomain().forEach(values::add);
+        var result = Array.newInstance(staticDomainOpenClass.getDelegate().getInstanceClass(), values.size());
+        for (var i = 0; i < values.size(); i++) {
+            ArrayElements.set(result, i, values.get(i));
+        }
+        return result;
     }
 
     public static boolean instanceOf(@Nullable Object o, @Nullable Class<?> clazz) {

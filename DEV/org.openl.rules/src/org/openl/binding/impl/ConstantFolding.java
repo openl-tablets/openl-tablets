@@ -43,8 +43,11 @@ import org.openl.vm.SimpleRuntimeEnv;
  * changes the result. A chain of {@code double} values, which round after every step, is left as it is.
  *
  * <p>Only the operators and the functions marked with {@link Pure} are computed. One that fails on its constants,
- * such as a remainder of a division by zero, is left to fail at runtime and reported with a warning. A result that a rule could change, such as
- * a date, is not shared between the runs, so its expression is left as it is.
+ * such as a remainder of a division by zero, is left to fail at runtime and reported with a warning. A result that a
+ * rule could change, such as a date, is not shared between the runs, so its expression is left as it is.
+ *
+ * <p>The values of a vocabulary never change after the rules compile, so {@code getValues(Colors)} is computed once
+ * too. Its array could be changed by a rule, so every run gets a copy of it.
  *
  * @author Yury Molchan
  */
@@ -60,7 +63,8 @@ final class ConstantFolding {
             .of(Integer.class, Long.class, BigInteger.class, BigDecimal.class);
 
     /**
-     * Computes an operator of a built-in method when all its operands are constants.
+     * Computes an operator of a built-in method when all its operands are constants, and a function that gives an
+     * array for types alone, as {@code getValues(Colors)} does.
      *
      * <p>A call that converts an argument by a conversion of a project is not computed: such a conversion could read
      * what changes between the runs.
@@ -77,7 +81,7 @@ final class ConstantFolding {
                 return node;
             }
         }
-        return compute(node, bindingContext);
+        return isArrayOfTypes(node) ? array(node, bindingContext) : compute(node, bindingContext);
     }
 
     /**
@@ -118,11 +122,16 @@ final class ConstantFolding {
                     ? new ConstantBoundNode(node, value, !bindingContext.isExecutionMode())
                     : node;
         } catch (RuntimeException e) {
-            BindHelper.processWarn("The expression always fails: %s".formatted(reasonOf(e)),
-                    node.getSyntaxNode(),
-                    bindingContext);
-            return node;
+            return failing(node, e, bindingContext);
         }
+    }
+
+    /** Leaves an expression that fails on its constants to fail at runtime, and reports it with a warning. */
+    private static IBoundNode failing(IBoundNode node, RuntimeException failure, IBindingContext bindingContext) {
+        BindHelper.processWarn("The expression always fails: %s".formatted(reasonOf(failure)),
+                node.getSyntaxNode(),
+                bindingContext);
+        return node;
     }
 
     /**
@@ -144,26 +153,53 @@ final class ConstantFolding {
     }
 
     private static boolean isConstantArray(IBoundNode node) {
-        return node instanceof ArrayInitializerNode array && array.isConstant() || isArrayOfTypes(node);
+        return node instanceof ArrayInitializerNode array && array.isConstant() || node instanceof ConstantArrayNode;
     }
 
     /**
-     * Whether the node is a call of a pure function with types alone that gives an array, as
-     * {@code getValues(Colors)} is: such a call gives an equal array every time.
+     * Whether the call takes types alone and gives an array, as {@code getValues(Colors)} does: a pure function
+     * gives an equal array for it every time.
      */
     private static boolean isArrayOfTypes(IBoundNode node) {
-        if (node.getClass() != MethodBoundNode.class || !node.getType().isArray()) {
-            return false;
-        }
         var arguments = node.getChildren();
-        return arguments.length > 0 && isPure(((MethodBoundNode) node).getMethodCaller())
+        return arguments.length > 0 && node.getType().isArray()
                 && Arrays.stream(arguments).allMatch(TypeBoundNode.class::isInstance);
     }
 
     /**
+     * Computes the array a pure function gives for types alone and puts it in place of the call, so no run calls
+     * the function again. Every run gets a copy of the array, so a rule may change the one it gets.
+     *
+     * <p>Only an array of texts, numbers or booleans is computed: nothing can change its elements, so the copies
+     * share them. An array with any other element, an array, a date or an object of a class that extends a number,
+     * is left to the call. So is a call that fails, which is reported with a warning.
+     *
+     * @return the computed array, or the given node when it is not computed
+     */
+    private static IBoundNode array(IBoundNode node, IBindingContext bindingContext) {
+        if (bindingContext.isBoundAsWritten()) {
+            return node;
+        }
+        try {
+            var array = node.evaluate(new SimpleRuntimeEnv());
+            return array != null && hasImmutableElements(array)
+                    ? new ConstantArrayNode(node, array, !bindingContext.isExecutionMode())
+                    : node;
+        } catch (RuntimeException e) {
+            return failing(node, e, bindingContext);
+        }
+    }
+
+    /** Whether nothing can change any element of the array: each is a primitive value, a {@code null} or immutable. */
+    private static boolean hasImmutableElements(Object array) {
+        return !(array instanceof Object[] elements)
+                || Arrays.stream(elements).allMatch(ConstantBoundNode::isImmutable);
+    }
+
+    /**
      * Builds the arrays written with constants only among the arguments of a call once, so every run passes the same
-     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile. So is the
-     * array a pure function gives for types alone, as in {@code contains(getValues(Colors), code)}.
+     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile. So is an
+     * array computed already, as in {@code contains(getValues(Colors), code)}.
      *
      * <p>Only a pure function that gives a text, a number or a boolean takes a shared array: it changes no argument
      * and its result holds no part of one, so nothing can change the array. An array that a conversion of a project

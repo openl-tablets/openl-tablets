@@ -1,10 +1,9 @@
 package org.openl.rules.helpers;
 
-import java.lang.reflect.Array;
+import java.util.Objects;
 
 import org.openl.binding.ICastFactory;
 import org.openl.binding.impl.cast.MethodCallerWrapper;
-import org.openl.binding.impl.cast.MethodSearchTuner;
 import org.openl.binding.impl.method.AutoCastableResultOpenMethod;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
@@ -13,7 +12,8 @@ import org.openl.types.java.JavaOpenClass;
 import org.openl.types.java.JavaOpenMethod;
 
 /**
- * Implementation of {@link MethodCallerWrapper} for getValues method from {@link RulesUtils}.
+ * Gives a call of {@code getValues} of {@link RulesUtils} the type of its result: an array of the base type of the
+ * vocabulary.
  */
 public class GetValuesMethodCallerWrapper implements MethodCallerWrapper {
 
@@ -23,18 +23,11 @@ public class GetValuesMethodCallerWrapper implements MethodCallerWrapper {
                                 IOpenClass[] callParams,
                                 ICastFactory castFactory) {
 
-        var javaMethod = javaOpenMethod.getJavaMethod();
-        var autoCastReturnType = javaMethod.getAnnotation(MethodSearchTuner.class);
-        if (autoCastReturnType != null) {
-            IOpenClass arrayType = JavaOpenClass.getOpenClass(
-                    Array.newInstance(((StaticDomainOpenClass) callParams[0]).getDelegate().getInstanceClass(), 1)
-                            .getClass());
-            var cast = castFactory.getCast(javaOpenMethod.getType(), arrayType);
-            if (cast != null) {
-                return new AutoCastableResultOpenMethod(methodCaller, arrayType, cast);
-            }
-        }
-
-        return methodCaller;
+        var vocabulary = ((StaticDomainOpenClass) callParams[0]).getDelegate();
+        var valueType = Objects.requireNonNull(vocabulary.getInstanceClass(),
+                () -> "Vocabulary '%s' has no base type".formatted(vocabulary.getName()));
+        IOpenClass arrayType = JavaOpenClass.getOpenClass(valueType.arrayType());
+        var cast = castFactory.getCast(javaOpenMethod.getType(), arrayType);
+        return cast == null ? methodCaller : new AutoCastableResultOpenMethod(methodCaller, arrayType, cast);
     }
 }

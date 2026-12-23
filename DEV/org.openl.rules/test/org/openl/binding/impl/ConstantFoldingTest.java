@@ -1,5 +1,6 @@
 package org.openl.binding.impl;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -9,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -20,16 +22,23 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.cast.IOpenCast;
+import org.openl.domain.EnumDomain;
 import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.message.OpenLMessage;
 import org.openl.rules.annotations.Pure;
+import org.openl.rules.helpers.GetValuesMethodCallerWrapper;
+import org.openl.rules.helpers.RulesUtils;
 import org.openl.rules.util.Maths;
 import org.openl.source.impl.StringSourceCodeModule;
+import org.openl.types.IOpenClass;
 import org.openl.types.impl.CastingMethodCaller;
 import org.openl.types.impl.CompositeMethod;
+import org.openl.types.impl.DomainOpenClass;
+import org.openl.types.impl.StaticDomainOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.types.java.JavaOpenMethod;
+import org.openl.vm.SimpleRuntimeEnv;
 
 /**
  * Checks that the constant parts of an expression are computed when the rules compile, with the result and the type
@@ -330,6 +339,128 @@ class ConstantFoldingTest {
                 collectCalls(children[i], calls);
             }
         }
+    }
+
+    /** The values of a vocabulary never change, so the call is computed once and every run copies its array. */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void computesTheValuesOfAVocabularyOnce(boolean executionMode) {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        bindingContext.setExecutionMode(executionMode);
+        var call = valuesOf(new String[]{"North", "South"}, bindingContext);
+
+        var values = assertInstanceOf(ConstantArrayNode.class, ConstantFolding.fold(call, bindingContext));
+
+        assertEquals(String[].class, values.getType().getInstanceClass());
+        if (executionMode) {
+            assertEquals(0, values.getChildren().length);
+        } else {
+            assertSame(call, values.getChildren()[0]);
+        }
+        var first = (String[]) values.evaluate(new SimpleRuntimeEnv());
+        assertArrayEquals(new String[]{"North", "South"}, first);
+        first[0] = "changed by the rule";
+        assertArrayEquals(new String[]{"North", "South"}, (String[]) values.evaluate(new SimpleRuntimeEnv()));
+    }
+
+    @Test
+    void copiesTheValuesOfAVocabularyOfAPrimitiveType() {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var call = valuesOf(new Integer[]{10, 20}, JavaOpenClass.INT, bindingContext);
+        var values = assertInstanceOf(ConstantArrayNode.class, ConstantFolding.fold(call, bindingContext));
+
+        var first = (int[]) values.evaluate(new SimpleRuntimeEnv());
+        first[0] = -1;
+        assertArrayEquals(new int[]{10, 20}, (int[]) values.evaluate(new SimpleRuntimeEnv()));
+    }
+
+    /** The code that reads an expression finds the call the author wrote. */
+    @Test
+    void leavesTheValuesOfAVocabularyAsWritten() {
+        var bindingContext = new AsWrittenBindingContext(OpenL.getInstance().getBinder().makeBindingContext());
+        var call = valuesOf(new String[]{"North", "South"}, bindingContext);
+
+        assertSame(call, ConstantFolding.fold(call, bindingContext));
+        assertArrayEquals(new String[]{"North", "South"}, (String[]) call.evaluate(new SimpleRuntimeEnv()));
+    }
+
+    /**
+     * A rule could change an element that is an array, a date or an object of a class that extends a number, so such
+     * an array is built on every run.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"nested", "dates", "extended"})
+    void computesNoArrayOfElementsARuleCouldChange(String function) throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var call = callOf(function);
+
+        assertSame(call, ConstantFolding.fold(call, bindingContext));
+        assertEquals(0, bindingContext.getMessages().size());
+    }
+
+    /** A call that fails is left to fail when the rule runs, as its branch may never be taken. */
+    @Test
+    void leavesAnArrayThatAlwaysFailsToRuntime() throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var call = callOf("failing");
+
+        assertSame(call, ConstantFolding.fold(call, bindingContext));
+        var messages = List.copyOf(bindingContext.getMessages());
+        assertEquals(1, messages.size());
+        assertEquals("The expression always fails: no values", messages.get(0).getSummary());
+    }
+
+    /** The call of a pure function of {@link ArraysOfTypes} with a type alone. */
+    private static MethodBoundNode callOf(String function) throws NoSuchMethodException {
+        var method = new JavaOpenMethod(ArraysOfTypes.class.getMethod(function, IOpenClass.class));
+        var written = compile("s").method().getMethodBodyBoundNode().getSyntaxNode();
+        return new MethodBoundNode(written, method, new TypeBoundNode(written, JavaOpenClass.STRING));
+    }
+
+    /** Pure functions of the test, which give an array for a type alone. */
+    // The type is what makes the call one of types alone: the functions give the same array for any type
+    @SuppressWarnings("java:S1172")
+    @Pure
+    public static final class ArraysOfTypes {
+
+        private ArraysOfTypes() {
+        }
+
+        public static int[][] nested(IOpenClass type) {
+            return new int[][]{{1, 2}};
+        }
+
+        public static Date[] dates(IOpenClass type) {
+            return new Date[]{new Date(0)};
+        }
+
+        public static BigDecimal[] extended(IOpenClass type) {
+            return new BigDecimal[]{BigDecimal.ONE, new BigDecimal("2") {
+            }};
+        }
+
+        public static String[] failing(IOpenClass type) {
+            throw new IllegalStateException("no values");
+        }
+    }
+
+    private static MethodBoundNode valuesOf(String[] values, IBindingContext bindingContext) {
+        return valuesOf(values, JavaOpenClass.STRING, bindingContext);
+    }
+
+    /** The call {@code getValues(Vocabulary)} of a vocabulary of the given values, as the binder finds it. */
+    private static <T> MethodBoundNode valuesOf(T[] values, IOpenClass baseType, IBindingContext bindingContext) {
+        var vocabulary = new DomainOpenClass("Vocabulary", baseType, new EnumDomain<>(values), null, null)
+                .toStaticClass();
+        JavaOpenMethod getValues;
+        try {
+            getValues = new JavaOpenMethod(RulesUtils.class.getMethod("getValues", StaticDomainOpenClass.class));
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException(e);
+        }
+        var caller = new GetValuesMethodCallerWrapper()
+                .handle(getValues, getValues, new IOpenClass[]{vocabulary}, bindingContext);
+        return new MethodBoundNode(null, caller, new TypeBoundNode(null, vocabulary));
     }
 
     /** A conversion of a project could read what changes between the runs, so its call is computed on every run. */
