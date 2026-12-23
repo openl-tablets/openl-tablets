@@ -22,6 +22,7 @@ import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
+import org.openl.util.ArrayElements;
 import org.openl.validation.IOpenLValidator;
 import org.openl.validation.ValidationResult;
 
@@ -270,7 +271,7 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
         var length = Array.getLength(array);
         var set = HashSet.newHashSet(length);
         for (var k = 0; k < length; k++) {
-            set.add(Array.get(array, k));
+            set.add(ArrayElements.get(array, k));
         }
         return set;
     }
@@ -309,7 +310,7 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
                     if (k != 0) {
                         sb.append(", ");
                     }
-                    writeObject(sb, Array.get(value, k));
+                    writeObject(sb, ArrayElements.get(value, k));
                 }
             } else {
                 writeObject(sb, value);

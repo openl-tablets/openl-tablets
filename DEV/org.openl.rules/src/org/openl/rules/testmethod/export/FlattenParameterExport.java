@@ -14,6 +14,7 @@ import org.apache.poi.xssf.streaming.SXSSFSheet;
 
 import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestUnitsResults;
+import org.openl.util.ArrayElements;
 import org.openl.util.CollectionUtils;
 
 public class FlattenParameterExport extends BaseParameterExport {
@@ -51,7 +52,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                             fields,
                             descriptions,
                             getFieldValueChain.andThen(opt -> opt.filter(arr -> idx < Array.getLength(arr))
-                                    .map(arr -> Array.get(arr, idx))),
+                                    .map(arr -> ArrayElements.get(arr, idx))),
                             skipEmptyParameters);
                 }
             } else {
@@ -110,7 +111,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                             children,
                             descriptions,
                             nextValueChain.andThen(opt -> opt.filter(arr -> idx < Array.getLength(arr))
-                                    .map(arr -> Array.get(arr, idx))),
+                                    .map(arr -> ArrayElements.get(arr, idx))),
                             skipEmptyParameters);
                 }
             } else {

@@ -32,6 +32,7 @@ import org.objectweb.asm.commons.Method;
 import org.openl.gen.ByteCodeGenerationException;
 import org.openl.gen.FieldDescription;
 import org.openl.gen.TypeDescription;
+import org.openl.util.ArrayElements;
 
 public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
 
@@ -137,7 +138,7 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
             Type elementType = Type.getType(type.getDescriptor().substring(1));
             mg.newArray(elementType);
             for (int i = 0; i < length; i++) {
-                Object element = Array.get(value, i);
+                Object element = ArrayElements.get(value, i);
                 mg.dup();// ar
                 mg.push(i); // index
                 pushValue(mg, elementType, element);

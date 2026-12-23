@@ -4,6 +4,7 @@ import java.lang.reflect.Array;
 
 import org.openl.binding.IBindingContext;
 import org.openl.rules.helpers.ArraySplitter;
+import org.openl.util.ArrayElements;
 
 /**
  * A converter for arrays. It converts strings to an array of a specified type. E.g. for int[]: "1,2,4,8" ==>
@@ -49,7 +50,7 @@ class String2ArrayConvertor<C, T> implements IString2DataConvertor<T>, IString2D
                     element = converter.parse(elementValue, format);
                 }
             }
-            Array.set(resultArray, i, element);
+            ArrayElements.set(resultArray, i, element);
             i++;
         }
 

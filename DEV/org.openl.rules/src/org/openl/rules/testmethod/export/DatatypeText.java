@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.rules.lang.xls.types.DatatypeOpenClass;
 import org.openl.rules.table.formatters.FormattersManager;
 import org.openl.types.IOpenClass;
+import org.openl.util.ArrayElements;
 
 /**
  * Writes the value of a datatype as text, field by field.
@@ -64,7 +65,7 @@ final class DatatypeText {
     private static String elements(Object array, IOpenClass componentType, String separator) {
         var text = new StringJoiner(separator);
         for (var i = 0; i < Array.getLength(array); i++) {
-            text.add(field(Array.get(array, i), componentType));
+            text.add(field(ArrayElements.get(array, i), componentType));
         }
         return text.toString();
     }

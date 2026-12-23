@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.openl.rules.data.PrimaryKeyField;
 import org.openl.types.IOpenField;
+import org.openl.util.ArrayElements;
 
 final class ExportUtils {
     private ExportUtils() {
@@ -23,7 +24,7 @@ final class ExportUtils {
             var length = Array.getLength(value);
             Object array = Array.newInstance(field.getType().getInstanceClass(), length);
             for (var i = 0; i < length; i++) {
-                Array.set(array, i, fieldValue(Array.get(value, i), field));
+                ArrayElements.set(array, i, fieldValue(ArrayElements.get(value, i), field));
             }
             return array;
         }
@@ -73,7 +74,7 @@ final class ExportUtils {
             return;
         }
         for (var i = 0; i < Array.getLength(element); i++) {
-            addElements(result, Array.get(element, i));
+            addElements(result, ArrayElements.get(element, i));
         }
     }
 }

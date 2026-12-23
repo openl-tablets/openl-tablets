@@ -17,6 +17,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 
+import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
 
 /**
@@ -114,7 +115,7 @@ public class NicePrinterAdaptor {
         for (var i = 0; i < len; i++) {
             printer.startNewLine();
             printer.getBuffer().append('[').append(i).append("]=");
-            printer.print(Array.get(ary, i), this);
+            printer.print(ArrayElements.get(ary, i), this);
         }
         printer.startNewLine();
         printer.getBuffer().append('}');

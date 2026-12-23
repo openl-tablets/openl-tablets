@@ -46,6 +46,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
 import org.openl.util.DomainUtils;
 import org.openl.util.NumberUtils;
@@ -516,7 +517,7 @@ public final class RuleRowHelper {
         if (value.getClass().isArray()) {
             var length = Array.getLength(value);
             for (var i = 0; i < length; i++) {
-                Object element = Array.get(value, i);
+                Object element = ArrayElements.get(value, i);
                 validateDomain(element, domain, paramType);
             }
         } else if (value instanceof Iterable list && !(value instanceof INumberRange)) {

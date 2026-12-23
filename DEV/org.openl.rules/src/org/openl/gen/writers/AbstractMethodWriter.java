@@ -15,6 +15,7 @@ import org.objectweb.asm.Type;
 import org.openl.gen.AnnotationDescription;
 import org.openl.gen.MethodDescription;
 import org.openl.gen.TypeDescription;
+import org.openl.util.ArrayElements;
 
 /**
  * Writes abstract method with annotations (if presents) to the target {@code class} or {@code interface}
@@ -79,7 +80,7 @@ public class AbstractMethodWriter implements BeanByteCodeWriter {
                 AnnotationVisitor arrV = av.visitArray(property.getName());
                 if (value.getClass().isArray()) {
                     for (int i = 0; i < Array.getLength(value); i++) {
-                        Object elem = Array.get(value, i);
+                        Object elem = ArrayElements.get(value, i);
                         arrV.visit(null, toAnnotationValue(property, elem));
                     }
                 } else {

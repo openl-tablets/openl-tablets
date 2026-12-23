@@ -17,6 +17,7 @@ import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.helpers.NumberUtils;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
+import org.openl.util.ArrayElements;
 import org.openl.vm.IRuntimeEnv;
 
 public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluator {
@@ -79,7 +80,7 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
             var length = Array.getLength(values);
             maxArrayLength = Math.max(length, maxArrayLength);
             for (var j = 0; j < length; j++) {
-                Object val = Array.get(values, j);
+                Object val = ArrayElements.get(values, j);
                 val = conditionCasts.castToInputType(val);
                 if (uniqueVals == null) {
                     uniqueVals = newUniqueValuesSet(val);
@@ -115,7 +116,7 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
             var plen = Array.getLength(ary);
 
             for (var j = 0; j < plen; j++) {
-                Object key = Array.get(ary, j);
+                Object key = ArrayElements.get(ary, j);
                 if (key == null || !set.add(key)) {
                     continue;
                 }

@@ -8,6 +8,7 @@ import org.openl.exception.OpenLRuntimeException;
 import org.openl.types.IOpenClass;
 import org.openl.types.impl.AOpenField;
 import org.openl.types.impl.CollectionType;
+import org.openl.util.ArrayElements;
 import org.openl.vm.IRuntimeEnv;
 
 public class ThisCollectionElementField extends AOpenField {
@@ -59,7 +60,7 @@ public class ThisCollectionElementField extends AOpenField {
         if (target == null || Array.getLength(target) < elementIndex + 1) {
             return getType().nullObject();
         }
-        return Array.get(target, elementIndex);
+        return ArrayElements.get(target, elementIndex);
     }
 
     @SuppressWarnings("unchecked")
@@ -101,15 +102,15 @@ public class ThisCollectionElementField extends AOpenField {
 
             var oldArryLeng = Array.getLength(arr);
             for (var i = 0; i < oldArryLeng; i++) {
-                Array.set(newArray, i, Array.get(arr, i));
+                ArrayElements.set(newArray, i, ArrayElements.get(arr, i));
             }
 
-            Array.set(newArray, elementIndex, value);
+            ArrayElements.set(newArray, elementIndex, value);
             // Update this variable
             env.popThis();
             env.pushThis(newArray);
         } else {
-            Array.set(arr, elementIndex, value);
+            ArrayElements.set(arr, elementIndex, value);
         }
     }
 

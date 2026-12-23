@@ -29,6 +29,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
 import org.openl.types.impl.ParameterMethodCaller;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.ArrayElements;
 
 /**
  * @author snshor
@@ -98,7 +99,7 @@ public class DecisionTableValidatedObject {
         if (value != null && value.getClass().isArray()) {
             int[] res = new int[Array.getLength(value)];
             for (var i = 0; i < res.length; i++) {
-                res[i] = (Integer) transformSingleLocalParameterValue(name, condition, Array.get(value, i), dtan);
+                res[i] = (Integer) transformSingleLocalParameterValue(name, condition, ArrayElements.get(value, i), dtan);
             }
 
             return res;

@@ -35,7 +35,7 @@ public final class ObjectUtils {
             var values = value.split(",", -1);
             Object res = Array.newInstance(componentType, values.length);
             for (var i = 0; i < values.length; i++) {
-                Array.set(res, i, convert(values[i], componentType));
+                ArrayElements.set(res, i, convert(values[i], componentType));
             }
             return res;
         } else if (type.equals(Path.class)) {

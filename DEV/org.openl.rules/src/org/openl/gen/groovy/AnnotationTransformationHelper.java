@@ -7,6 +7,7 @@ import org.objectweb.asm.Type;
 
 import org.openl.gen.AnnotationDescription;
 import org.openl.gen.TypeDescription;
+import org.openl.util.ArrayElements;
 
 public final class AnnotationTransformationHelper {
 
@@ -63,7 +64,7 @@ public final class AnnotationTransformationHelper {
                 annotationText.append('[');
                 int length = Array.getLength(value);
                 for (int i = 0; i < length; i++) {
-                    final Object elemValue = Array.get(value, i);
+                    final Object elemValue = ArrayElements.get(value, i);
                     annotationText.append(convertValue(elemValue, imports));
                     if (i < length - 1) {
                         annotationText.append(',');

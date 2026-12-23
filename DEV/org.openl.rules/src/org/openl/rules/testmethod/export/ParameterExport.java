@@ -16,6 +16,7 @@ import org.openl.rules.data.PrimaryKeyField;
 import org.openl.rules.testmethod.ParameterWithValueDeclaration;
 import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestUnitsResults;
+import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
 
 class ParameterExport extends BaseParameterExport {
@@ -310,8 +311,8 @@ class ParameterExport extends BaseParameterExport {
         if (id != null && id.getClass().isArray()) {
             var elements = value instanceof Collection<?> collection ? collection.toArray() : value;
             for (var i = 0; i < Array.getLength(id); i++) {
-                var height = getRowHeight(Array.get(elements, i), fields);
-                tasks.add(new WriteTask(new Cursor(rowNum, colNum), Array.get(id, i), styles.parameterValue, height));
+                var height = getRowHeight(ArrayElements.get(elements, i), fields);
+                tasks.add(new WriteTask(new Cursor(rowNum, colNum), ArrayElements.get(id, i), styles.parameterValue, height));
                 rowNum += height;
             }
         } else {
@@ -330,7 +331,7 @@ class ParameterExport extends BaseParameterExport {
         if (fields == null || fields.isEmpty()) {
             if (writeElementsInRows) {
                 for (var i = 0; i < Array.getLength(value); i++) {
-                    tasks.add(new WriteTask(new Cursor(rowNum + i, colNum), Array.get(value, i), styles.parameterValue));
+                    tasks.add(new WriteTask(new Cursor(rowNum + i, colNum), ArrayElements.get(value, i), styles.parameterValue));
                 }
             } else {
                 tasks.add(new WriteTask(new Cursor(rowNum, colNum), value, styles.parameterValue, maxHeight));
@@ -388,7 +389,7 @@ class ParameterExport extends BaseParameterExport {
         var count = Array.getLength(value);
         var heightLeft = rowHeight;
         for (var i = 0; i < count; i++) {
-            Object elem = Array.get(value, i);
+            Object elem = ArrayElements.get(value, i);
             var height = getRowHeight(elem, fields);
             if (i < count - 1) {
                 addValueTasks(tasks, new Cursor(rowNum, colNum), fields, elem, height);
@@ -413,7 +414,7 @@ class ParameterExport extends BaseParameterExport {
             var count = Array.getLength(value);
             var height = 0;
             for (var i = 0; i < count; i++) {
-                height += getRowHeight(Array.get(value, i), fields);
+                height += getRowHeight(ArrayElements.get(value, i), fields);
             }
             return height == 0 ? 1 : height;
         }

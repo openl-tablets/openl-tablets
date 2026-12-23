@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.impl.CastToWiderType;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
 import org.openl.util.OpenClassUtils;
 
@@ -159,7 +160,7 @@ class FieldDescriptor {
             var count = Array.getLength(object);
             var height = 0;
             for (var i = 0; i < count; i++) {
-                height += getMaxArraySize(Array.get(object, i));
+                height += getMaxArraySize(ArrayElements.get(object, i));
             }
             return height == 0 ? 1 : height;
         }
@@ -182,7 +183,7 @@ class FieldDescriptor {
             var size = 0;
             var count = Array.getLength(fieldValue);
             for (var i = 0; i < count; i++) {
-                size += calcArraySizeForChild(Array.get(fieldValue, i));
+                size += calcArraySizeForChild(ArrayElements.get(fieldValue, i));
             }
             return size == 0 ? 1 : size;
         }
