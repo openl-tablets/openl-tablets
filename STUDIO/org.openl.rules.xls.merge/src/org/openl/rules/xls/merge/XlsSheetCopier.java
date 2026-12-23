@@ -52,7 +52,7 @@ import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTDxf;
  * @author Vladyslab Pikus
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class XlsSheetCopier {
+final class XlsSheetCopier {
 
     /**
      * Copy content from {@code srcSheet} to {@code destSheet}. If {@code destSheet} has content, it will be erased
@@ -469,7 +469,7 @@ public final class XlsSheetCopier {
         dest.cellStyle = dest.workbook.createCellStyle();
 
         dest.cellStyle.cloneStyleFrom(src.cellStyle);
-        dest.cellStyle.setDataFormat(src.cellStyle.getDataFormat());
+        copyNumberFormat(src, dest);
 
         if (dest.cellStyle instanceof XSSFCellStyle style) {
             var coreCtxf = style.getCoreXf();
@@ -481,6 +481,22 @@ public final class XlsSheetCopier {
             }
         }
         return dest.cellStyle;
+    }
+
+    /**
+     * Gives the copy of a style the number format of the source style.
+     *
+     * <p>A built-in format keeps its id. For a custom format, the workbook finds or adds the format by its code.
+     */
+    private static void copyNumberFormat(Cursor src, Cursor dest) {
+        if (src.cellStyle.getDataFormatString() == null && dest.originalWorkbook() instanceof XSSFWorkbook xssf) {
+            // the clone added a format with no code to the workbook, which breaks the formats added after it
+            xssf.getStylesSource().removeNumberFormat(dest.cellStyle.getDataFormat());
+        }
+        dest.cellStyle.setDataFormat(switch (XlsSheetsMatcher.numberFormatOf(src.cellStyle)) {
+            case String code -> dest.workbook.createDataFormat().getFormat(code);
+            case Object id -> (short) id;
+        });
     }
 
     /**

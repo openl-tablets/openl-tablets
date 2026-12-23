@@ -114,7 +114,9 @@ flowchart TB
   (`UnresolvedConflictsException`). A survey that refuses a sheet for moved content tries it with THEIR and with BASE
   version of every conflicting table too, and lists the sheet as resolved only as a whole when every try is refused;
   tables that touch may fit in another choice, so they stay listed. A sheet taken whole is copied by
-  `XlsSheetCopier`, the default sizes and the sizes and visibility of the rows and columns included.
+  `XlsSheetCopier`, the default sizes and the sizes and visibility of the rows and columns included. A cell taken from
+  another version keeps its number format. The id of a built-in format is the same in every workbook. The id of a
+  custom format is local to a workbook. So the merge finds a custom format in your workbook by its code, or adds it.
 - **`MergedWorkbookFormatting`** — formats the `.xlsx` workbooks of the merged project that a merge combines while
   **Format tables on save** is on, as an upload into a closed project is formatted (`UploadFormatting`): staged with
   the project the merge changes and compiled once. See

@@ -1,0 +1,62 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "content": [
+    {
+      "kind": "Rules",
+      "name": "fee",
+      "pos": "A1:B4"
+    },
+    {
+      "kind": "Test",
+      "name": "feeTest",
+      "pos": "A19:B23"
+    },
+    {
+      "kind": "Rules",
+      "name": "limit",
+      "pos": "D1:E4"
+    },
+    {
+      "kind": "Test",
+      "name": "limitTest",
+      "pos": "D1:E5"
+    },
+    {
+      "kind": "Rules",
+      "name": "points",
+      "pos": "A1:B4"
+    },
+    {
+      "kind": "Test",
+      "name": "pointsTest",
+      "pos": "A1:B5"
+    },
+    {
+      "kind": "Rules",
+      "name": "share",
+      "pos": "A6:B9"
+    },
+    {
+      "kind": "Test",
+      "name": "shareTest",
+      "pos": "A7:B11"
+    },
+    {
+      "kind": "Rules",
+      "name": "start",
+      "pos": "A11:B14"
+    },
+    {
+      "kind": "Test",
+      "name": "startTest",
+      "pos": "A13:B17"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 50,
+  "numberOfElements": 10,
+  "total": 10
+}
+
