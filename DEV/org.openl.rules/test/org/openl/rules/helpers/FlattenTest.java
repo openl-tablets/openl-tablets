@@ -36,7 +36,11 @@ class FlattenTest {
                 arguments("flatten(new int[] {1, 2}, new Integer[] {3})", new Integer[]{1, 2, 3}),
                 arguments("flatten(new Integer[] {1, null}, new double[] {2.5})", new Double[]{1.0, null, 2.5}),
                 arguments("flatten(new int[] {1}, null)", new Integer[]{1, null}),
-                arguments("flatten(new String[][] {{\"a\"}, {\"b\"}})", new String[]{"a", "b"}));
+                arguments("flatten(new String[][] {{\"a\"}, {\"b\"}})", new String[]{"a", "b"}),
+                arguments("flatten(new int[][][] {{{1}, {2, 3}}, {{4}}})", new int[]{1, 2, 3, 4}),
+                arguments("flatten(new int[][] {{}, null, {1}})", new int[]{1}),
+                arguments("flatten(new int[][] {{1}}, 2, new double[] {3.5})", new double[]{1, 2, 3.5}),
+                arguments("flatten(new String[0])", new String[0]));
     }
 
     @ParameterizedTest
