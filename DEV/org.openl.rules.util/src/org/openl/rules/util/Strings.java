@@ -582,7 +582,7 @@ public final class Strings {
         var text = new StringJoiner(", ", "[", "]");
         for (var i = 0; i < length; i++) {
             // An empty element gives null, which StringJoiner writes as "null"
-            text.add(toString(Array.get(array, i)));
+            text.add(toString(element(array, i)));
         }
         return text.toString();
     }
@@ -725,13 +725,21 @@ public final class Strings {
     private static void join(StringJoiner text, Object values) {
         var length = Array.getLength(values);
         for (var i = 0; i < length; i++) {
-            var value = Array.get(values, i);
+            var value = element(values, i);
             if (value != null && value.getClass().isArray()) {
                 join(text, value);
-            } else if (value != null && !String.valueOf(value).isEmpty()) {
-                text.add(String.valueOf(value));
+            } else if (value != null) {
+                var string = String.valueOf(value);
+                if (!string.isEmpty()) {
+                    text.add(string);
+                }
             }
         }
+    }
+
+    /** The element of an array of any type. An array of objects is read directly, much faster than through reflection. */
+    private static Object element(Object array, int index) {
+        return array instanceof Object[] objects ? objects[index] : Array.get(array, index);
     }
 
     /**
