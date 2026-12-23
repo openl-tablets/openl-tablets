@@ -180,6 +180,9 @@ each other make as many combined types as there are tables, each with the steps 
 - **A merged step names its two parts** — `CastingCustomSpreadsheetResultField` keeps the two steps it is merged
   of and nothing else. The types of the steps and the types declaring them are gathered when they are asked for.
   A copy of all the steps merged so far at every merge made the merging of *n* steps cost *n²*.
+- **The types of a module are listed once** — a step read from a generic `SpreadsheetResult` is looked for in the
+  result types of all the Spreadsheet tables of the module. `ModuleOpenClass.getTypes` keeps the set of the types
+  until a type is added, where it gathered a new set for each step.
 - **A combined type is resolved once** — after the tables are bound, `XlsBinder` resolves the types of the steps of
   the combined types. A resolved step may make one more combined type, so the binder goes on while new types
   appear, and takes only the new ones each time.

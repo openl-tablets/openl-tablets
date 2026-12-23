@@ -12,8 +12,10 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.CompiledOpenClass;
 import org.openl.OpenL;
@@ -40,6 +42,17 @@ public class ModuleOpenClass extends ComponentOpenClass {
      * Value: {@link IOpenClass} for datatype.
      */
     private final ConcurrentHashMap<String, IOpenClass> internalTypes = new ConcurrentHashMap<>();
+
+    /** Counts the types added, so that a set of the types gathered before an addition is not given after it. */
+    private final AtomicInteger typesAdded = new AtomicInteger();
+
+    /** The set of the internal types as it was after the given number of additions. */
+    // A snapshot is immutable and replaced whole, so the volatile reference alone publishes it safely.
+    @SuppressWarnings("java:S3077")
+    private volatile @Nullable Types types;
+
+    private record Types(int added, Set<IOpenClass> all) {
+    }
 
     /**
      * Set of dependencies for current module.
@@ -96,13 +109,20 @@ public class ModuleOpenClass extends ComponentOpenClass {
     }
 
     /**
-     * Return the whole map of internal types. Where the key is namespace of the type, the value is {@link IOpenClass}.
+     * The internal types of the module, each once, as an unmodifiable set.
      *
-     * @return map of internal types
+     * <p>The set is gathered when a type has been added since it was asked for last, and given as it is otherwise:
+     * the fields of a generic {@code SpreadsheetResult} ask for it once for each field.
      */
     @Override
     public Collection<IOpenClass> getTypes() {
-        return Set.copyOf(internalTypes.values());
+        var added = typesAdded.get();
+        var known = types;
+        if (known == null || known.added() != added) {
+            known = new Types(added, Set.copyOf(internalTypes.values()));
+            types = known;
+        }
+        return known.all();
     }
 
     /**
@@ -117,6 +137,7 @@ public class ModuleOpenClass extends ComponentOpenClass {
 
     protected void addType(String name, IOpenClass type, boolean overwrite) {
         var openClass = internalTypes.put(name, type);
+        typesAdded.incrementAndGet();
         if (!overwrite && openClass != null && !openClass.equals(type)) {
             throw new DuplicatedTypeException(type.getName());
         }
