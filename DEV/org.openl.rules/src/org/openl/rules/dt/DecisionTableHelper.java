@@ -5216,6 +5216,32 @@ public final class DecisionTableHelper {
         return Pair.of(cnt, nonHeaderCnt);
     }
 
+    /**
+     * Tells whether more titles of the first row of a table than of its first column name a parameter of the table
+     * or a field of one.
+     *
+     * <p>A title names a parameter or a field when each of its words is a word of that name, as the titles of a Smart
+     * table are matched.
+     */
+    static boolean hasMoreParameterTitlesInFirstRow(DecisionTable decisionTable, ILogicalTable table) {
+        var names = buildParameterTokens(decisionTable).getTokens();
+        return countTitles(table, names) > countTitles(table.transpose(), names);
+    }
+
+    private static int countTitles(ILogicalTable table, Token[] names) {
+        var width = table.getWidth();
+        var count = 0;
+        for (var i = 0; i < width; i++) {
+            var title = table.getColumn(i).getSource().getCell(0, 0).getStringValue();
+            if (StringUtils.isNotBlank(title) && OpenLFuzzyUtils.fuzzyExtract(title, names, true)
+                    .stream()
+                    .anyMatch(name -> name.getUnmatchedTokensCount() == 0)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
     private static final class ParameterTokens {
         @Getter

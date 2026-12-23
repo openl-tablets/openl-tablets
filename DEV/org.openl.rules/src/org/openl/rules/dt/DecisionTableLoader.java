@@ -212,9 +212,14 @@ public class DecisionTableLoader {
      * Loads and binds a decision table in the orientation it is written in.
      *
      * <p>A table whose orientation the compiler cannot tell from its headers is read first as it is written, or
-     * transposed when it is at least 100 columns wide and wider than tall. When that reading fails, the table is read
-     * the other way round as well: a lookup always, another table only when it is no more than 100 lines long the way
-     * it was first read. The reading without errors wins. When both have errors, the first one wins, with one
+     * transposed when it is at least 100 columns wide and wider than tall. The titles of a Smart rules table that
+     * wide tell more than its width: it is read first as it is written when more titles of its first row than of its
+     * first column name a parameter or a field of one.
+     *
+     * <p>When that reading fails, the table is read the other way round as well: a lookup always, another table
+     * only when it is no more than 100 lines long the way it was first read. A table read as it is written takes a
+     * step of the call stack for each of its columns, so one of a thousand columns would overflow it. The reading
+     * without errors wins. When both have errors, the first one wins, with one
      * exception each. A Simple and a Smart table takes the other reading when it has fewer errors and its failure is
      * no worse: it matched the titles, and failed no more unexpectedly. Any other table takes the other reading when
      * its headers look written that way.
@@ -234,7 +239,10 @@ public class DecisionTableLoader {
         int height = tableBody == null ? 0 : tableBody.getHeight();
         int width = tableBody == null ? 0 : tableBody.getWidth();
         Direction direction = detectTableDirection(tableSyntaxNode);
-        final boolean firstTransposedThenNormal = isFirstTransposed(direction, width, height);
+        final boolean firstTransposedThenNormal = isFirstTransposed(direction,
+                tableSyntaxNode,
+                decisionTable,
+                tableBody);
         CompilationErrors loadAndBindErrors = compileAndRevertIfFails(tableSyntaxNode,
                 decisionTable,
                 () -> loadAndBind(tableSyntaxNode,
@@ -287,14 +295,32 @@ public class DecisionTableLoader {
         }
     }
 
-    private static boolean isFirstTransposed(Direction direction, int width, int height) {
-        boolean f = width > height && width >= MAX_COLUMNS_IN_DT;
-        if (Direction.TRANSPOSED.equals(direction)) {
-            f = true;
-        } else if (Direction.NORMAL.equals(direction)) {
-            f = false;
+    private static boolean isFirstTransposed(Direction direction,
+                                             TableSyntaxNode tableSyntaxNode,
+                                             DecisionTable decisionTable,
+                                             ILogicalTable tableBody) {
+        return switch (direction) {
+            case TRANSPOSED -> true;
+            case NORMAL -> false;
+            case UNKNOWN -> tableBody != null && looksTransposed(tableSyntaxNode, decisionTable, tableBody);
+        };
+    }
+
+    /**
+     * Tells whether a table, whose headers do not tell its orientation, is taken for a transposed one.
+     *
+     * <p>A table at least 100 columns wide and wider than tall is. A Smart rules table that wide is not when more
+     * titles of its first row than of its first column name a parameter or a field of one.
+     */
+    private static boolean looksTransposed(TableSyntaxNode tableSyntaxNode,
+                                           DecisionTable decisionTable,
+                                           ILogicalTable tableBody) {
+        int width = tableBody.getWidth();
+        if (width <= tableBody.getHeight() || width < MAX_COLUMNS_IN_DT) {
+            return false;
         }
-        return f;
+        return !DecisionTableHelper.isSmartDecisionTable(tableSyntaxNode) || !DecisionTableHelper
+                .hasMoreParameterTitlesInFirstRow(decisionTable, tableBody);
     }
 
     private static boolean canCompileOtherDirection(Direction direction,

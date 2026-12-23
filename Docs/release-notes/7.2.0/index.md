@@ -491,6 +491,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   'Calc' is not found". The import now has the error of the Groovy compiler with the file, the line and the cause.
 * Fixed `toMap()` and the copy constructor of a SpreadsheetResult failing with a NullPointerException when the result
   was built by its setters or read back by JAXB, Jackson or Java deserialization.
+* Fixed a Smart rules table of 100 or more columns failing with "Smart table has unmatched title", a value of its first
+  row taken for a title: a table that wide was read as a transposed one, whatever its titles said. A table whose
+  titles name the parameters or their fields in the first row is now read as it is written.
 
 ### Server Locale and Charset
 
