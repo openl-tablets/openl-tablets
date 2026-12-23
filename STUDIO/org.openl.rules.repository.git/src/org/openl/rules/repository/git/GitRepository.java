@@ -2933,6 +2933,43 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     @Override
+    public List<FileData> listNewRevisions(String path,
+                                           Collection<String> known,
+                                           String revision) throws IOException {
+        return readLocked("listNewRevisions", () -> {
+            try (var or = git().getRepository().newObjectReader();
+                 var walk = headersWalk(or);
+                 var history = headersWalk(or)) {
+                history.markStart(commitOf(history, revision));
+                for (var name : known) {
+                    markKnown(history, name);
+                }
+                var tw = createTreeWalk(or, path, protectedFiles);
+                var commits = new DescendantsFirstCommits(history.iterator());
+                var revisions = new ListHistoryVisitor();
+                while (commits.hasNext()) {
+                    var commit = commits.next();
+                    if (hasChangesInPath(tw, walk, commit)) {
+                        // The walk leaves out the message and the author, which the revision tells
+                        history.parseBody(commit);
+                        revisions.visit(path, commit, commit.getName());
+                    }
+                }
+                return revisions.getResult();
+            }
+        });
+    }
+
+    /** Leaves the history of the revision out of the walk. A revision the repository lost leaves out nothing. */
+    private void markKnown(RevWalk history, String revision) throws IOException {
+        try {
+            history.markUninteresting(commitOf(history, revision));
+        } catch (FileNotFoundException e) {
+            log.debug("The known revision '{}' is not in the repository any more.", revision, e);
+        }
+    }
+
+    @Override
     public @Nullable FileData findCommonRevision(String path, String first, String second) throws IOException {
         return readLocked("findCommonRevision", () -> {
             var repository = git().getRepository();

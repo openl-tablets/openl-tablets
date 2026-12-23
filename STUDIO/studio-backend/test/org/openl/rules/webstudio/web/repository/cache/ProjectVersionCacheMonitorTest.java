@@ -8,11 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -70,12 +72,16 @@ class ProjectVersionCacheMonitorTest {
         projectVersionCacheMonitor.setProjectVersionCacheManager(projectVersionCacheManager);
     }
 
+    @AfterEach
+    void closeDb() throws IOException {
+        projectVersionCacheDB.closeDb();
+    }
+
     @Test
     void aDeployedProjectWithoutVersionHasNoDesignVersion() throws IOException {
         var project = mock(AProject.class);
 
         assertNull(projectVersionCacheManager.getDesignVersionOfDeployedProject(project));
-        projectVersionCacheDB.closeDb();
     }
 
     @Test
@@ -95,7 +101,6 @@ class ProjectVersionCacheMonitorTest {
         var designVersion = projectVersionCacheManager.getDesignVersionOfDeployedProject(project2);
         assertEquals(data2.getVersion(), designVersion.version());
         assertEquals("Default", designVersion.createdBy());
-        projectVersionCacheDB.closeDb();
     }
 
     @Test
@@ -111,7 +116,6 @@ class ProjectVersionCacheMonitorTest {
         projectVersionCacheManager.setEnabled(false);
 
         assertNull(projectVersionCacheManager.getDesignVersionOfDeployedProject(project));
-        projectVersionCacheDB.closeDb();
     }
 
     @Test
@@ -130,7 +134,6 @@ class ProjectVersionCacheMonitorTest {
                 projectVersionCacheManager.getDesignVersionOfDeployedProject(projectV3).version());
         assertEquals(projectV2.getVersion().getVersionName(),
                 projectVersionCacheManager.getDesignVersionOfDeployedProject(projectV2).version());
-        projectVersionCacheDB.closeDb();
     }
 
     @Test
@@ -166,7 +169,6 @@ class ProjectVersionCacheMonitorTest {
                 .getDesignVersionOfDeployedProject(new AProject(repo, "project", deployed.getVersion()));
 
         assertEquals(design.getVersion(), found.version());
-        projectVersionCacheDB.closeDb();
     }
 
     /**
@@ -205,7 +207,9 @@ class ProjectVersionCacheMonitorTest {
         when(branchRepository.getBranch()).thenReturn("feature/rates");
         when(branchRepository.supports())
                 .thenReturn(new FeaturesBuilder(branchRepository).setBranches(true).setVersions(true).build());
-        when(branchRepository.listHistory("mapped/Pricing")).thenReturn(List.of(versionData));
+        when(branchRepository.listNewRevisions("mapped/Pricing", List.of(), "head")).thenReturn(List.of(versionData));
+        var status = mock(BranchStatus.class);
+        when(status.lastCommitRevision()).thenReturn("head");
         when(homeProject.getRepository()).thenReturn(baseRepository);
         when(homeProject.getName()).thenReturn("Pricing");
         when(homeProject.isDeleted()).thenReturn(false);
@@ -219,7 +223,7 @@ class ProjectVersionCacheMonitorTest {
                         "Pricing",
                         "main",
                         Map.of("feature/rates",
-                                new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class), null)))));
+                                new BranchedProject.BranchEntry(branchProject, status, null)))));
         when(designRepository.getProjectByPath("design", "feature/rates", "mapped/Pricing", "revision-1"))
                 .thenReturn(historicProject);
 
@@ -228,13 +232,12 @@ class ProjectVersionCacheMonitorTest {
         monitor.setProjectVersionCacheManager(cacheManager);
         monitor.setDesignRepository(designRepository);
         monitor.setEnabled(true);
-        doNothing().when(monitor)
+        doReturn(true).when(monitor)
                 .cacheProjectVersion(eq(historicProject), eq(ProjectVersionH2CacheDB.RepoType.DESIGN), any());
 
         monitor.run();
 
         verify(branchProject, never()).getVersions();
-        verify(branchRepository).listHistory("mapped/Pricing");
         verify(designRepository).getProjectByPath("design", "feature/rates", "mapped/Pricing", "revision-1");
         verify(monitor).cacheProjectVersion(eq(historicProject), eq(ProjectVersionH2CacheDB.RepoType.DESIGN), any());
         verify(cacheManager).markCalculated(0);
@@ -246,8 +249,7 @@ class ProjectVersionCacheMonitorTest {
      */
     @Test
     void findsTheRevisionOfTheProjectWhenTheHeadIsACommitOfAnotherProject() throws IOException {
-        projectVersionCacheMonitor.setDesignRepository(designRepositoryOf("Auto"));
-        projectVersionCacheMonitor.setEnabled(true);
+        monitor("Auto");
         var auto = save("Auto/rules", "1");
         var home = save("Home/rules", "1");
 
@@ -260,14 +262,12 @@ class ProjectVersionCacheMonitorTest {
         rebuildTheIndex();
         assertDesignVersion(auto, auto);
         assertDesignVersion(changed, changed);
-        projectVersionCacheDB.closeDb();
     }
 
     /** The index holds the revision of the project before the commit of another project becomes the head. */
     @Test
     void addsNoVersionOfTheProjectForACommitOfAnotherProject() throws IOException {
-        projectVersionCacheMonitor.setDesignRepository(designRepositoryOf("Auto"));
-        projectVersionCacheMonitor.setEnabled(true);
+        monitor("Auto");
         var auto = save("Auto/rules", "1");
         projectVersionCacheMonitor.run();
 
@@ -276,11 +276,177 @@ class ProjectVersionCacheMonitorTest {
 
         assertNotIndexed(home, auto);
         assertDesignVersion(auto, auto);
-        projectVersionCacheDB.closeDb();
+    }
+
+    /** A design repository tells of a change also when it found none, as when a project is opened. */
+    @Test
+    void readsOnlyTheNewRevisionsOfAProject() throws IOException {
+        repo = spy(repo);
+        var designRepository = monitor("Auto");
+        var first = save("Auto/rules", "1");
+        projectVersionCacheMonitor.run();
+        assertRevisionsRead(1, designRepository, repo.getBranch());
+
+        rebuildTheIndex();
+        var home = save("Home/rules", "1").getVersion();
+        rebuildTheIndex();
+        assertRevisionsRead(1, designRepository, repo.getBranch());
+
+        var second = save("Auto/rules", "2");
+        rebuildTheIndex();
+        var head = second.getVersion();
+        verify(repo).listNewRevisions("Auto", List.of(home), head);
+        assertRevisionsRead(2, designRepository, repo.getBranch());
+        verify(repo, never()).listHistory(any());
+        assertDesignVersion(first, first);
+        assertDesignVersion(second, second);
+    }
+
+    /** The files of a revision are read once: when it is hashed. */
+    private void assertRevisionsRead(int count,
+                                     DesignTimeRepository designRepository,
+                                     String branch) throws IOException {
+        verify(designRepository, times(count)).getProjectByPath(eq("design"), eq(branch), eq("Auto"), anyString());
+    }
+
+    /** A project of protected files only has nothing to hash, and is not read again and again to find that out. */
+    @Test
+    void aRevisionWithoutAFileToHashIsIndexedWithoutAHash() throws IOException {
+        var designRepository = monitor("Auto");
+        projectVersionCacheManager.setProjectFiles(ProjectFiles.of("pom.xml", null));
+        var auto = save("Auto/pom.xml", "<project/>");
+
+        projectVersionCacheMonitor.run();
+        rebuildTheIndex();
+
+        assertRevisionsRead(1, designRepository, repo.getBranch());
+        assertNotIndexed(auto, auto);
+        assertNull(projectVersionCacheManager
+                .getDesignVersionOfDeployedProject(new AProject(repo, "Auto", auto.getVersion())));
+    }
+
+    /** A repository without branches tells only its whole history, which is read when the project has a new version. */
+    @Test
+    void readsTheHistoryOfAProjectWithoutBranchesOnlyWhenItsVersionChanges() throws IOException {
+        var repository = mock(Repository.class);
+        when(repository.getId()).thenReturn("db");
+        when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setVersions(true).build());
+        var project = mock(AProject.class);
+        when(project.getRepository()).thenReturn(repository);
+        when(project.getBusinessName()).thenReturn("Auto");
+        when(project.getFolderPath()).thenReturn("Auto");
+        when(project.getRealPath()).thenReturn("Auto");
+        var version = createFileData("Auto", "1");
+        version.setVersion("1");
+        version.setModifiedAt(new Date(1_000));
+        when(project.getFileData()).thenReturn(version);
+        when(repository.listHistory("Auto")).thenReturn(List.of(version));
+        var designRepository = mock(DesignTimeRepository.class);
+        doReturn(List.of(project)).when(designRepository).getProjects();
+        var historic = mock(AProject.class);
+        when(designRepository.getProjectByPath("db", "", "Auto", "1")).thenReturn(historic);
+        var monitor = spy(projectVersionCacheMonitor);
+        monitor.setDesignRepository(designRepository);
+        monitor.setEnabled(true);
+        doReturn(true).when(monitor).cacheProjectVersion(eq(historic), any(), any());
+
+        monitor.run();
+        projectVersionCacheDB.setCacheCalculatedState(false);
+        monitor.run();
+
+        verify(repository, times(1)).listHistory("Auto");
+        verify(monitor, times(1)).cacheProjectVersion(eq(historic), any(), any());
+    }
+
+    /**
+     * The project has the content it had when it was indexed, and two more revisions. The three commits can have the
+     * same time, as Git keeps it in seconds.
+     */
+    @Test
+    void cachesAChangeThatWasRevertedBeforeTheIndexWasBuilt() throws IOException {
+        monitor("Auto");
+        save("Auto/rules", "1");
+        projectVersionCacheMonitor.run();
+
+        var changed = save("Auto/rules", "2");
+        save("Auto/rules", "1");
+        // The project list still tells the state before the change: the projects folder is the same
+        save("notes.txt", "1");
+        rebuildTheIndex();
+
+        assertDesignVersion(changed, changed);
+    }
+
+    /** A new branch has the content of the home branch, and a change and its revert that the home branch lacks. */
+    @Test
+    void cachesAChangeThatABranchReverted() throws IOException {
+        var auto = save("Auto/rules", "1");
+        repo.createRepositoryBranch("feature", auto.getVersion());
+        var feature = repo.forBranch("feature");
+        var changed = save(feature, "Auto/rules", "2");
+        save(feature, "Auto/rules", "1");
+        monitor("Auto", feature);
+
+        projectVersionCacheMonitor.run();
+
+        assertDesignVersion(changed, changed);
+    }
+
+    /** A branch that leaves the project as it is has no revision of it that the home branch lacks. */
+    @Test
+    void readsNoRevisionOfAProjectThatABranchLeavesAsItIs() throws IOException {
+        var auto = save("Auto/rules", "1");
+        repo.createRepositoryBranch("feature", auto.getVersion());
+        var feature = spy(repo.forBranch("feature"));
+        var other = save(feature, "Home/rules", "1").getVersion();
+        var main = save("Auto/rules", "2").getVersion();
+        var designRepository = monitor("Auto", feature);
+
+        projectVersionCacheMonitor.run();
+        verify(feature).listNewRevisions("Auto", List.of(main), other);
+        assertRevisionsRead(2, designRepository, repo.getBranch());
+        assertRevisionsRead(0, designRepository, "feature");
+
+        var changed = save(feature, "Auto/rules", "3").getVersion();
+        rebuildTheIndex();
+        verify(feature).listNewRevisions("Auto", List.of(other, main), changed);
+        assertRevisionsRead(2, designRepository, repo.getBranch());
+        assertRevisionsRead(1, designRepository, "feature");
+        var found = projectVersionCacheManager
+                .getDesignVersionOfDeployedProject(new AProject(feature, "Auto", changed));
+        assertEquals(changed, found.version());
+    }
+
+    /** A history that could not be read is not taken for one without revisions. */
+    @Test
+    void readsTheHistoryAgainAfterItCouldNotBeRead() throws IOException {
+        repo = spy(repo);
+        monitor("Auto");
+        var auto = save("Auto/rules", "1");
+        doThrow(new IOException("The repository is not reachable")).doCallRealMethod()
+                .when(repo)
+                .listNewRevisions(eq("Auto"), any(), any());
+
+        projectVersionCacheMonitor.run();
+        rebuildTheIndex();
+
+        assertDesignVersion(auto, auto);
     }
 
     private FileData save(String path, String content) throws IOException {
-        return repo.save(createFileData(path, content), IOUtils.toInputStream(content));
+        return save(repo, path, content);
+    }
+
+    private FileData save(Repository repository, String path, String content) throws IOException {
+        return repository.save(createFileData(path, content), IOUtils.toInputStream(content));
+    }
+
+    /** Lets the monitor index the project held by the base branch of the Git repository and the given ones. */
+    private DesignTimeRepository monitor(String name, BranchRepository... others) throws IOException {
+        var designRepository = designRepositoryOf(name, others);
+        projectVersionCacheMonitor.setDesignRepository(designRepository);
+        projectVersionCacheMonitor.setEnabled(true);
+        return designRepository;
     }
 
     private void rebuildTheIndex() throws IOException {
@@ -304,24 +470,33 @@ class ProjectVersionCacheMonitorTest {
         }
     }
 
-    /** The design repository with one project, read from the Git repository in its only branch. */
-    private DesignTimeRepository designRepositoryOf(String name) throws IOException {
+    /** The design repository with one project, held by the base branch of the Git repository and the given ones. */
+    private DesignTimeRepository designRepositoryOf(String name, BranchRepository... others) throws IOException {
+        var branches = new HashMap<String, BranchRepository>();
+        branches.put(repo.getBranch(), repo);
+        for (var other : others) {
+            branches.put(other.getBranch(), other);
+        }
+        // The project list keeps its projects while the projects folder stays the same
+        var projects = new HashMap<String, AProject>();
+        branches.forEach((branch, repository) -> projects.put(branch, new AProject(repository, name)));
         var designRepository = mock(DesignTimeRepository.class);
         when(designRepository.getProjects()).thenAnswer(invocation -> List.of(new AProject(repo, name)));
-        when(designRepository.getBranchedProject("design", name))
-                .thenAnswer(invocation -> Optional.of(BranchedProject.create(name,
-                        repo.getBranch(),
-                        Map.of(repo.getBranch(),
-                                new BranchedProject.BranchEntry(new AProject(repo, name),
-                                        mock(BranchStatus.class),
-                                        null)))));
+        when(designRepository.getBranchedProject("design", name)).thenAnswer(invocation -> {
+            var entries = new HashMap<String, BranchedProject.BranchEntry>();
+            repo.getBranchStatuses(branches.keySet()).forEach((branch, status) -> entries.put(branch,
+                    new BranchedProject.BranchEntry(projects.get(branch), status, null)));
+            return Optional.of(BranchedProject.create(name, repo.getBranch(), entries));
+        });
         when(designRepository.getProjectByPath(eq("design"), anyString(), eq(name), anyString()))
-                .thenAnswer(invocation -> new AProject(repo, name, invocation.getArgument(3)));
+                .thenAnswer(invocation -> new AProject(branches.get(invocation.<String>getArgument(1)),
+                        name,
+                        invocation.getArgument(3)));
         return designRepository;
     }
 
     @Test
-    void keepsTheIndexIncompleteWhenTheDesignRepositoryChangesWhileItIsBuilt() throws IOException {
+    void keepsTheIndexIncompleteWhenTheDesignRepositoryChangesWhileItIsBuilt() {
         var designRepository = mock(DesignTimeRepository.class);
         var listener = ArgumentCaptor.forClass(DesignTimeRepositoryListener.class);
         projectVersionCacheManager.setDesignRepository(designRepository);
@@ -341,7 +516,6 @@ class ProjectVersionCacheMonitorTest {
         when(designRepository.getProjects()).thenReturn(List.of());
         projectVersionCacheMonitor.run();
         assertTrue(projectVersionCacheManager.isCacheCalculated(), "built again with no change meanwhile");
-        projectVersionCacheDB.closeDb();
     }
 
     private Repository createRepository(File local) {

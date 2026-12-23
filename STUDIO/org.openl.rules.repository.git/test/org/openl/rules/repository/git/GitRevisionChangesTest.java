@@ -3,6 +3,7 @@ package org.openl.rules.repository.git;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.openl.rules.repository.git.TestGitUtils.createFileData;
 
@@ -11,6 +12,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Function;
 
 import org.eclipse.jgit.lib.Constants;
 import org.junit.jupiter.api.AutoClose;
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.repository.api.ChangesetType;
 import org.openl.rules.repository.api.FileChange;
+import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
@@ -164,6 +167,91 @@ class GitRevisionChangesTest {
         write(repo, PROJECT + "/a.txt", "1");
 
         assertThrows(FileNotFoundException.class, () -> repo.findCommonRevision(PROJECT, head(), "no-such-revision"));
+    }
+
+    @Test
+    void aChangeThatWasRevertedIsANewRevision() throws IOException {
+        write(repo, PROJECT + "/a.txt", "1");
+        var known = head();
+        write(repo, "rules/project2/a.txt", "1");
+        var other = head();
+
+        assertEquals(List.of(), newRevisions(PROJECT, List.of(known), known));
+        assertEquals(List.of(), newRevisions(PROJECT, List.of(known), other));
+        assertEquals(List.of(other), newRevisions("rules/project2", List.of(known), other));
+
+        write(repo, PROJECT + "/a.txt", "2");
+        var changed = head();
+        write(repo, PROJECT + "/a.txt", "1");
+        assertEquals(List.of(changed, head()), newRevisions(PROJECT, List.of(other), head()));
+    }
+
+    /** The head changes another project, so the history of the project lists it only as a technical revision. */
+    @Test
+    void withNothingKnownTheNewRevisionsAreTheHistory() throws IOException {
+        write(repo, PROJECT + "/a.txt", "1");
+        repo.delete(createFileData(PROJECT + "/a.txt", "the last file"));
+        write(repo, PROJECT + "/a.txt", "2");
+        write(repo, "rules/project2/a.txt", "1");
+
+        var history = repo.listHistory(PROJECT);
+        assertTrue(history.removeLast().isTechnicalRevision());
+        var revisions = repo.listNewRevisions(PROJECT, List.of(), head());
+
+        assertEquals(3, revisions.size());
+        assertEquals(List.of(false, true, false), revisions.stream().map(FileData::isDeleted).toList());
+        for (var told : List.<Function<FileData, Object>>of(FileData::getVersion,
+                FileData::isDeleted,
+                FileData::isTechnicalRevision,
+                FileData::getComment,
+                FileData::getAuthor,
+                FileData::getModifiedAt)) {
+            assertEquals(history.stream().map(told).toList(), revisions.stream().map(told).toList());
+        }
+    }
+
+    @Test
+    void aChangeOfOnlyTheProtectedFilesIsNoNewRevision() throws IOException {
+        repo.setProtectedFiles("pom.xml");
+        write(repo, PROJECT + "/a.txt", "1");
+        var known = head();
+        write(repo, PROJECT + "/pom.xml", "<project/>");
+
+        assertEquals(List.of(), newRevisions(PROJECT, List.of(known), head()));
+    }
+
+    @Test
+    void aBranchHasTheRevisionsThatNoKnownHistoryHas() throws IOException {
+        write(repo, PROJECT + "/a.txt", "base");
+        repo.createRepositoryBranch("feature", repo.getBranch());
+        var parted = head();
+        write(repo, PROJECT + "/main.txt", "made on the main branch");
+        var main = head();
+
+        assertEquals(List.of(), newRevisions(PROJECT, List.of(main), parted));
+
+        write(repo.forBranch("feature"), PROJECT + "/feature.txt", "made on the feature branch");
+        var feature = head("feature");
+        assertEquals(List.of(feature), newRevisions(PROJECT, List.of(main), feature));
+
+        write(repo, "rules/project2/a.txt", "1");
+        repo.merge("feature", new UserInfo("admin", "admin@email", "Admin"), null);
+        assertEquals(List.of(feature, head()), newRevisions(PROJECT, List.of(main), head()));
+    }
+
+    /** A branch that was overwritten leaves its old head out of the repository. */
+    @Test
+    void aKnownRevisionThatTheRepositoryLostLeavesNothingOut() throws IOException {
+        write(repo, PROJECT + "/a.txt", "1");
+        var lost = "0123456789abcdef0123456789abcdef01234567";
+
+        assertEquals(List.of(head()), newRevisions(PROJECT, List.of(lost), head()));
+        assertEquals(List.of(), newRevisions(PROJECT, List.of(lost, head()), head()));
+        assertThrows(FileNotFoundException.class, () -> repo.listNewRevisions(PROJECT, List.of(head()), lost));
+    }
+
+    private List<String> newRevisions(String path, List<String> known, String revision) throws IOException {
+        return repo.listNewRevisions(path, known, revision).stream().map(FileData::getVersion).toList();
     }
 
     private String head() throws IOException {

@@ -558,6 +558,13 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     }
 
     @Override
+    public List<FileData> listNewRevisions(String path,
+                                           Collection<String> known,
+                                           String revision) throws IOException {
+        return ((BranchRepository) delegate).listNewRevisions(path, known, revision);
+    }
+
+    @Override
     public @Nullable FileData findCommonRevision(String path, String first, String second) throws IOException {
         return ((BranchRepository) delegate).findCommonRevision(path, first, second);
     }

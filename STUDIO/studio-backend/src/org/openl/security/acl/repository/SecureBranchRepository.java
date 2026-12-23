@@ -68,6 +68,14 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
     }
 
     @Override
+    public List<FileData> listNewRevisions(String path,
+                                           Collection<String> known,
+                                           String revision) throws IOException {
+        requireRead(path);
+        return branchRepository.listNewRevisions(path, known, revision);
+    }
+
+    @Override
     public @Nullable FileData findCommonRevision(String path, String first, String second) throws IOException {
         requireRead(path);
         return branchRepository.findCommonRevision(path, first, second);
