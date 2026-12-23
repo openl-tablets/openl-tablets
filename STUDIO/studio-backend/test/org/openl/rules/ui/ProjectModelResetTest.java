@@ -1,8 +1,11 @@
 package org.openl.rules.ui;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -10,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import static org.openl.rules.ui.ProjectModelTestProjects.awaitCompiled;
 
+import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -61,6 +65,54 @@ class ProjectModelResetTest {
         assertEquals("Rates", model.getModuleInfo().getProject().getName());
         assertFalse(model.getCompiledOpenClass().hasErrors(), "the written module is compiled afresh: "
                 + model.getCompiledOpenClass().getAllMessages());
+    }
+
+    /** A trace goes on after another project is opened, so its libraries stay open until it ends. */
+    @Test
+    void keepsTheLibrariesOfATraceOpenAfterAnotherProjectIsOpened(@TempDir Path dir) throws Exception {
+        var rates = moduleOf(TableTestProjects.writeProject(dir.resolve("Rates"), "Rates", "Rules", ONE_TABLE));
+        var policies = moduleOf(TableTestProjects.writeProject(dir.resolve("Policies"), "Policies", "Rules", ONE_TABLE));
+        var model = openedModel(rates);
+        var ofRates = librariesOf(model);
+        var libraries = model.keepLibraries();
+        assertTrue(libraries.areOpen());
+
+        model.setModuleInfo(policies, ReloadType.SINGLE);
+        awaitCompiled(model);
+        assertNotNull(ofRates.findResource("Rates.xlsx"));
+
+        assertTrue(libraries.areOpen());
+        libraries.release();
+        assertFalse(libraries.areOpen());
+        assertNull(ofRates.findResource("Rates.xlsx"));
+    }
+
+    /** The files of a project are changed or removed after that, so no trace may hold them. */
+    @Test
+    void closesTheLibrariesOfATraceWhenTheSessionLetsGoOfEverything(@TempDir Path dir) throws Exception {
+        var rates = moduleOf(TableTestProjects.writeProject(dir.resolve("Rates"), "Rates", "Rules", ONE_TABLE));
+        var policies = moduleOf(TableTestProjects.writeProject(dir.resolve("Policies"), "Policies", "Rules", ONE_TABLE));
+        var model = openedModel(rates);
+        var ofRates = librariesOf(model);
+        var libraries = model.keepLibraries();
+        assertTrue(libraries.areOpen());
+        model.setModuleInfo(policies, ReloadType.SINGLE);
+        awaitCompiled(model);
+        assertNotNull(ofRates.findResource("Rates.xlsx"));
+
+        model.clearModuleInfo();
+
+        assertNull(ofRates.findResource("Rates.xlsx"));
+        assertFalse(libraries.areOpen());
+        assertDoesNotThrow(libraries::release);
+        var nothingCompiled = model.keepLibraries();
+        assertFalse(nothingCompiled.areOpen());
+        assertDoesNotThrow(nothingCompiled::release);
+    }
+
+    private static URLClassLoader librariesOf(ProjectModel model) {
+        return model.getWebStudioWorkspaceDependencyManager()
+                .getExternalJarsClassLoader(model.getModuleInfo().getProject());
     }
 
     /**

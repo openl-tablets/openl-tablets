@@ -110,7 +110,10 @@ with one token, are one client. In single-user mode, all clients of the user are
   after the 10 seconds.
 - **A trace lets the next project in at once.** A trace in progress does not keep the project. It goes on with the rules
   it started with, and its export runs the same rules. A client has one trace: the start of another one ends it.
-  A rule that then needs a class of a project library for the first time fails, because the library is closed.
+  The libraries of the traced project stay open until the trace ends, so both projects are in memory until then. To
+  close or delete a project, or to switch its branch, closes them at once. An export that is not finished then gets
+  `404`, never a part of the trace. A save leaves them open. Only the save of a renamed project in a repository without
+  mapped folders closes them.
 - **A status waits for nobody.** The status of a project is read without a turn, so the list of projects never waits for
   a compilation. When another project is opened meanwhile, the status is read again, and the project is `idle`.
 - **Reads of one project go first for the same 10 seconds.** After that, a request for the open project waits behind the

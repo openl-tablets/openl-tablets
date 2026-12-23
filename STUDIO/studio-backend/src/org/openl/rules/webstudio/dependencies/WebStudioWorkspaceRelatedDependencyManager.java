@@ -83,6 +83,10 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
     private final Map<ProjectDescriptor, MavenDependencyResolver.Libraries> libraries = new ConcurrentHashMap<>();
     /** The dependencies left out of the compilations, as another project of their name is compiled. */
     private final List<DependencyConflict> conflicts = new CopyOnWriteArrayList<>();
+    /** The class loaders let go of while they are kept open. Guarded by itself, as the keepers are. */
+    private final List<ClassLoader> keptClassLoaders = new ArrayList<>();
+    /** Whoever keeps the class loaders open now. */
+    private final Set<Object> keepers = new HashSet<>();
 
     public WebStudioWorkspaceRelatedDependencyManager(Collection<ProjectDescriptor> projects,
                                                       ClassLoader rootClassLoader,
@@ -467,6 +471,7 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
      * <p>The module being compiled at this moment is finished first, and nothing after it is started: the caller
      * waits for that module only, not for the rest of the compilation. What was compiled, the jars of the projects
      * included, is released before this returns, so a manager built next reads the classpath of the projects afresh.
+     * The jars a trace keeps open are closed once it ends, see {@link #keepClassLoaders()}.
      *
      * <p>The compilation in flight hands its result over once this returns, if at all. The caller may hold a lock
      * it takes to do so, so it is never waited for.
@@ -481,6 +486,44 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
         version.incrementAndGet();
         executorService.shutdown();
         super.resetAll();
+    }
+
+    /**
+     * Keeps the class loaders open for rules that run on, whatever this manager lets go of meanwhile. The rules may
+     * need a class of a library for the first time.
+     *
+     * @return the action that ends it. The class loaders let go of meanwhile are closed then, unless someone else
+     *         keeps them too. To run it again does nothing.
+     */
+    public Runnable keepClassLoaders() {
+        var keeper = new Object();
+        synchronized (keptClassLoaders) {
+            keepers.add(keeper);
+        }
+        return () -> closeKept(keeper);
+    }
+
+    private void closeKept(Object keeper) {
+        List<ClassLoader> unused;
+        synchronized (keptClassLoaders) {
+            if (!keepers.remove(keeper) || !keepers.isEmpty()) {
+                return;
+            }
+            unused = List.copyOf(keptClassLoaders);
+            keptClassLoaders.clear();
+        }
+        unused.forEach(super::releaseClassLoader);
+    }
+
+    @Override
+    protected void releaseClassLoader(ClassLoader classLoader) {
+        synchronized (keptClassLoaders) {
+            if (!keepers.isEmpty()) {
+                keptClassLoaders.add(classLoader);
+                return;
+            }
+        }
+        super.releaseClassLoader(classLoader);
     }
 
     /** Loads the projects of another workspace too, and tells the dependencies it left out. */

@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.trace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -22,7 +23,9 @@ import org.openl.CompiledOpenClass;
 import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.testmethod.TestSuiteMethod;
+import org.openl.rules.ui.KeptLibraries;
 import org.openl.rules.ui.ProjectModel;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.projects.model.trace.DebugStatus;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
@@ -40,12 +43,14 @@ class TraceDebugServiceImplTest {
     private final IOpenMethod method = mock(IOpenMethod.class);
     private final IMethodSignature signature = mock(IMethodSignature.class);
     private final CompiledOpenClass compiled = mock(CompiledOpenClass.class);
+    private final KeptLibraries libraries = mock(KeptLibraries.class);
 
     @BeforeEach
     void init() {
         when(method.getSignature()).thenReturn(signature);
         when(table.getUri()).thenReturn("table-uri");
         when(model.getCompiledOpenClass()).thenReturn(compiled);
+        when(model.keepLibraries()).thenReturn(libraries);
     }
 
     @Test
@@ -100,6 +105,43 @@ class TraceDebugServiceImplTest {
         verify(parser).validateInput(eq(parsed), argThat(selection -> selection.version() == method));
     }
 
+    /** Compiled again before its libraries were kept, a project would be traced on libraries nobody keeps open. */
+    @Test
+    void refusesATraceWhoseProjectIsReplacedAsItStarts() {
+        var compiledAgain = mock(CompiledOpenClass.class);
+        when(model.getCompiledOpenClass()).thenReturn(compiled, compiledAgain);
+        var service = new TraceDebugServiceImpl(parser);
+        var request = request();
+
+        assertThrows(ConflictException.class, () -> service.startSession(request));
+
+        verify(libraries).release();
+        verifyNoInteractions(parser);
+    }
+
+    @Test
+    void refusesATraceWhoseProjectIsClosedAsItStarts() {
+        when(model.getCompiledOpenClass()).thenReturn(null);
+        var service = new TraceDebugServiceImpl(parser);
+        var request = request();
+
+        assertThrows(ConflictException.class, () -> service.startSession(request));
+
+        verify(libraries).release();
+    }
+
+    /** No session is there to end the keeping. */
+    @Test
+    void letsGoOfTheLibrariesWhenTheTraceDoesNotStart() {
+        when(parser.parseInput(any(), any(), any())).thenThrow(new IllegalStateException("no input"));
+        var service = new TraceDebugServiceImpl(parser);
+        var request = request();
+
+        assertThrows(RuntimeException.class, () -> service.startSession(request));
+
+        verify(libraries).release();
+    }
+
     /** The model of the session holds one project: the export must not take the rules of the one opened since. */
     @Test
     void exportsTheTracedProjectAfterAnotherOneWasOpened() {
@@ -124,6 +166,11 @@ class TraceDebugServiceImplTest {
         verify(openClass).newInstance(any());
         verify(method).invoke(any(), any(), any());
         verifyNoInteractions(another);
+        verifyNoInteractions(libraries);
+
+        session.terminate();
+
+        verify(libraries).release();
     }
 
     private TraceDebugStartRequest request() {
