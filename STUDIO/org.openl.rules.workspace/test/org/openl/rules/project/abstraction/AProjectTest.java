@@ -284,6 +284,19 @@ class AProjectTest {
         assertTrue(new AProject(repository, "Project", "opened").isLastVersion());
     }
 
+    /**
+     * A project asked at an older revision tells that revision, not the latest one, though both hold the project alike:
+     * the latest one may be a commit of another project.
+     */
+    @Test
+    void anOlderRevisionThatHoldsTheProjectAlikeIsReadAsItself() throws Exception {
+        var repository = versioned(folder("head", "tree-1"), folder("asked", "tree-1"));
+
+        assertEquals("asked", new AProject(repository, "Project", "asked").getVersion().getVersionName());
+        assertEquals("head", new AProject(repository, "Project", "head").getVersion().getVersionName());
+        assertEquals("head", new AProject(repository, "Project").getVersion().getVersionName());
+    }
+
     /** The answer is kept for the two revisions it compared: the repository is asked once. */
     @Test
     void theAnswerIsKeptForTheRevisionsItCompared() throws Exception {

@@ -1,0 +1,5 @@
+POST /rest/repos/design-flat/files/{DEPLOYED_PROJECT}/note.txt HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+Content-Type: application/octet-stream
+
+changed

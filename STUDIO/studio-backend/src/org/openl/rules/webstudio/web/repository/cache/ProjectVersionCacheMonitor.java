@@ -19,9 +19,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import org.openl.rules.common.ProjectVersion;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.repository.api.BranchRepository;
+import org.openl.rules.repository.api.FileData;
 import org.openl.rules.security.SimpleGroup;
 import org.openl.rules.security.SimpleUser;
 import org.openl.rules.workspace.dtr.BranchedProject.BranchEntry;
@@ -98,13 +98,12 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
                     .stream()
                     .flatMap(branchedProject -> branchedProject.entries().values().stream())
                     .map(BranchEntry::project)
-                    .forEach(branchProject -> readVersions(branchProject)
-                            .forEach(version -> versions.add(new ProjectVersionSource(branchProject, version))));
+                    .forEach(branchProject -> readRevisions(branchProject)
+                            .forEach(revision -> versions.add(new ProjectVersionSource(branchProject, revision))));
         } else {
-            readVersions(project).forEach(version -> versions.add(new ProjectVersionSource(project, version)));
+            readRevisions(project).forEach(revision -> versions.add(new ProjectVersionSource(project, revision)));
         }
-        versions.sort(Comparator.comparing(source -> source.version().getVersionInfo().getCreatedAt(),
-                Comparator.reverseOrder()));
+        versions.sort(Comparator.comparing(source -> source.revision().getModifiedAt(), Comparator.reverseOrder()));
         // Most files survive a revision untouched, so the versions of one project share their file hashes.
         var fileHashCache = new HashMap<String, String>();
         for (ProjectVersionSource source : versions) {
@@ -118,13 +117,13 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
     private void cacheVersionIfAbsent(ProjectVersionSource source,
                                       Map<String, String> fileHashCache) throws IOException {
         var branchProject = source.project();
-        var projectVersion = source.version();
-        if (projectVersion.isDeleted()) {
+        var revision = source.revision();
+        if (revision.isDeleted()) {
             return;
         }
         var hash = projectVersionCacheDB.getHash(branchProject.getBusinessName(),
-                projectVersion.getVersionName(),
-                projectVersion.getVersionInfo().getCreatedAt(),
+                revision.getVersion(),
+                revision.getModifiedAt(),
                 ProjectVersionH2CacheDB.RepoType.DESIGN);
         if (StringUtils.isEmpty(hash)) {
             var repo = branchProject.getRepository();
@@ -132,7 +131,7 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
             var designProject = designRepository.getProjectByPath(repo.getId(),
                     branch,
                     branchProject.getRealPath(),
-                    projectVersion.getVersionName());
+                    revision.getVersion());
             if (designProject == null || designProject.isDeleted()) {
                 return;
             }
@@ -140,13 +139,20 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
         }
     }
 
-    private List<ProjectVersion> readVersions(AProject project) {
+    /**
+     * The revisions that change the project. A technical one is left out: it holds the project as the revision before
+     * it does, and may be a commit of another project, as the head of a Git branch is.
+     */
+    private List<FileData> readRevisions(AProject project) {
         // Snapshot projects are long-lived. Read through a disposable view so a complete Git history is not retained
         // by every project/branch membership after the cache has been calculated.
-        return new AProject(project.getRepository(), project.getFolderPath()).getVersions();
+        return new AProject(project.getRepository(), project.getFolderPath()).getHistoryFileDatas()
+                .stream()
+                .filter(revision -> !revision.isTechnicalRevision())
+                .toList();
     }
 
-    private record ProjectVersionSource(AProject project, ProjectVersion version) {
+    private record ProjectVersionSource(AProject project, FileData revision) {
     }
 
     void cacheProjectVersion(AProject project,

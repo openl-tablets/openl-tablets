@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
@@ -52,14 +53,14 @@ class ProjectVersionCacheMonitorTest {
     private File localRepositoriesFolder;
 
     @AutoClose
-    private Repository repo;
+    private BranchRepository repo;
     private ProjectVersionCacheMonitor projectVersionCacheMonitor;
     private ProjectVersionCacheManager projectVersionCacheManager;
     private ProjectVersionH2CacheDB projectVersionCacheDB;
 
     @BeforeEach
     void setUp() {
-        repo = createRepository(new File(root, "design-repository"));
+        repo = (BranchRepository) createRepository(new File(root, "design-repository"));
         projectVersionCacheMonitor = new ProjectVersionCacheMonitor(new SimpleGrantedAuthority("Administrators"));
         projectVersionCacheManager = new ProjectVersionCacheManager();
         projectVersionCacheDB = new ProjectVersionH2CacheDB();
@@ -237,6 +238,86 @@ class ProjectVersionCacheMonitorTest {
         verify(designRepository).getProjectByPath("design", "feature/rates", "mapped/Pricing", "revision-1");
         verify(monitor).cacheProjectVersion(eq(historicProject), eq(ProjectVersionH2CacheDB.RepoType.DESIGN), any());
         verify(cacheManager).markCalculated(0);
+    }
+
+    /**
+     * A project stands on the head of its branch, which may be a commit of another project. A deployment of it is
+     * built from its own revision all the same.
+     */
+    @Test
+    void findsTheRevisionOfTheProjectWhenTheHeadIsACommitOfAnotherProject() throws IOException {
+        projectVersionCacheMonitor.setDesignRepository(designRepositoryOf("Auto"));
+        projectVersionCacheMonitor.setEnabled(true);
+        var auto = save("Auto/rules", "1");
+        var home = save("Home/rules", "1");
+
+        projectVersionCacheMonitor.run();
+        assertDesignVersion(auto, auto);
+        assertNotIndexed(home, auto);
+
+        // The project changes, and the revision deployed is no longer the latest one
+        var changed = save("Auto/rules", "2");
+        rebuildTheIndex();
+        assertDesignVersion(auto, auto);
+        assertDesignVersion(changed, changed);
+        projectVersionCacheDB.closeDb();
+    }
+
+    /** The index holds the revision of the project before the commit of another project becomes the head. */
+    @Test
+    void addsNoVersionOfTheProjectForACommitOfAnotherProject() throws IOException {
+        projectVersionCacheMonitor.setDesignRepository(designRepositoryOf("Auto"));
+        projectVersionCacheMonitor.setEnabled(true);
+        var auto = save("Auto/rules", "1");
+        projectVersionCacheMonitor.run();
+
+        var home = save("Home/rules", "1");
+        rebuildTheIndex();
+
+        assertNotIndexed(home, auto);
+        assertDesignVersion(auto, auto);
+        projectVersionCacheDB.closeDb();
+    }
+
+    private FileData save(String path, String content) throws IOException {
+        return repo.save(createFileData(path, content), IOUtils.toInputStream(content));
+    }
+
+    private void rebuildTheIndex() throws IOException {
+        projectVersionCacheDB.setCacheCalculatedState(false);
+        projectVersionCacheMonitor.run();
+    }
+
+    /** A deployment of the project as the deployed revision holds it is found built from the expected one. */
+    private void assertDesignVersion(FileData expected, FileData deployed) throws IOException {
+        var found = projectVersionCacheManager
+                .getDesignVersionOfDeployedProject(new AProject(repo, "Auto", deployed.getVersion()));
+        assertEquals(expected.getVersion(), found.version());
+        assertEquals(expected.getModifiedAt(), new Date(found.createdAt().getTime()));
+    }
+
+    /** The commit is no version of the project, neither with its own date nor with the one of the latest change. */
+    private void assertNotIndexed(FileData commit, FileData latestChange) throws IOException {
+        for (var date : List.of(commit.getModifiedAt(), latestChange.getModifiedAt())) {
+            assertNull(projectVersionCacheDB
+                    .getHash("Auto", commit.getVersion(), date, ProjectVersionH2CacheDB.RepoType.DESIGN));
+        }
+    }
+
+    /** The design repository with one project, read from the Git repository in its only branch. */
+    private DesignTimeRepository designRepositoryOf(String name) throws IOException {
+        var designRepository = mock(DesignTimeRepository.class);
+        when(designRepository.getProjects()).thenAnswer(invocation -> List.of(new AProject(repo, name)));
+        when(designRepository.getBranchedProject("design", name))
+                .thenAnswer(invocation -> Optional.of(BranchedProject.create(name,
+                        repo.getBranch(),
+                        Map.of(repo.getBranch(),
+                                new BranchedProject.BranchEntry(new AProject(repo, name),
+                                        mock(BranchStatus.class),
+                                        null)))));
+        when(designRepository.getProjectByPath(eq("design"), anyString(), eq(name), anyString()))
+                .thenAnswer(invocation -> new AProject(repo, name, invocation.getArgument(3)));
+        return designRepository;
     }
 
     @Test

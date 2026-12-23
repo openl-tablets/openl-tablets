@@ -29,7 +29,8 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
     private static final String TABLE_NAME = "VERSION_HASHES";
     // 3: the content hash became SHA-256; a cache of another version is dropped and indexed again
     // 4: the content hash leaves out the protected files, as a deployment does
-    private static final int CACHE_VERSION = 4;
+    // 5: a commit of another project is no version of a project
+    private static final int CACHE_VERSION = 5;
     private static final String PROJECT_NAME = "project_name";
     private static final String VERSION = "version";
     private static final String HASH = "hash";
