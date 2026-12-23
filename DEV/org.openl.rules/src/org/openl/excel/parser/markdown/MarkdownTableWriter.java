@@ -1,6 +1,5 @@
 package org.openl.excel.parser.markdown;
 
-import java.io.StringReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -19,7 +18,6 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.jspecify.annotations.Nullable;
-import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.ScalarNode;
@@ -432,7 +430,7 @@ final class MarkdownTableWriter {
     private static String scalar(String value) {
         try {
             // An empty value is quoted too, rather than left as trailing blanks
-            var read = value.isEmpty() ? null : new Yaml().compose(new StringReader("key: " + value));
+            var read = value.isEmpty() ? null : YamlNodes.compose("key: " + value);
             if (read instanceof MappingNode mapping
                     && mapping.getValue().getFirst().getValueNode() instanceof ScalarNode scalar
                     && scalar.getValue().equals(value)) {

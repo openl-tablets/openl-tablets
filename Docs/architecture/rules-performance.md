@@ -110,6 +110,13 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   Two threads never share it: a thread that finds the parser taken makes its own. A parser that read a text of more
   than 4096 characters is not kept, as it holds the buffers of that text.
 
+### Reading of Markdown tables
+
+- **One set of YAML rules** — the front matter of every table file is YAML. A `Yaml` of SnakeYAML is made for one
+  thread and prepares all that loading and dumping of objects needs, eight kilobytes that reading the nodes of a
+  front matter never uses. `YamlNodes` keeps the options and the rules of the value types once for all threads and
+  makes only the reader of a text.
+
 ### Indexes of decision tables
 
 A condition of a decision table is turned into a lookup structure when the table compiles, so a call does not
