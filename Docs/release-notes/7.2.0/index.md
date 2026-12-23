@@ -327,6 +327,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a lookup of a Datatype array element by its key, such as `people["John"]`, failing on an empty element or one
   without that key; a text that is no whole number used for a number key finds nothing now.
 * Fixed a compilation error when two dependencies of equal priority give different values of one global property.
+* Fixed a call of a table whose formula has a syntax error failing with `NullPointerException`, or with `Method cannot
+  be invoked` for a Method table, instead of the error of running a code with a compile error.
 * Fixed wrong or failing lookups of the cells in columns 128 to 255 of a table.
 * Fixed `contains` of one range in another judging the bounds by their kind only, so that `[5..10]` was said to contain
   `[1..6]`.
