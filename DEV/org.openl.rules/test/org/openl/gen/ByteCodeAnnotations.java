@@ -24,10 +24,21 @@ public final class ByteCodeAnnotations {
     private ByteCodeAnnotations() {
     }
 
-    /** The annotations of every field and method, by member name, then by annotation descriptor. */
+    /** The name the annotations of the class itself are kept under. */
+    public static final String CLASS = "";
+
+    /**
+     * The annotations of the class, under {@link #CLASS}, and of every field and method, by member name, then by
+     * annotation descriptor.
+     */
     public static Map<String, Map<String, Map<String, Object>>> read(byte[] byteCode) {
         var members = new LinkedHashMap<String, Map<String, Map<String, Object>>>();
         new ClassReader(byteCode).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+                return annotationOf(members, CLASS, descriptor);
+            }
+
             @Override
             public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
                 return new FieldVisitor(Opcodes.ASM9) {

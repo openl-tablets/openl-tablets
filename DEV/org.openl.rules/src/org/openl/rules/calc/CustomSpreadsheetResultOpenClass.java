@@ -13,9 +13,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.SequencedMap;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -23,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -112,11 +115,14 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     protected volatile String beanClassName;
     private volatile boolean initializing;
 
-    /** The generated bean: its bytecode, the spreadsheet fields behind each of its fields and their XML names. */
+    /**
+     * The generated bean: the bytecode of its classes by their names, the bean class last, the spreadsheet fields
+     * behind each of its fields and their XML names.
+     */
     @Getter
     @RequiredArgsConstructor
     private static final class GeneratedBean {
-        private final byte @Nullable [] byteCode;
+        private final @Nullable SequencedMap<String, byte[]> byteCode;
         private final Map<String, List<IOpenField>> fieldsMap;
         private final Map<String, String> xmlNames;
     }
@@ -257,12 +263,30 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
      *                               bean class is not generated yet
      */
     public byte[] getBeanClassByteCode() {
+        return getBeanClassesByteCode().lastEntry().getValue();
+    }
+
+    /**
+     * The bytecode of every class generated for the bean of the type.
+     *
+     * <p>A bean is one class. A bean with more properties than a Java class has room for also has interfaces, which
+     * declare its properties, and does not load without them.
+     *
+     * @return the bytecode of each class by its name, the bean class last, after the interfaces it implements
+     * @throws IllegalStateException when the project is not compiled with
+     *                               {@link org.openl.engine.OpenLSystemProperties#GENERATED_BYTECODE_KEPT} or the
+     *                               bean class is not generated yet
+     */
+    public SequencedMap<String, byte[]> getBeanClassesByteCode() {
         var bean = generatedBean.get();
-        if (bean == null || bean.getByteCode() == null) {
+        var byteCode = bean == null ? null : bean.getByteCode();
+        if (byteCode == null) {
             throw new IllegalStateException(
                     "The bytecode of the bean class of '%s' is not kept.".formatted(getName()));
         }
-        return bean.getByteCode().clone();
+        var copy = new LinkedHashMap<String, byte[]>();
+        byteCode.forEach((name, bytes) -> copy.put(name, bytes.clone()));
+        return copy;
     }
 
     @Override
@@ -978,7 +1002,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
                         final var className = getBeanClassName();
                         var bc = generateBytecode(className, beanFields);
-                        getModule().getClassGenerationClassLoader().addGeneratedClass(className, bc);
+                        bc.forEach(getModule().getClassGenerationClassLoader()::addGeneratedClass);
 
                         generatedBean.set(new GeneratedBean(getModule().isGeneratedBytecodeKept() ? bc : null,
                                 Collections.unmodifiableMap(fieldsMap),
@@ -991,8 +1015,14 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         }
     }
 
-    protected byte[] generateBytecode(String beanClassName, List<FieldDescription> beanFields) {
-        return SpreadsheetResultBeanByteCodeGenerator.byteCode(beanClassName, beanFields);
+    /**
+     * Generates the bytecode of the bean class, and of the interfaces that declare its properties when they do not
+     * fit one class.
+     *
+     * @return the bytecode of each class by its name, the bean class last
+     */
+    protected SequencedMap<String, byte[]> generateBytecode(String beanClassName, List<FieldDescription> beanFields) {
+        return SpreadsheetResultBeanByteCodeGenerator.byteCode(beanClassName, beanFields, UnaryOperator.identity());
     }
 
     private List<Pair<Point, IOpenField>> getListOfFields() {

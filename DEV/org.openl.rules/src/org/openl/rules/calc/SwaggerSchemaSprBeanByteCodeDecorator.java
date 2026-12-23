@@ -27,23 +27,40 @@ final class SwaggerSchemaSprBeanByteCodeDecorator {
         this.allOf = allOf;
     }
 
+    /**
+     * Names the schemas of the target classes as the schema of the bean class.
+     */
+    private void visitSchemas(ClassVisitor beanClass) {
+        var av = beanClass.visitAnnotation(SCHEMA_TYPE, true);
+
+        var allOfVisitor = av.visitArray(allOf ? "allOf" : "oneOf");
+        for (var combinedOpenClass : targetClasses) {
+            allOfVisitor.visit(null, Type.getType(ByteCodeUtils.toTypeDescriptor(combinedOpenClass.getBeanClassName())));
+        }
+        allOfVisitor.visitEnd();
+
+        av.visitEnd();
+    }
+
     public byte[] decorate(byte[] classBytes) {
         var classReader = new ClassReader(classBytes);
         var classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
 
         var classVisitor = new ClassVisitor(Opcodes.ASM5, classWriter) {
+            private boolean beanClass;
+
+            @Override
+            public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+                // An interface declares a part of the properties of a large bean: the bean class names the schemas
+                beanClass = (access & Opcodes.ACC_INTERFACE) == 0;
+                super.visit(version, access, name, signature, superName, interfaces);
+            }
+
             @Override
             public void visitEnd() {
-                var av = cv.visitAnnotation(SCHEMA_TYPE, true);
-
-                var allOfVisitor = av.visitArray(allOf ? "allOf" : "oneOf");
-                for (var combinedOpenClass : targetClasses) {
-                    allOfVisitor.visit(null, Type.getType(ByteCodeUtils.toTypeDescriptor(combinedOpenClass.getBeanClassName())));
+                if (beanClass) {
+                    visitSchemas(cv);
                 }
-                allOfVisitor.visitEnd();
-
-                av.visitEnd();
-
                 super.visitEnd();
             }
 

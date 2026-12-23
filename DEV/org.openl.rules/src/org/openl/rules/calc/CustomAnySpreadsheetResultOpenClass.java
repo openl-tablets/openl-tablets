@@ -2,6 +2,7 @@ package org.openl.rules.calc;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.SequencedMap;
 import java.util.Set;
 
 import org.openl.rules.calc.SpreadsheetResultBeanByteCodeGenerator.FieldDescription;
@@ -27,12 +28,13 @@ public class CustomAnySpreadsheetResultOpenClass extends CustomSpreadsheetResult
     }
 
     @Override
-    protected byte[] generateBytecode(String beanClassName, List<FieldDescription> beanFields) {
-        var classBytes = super.generateBytecode(beanClassName, beanFields);
-        if (!anyOpenClasses.isEmpty()) {
-            classBytes = new SwaggerSchemaSprBeanByteCodeDecorator(false, anyOpenClasses).decorate(classBytes);
+    protected SequencedMap<String, byte[]> generateBytecode(String beanClassName, List<FieldDescription> beanFields) {
+        if (anyOpenClasses.isEmpty()) {
+            return super.generateBytecode(beanClassName, beanFields);
         }
-        return classBytes;
+        return SpreadsheetResultBeanByteCodeGenerator.byteCode(beanClassName,
+                beanFields,
+                new SwaggerSchemaSprBeanByteCodeDecorator(false, anyOpenClasses)::decorate);
     }
 
 }

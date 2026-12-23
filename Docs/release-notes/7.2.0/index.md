@@ -491,6 +491,12 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   'Calc' is not found". The import now has the error of the Groovy compiler with the file, the line and the cause.
 * Fixed `toMap()` and the copy constructor of a SpreadsheetResult failing with a NullPointerException when the result
   was built by its setters or read back by JAXB, Jackson or Java deserialization.
+* Fixed a project with more than about 10 900 different Spreadsheet cells failing with `ClassTooLargeException` when
+  the result of a rule that returns a `SpreadsheetResult` of no certain table was converted to its bean, as OpenL Rule
+  Services do on a call, and likewise the result of one Spreadsheet with that many cells. The properties did not fit
+  one Java class. Such a bean now takes its properties from generated interfaces, `<Bean>$Part1`, `<Bean>$Part2` and
+  so on, and has the same JSON and the same OpenAPI schema as a bean of one class; the OpenL Maven Plugin writes these
+  interfaces next to the bean class.
 
 ### Server Locale and Charset
 

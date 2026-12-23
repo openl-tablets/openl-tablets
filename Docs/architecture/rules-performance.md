@@ -294,6 +294,13 @@ A Spreadsheet result leaves OpenL Rule Services as a bean: a generated class wit
   25 µs to convert in a module of 3 Spreadsheets and 9.4 ms in a module of 200 more. They take 10 µs in both.
 - **A bean class has no code for each cell** — one method gathers the values for all the bean classes, so the
   class of a bean is its properties and one line of `valueOf`.
+- **A bean larger than one class** — a Java class holds 65 535 constants, room for about 10 900 properties. A
+  bean with more of them, as `AnySpreadsheetResult` of a large module is, keeps its values and the order of its
+  properties in the bean class and takes its getters and setters from generated interfaces, `<Bean>$Part1` and on,
+  2 000 properties each (`SpreadsheetResultBeanByteCodeGenerator`). Jackson and the OpenAPI schema read the default
+  methods of the interfaces as the methods of the class, so the JSON and the schema do not change. A bean that
+  fits one class stays one class. The bean class still names every property once, so a bean of more than about
+  65 000 properties is not generated, and the error tells its size.
 - **A bean is written by its values** — Jackson reads every property of a bean to write it, each through a
   reflective call of its getter, and finds the thousands of properties of `AnySpreadsheetResult` empty.
   `SpreadsheetResultBeanSerializer` reads the properties of the cells the bean has values for

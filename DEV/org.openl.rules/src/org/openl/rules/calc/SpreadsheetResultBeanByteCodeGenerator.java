@@ -4,11 +4,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.SequencedMap;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import jakarta.xml.bind.annotation.XmlElement;
 
+import org.objectweb.asm.ClassTooLargeException;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -23,6 +28,11 @@ import org.openl.util.StringUtils;
 
 /**
  * Generates Java Beans byte code for the SpreadsheetResult
+ *
+ * <p>A Java class holds 65 535 constants, which is room for about 10 900 properties. A bean with more properties than
+ * its class has room for gets them from interfaces it implements: each of them declares a part of the getters and
+ * the setters as default methods, and the bean class keeps the values and the order of the properties. Such a bean
+ * has the same properties, in the same order, with the same annotations as a bean of one class.
  *
  * @author Yury Molchan
  */
@@ -42,6 +52,15 @@ final class SpreadsheetResultBeanByteCodeGenerator {
     private static final Type RESULT_CLASS_TYPE = Type.getType(CustomSpreadsheetResultOpenClass.class);
     private static final Method BEAN_VALUES = Method.getMethod(
             "java.util.HashMap beanValues(org.openl.rules.calc.SpreadsheetResult, Class, java.util.function.BiFunction)");
+    /** Gives the values of the bean to the interfaces that declare its properties. No property: it is synthetic. */
+    private static final Method CELL_VALUES = Method.getMethod("java.util.HashMap cellValues()");
+    /**
+     * The number of the properties an interface declares for a bean that is too large for one class. A property
+     * takes 6 constants of the class and up to 9 more for its type, its names and its description.
+     */
+    static final int PART_SIZE = 2000;
+    private static final String TOO_LARGE = "The bean class '%s' of a spreadsheet result is too large: "
+            + "its %d properties need more than the 65 535 constants a Java class can have.";
 
     private final List<FieldDescription> fields;
     private final Type beanType;
@@ -56,9 +75,69 @@ final class SpreadsheetResultBeanByteCodeGenerator {
      *
      * @param beanName   name of the generated class, with namespace (e.g. <code>org.opel.generated.spreadsheetresults.MySpr</code>)
      * @param beanFields map of fields, field name as a key, and type as value.
+     * @throws ClassTooLargeException when the properties do not fit one class
      */
     public static byte[] byteCode(String beanName, List<FieldDescription> beanFields) {
-        return new SpreadsheetResultBeanByteCodeGenerator(beanName, beanFields).getBytes();
+        return byteCode(beanName, beanFields, UnaryOperator.identity(), Integer.MAX_VALUE).lastEntry().getValue();
+    }
+
+    /**
+     * Generates the byte code of the Java Bean class for the given fields, and of the interfaces that declare its
+     * properties when they do not fit one class.
+     *
+     * <p>A bean that fits one class is that class alone, as {@link #byteCode(String, List)} gives it.
+     *
+     * @param beanName   the name of the bean class, with its package
+     * @param beanFields the fields of the bean
+     * @param decorator  changes the byte code of each generated class
+     * @return the byte code of each class by its name, the bean class last, after the interfaces it implements
+     * @throws IllegalStateException when the properties do not fit the bean class and its interfaces
+     */
+    static SequencedMap<String, byte[]> byteCode(String beanName,
+                                                 List<FieldDescription> beanFields,
+                                                 UnaryOperator<byte[]> decorator) {
+        try {
+            return byteCode(beanName, beanFields, decorator, Integer.MAX_VALUE);
+        } catch (ClassTooLargeException tooLargeForOneClass) {
+            return byteCode(beanName, beanFields, decorator, PART_SIZE);
+        }
+    }
+
+    /**
+     * Generates the byte code of the Java Bean class for the given fields, and of the interfaces that declare its
+     * properties when it has more of them than a class may declare.
+     *
+     * @param partSize the largest number of the properties a class declares
+     * @return the byte code of each class by its name, the bean class last, after the interfaces it implements
+     * @throws ClassTooLargeException when the properties are in one class and do not fit it
+     * @throws IllegalStateException  when the properties do not fit the bean class and its interfaces
+     */
+    static SequencedMap<String, byte[]> byteCode(String beanName,
+                                                 List<FieldDescription> beanFields,
+                                                 UnaryOperator<byte[]> decorator,
+                                                 int partSize) {
+        return new SpreadsheetResultBeanByteCodeGenerator(beanName, beanFields).classes(partSize, decorator);
+    }
+
+    private SequencedMap<String, byte[]> classes(int partSize, UnaryOperator<byte[]> decorator) {
+        var split = fields.size() > partSize;
+        var classes = new LinkedHashMap<String, byte[]>();
+        var parts = new ArrayList<Type>();
+        try {
+            for (var from = 0; split && from < fields.size(); from += partSize) {
+                var part = Type.getObjectType(beanType.getInternalName() + "$Part" + (parts.size() + 1));
+                parts.add(part);
+                var properties = fields.subList(from, Math.min(from + partSize, fields.size()));
+                classes.put(part.getClassName(), decorator.apply(getPartBytes(part, properties)));
+            }
+            classes.put(beanType.getClassName(), decorator.apply(getBytes(parts)));
+        } catch (ClassTooLargeException e) {
+            if (!split) {
+                throw e;
+            }
+            throw new IllegalStateException(TOO_LARGE.formatted(beanType.getClassName(), fields.size()), e);
+        }
+        return classes;
     }
 
     private SpreadsheetResultBeanByteCodeGenerator(String beanNameWithPackage, List<FieldDescription> beanFields) {
@@ -86,14 +165,43 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         this.propertyNameSpace = this.namespace + "/" + name;
     }
 
-    private byte[] getBytes() {
+    /**
+     * Generates the bean class.
+     *
+     * @param parts the interfaces that declare the properties, or none when the class declares them itself
+     */
+    private byte[] getBytes(List<Type> parts) {
         var classWriter = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        visitClassDescription(classWriter);
+        visitClassDescription(classWriter, parts);
         visitClassAnnotations(classWriter);
         visitConstructor(classWriter);
         visitFilledCells(classWriter);
-        visitFields(classWriter);
+        if (parts.isEmpty()) {
+            visitFields(classWriter, fields, mg -> mg.getField(beanType, VALUES_FIELD, VALUES_TYPE));
+        } else {
+            visitCellValues(classWriter);
+        }
         visitValueOf(classWriter);
+        return classWriter.toByteArray();
+    }
+
+    /**
+     * Generates an interface that declares a part of the properties of the bean as default methods.
+     */
+    private byte[] getPartBytes(Type part, List<FieldDescription> properties) {
+        var classWriter = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        classWriter.visit(Opcodes.V11,
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT,
+                part.getInternalName(),
+                null,
+                "java/lang/Object",
+                null);
+        classWriter.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_SYNTHETIC,
+                CELL_VALUES.getName(),
+                CELL_VALUES.getDescriptor(),
+                null,
+                null).visitEnd();
+        visitFields(classWriter, properties, mg -> mg.invokeInterface(part, CELL_VALUES));
         return classWriter.toByteArray();
     }
 
@@ -119,13 +227,17 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         }
     }
 
-    private void visitClassDescription(ClassWriter classWriter) {
+    private void visitClassDescription(ClassWriter classWriter, List<Type> parts) {
+        var interfaces = new ArrayList<String>();
+        interfaces.add("java/io/Serializable");
+        interfaces.add(Type.getInternalName(SpreadsheetResultBean.class));
+        parts.forEach(part -> interfaces.add(part.getInternalName()));
         classWriter.visit(Opcodes.V11,
                 Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
                 beanType.getInternalName(),
                 null,
                 "java/lang/Object",
-                new String[]{"java/io/Serializable", Type.getInternalName(SpreadsheetResultBean.class)});
+                interfaces.toArray(String[]::new));
     }
 
     private void visitClassAnnotations(ClassWriter classWriter) {
@@ -191,18 +303,39 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         mg.endMethod();
     }
 
-    private void visitFields(ClassWriter classWriter) {
-        for (var field : fields) {
-            generateGetter(classWriter, field.fieldName, field);
-            generateSetter(classWriter, field.fieldName, field);
+    /**
+     * Generates the method that gives the values of the bean to the interfaces declaring its properties.
+     */
+    private void visitCellValues(ClassWriter classWriter) {
+        var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC, CELL_VALUES, null, null, classWriter);
+        mg.loadThis();
+        mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
+        mg.returnValue();
+        mg.endMethod();
+    }
+
+    /**
+     * Generates the getters and the setters of the fields.
+     *
+     * @param values puts the values of the bean on the stack, which holds the bean
+     */
+    private void visitFields(ClassWriter classWriter,
+                             List<FieldDescription> properties,
+                             Consumer<GeneratorAdapter> values) {
+        for (var field : properties) {
+            generateGetter(classWriter, field.fieldName, field, values);
+            generateSetter(classWriter, field.fieldName, field, values);
         }
     }
 
-    private void generateGetter(ClassWriter classWriter, String fieldName, FieldDescription fieldDescription) {
+    private void generateGetter(ClassWriter classWriter,
+                                String fieldName,
+                                FieldDescription fieldDescription,
+                                Consumer<GeneratorAdapter> values) {
         var getterMethod = fieldDescription.className + " " + ClassUtils.getter(fieldName) + "()";
         var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC, Method.getMethod(getterMethod), null, null, classWriter);
         mg.loadThis();
-        mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
+        values.accept(mg);
         mg.push(fieldDescription.cell);
         mg.invokeVirtual(VALUES_TYPE, GET_VALUE);
         mg.checkCast(fieldDescription.type);
@@ -242,12 +375,15 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         mg.endMethod();
     }
 
-    private void generateSetter(ClassWriter classWriter, String fieldName, FieldDescription fieldDescription) {
+    private void generateSetter(ClassWriter classWriter,
+                                String fieldName,
+                                FieldDescription fieldDescription,
+                                Consumer<GeneratorAdapter> values) {
         var setterMethod = "void " + ClassUtils.setter(fieldName) + "(" + fieldDescription.className + ")";
         var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC, Method.getMethod(setterMethod), null, null, classWriter);
 
         mg.loadThis();
-        mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
+        values.accept(mg);
         mg.push(fieldDescription.cell);
         mg.loadArg(0);
         mg.invokeVirtual(VALUES_TYPE, SET_VALUE);

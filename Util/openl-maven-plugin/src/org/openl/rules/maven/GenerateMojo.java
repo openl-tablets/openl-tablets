@@ -233,9 +233,12 @@ public final class GenerateMojo extends BaseOpenLMojo {
         if (!writtenSpreadsheetResultOpenClasses.contains(customSpreadsheetResultOpenClass)) {
             Class<?> cls = customSpreadsheetResultOpenClass.getBeanClass();
             info("Java Bean for Spreadsheet Result: " + cls.getName());
-            Path filePath = Path.of(classesDirectory, cls.getName().replace('.', '/') + ".class");
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, customSpreadsheetResultOpenClass.getBeanClassByteCode());
+            // A bean too large for one class comes with the interfaces that declare its properties
+            for (var beanClass : customSpreadsheetResultOpenClass.getBeanClassesByteCode().entrySet()) {
+                Path filePath = Path.of(classesDirectory, beanClass.getKey().replace('.', '/') + ".class");
+                Files.createDirectories(filePath.getParent());
+                Files.write(filePath, beanClass.getValue());
+            }
             writtenSpreadsheetResultOpenClasses.add(customSpreadsheetResultOpenClass);
             for (IOpenField openField : customSpreadsheetResultOpenClass.getFields()) {
                 if (openField.getType() instanceof CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass1) {

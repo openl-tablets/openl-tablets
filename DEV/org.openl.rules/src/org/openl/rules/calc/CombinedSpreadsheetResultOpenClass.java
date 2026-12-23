@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.SequencedMap;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -51,12 +52,13 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
     }
 
     @Override
-    protected byte[] generateBytecode(String beanClassName, List<FieldDescription> beanFields) {
-        var classBytes = super.generateBytecode(beanClassName, beanFields);
-        if (!combinedOpenClasses.isEmpty()) {
-            classBytes = new SwaggerSchemaSprBeanByteCodeDecorator(true, combinedOpenClasses).decorate(classBytes);
+    protected SequencedMap<String, byte[]> generateBytecode(String beanClassName, List<FieldDescription> beanFields) {
+        if (combinedOpenClasses.isEmpty()) {
+            return super.generateBytecode(beanClassName, beanFields);
         }
-        return classBytes;
+        return SpreadsheetResultBeanByteCodeGenerator.byteCode(beanClassName,
+                beanFields,
+                new SwaggerSchemaSprBeanByteCodeDecorator(true, combinedOpenClasses)::decorate);
     }
 
     @Override

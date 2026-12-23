@@ -2,6 +2,7 @@ package org.openl.rules.calc;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,8 +15,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.UnaryOperator;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
 
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassTooLargeException;
 
 import org.openl.gen.ByteCodeAnnotations;
 import org.openl.rules.calc.SpreadsheetResultBeanByteCodeGenerator.FieldDescription;
@@ -204,6 +209,119 @@ class SpreadsheetResultBeanByteCodeGeneratorTest {
         }
         assertThrows(IllegalStateException.class,
                 () -> CustomSpreadsheetResultOpenClass.createBean(String.class, result, null));
+    }
+
+    /**
+     * A bean of more properties than one class has room for is the bean class and the interfaces that declare its
+     * properties.
+     */
+    @Test
+    void aBeanTooLargeForOneClassTakesItsPropertiesFromInterfaces() {
+        var count = 11_000;
+        var fields = new ArrayList<FieldDescription>();
+        for (var i = 0; i < count; i++) {
+            fields.add(new FieldDescription(Integer.class.getCanonicalName(), "Step" + i, null, null, null));
+        }
+        var name = "org.openl.generated.TooLarge";
+        assertThrows(ClassTooLargeException.class, () -> SpreadsheetResultBeanByteCodeGenerator.byteCode(name, fields));
+
+        var classes = SpreadsheetResultBeanByteCodeGenerator.byteCode(name, fields, UnaryOperator.identity());
+
+        var parts = Math.ceilDiv(count, SpreadsheetResultBeanByteCodeGenerator.PART_SIZE);
+        assertEquals(parts + 1, classes.size());
+        assertEquals(name + "$Part1", classes.firstEntry().getKey());
+        assertEquals(name, classes.lastEntry().getKey());
+    }
+
+    /**
+     * A bean that fits one class stays that class.
+     */
+    @Test
+    void aBeanThatFitsOneClassIsThatClass() {
+        var fields = List.of(new FieldDescription(Integer.class.getCanonicalName(), "Count", null, null, null));
+        var name = "org.openl.generated.OneClass";
+
+        var classes = SpreadsheetResultBeanByteCodeGenerator.byteCode(name, fields, UnaryOperator.identity());
+
+        assertEquals(List.of(name), List.copyOf(classes.keySet()));
+        assertArrayEquals(SpreadsheetResultBeanByteCodeGenerator.byteCode(name, fields), classes.get(name));
+    }
+
+    /**
+     * The properties are shared out among the interfaces by the number asked for, the last one taking the rest. Such
+     * a bean is filled, read and changed as a bean of one class, and its class keeps the order of the properties.
+     */
+    @Test
+    void aBeanOfInterfacesWorksAsABeanOfOneClass() throws Exception {
+        var rows = new String[]{"Step0", "Step1", "Step2", "Step3", "Step4"};
+        var fields = new ArrayList<FieldDescription>();
+        for (var row : rows) {
+            fields.add(new FieldDescription(Integer.class.getCanonicalName(), row, null, null, null));
+        }
+        var name = "org.openl.generated.Shared";
+
+        var classes = SpreadsheetResultBeanByteCodeGenerator.byteCode(name, fields, UnaryOperator.identity(), 2);
+
+        assertEquals(List.of(name + "$Part1", name + "$Part2", name + "$Part3", name), List.copyOf(classes.keySet()));
+        assertEquals(Set.of("getStep4"), ByteCodeAnnotations.read(classes.get(name + "$Part3")).keySet());
+        assertEquals(Set.of(ByteCodeAnnotations.CLASS), ByteCodeAnnotations.read(classes.get(name)).keySet());
+        var loader = new GeneratedClassLoader();
+        Class<?> generatedClass = null;
+        for (var byteCode : classes.values()) {
+            generatedClass = loader.define(byteCode);
+        }
+        assertEquals(name, generatedClass.getName());
+        assertEquals(5, generatedClass.getInterfaces().length);
+        assertEquals(List.of("step0", "step1", "step2", "step3", "step4"),
+                List.of(generatedClass.getAnnotation(XmlType.class).propOrder()));
+        assertTrue(generatedClass.getMethod("cellValues").isSynthetic());
+        var last = generatedClass.getMethod("getStep4");
+        assertEquals("$Step4", last.getAnnotation(SpreadsheetCell.class).cell());
+        assertEquals("Step4", last.getAnnotation(XmlElement.class).name());
+
+        var columns = new String[]{"Value"};
+        var filled = new String[]{"Step0", "Step4"};
+        var result = new SpreadsheetResult(new Object[][]{{1}, {2}},
+                filled,
+                columns,
+                filled,
+                columns,
+                SpreadsheetResult.buildFieldsCoordinates2(columns, filled, columns, filled));
+        var bean = CustomSpreadsheetResultOpenClass.createBean(generatedClass, result, null);
+        assertEquals(1, generatedClass.getMethod("getStep0").invoke(bean));
+        assertEquals(2, last.invoke(bean));
+        assertNull(generatedClass.getMethod("getStep2").invoke(bean));
+        assertEquals(Set.of("$Step0", "$Step4"), ((SpreadsheetResultBean) bean).filledCells());
+
+        var empty = generatedClass.getConstructor().newInstance();
+        generatedClass.getMethod("setStep2", Integer.class).invoke(empty, 3);
+        assertEquals(3, generatedClass.getMethod("getStep2").invoke(empty));
+    }
+
+    /**
+     * A bean that does not fit its class and its interfaces is not generated, and the failure tells its size.
+     */
+    @Test
+    void tellsTheSizeOfABeanThatFitsNoClasses() {
+        var fields = new ArrayList<FieldDescription>();
+        for (var i = 0; i <= SpreadsheetResultBeanByteCodeGenerator.PART_SIZE; i++) {
+            var values = new String[40];
+            for (var v = 0; v < values.length; v++) {
+                values[v] = "Value" + i + "_" + v;
+            }
+            fields.add(new FieldDescription(String.class.getCanonicalName(), "Kind" + i, null, null, values));
+        }
+
+        var name = "org.openl.generated.FitsNoClasses";
+        var asIs = UnaryOperator.<byte[]>identity();
+
+        var failure = assertThrows(IllegalStateException.class,
+                () -> SpreadsheetResultBeanByteCodeGenerator.byteCode(name, fields, asIs));
+
+        assertEquals("The bean class 'org.openl.generated.FitsNoClasses' of a spreadsheet result is too large: "
+                + "its 2001 properties need more than the 65 535 constants a Java class can have.",
+                failure.getMessage());
+        assertInstanceOf(ClassTooLargeException.class, failure.getCause());
     }
 
     private static final class GeneratedClassLoader extends ClassLoader {
