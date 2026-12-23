@@ -2,12 +2,18 @@ package org.openl.util.math;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.SplittableRandom;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.IntUnaryOperator;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A selection gives the value a sort gives at the same place, and the functions built on it the results of a sort.
@@ -85,6 +91,48 @@ class SelectionTest {
             assertEquals(median, MathUtils.median(whole));
             assertEquals(median / 2.0, MathUtils.median(numbers));
             assertEquals(0, BigDecimal.valueOf(median).compareTo(MathUtils.median(decimals)));
+        }
+    }
+
+    /** A value that counts how many times it is compared. */
+    private record Counted(int value, AtomicLong comparisons) implements Comparable<Counted> {
+        @Override
+        public int compareTo(Counted other) {
+            comparisons.incrementAndGet();
+            return Integer.compare(value, other.value);
+        }
+    }
+
+    private static long comparisonsOfASelection(int length, IntUnaryOperator valueAt, int place) {
+        var comparisons = new AtomicLong();
+        var values = new Counted[length];
+        Arrays.setAll(values, i -> new Counted(valueAt.applyAsInt(i), comparisons));
+        var sorted = values.clone();
+        Arrays.sort(sorted, Comparator.comparingInt(Counted::value));
+        comparisons.set(0);
+
+        Selection.select(values, place);
+
+        assertEquals(sorted[place].value(), values[place].value());
+        return comparisons.get();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ascending", "descending", "rising and falling", "falling and rising", "repeating"})
+    void aSelectionInAnOrderedArrayTakesTimeOfItsLength(String order) {
+        var length = 20_000;
+        IntUnaryOperator valueAt = switch (order) {
+            case "ascending" -> i -> i;
+            case "descending" -> i -> -i;
+            case "rising and falling" -> i -> Math.min(i, length - i);
+            case "falling and rising" -> i -> Math.abs(i - length / 2);
+            default -> i -> i % 100;
+        };
+        for (var place : new int[]{0, 2, length / 4, length / 2, length - 3, length - 1}) {
+            var comparisons = comparisonsOfASelection(length, valueAt, place);
+
+            // A selection of an array in no order compares each value about 3 times
+            assertTrue(comparisons < 10L * length, () -> "place " + place + ": " + comparisons + " comparisons");
         }
     }
 
