@@ -1,0 +1,42 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "content": [
+    {
+      "kind": "Rules",
+      "name": "limit",
+      "pos": "D1:E4"
+    },
+    {
+      "kind": "Test",
+      "name": "limitTest",
+      "pos": "D6:E10"
+    },
+    {
+      "kind": "Method",
+      "name": "paid",
+      "pos": "A6:B7"
+    },
+    {
+      "kind": "Test",
+      "name": "paidTest",
+      "pos": "A1:C4"
+    },
+    {
+      "kind": "Rules",
+      "name": "points",
+      "pos": "A1:B4"
+    },
+    {
+      "kind": "Test",
+      "name": "pointsTest",
+      "pos": "A6:B10"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 50,
+  "numberOfElements": 6,
+  "total": 6
+}
+

@@ -26,7 +26,6 @@ import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFOptimiser;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.jspecify.annotations.Nullable;
 
@@ -536,11 +535,11 @@ public final class XlsWorkbookMerger implements Closeable {
 
     /**
      * Applies the sheets taken from THEIR or BASE workbook and the sheets merged from both revisions to OUR workbook,
-     * and brings the values of its formulas up to date.
+     * and brings the results of the formulas the merge affects up to date.
      *
      * <p>OUR workbook gets the links to other workbooks that the formulas taken from THEIR or BASE workbook read. A
-     * formula that cannot be recalculated, such as one that reads another workbook, which is not at hand, keeps the
-     * value it was saved with.
+     * formula keeps its stored result unless the merge changes what the formula reads. A formula that Apache POI cannot
+     * calculate keeps it too, such as one that reads another workbook, which is not at hand.
      *
      * @param baseBook BASE workbook, needed only when a sheet or a table is taken from it
      * @throws IOException                     when a sheet cannot be copied
@@ -551,7 +550,9 @@ public final class XlsWorkbookMerger implements Closeable {
                                     StreamWorkbook theirBook,
                                     @Nullable StreamWorkbook baseBook,
                                     SheetDiffResult sheetDiffResult) throws IOException {
-        var formulas = new ArrayList<Cell>();
+        var replacedSheets = new HashSet<>(sheetDiffResult.getDiffSheets(DiffStatus.THEIR));
+        replacedSheets.addAll(sheetDiffResult.getDiffSheets(DiffStatus.BASE));
+        var formulas = new FormulaResults(ourBook.unwrap(), replacedSheets);
         for (String sheetName : sheetDiffResult.getDiffSheets(DiffStatus.THEIR)) {
             copySheet(theirBook, ourBook, sheetName, formulas);
         }
@@ -566,21 +567,14 @@ public final class XlsWorkbookMerger implements Closeable {
             for (var entry : mergePlans.entrySet()) {
                 var sheetName = entry.getKey();
                 XlsSheetMerger.apply(new Cursor(theirBook, theirBook.getSheet(sheetName)),
-                        new Cursor(ourBook, ourBook.getSheet(sheetName)),
+                        new Cursor(ourBook, ourBook.getSheet(sheetName), formulas),
                         ourSource == null ? null : new Cursor(ourSource, ourSource.getSheet(sheetName)),
                         baseBook == null ? null : new Cursor(baseBook, baseBook.getSheet(sheetName)),
                         entry.getValue());
             }
         }
-        // evaluate all formula cells in the end
-        if (mergePlans.isEmpty()) {
-            var formulaEvaluator = ourBook.getCreationHelper().createFormulaEvaluator();
-            formulaEvaluator.setIgnoreMissingWorkbooks(true);
-            formulas.forEach(cell -> XlsSheetMerger.recalculate(cell, formulaEvaluator));
-        } else {
-            // a merged cell may be read by any formula of the workbook, the copied ones included
-            XlsSheetMerger.recalculate(ourBook);
-        }
+        // any formula of the workbook may read a merged cell, so the update comes last
+        formulas.update();
         // optimize styles
         if (ourBook.unwrap() instanceof HSSFWorkbook ourHssfBook) {
             HSSFOptimiser.optimiseCellStyles(ourHssfBook);
@@ -594,7 +588,7 @@ public final class XlsWorkbookMerger implements Closeable {
     private static void copySheet(StreamWorkbook source,
                                   StreamWorkbook target,
                                   String sheetName,
-                                  Collection<Cell> formulas) throws IOException {
+                                  FormulaResults formulas) throws IOException {
         var sourceSheet = source.getSheet(sheetName);
         var targetSheet = target.getSheet(sheetName);
         if (sourceSheet == null) {

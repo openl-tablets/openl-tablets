@@ -117,6 +117,11 @@ flowchart TB
   `XlsSheetCopier`, the default sizes and the sizes and visibility of the rows and columns included. A cell taken from
   another version keeps its number format. The id of a built-in format is the same in every workbook. The id of a
   custom format is local to a workbook. So the merge finds a custom format in your workbook by its code, or adds it.
+- **`FormulaResults`** — updates the stored results of the formulas after the merge. A formula keeps the result Excel
+  stored unless the merge changes the values the formula reads. This is so even when Apache POI calculates another
+  result. **`FormulaCalculator`** finds these values. It calculates the formula in the version the formula comes from
+  and in the merged workbook. The other formulas it reads give their stored results, so all results in the merged
+  workbook agree. When the values differ and Apache POI calculates another result from them, the formula gets it.
 - **`MergedWorkbookFormatting`** — formats the `.xlsx` workbooks of the merged project that a merge combines while
   **Format tables on save** is on, as an upload into a closed project is formatted (`UploadFormatting`): staged with
   the project the merge changes and compiled once. See

@@ -4,7 +4,6 @@ import static org.openl.rules.xls.merge.XlsSheetsMatcher.getCommentAuthor;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +36,7 @@ import org.apache.poi.xssf.usermodel.XSSFPicture;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.xmlbeans.XmlObject;
+import org.jspecify.annotations.Nullable;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTBlip;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTBlipFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.spreadsheetDrawing.CTAbsoluteAnchor;
@@ -61,14 +61,15 @@ final class XlsSheetCopier {
      * @param srcSheet     source sheet
      * @param destWorkbook destination workbook
      * @param destSheet    destination sheet
-     * @param formulas     formulas to evaluate
+     * @param formulas     the results of the formulas of the destination workbook, or {@code null} to leave them as
+     *                     they are copied
      * @throws IOException if happened while copy
      */
-    public static void copy(Workbook srcWorkbook,
-                            Sheet srcSheet,
-                            Workbook destWorkbook,
-                            Sheet destSheet,
-                            Collection<Cell> formulas) throws IOException {
+    static void copy(Workbook srcWorkbook,
+                     Sheet srcSheet,
+                     Workbook destWorkbook,
+                     Sheet destSheet,
+                     @Nullable FormulaResults formulas) throws IOException {
         // prepare sheet
         removeAllRows(destSheet);
         // do full copy
@@ -268,13 +269,13 @@ final class XlsSheetCopier {
                 if (src.cell.isPartOfArrayFormulaGroup() && !startsArrayFormula(src.cell)) {
                     valueOf(src.cell, src.cell.getCachedFormulaResultType()).accept(dest.cell);
                     // the cell is a part of the array formula once it is restored
-                    dest.addFormulaCell(dest.cell);
+                    dest.formulaCopied(src.cell);
                     return;
                 }
                 XlsExternalLinks.linkWorkbooks(src.cell, dest.cell);
                 dest.cell.setCellFormula(src.cell.getCellFormula());
                 valueOf(src.cell, src.cell.getCachedFormulaResultType()).accept(dest.cell);
-                dest.addFormulaCell(dest.cell);
+                dest.formulaCopied(src.cell);
                 if (startsArrayFormula(src.cell)) {
                     var range = src.cell.getArrayFormulaRange();
                     var rows = dest.cell.getRowIndex() - src.cell.getRowIndex();

@@ -17,6 +17,8 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.common.usermodel.HyperlinkType;
+import org.apache.poi.hssf.usermodel.HSSFFormulaEvaluator;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
@@ -176,6 +178,10 @@ final class MergeFixture {
         try (var workbook = format.get(); var output = new ByteArrayOutputStream()) {
             base.accept(workbook);
             edit.accept(workbook.getSheet(RULES));
+            if (workbook instanceof HSSFWorkbook) {
+                // Excel stores the results of formulas. An .xls formula without one reads as 0.
+                HSSFFormulaEvaluator.evaluateAllFormulaCells(workbook);
+            }
             workbook.write(output);
             return output.toByteArray();
         }

@@ -1,0 +1,30 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "pageNumber": 0,
+  "pageSize": 50,
+  "numberOfElements": 3,
+  "total": 3,
+  "executionTimeMs": "*",
+  "numberOfTests": 5,
+  "numberOfFailures": 0,
+  "testCases": [
+    {
+      "name": "limitTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    },
+    {
+      "name": "paidTest",
+      "numberOfTests": 1,
+      "numberOfFailures": 0
+    },
+    {
+      "name": "pointsTest",
+      "numberOfTests": 2,
+      "numberOfFailures": 0
+    }
+  ]
+}
+
