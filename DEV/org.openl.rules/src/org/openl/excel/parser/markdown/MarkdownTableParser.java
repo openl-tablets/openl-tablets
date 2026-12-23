@@ -1,6 +1,5 @@
 package org.openl.excel.parser.markdown;
 
-import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -26,7 +25,6 @@ import org.commonmark.node.Paragraph;
 import org.commonmark.parser.IncludeSourceSpans;
 import org.commonmark.parser.Parser;
 import org.jspecify.annotations.Nullable;
-import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.error.MarkedYAMLException;
 import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.MappingNode;
@@ -276,7 +274,7 @@ final class MarkdownTableParser {
     private MappingNode composeFrontMatter(String yaml, int firstLine) {
         org.yaml.snakeyaml.nodes.Node root;
         try {
-            root = new Yaml().compose(new StringReader(yaml));
+            root = YamlNodes.compose(yaml);
         } catch (MarkedYAMLException e) {
             var mark = e.getProblemMark();
             throw error(mark == null ? 1 : firstLine + mark.getLine(), "Invalid YAML: " + e.getProblem());
