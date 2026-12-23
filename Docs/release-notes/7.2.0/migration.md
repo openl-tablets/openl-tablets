@@ -140,6 +140,9 @@ their own, as listed for the developers.
   `RuleServiceUndeployException`, `MethodInvocationException`, `KafkaServiceConfigurationException`,
   `MethodNotFoundException` and `SerializationException` of OpenL Rule Services, `NumberFormatter` and
   `FormulaFormatter` are created with their arguments, such as a message for an exception.
+* **Only a ZIP archive overwrites a project.** `PUT /rest/repos/{repo-name}/projects/{project-name}` with an Excel file
+  or a template and `overwrite=true` returns `409` when the project exists. Before, it added the files to a project in
+  the root of the repository. Send the whole project as a ZIP archive, or add a file with the project files API.
 * **The projects API filters by the exact name of a branch.** `GET /rest/projects?branch=release` lists the projects
   that the branch `release` holds. Before, the filter took a part of the name in any case, so `branch=rel` also listed
   the projects of `release-1.0`. Pass the whole name of the branch.

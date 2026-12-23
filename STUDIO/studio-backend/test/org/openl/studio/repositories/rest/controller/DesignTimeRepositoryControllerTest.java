@@ -28,8 +28,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -90,6 +92,8 @@ class DesignTimeRepositoryControllerTest {
     private ProjectIdConverter projectIdConverter;
     private CreateUpdateProjectModelValidator createUpdateProjectModelValidator;
     private DesignTimeRepositoryController controller;
+    private @Nullable String path;
+    private boolean overwrite;
 
     @BeforeEach
     void setUp() {
@@ -536,6 +540,35 @@ class DesignTimeRepositoryControllerTest {
                 .thenReturn(created("Project"));
     }
 
+    /** An archive names the folder of the project. Any other source names the parent folder. */
+    @ParameterizedTest
+    @CsvSource({"ARCHIVE,shelf", "FILES,shelf/Project", "TEMPLATE,shelf/Project", "COPY,shelf/Project"})
+    void theFolderCheckedIsTheFolderWritten(CreationWay way, String checked) {
+        sourceProject("Source");
+        path = "shelf";
+
+        assertEquals(checked, modelChecked(way).getFullPath());
+    }
+
+    /** Only an archive overwrites a project. */
+    @ParameterizedTest
+    @CsvSource({"ARCHIVE,true", "FILES,false", "TEMPLATE,false"})
+    void onlyAnArchiveOverwritesAProject(CreationWay way, boolean overwrites) {
+        overwrite = true;
+
+        assertEquals(overwrites, modelChecked(way).isOverwrite());
+    }
+
+    /** The model that the checks of the repository get. The checks refuse the project, so there is no write. */
+    private CreateUpdateProjectModel modelChecked(CreationWay way) {
+        var model = ArgumentCaptor.forClass(CreateUpdateProjectModel.class);
+        doThrow(new ConflictException("duplicated.project.message"))
+                .when(validationProvider)
+                .validate(model.capture(), eq(createUpdateProjectModelValidator));
+        assertThrows(ConflictException.class, () -> create(way));
+        return model.getValue();
+    }
+
     private enum CreationWay {
         ARCHIVE, FILES, TEMPLATE, COPY
     }
@@ -546,14 +579,14 @@ class DesignTimeRepositoryControllerTest {
             case FILES -> createFrom(List.of(file("rules.xml")), null);
             case TEMPLATE -> createFrom(null, "Sample Project");
             case COPY -> controller.createProjectFromProject(repository, "Project",
-                    new CreateFromProjectModel(sourceId("Source"), null, "comment", null));
+                    new CreateFromProjectModel(sourceId("Source"), path, "comment", null));
         };
     }
 
     private ProjectViewModel createFrom(@Nullable List<MultipartFile> files, @Nullable String template)
             throws IOException {
-        return controller.createProject(repository, "Project", null, "comment", files, "predefined", "templates",
-                template, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx", false, null, null,
+        return controller.createProject(repository, "Project", path, "comment", files, "predefined", "templates",
+                template, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx", overwrite, null, null,
                 false);
     }
 

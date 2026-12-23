@@ -2,13 +2,17 @@ package org.openl.studio.repositories.model;
 
 import jakarta.validation.constraints.NotBlank;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import org.openl.rules.rest.validation.PathConstraint;
 import org.openl.rules.rest.validation.ProjectNameConstraint;
+import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.util.StringUtils;
 
 @Getter
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class CreateUpdateProjectModel {
 
     @NotBlank
@@ -25,7 +29,15 @@ public class CreateUpdateProjectModel {
     private final String comment;
     private final boolean overwrite;
     private final String branch;
+    /**
+     * The folder of the project inside a repository that keeps projects in folders.
+     */
+    private final String fullPath;
 
+    /**
+     * A project from an archive. The path is the folder of the project itself. The name of the folder can be
+     * different from the name of the project.
+     */
     public CreateUpdateProjectModel(String repoName,
                                     String author,
                                     String projectName,
@@ -42,13 +54,22 @@ public class CreateUpdateProjectModel {
                                     String comment,
                                     boolean overwrite,
                                     String branch) {
-        this.repoName = repoName;
-        this.author = author;
-        this.projectName = projectName;
-        this.path = normalizePath(path);
-        this.comment = comment;
-        this.overwrite = overwrite;
-        this.branch = StringUtils.trimToNull(branch);
+        this(repoName, author, projectName, normalizePath(path), comment, overwrite, StringUtils.trimToNull(branch),
+                StringUtils.isEmpty(path) ? projectName : normalizePath(path));
+    }
+
+    /**
+     * A new project from files, from a template or from another project. The path is the parent folder. The folder of the
+     * project has the name of the project. Such a project never overwrites another one.
+     */
+    public static CreateUpdateProjectModel inFolder(String repoName,
+                                                    String author,
+                                                    String projectName,
+                                                    String path,
+                                                    String comment,
+                                                    String branch) {
+        return new CreateUpdateProjectModel(repoName, author, projectName, normalizePath(path), comment, false,
+                StringUtils.trimToNull(branch), FileMappingData.internalPath(path, projectName));
     }
 
     private static String normalizePath(String path) {
@@ -56,13 +77,5 @@ public class CreateUpdateProjectModel {
             return path;
         }
         return path.replace('\\', '/');
-    }
-
-    /**
-     * Where the project lands inside a non-flat repository. An uploaded archive carries the full internal
-     * path, so the project folder may be named differently from the project itself.
-     */
-    public String getFullPath() {
-        return StringUtils.isEmpty(path) ? projectName : path;
     }
 }
