@@ -13,7 +13,7 @@ import { SystemContext } from '../contexts'
 import { UserGroupType } from '../constants'
 import { UserDetails } from '../types/user'
 import { ColumnsType } from 'antd/es/table/interface'
-import { RenderGroupCell } from './users/RenderGroupCell'
+import { RenderGroupCell, type SelectedGroup } from './users/RenderGroupCell'
 import { GroupsLoadError } from './groups/GroupsLoadError'
 import { useGroups } from './groups/useGroups'
 import { formatDateTime, useDateFormats } from '../utils/dateFormat'
@@ -50,6 +50,9 @@ export const Users: React.FC = () => {
     const showEditUserDrawer = () => {
         setIsEditDrawerOpen(true)
     }
+
+    // The group a tag of the table names, opened in a drawer of its own: one for the table, not one for every tag.
+    const [openedGroup, setOpenedGroup] = useState<SelectedGroup>()
 
     const hideEditUserDrawer = () => {
         setIsEditDrawerOpen(false)
@@ -153,9 +156,7 @@ export const Users: React.FC = () => {
                 <RenderGroupCell
                     groups={groups}
                     notMatchedExternalGroupsCount={notMatchedExternalGroupsCount}
-                    onCloseEditDrawer={hideEditUserDrawer}
-                    reloadGroups={reloadGroups}
-                    reloadUsers={fetchUsers}
+                    onOpenGroup={setOpenedGroup}
                     userGroups={userGroups}
                     username={username}
                 />
@@ -249,6 +250,14 @@ export const Users: React.FC = () => {
                 reloadUsers={fetchUsers}
                 sid={selectedUser?.username}
                 user={selectedUser}
+            />
+            <EditUserGroupDetailsWithAccessRights
+                group={openedGroup}
+                isOpenFromParent={openedGroup !== undefined}
+                onClose={() => setOpenedGroup(undefined)}
+                reloadGroups={reloadGroups}
+                reloadUsers={fetchUsers}
+                sid={openedGroup?.name}
             />
         </>
     )

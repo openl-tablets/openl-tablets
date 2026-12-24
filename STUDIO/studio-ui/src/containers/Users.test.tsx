@@ -41,7 +41,13 @@ vi.mock('antd', async () => {
 
 vi.mock('containers/EditUserGroupDetailsWithAccessRights', async () => ({
     EditUserGroupDetailsWithAccessRights: (props: any) => (
-        <div data-open={props.isOpenFromParent} data-sid={props.sid} data-testid="edit-drawer" />
+        // The table keeps two drawers: the one of a user, and the one of the group a tag names.
+        <div
+            data-open={props.isOpenFromParent}
+            data-sid={props.sid}
+            data-testid={'newUser' in props ? 'edit-drawer' : 'group-drawer'}
+            onClick={props.onClose}
+        />
     ),
 }))
 
@@ -50,8 +56,17 @@ vi.mock('components/DefaultGroupInfo', async () => ({
 }))
 
 vi.mock('containers/users/RenderGroupCell', async () => ({
-    RenderGroupCell: ({ userGroups }: any) => (
-        <span data-testid="group-cell">{userGroups?.map((g: any) => g.name).join(', ')}</span>
+    RenderGroupCell: ({ userGroups, onOpenGroup }: any) => (
+        <span data-testid="group-cell">
+            {userGroups?.map((g: any) => g.name).join(', ')}
+            {userGroups?.map((g: any) => (
+                <button
+                    key={g.name}
+                    data-testid={`open-group-${g.name}`}
+                    onClick={() => onOpenGroup({ name: g.name })}
+                />
+            ))}
+        </span>
     ),
 }))
 
@@ -343,6 +358,20 @@ describe('Users', () => {
             expect(screen.getByText('admin')).toBeInTheDocument()
         })
         expect(screen.queryByTestId('default-group-info')).not.toBeInTheDocument()
+    })
+
+    it('opens the group a tag names in the one group drawer of the table, and closes it', async () => {
+        renderUsers()
+        await userEvent.click(await screen.findByTestId('open-group-Viewers'))
+
+        // One drawer for the groups of every row, beside the one of a user, which stays closed.
+        const drawer = screen.getByTestId('group-drawer')
+        expect(drawer).toHaveAttribute('data-open', 'true')
+        expect(drawer).toHaveAttribute('data-sid', 'Viewers')
+        expect(screen.getByTestId('edit-drawer')).toHaveAttribute('data-open', 'false')
+
+        await userEvent.click(drawer)
+        expect(screen.getByTestId('group-drawer')).toHaveAttribute('data-open', 'false')
     })
 
     it('renders edit drawer component', async () => {

@@ -5,16 +5,15 @@ import { Button, Flex, Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { apiCall } from '../../services'
 import { GroupItem } from '../../types/group'
-import { EditUserGroupDetailsWithAccessRights } from '../EditUserGroupDetailsWithAccessRights'
+import { pressable } from '../../utils/keyboardActivate'
 
 interface RenderGroupCellProps {
     userGroups?: UserDetailsGroup[]
     notMatchedExternalGroupsCount?: number
     username: string
     groups: GroupItem[]
-    reloadGroups: () => Promise<void>
-    reloadUsers: () => Promise<void>
-    onCloseEditDrawer: () => void
+    /** Opens the group a tag names, in the one drawer the table of the users keeps for its groups. */
+    onOpenGroup: (group: SelectedGroup) => void
 }
 
 interface GroupWithColor extends Omit<UserDetailsGroup, 'type'> {
@@ -45,12 +44,9 @@ export const RenderGroupCell: FC<RenderGroupCellProps> = ({
     groups: allGroups,
     username,
     notMatchedExternalGroupsCount,
-    reloadUsers,
-    reloadGroups,
-    onCloseEditDrawer,
+    onOpenGroup,
 }) => {
     const { t } = useTranslation()
-    const [selectedGroup, setSelectedGroup] = React.useState<SelectedGroup>()
     const [notMatchedExternalGroups, setNotMatchedExternalGroups] = React.useState<string[] | null>(null)
 
     const fetchExternalUserGroupsNotMatched = async () => {
@@ -63,18 +59,12 @@ export const RenderGroupCell: FC<RenderGroupCellProps> = ({
         }
     }
 
-    const onClickGroup = (group: GroupWithColor, onOpenEditDrawer: Function) => {
+    const onClickGroup = (group: GroupWithColor) => {
         if (group.name.startsWith('+') && !group.type) {
             void fetchExternalUserGroupsNotMatched()
         } else {
-            const matchedGroup = allGroups.find((g) => g.name === group.name)
-            if (matchedGroup) {
-                setSelectedGroup(matchedGroup)
-            } else {
-                setSelectedGroup({ name: group.name })
-            }
             // Handle click on a regular group
-            onOpenEditDrawer()
+            onOpenGroup(allGroups.find((g) => g.name === group.name) ?? { name: group.name })
         }
 
     }
@@ -112,23 +102,14 @@ export const RenderGroupCell: FC<RenderGroupCellProps> = ({
     return (
         <Flex wrap gap={4}>
             {groups.map((group) => (
-                <EditUserGroupDetailsWithAccessRights
+                <Tag
                     key={group.name}
-                    group={selectedGroup}
-                    onClose={onCloseEditDrawer}
-                    reloadGroups={reloadGroups}
-                    reloadUsers={reloadUsers}
-                    sid={selectedGroup?.name}
-                    renderButton={(onOpenEditDrawer) => (
-                        <Tag
-                            onClick={() => onClickGroup(group, onOpenEditDrawer)}
-                            style={{ cursor: 'pointer' }}
-                            {...(group.color !== undefined && { color: group.color })}
-                        >
-                            {group.name}
-                        </Tag>
-                    )}
-                />
+                    {...pressable(() => onClickGroup(group))}
+                    style={{ cursor: 'pointer' }}
+                    {...(group.color !== undefined && { color: group.color })}
+                >
+                    {group.name}
+                </Tag>
             ))}
             {notMatchedExternalGroups !== null && notMatchedExternalGroupsCount ? (
                 <Button onClick={() => setNotMatchedExternalGroups(null)} size="small" type="link">

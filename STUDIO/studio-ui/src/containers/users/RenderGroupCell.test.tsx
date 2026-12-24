@@ -10,12 +10,6 @@ vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
 }))
 
-vi.mock('../EditUserGroupDetailsWithAccessRights', () => ({
-    EditUserGroupDetailsWithAccessRights: ({ renderButton }: { renderButton: (open: () => void) => React.ReactNode }) => (
-        <>{renderButton(vi.fn())}</>
-    ),
-}))
-
 describe('RenderGroupCell', () => {
     it('collapses expanded unmatched groups and allows expanding them again', async () => {
         vi.mocked(apiCall).mockResolvedValue(['external-a', 'external-b'])
@@ -25,9 +19,7 @@ describe('RenderGroupCell', () => {
             <RenderGroupCell
                 groups={[]}
                 notMatchedExternalGroupsCount={2}
-                onCloseEditDrawer={vi.fn()}
-                reloadGroups={vi.fn()}
-                reloadUsers={vi.fn()}
+                onOpenGroup={vi.fn()}
                 userGroups={[{ name: 'Employees', type: UserGroupType.External }]}
                 username="jdoe"
             />
@@ -62,9 +54,7 @@ describe('RenderGroupCell', () => {
             <RenderGroupCell
                 groups={[]}
                 notMatchedExternalGroupsCount={1}
-                onCloseEditDrawer={vi.fn()}
-                reloadGroups={vi.fn()}
-                reloadUsers={vi.fn()}
+                onOpenGroup={vi.fn()}
                 userGroups={[]}
                 username="jane doe#1"
             />
@@ -84,9 +74,7 @@ describe('RenderGroupCell', () => {
             <RenderGroupCell
                 groups={[]}
                 notMatchedExternalGroupsCount={2}
-                onCloseEditDrawer={vi.fn()}
-                reloadGroups={vi.fn()}
-                reloadUsers={vi.fn()}
+                onOpenGroup={vi.fn()}
                 userGroups={[]}
                 username="jdoe"
             />
@@ -97,5 +85,29 @@ describe('RenderGroupCell', () => {
         await waitFor(() => expect(apiCall).toHaveBeenCalledTimes(1))
         expect(screen.getByText('+2')).toBeInTheDocument()
         expect(screen.queryByRole('button', { name: 'users:collapse_groups' })).not.toBeInTheDocument()
+    })
+    it('opens the group a tag names, by a click or from the keyboard, as the list of the groups knows it', async () => {
+        const onOpenGroup = vi.fn()
+        const admins = { id: 7, name: 'Admins', admin: true, numberOfMembers: 2 }
+        render(
+            <RenderGroupCell
+                groups={[admins] as never}
+                onOpenGroup={onOpenGroup}
+                username="jdoe"
+                userGroups={[
+                    { name: 'Admins', type: UserGroupType.Admin },
+                    { name: 'Employees', type: UserGroupType.External },
+                ]}
+            />
+        )
+
+        await userEvent.click(screen.getByRole('button', { name: 'Admins' }))
+        expect(onOpenGroup).toHaveBeenLastCalledWith(admins)
+
+        // A group the list does not hold is opened by its name alone.
+        screen.getByRole('button', { name: 'Employees' }).focus()
+        await userEvent.keyboard('{Enter}')
+        expect(onOpenGroup).toHaveBeenLastCalledWith({ name: 'Employees' })
+        expect(apiCall).not.toHaveBeenCalled()
     })
 })
