@@ -975,6 +975,31 @@ describe('traceStore actions', () => {
         expect(notification.error).not.toHaveBeenCalled()
     })
 
+    it('names no failure in the panel for an expired session, which the sign-in prompt answers', async () => {
+        const expired = new EmptyError()
+        step.mockRejectedValue(expired)
+        resume.mockRejectedValue(expired)
+        pause.mockRejectedValue(expired)
+        getStack.mockRejectedValue(expired)
+        startTrace.mockRejectedValue(expired)
+        cancelTrace.mockResolvedValue(undefined)
+        useTraceStore.setState({ status: 'suspended', variablesLoading: true })
+
+        await useTraceStore.getState().stepOver()
+        await useTraceStore.getState().pause()
+        await useTraceStore.getState().refreshStack()
+        await useTraceStore.getState().resume()
+        // The panel keeps what it showed: no failure is named, and the session is not marked failed.
+        expect(useTraceStore.getState()).toMatchObject({ error: null, status: 'suspended', variablesLoading: false })
+
+        await useTraceStore.getState().start()
+        expect(useTraceStore.getState()).toMatchObject({ error: null, status: 'pending', loading: false })
+        await useTraceStore.getState().collectWatch()
+        await useTraceStore.getState().simpleRun()
+        expect(useTraceStore.getState().error).toBeNull()
+        expect(useTraceStore.getState().status).not.toBe('error')
+    })
+
     it('surfaces a collect-watch failure and clears the spinner', async () => {
         cancelTrace.mockResolvedValue(undefined)
         startTrace.mockRejectedValue(new Error('collect boom'))

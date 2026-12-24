@@ -433,6 +433,13 @@ const notifyFailure = (error: unknown, fallback: string): void => {
     }
 }
 
+/**
+ * What a failed request shows in the panel: its message or the fallback, with what else the failure sets. An expired
+ * session shows nothing: the sign-in prompt answers it, and the panel under the prompt keeps what it showed.
+ */
+const failure = (error: unknown, fallback: string, sets: Partial<DebugState> = {}): Partial<DebugState> =>
+    (error instanceof EmptyError ? {} : { ...sets, error: errorMessageOr(error, fallback) })
+
 /** Sub-calls requested per lazy /tree/children page; the server caps a page at this size too. */
 const TREE_PAGE_SIZE = 100
 
@@ -541,7 +548,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             }
         } catch (error) {
             if (get().runId === runId) {
-                set({ error: errorMessageOr(error, 'Step failed') })
+                set(failure(error, 'Step failed'))
             }
         } finally {
             if (get().runId === runId) {
@@ -636,7 +643,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             set({ status: stack.status, ...(stack.sessionId ? { sessionId: stack.sessionId } : {}) })
             return stack
         } catch (error) {
-            set({ status: 'error', error: errorMessageOr(error, 'Failed to restart trace') })
+            set(failure(error, 'Failed to restart trace', { status: 'error' }))
             return null
         } finally {
             set({ loading: false })
@@ -727,7 +734,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             } catch (error) {
                 // A failure of a superseded start is not the fresh run's: it must not mark that run failed.
                 if (get().runId === token) {
-                    set({ status: 'error', error: errorMessageOr(error, 'Failed to start trace') })
+                    set(failure(error, 'Failed to start trace', { status: 'error' }))
                 }
             } finally {
                 // The fresh run hides its own spinner once it has its answer.
@@ -754,7 +761,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 // 'running' does not block a business inspect from retrying the highlighted row. The
                 // completed/error refreshes set their terminal status before calling in, so they are untouched.
                 set({
-                    error: errorMessageOr(error, 'Failed to load stack'),
+                    ...failure(error, 'Failed to load stack'),
                     variablesLoading: false,
                     ...(get().status === 'running' ? { status: 'suspended' as const } : {}),
                 })
@@ -817,7 +824,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             try {
                 await traceService.resume(projectId)
             } catch (error) {
-                set({ status: 'suspended', error: errorMessageOr(error, 'Resume failed'), variablesLoading: false })
+                set({ status: 'suspended', ...failure(error, 'Resume failed'), variablesLoading: false })
             }
         },
 
@@ -827,7 +834,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             try {
                 await traceService.pause(projectId)
             } catch (error) {
-                set({ error: errorMessageOr(error, 'Pause failed') })
+                set(failure(error, 'Pause failed'))
             }
         },
 
@@ -903,7 +910,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 applyStack(stack)
                 await get().fetchWatch()
             } catch (error) {
-                set({ error: errorMessageOr(error, 'Failed to collect watches') })
+                set(failure(error, 'Failed to collect watches'))
             } finally {
                 set({ loading: false })
             }
@@ -1102,7 +1109,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 }
             } catch (error) {
                 if (get().runId === token) {
-                    set({ status: 'error', error: errorMessageOr(error, 'Failed to run the trace') })
+                    set(failure(error, 'Failed to run the trace', { status: 'error' }))
                 }
             } finally {
                 if (get().runId === token) {
