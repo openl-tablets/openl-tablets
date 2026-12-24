@@ -91,6 +91,11 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
         return super.getType();
     }
 
+    /** Whether {@link #getType()} gives the same type from now on. */
+    boolean isTypeSettled() {
+        return field == null;
+    }
+
     protected Object processResult(Object res) {
         var declaringClass = (CustomSpreadsheetResultOpenClass) Objects.requireNonNull(getDeclaringClass(),
                 "The field has no declaring class");

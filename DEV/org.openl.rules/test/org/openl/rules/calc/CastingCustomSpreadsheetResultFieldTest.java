@@ -5,12 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.rules.binding.RecursiveSpreadsheetMethodPreBindingException;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.types.IOpenClass;
@@ -96,6 +98,39 @@ class CastingCustomSpreadsheetResultFieldTest {
 
         verify(first, times(1)).getType();
         verify(second, times(1)).getType();
+    }
+
+    @Test
+    void takesTheKnownTypesOfAMergedCellWithoutAskingItsCellsAgain() {
+        var owner = table("Combined");
+        var first = spy(new CustomSpreadsheetResultField(table("A"), "Total", JavaOpenClass.DOUBLE));
+        var second = spy(new CustomSpreadsheetResultField(table("B"), "Total", JavaOpenClass.DOUBLE));
+        var merged = merge(owner, first, second);
+
+        assertSame(JavaOpenClass.DOUBLE, merged.getType());
+        assertSame(JavaOpenClass.DOUBLE,
+                merge(owner, merged, cell(table("C"), JavaOpenClass.DOUBLE)).getType());
+        assertSame(JavaOpenClass.DOUBLE, merge(owner, merged, merged).getType());
+
+        verify(first, times(1)).getType();
+        verify(second, times(1)).getType();
+    }
+
+    @Test
+    void asksAgainForATypeThatWasNotKnownYet() {
+        var owner = table("Combined");
+        var recursive = mock(IOpenField.class);
+        when(recursive.getName()).thenReturn("Total");
+        when(recursive.getType()).thenThrow(notKnownYet(), notKnownYet()).thenReturn(JavaOpenClass.DOUBLE);
+        var cell = new CustomSpreadsheetResultField(table("A"), recursive);
+        var merged = merge(owner, cell, cell);
+
+        assertSame(JavaOpenClass.OBJECT, merged.getType(), "a cell being compiled is an Object for now");
+        assertSame(JavaOpenClass.DOUBLE, merge(owner, merged, cell).getType());
+    }
+
+    private static RecursiveSpreadsheetMethodPreBindingException notKnownYet() {
+        return new RecursiveSpreadsheetMethodPreBindingException("The spreadsheet is being compiled");
     }
 
     @Test

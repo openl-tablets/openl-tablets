@@ -42,6 +42,11 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
     private final IOpenField first;
     private final IOpenField second;
     private IOpenClass @Nullable [] declaringClasses;
+    /**
+     * The types of the cells when none of them can change any more, or {@code null} while one can. A cell merged
+     * with this one takes them from here. Merged cells with the same types share one array.
+     */
+    private IOpenClass @Nullable [] settledTypes;
 
     public CastingCustomSpreadsheetResultField(IOpenClass declaringClass,
                                                String name,
@@ -52,21 +57,42 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
         this.second = Objects.requireNonNull(field2, "field2 cannot be null");
     }
 
-    /** The types of the cells this one is merged from, however deep they are merged. */
+    /**
+     * The types of the cells this one is merged from, however deep they are merged.
+     *
+     * <p>They are remembered once the type of every cell is known for good. A cell in the middle of a recursive
+     * compilation answers with a temporary type, so what is merged from it is gathered again.
+     */
     private Set<IOpenClass> typesOfCells() {
         var types = new HashSet<IOpenClass>();
+        IOpenClass[] largest = null;
+        var settled = true;
         var left = new ArrayDeque<IOpenField>();
         left.push(this);
         while (!left.isEmpty()) {
             var cell = left.pop();
             if (cell instanceof CastingCustomSpreadsheetResultField merged) {
-                left.push(merged.second);
-                left.push(merged.first);
+                if (merged.settledTypes == null) {
+                    left.push(merged.second);
+                    left.push(merged.first);
+                } else {
+                    Collections.addAll(types, merged.settledTypes);
+                    largest = larger(largest, merged.settledTypes);
+                }
             } else {
                 types.add(cell.getType());
+                settled &= cell instanceof CustomSpreadsheetResultField field && field.isTypeSettled();
             }
         }
+        if (settled) {
+            settledTypes = largest != null && largest.length == types.size() ? largest
+                    : types.toArray(IOpenClass.EMPTY);
+        }
         return types;
+    }
+
+    private static IOpenClass[] larger(IOpenClass @Nullable [] one, IOpenClass[] other) {
+        return one == null || other.length > one.length ? other : one;
     }
 
     private XlsModuleOpenClass getModule() {
