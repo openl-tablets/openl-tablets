@@ -3,6 +3,8 @@ package org.openl.rules.maven.extension;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
 
+import org.openl.rules.maven.PomlessMojo;
+
 /**
  * Maven coordinates (groupId, artifactId) synthesised for a pom-less OpenL project.
  * <p>
@@ -30,14 +32,11 @@ record OpenLCoordinates(String groupId, String artifactId) {
             return new OpenLCoordinates(baseGroupId, artifactId);
         }
         var relative = anchor.relativize(project);
-        var groupIdBuilder = new StringBuilder(baseGroupId);
         var depth = relative.getNameCount() - 1;
         for (var i = 0; i < depth; i++) {
-            var segment = relative.getName(i).toString();
-            validateFragment(segment, projectDir, "groupId segment");
-            groupIdBuilder.append('.').append(segment);
+            validateFragment(relative.getName(i).toString(), projectDir, "groupId segment");
         }
-        return new OpenLCoordinates(groupIdBuilder.toString(), artifactId);
+        return new OpenLCoordinates(PomlessMojo.pathDerivedGroupId(baseGroupId, anchor, project), artifactId);
     }
 
     private static void validateFragment(String fragment, Path projectDir, String role) {

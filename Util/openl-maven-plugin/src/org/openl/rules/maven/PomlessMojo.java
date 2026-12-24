@@ -645,9 +645,8 @@ public final class PomlessMojo extends AbstractMojo {
     }
 
     /**
-     * Dotted intermediate path from {@code anchorDir} down to the leaf's containing folder — the same form
-     * {@code OpenLCoordinates.of} appends to the anchor's groupId when {@code flattenGroupId=false}. Empty when
-     * the leaf folder sits directly under the anchor.
+     * Dotted intermediate path from {@code anchorDir} down to the leaf's containing folder. Empty when the leaf
+     * folder sits directly under the anchor.
      */
     private static String dottedPath(Path anchorDir, Path leafFolder) {
         var parent = leafFolder.getParent();
@@ -662,11 +661,14 @@ public final class PomlessMojo extends AbstractMojo {
     }
 
     /**
-     * The path-derived groupId {@code OpenLCoordinates.of} would produce for a leaf at {@code leafFolder}
-     * anchored at {@code anchorDir} with {@code flattenGroupId=false}: {@code anchorGroup} plus the dotted
-     * intermediate path, or {@code anchorGroup} verbatim when the leaf sits directly under the anchor.
+     * The path-derived groupId of a pom-less project at {@code leafFolder} anchored at {@code anchorDir} with
+     * {@code flattenGroupId=false}: {@code anchorGroup} plus the dotted intermediate path, or {@code anchorGroup}
+     * verbatim when the leaf sits directly under the anchor.
+     *
+     * <p>The build extension gives a pom-less project its groupId by this method, so the coordinates the goal
+     * predicts are the ones installed.
      */
-    private static String pathDerivedGroupId(String anchorGroup, Path anchorDir, Path leafFolder) {
+    public static String pathDerivedGroupId(String anchorGroup, Path anchorDir, Path leafFolder) {
         var dotted = dottedPath(anchorDir, leafFolder);
         return dotted.isEmpty() ? anchorGroup : anchorGroup + '.' + dotted;
     }
