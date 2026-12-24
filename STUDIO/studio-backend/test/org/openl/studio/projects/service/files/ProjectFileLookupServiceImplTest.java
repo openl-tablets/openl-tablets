@@ -23,6 +23,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.acls.model.Permission;
 
+import org.openl.rules.project.abstraction.AProject;
+import org.openl.rules.project.abstraction.AProjectArtefact;
+import org.openl.rules.project.abstraction.AProjectFolder;
+import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Repository;
@@ -194,6 +198,48 @@ class ProjectFileLookupServiceImplTest {
         }
 
         assertEquals(List.of("a/AGENTS.md", "AGENTS.md"), paths(service.lookup(files, "a/linked/AGENTS.md", false)));
+    }
+
+    @Test
+    void readsOnlyTheFoldersOfAProjectThatLeadToTheAnchor() throws IOException {
+        var acl = mock(AclProjectsHelper.class);
+        when(acl.hasPermission(any(AProjectArtefact.class), any(Permission.class))).thenReturn(true);
+        service = new ProjectFileLookupServiceImpl(acl, grantAllAclProvider());
+        var atRoot = file("AGENTS.md");
+        var inRules = file("rules/AGENTS.md");
+        var inPricing = file("rules/pricing/AGENTS.md");
+        var deeper = folder("rules/pricing/archive");
+        var pricing = folder("rules/pricing", inPricing, deeper);
+        var claims = folder("rules/claims");
+        var rules = folder("rules", inRules, pricing, claims);
+        var tests = folder("tests");
+        var project = mock(AProject.class);
+        when(project.getRealPath()).thenReturn("Project");
+        when(project.getArtefacts()).thenReturn(List.of(atRoot, rules, tests));
+
+        var found = service.lookup(project, null, "Project/rules/pricing/AGENTS.md", false);
+
+        assertEquals(List.of("Project/rules/pricing/AGENTS.md", "Project/rules/AGENTS.md", "Project/AGENTS.md"),
+                paths(found));
+        for (var aside : List.of(deeper, claims, tests)) {
+            verify(aside, never()).getArtefacts();
+        }
+    }
+
+    private static AProjectResource file(String path) {
+        var file = mock(AProjectResource.class);
+        when(file.getName()).thenReturn(path.substring(path.lastIndexOf('/') + 1));
+        when(file.getInternalPath()).thenReturn(path);
+        when(file.getFileData()).thenReturn(fileData("Project/" + path));
+        return file;
+    }
+
+    private static AProjectFolder folder(String path, AProjectArtefact... artefacts) {
+        var folder = mock(AProjectFolder.class);
+        lenient().when(folder.isFolder()).thenReturn(true);
+        lenient().when(folder.getInternalPath()).thenReturn(path);
+        lenient().when(folder.getArtefacts()).thenReturn(List.of(artefacts));
+        return folder;
     }
 
     private void repositoryHolds(FileData... files) {

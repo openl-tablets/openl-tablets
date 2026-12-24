@@ -118,7 +118,11 @@ public class ProjectFileLookupServiceImpl implements ProjectFileLookupService {
                                   List<Candidate> out) {
         for (AProjectArtefact artefact : folder.getArtefacts()) {
             if (artefact.isFolder()) {
-                collectInProject((AProjectFolder) artefact, base, anchorDir, fileName, out);
+                // A folder off the upward line of the anchor holds no file of it, so it is not read
+                if (isAncestorOrSelf(FilePaths.join(base, FilePaths.trimSlashes(artefact.getInternalPath())),
+                        anchorDir)) {
+                    collectInProject((AProjectFolder) artefact, base, anchorDir, fileName, out);
+                }
             } else {
                 var candidate = candidateFromArtefact(artefact, base, anchorDir, fileName);
                 if (candidate != null) {
