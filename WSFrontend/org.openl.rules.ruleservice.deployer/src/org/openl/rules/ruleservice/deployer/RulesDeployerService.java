@@ -58,6 +58,8 @@ public class RulesDeployerService implements Closeable {
     private static final String RULES_XML = "rules.xml";
     private static final String RULES_DEPLOY_XML = "rules-deploy.xml";
     private static final String DEFAULT_DEPLOYMENT_NAME = "openl_rules_";
+    /** The folder macOS adds to an archive for the metadata of the packed files; it holds no project. */
+    private static final String MAC_ARCHIVE_FOLDER = "__MACOSX";
     static final String DEFAULT_AUTHOR_NAME = "OpenL_Deployer";
 
     private final Repository deployRepo;
@@ -351,7 +353,10 @@ public class RulesDeployerService implements Closeable {
                     return root.resolve(s.substring(0, s.length() - 1));
                 }
                 return folder;
-            }).filter(RulesDeployerService::isRulesProject).toList();
+            })
+                    .filter(folder -> !MAC_ARCHIVE_FOLDER.equals(folder.getFileName().toString()))
+                    .filter(RulesDeployerService::isRulesProject)
+                    .toList();
         }
     }
 
@@ -474,21 +479,18 @@ public class RulesDeployerService implements Closeable {
         }
     }
 
+    /**
+     * Tells whether the folder is a rules project: it holds a project descriptor or a rules file. A file whose name
+     * starts with a dot is not a rules file, such as the {@code ._Rules.xlsx} macOS packs beside {@code Rules.xlsx}.
+     */
     private static boolean isRulesProject(Path root) {
         if (getProjectDescriptor(root).isPresent()) {
             return true;
         }
         try (var stream = Files.walk(root, 1)) {
-            return stream.anyMatch(file -> {
-                try {
-                    if (!Files.isHidden(file)) {
-                        return Files.isRegularFile(file) && FileTypeHelper.isExcelFile(file.getFileName().toString());
-                    }
-                } catch (IOException e) {
-                    log.debug(e.getMessage(), e);
-                }
-                return false;
-            });
+            return stream.filter(Files::isRegularFile)
+                    .map(file -> file.getFileName().toString())
+                    .anyMatch(name -> !name.startsWith(".") && FileTypeHelper.isExcelFile(name));
         } catch (IOException e) {
             log.debug(e.getMessage(), e);
             return false;

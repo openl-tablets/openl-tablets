@@ -380,6 +380,25 @@ class RulesDeployerServiceTest {
         verify(mockedDeployRepo, never()).save(any(FileData.class), any(), any());
     }
 
+    @Test
+    void leftoversOfAMacArchiveAreNotRulesFiles() throws Exception {
+        init(false);
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive)) {
+            zip.putNextEntry(new ZipEntry("deployment.yaml"));
+            zip.write("name: mac".getBytes(UTF_8));
+            for (var file : List.of("._Notes.xlsx", "project1/Rules.xlsx", "project1/._Rules.xlsx",
+                    "project2/._Rules.xlsx", "project2/readme.txt", "__MACOSX/._Rules.xlsx", "__MACOSX/Rules.xlsx")) {
+                zip.putNextEntry(new ZipEntry(file));
+                zip.write(new byte[]{1});
+            }
+        }
+
+        deployer.deploy(new ByteArrayInputStream(archive.toByteArray()), true);
+
+        assertMultipleDeployment(Set.of(DEPLOY_PATH + "mac/project1"), catchDeployFileItems());
+    }
+
     /** An archive of a project of one rules file and the given descriptor. */
     private static InputStream archive(String descriptorName, String descriptor) throws IOException {
         var archive = new ByteArrayOutputStream();
