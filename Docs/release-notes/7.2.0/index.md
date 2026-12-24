@@ -214,6 +214,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Checking a project of many rules against its OpenAPI file is faster.
 * Comparing and merging Excel sheets with many merged cells is faster.
 * Finding the changes and the conflicts of large Excel files in a merge is faster.
+* Added a search of the rows of a table by the values of named columns for AI agents, several columns and several values
+  in one call. The built-in MCP server finds the value of a merged cell in every row the cell covers, not only in the
+  first one.
 * The built-in MCP server compares two versions of a long text file line by line when few lines changed, and faster; it
   answered such a file as too long to compare.
 * Comparing two long versions of a text file that differ in a few lines is faster and no longer refused as too large.

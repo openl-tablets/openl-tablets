@@ -12,7 +12,7 @@ import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
 import type * as Types from './types.js'
 
 /** A value of a cell: a scalar, a one-dimensional array of scalars, or null for an empty or covered cell. */
-type GridValue = string | number | boolean | null | Array<string | number | boolean | null>
+export type GridValue = string | number | boolean | null | Array<string | number | boolean | null>
 
 /** A merged cell: its first row and column, and how many rows and columns it spans. */
 type GridMerge = [row: number, column: number, rowspan: number, columns: number]
@@ -91,37 +91,107 @@ export function leadingRows(grid: Grid, offset: number, count: number): Grid {
     }
 }
 
+/** Values looked up in some columns of a table: a row holds any of them, as a whole cell, in any of the columns. */
+export interface ColumnSearch {
+    columns: number[]
+    values: Array<string | number | boolean>
+}
+
+/** The texts a cell is found by, ignoring case: its own, or each element of an array and the whole list. */
+function textsOf(value: GridValue): string[] {
+    const items = (Array.isArray(value) ? value : [value]).filter((item) => item !== null)
+    return [...items, ...(items.length > 1 ? [items.join(',')] : [])].map(comparable)
+}
+
+/** A value as it is compared: its text in small letters, a run of spaces being one and none standing at a comma. */
+function comparable(value: string | number | boolean): string {
+    return String(value).trim().replaceAll(/\s+/g, ' ').replaceAll(/ ?, ?/g, ',').toLowerCase()
+}
+
+/** The rows of a whole grid as Excel shows them: every cell a merged cell covers holds the value of that cell. */
+export function shownRows(grid: Grid): GridValue[][] {
+    // Not spread into Math.max, which a table of 100,000 rows overflows the stack with
+    const width = grid.rows.reduce((widest, row) => Math.max(widest, row.length), 0)
+    const shown = grid.rows.map((row) => Array.from({ length: width }, (_, column) => row[column] ?? null))
+    for (const [row, column, rowspan, colspan] of grid.merges ?? []) {
+        for (const covered of shown.slice(row, row + rowspan)) {
+            covered.fill(grid.rows[row]?.[column] ?? null, column, column + colspan)
+        }
+    }
+    return shown
+}
+
 /**
- * The rows of a whole grid with a cell whose text contains `text`, case-insensitive, and the header rows before them,
- * each by its position in the whole table, with the merges, formulas, notes and styles of those rows; the first `count`
- * of them when given. A row named by its position cannot be edited at its place among the rows found, which its merges
- * and formulas do not name.
+ * The columns headed by `title`, case-insensitive, among the {@link shownRows} of a table, in the last of its `titleRows`
+ * that holds it. A title merged over several columns heads each of them. Empty when no row holds it.
  */
-export function findRows(
-    grid: Grid,
-    text: string,
-    headerRows: number,
-    count?: number
-): KeyedRows {
-    const wanted = text.toLowerCase()
-    const matches = (value: GridValue): boolean =>
-        value !== null && (Array.isArray(value) ? value : [value]).some((item) => String(item).toLowerCase().includes(wanted))
-    return rowsAt(grid, grid.rows.flatMap((row, index) => (index < headerRows || row.some(matches) ? [index] : []))
-        .slice(0, count))
+export function columnsTitled(shown: GridValue[][], titleRows: number[], title: string): number[] {
+    const wanted = comparable(title)
+    return titleRows
+        .map((row) => (shown[row] ?? []).flatMap((value, column) => (textsOf(value).includes(wanted) ? [column] : [])))
+        .findLast((columns) => columns.length > 0) ?? []
+}
+
+/** Whether a row, as Excel shows it, has a cell containing a text, or holds the values of every column looked up. */
+function rowMatcher(search: string | ColumnSearch[]): (row: GridValue[]) => boolean {
+    if (typeof search === 'string') {
+        const wanted = comparable(search)
+        return (row) => row.some((value) => textsOf(value).some((text) => text.includes(wanted)))
+    }
+    const wanted = search.map(({ columns, values }) => ({ columns, texts: new Set(values.map(comparable)) }))
+    return (row) => wanted.every(({ columns, texts }) =>
+        columns.some((column) => textsOf(row[column] ?? null).some((text) => texts.has(text))))
+}
+
+/**
+ * The positions of the rows that `search` finds among the {@link shownRows} of a table, case-insensitive, and of the
+ * header rows before them. A text is found in any cell containing it; the values of columns are found as whole cells, in
+ * every column named. A merged cell is found in every row it covers.
+ */
+export function findRows(shown: GridValue[][], search: string | ColumnSearch[], headerRows: number): number[] {
+    const matches = rowMatcher(search)
+    return shown.flatMap((row, index) => (index < headerRows || matches(row) ? [index] : []))
 }
 
 /** Rows of a grid keyed by their positions in the whole table, with what the grid lists of their cells. */
 export type KeyedRows = Entries & { rows: Record<number, GridValue[]> }
 
-/** The rows of a whole grid at `rowIndexes`, keyed by their positions, with their merges, formulas, notes and styles. */
+/** The first of the rows a merged cell spans from `row` that is among the rows `kept`. */
+function firstKept(row: number, rowspan: number, kept: ReadonlySet<number>): number | undefined {
+    for (let at = row; at < row + rowspan; at++) {
+        if (kept.has(at)) return at
+    }
+    return undefined
+}
+
+/**
+ * The rows of a whole grid at `rowIndexes`, keyed by their positions, with their merges, formulas, notes and styles. A
+ * merged cell goes with every row it spans, its area whole. When its first row is left out, its value, formula, note
+ * and style are in the first row there is, as in a slice that cuts it.
+ */
 export function rowsAt(grid: Grid, rowIndexes: number[]): KeyedRows {
     const kept = new Set(rowIndexes)
-    // A merge goes with every row it spans
-    const spanned = (row: number, rowspan: number): boolean => Array.from({ length: rowspan }, (_, i) => row + i).some((r) => kept.has(r))
-    return {
-        rows: Object.fromEntries(rowIndexes.map((index) => [index, grid.rows[index]])),
-        ...nonEmpty({ merges: grid.merges?.filter(([row, , rowspan]) => spanned(row, rowspan)), ...entriesIn(grid, (row) => kept.has(row)) }),
-    }
+    const rows = Object.fromEntries(rowIndexes.map((index) => [index, grid.rows[index]]))
+    const moved = new Map<string, number>()
+    const merges = grid.merges?.filter(([row, column, rowspan]) => {
+        const first = firstKept(row, rowspan, kept)
+        if (first !== undefined && first !== row) {
+            moved.set(`${row},${column}`, first)
+            rows[first] = withValueAt(rows[first], column, grid.rows[row]?.[column] ?? null)
+        }
+        return first !== undefined
+    })
+    const carried = <T>(entries: Array<GridEntry<T>> | undefined): Array<GridEntry<T>> | undefined =>
+        entries?.map(([row, column, entry]) => [moved.get(`${row},${column}`) ?? row, column, entry])
+    const entries = { rows: [], formulas: carried(grid.formulas), notes: carried(grid.notes), styles: carried(grid.styles) }
+    return { rows, ...nonEmpty({ merges, ...entriesIn(entries, (row) => kept.has(row)) }) }
+}
+
+/** A row with a value in a column, which may be past its end; a null leaves the row as it is. */
+function withValueAt(row: GridValue[], column: number, value: GridValue): GridValue[] {
+    return value === null
+        ? row
+        : Array.from({ length: Math.max(row.length, column + 1) }, (_, at) => (at === column ? value : row[at] ?? null))
 }
 
 /**

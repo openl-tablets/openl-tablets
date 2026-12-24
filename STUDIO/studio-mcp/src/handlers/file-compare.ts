@@ -560,7 +560,8 @@ const NAMED_KINDS = new Set(['datatype', 'constants'])
 
 /**
  * How many rows under the header and the properties name the columns of a table, by its kind: the roles, the
- * expressions, the parameters and the titles of a rule table, the fields and their titles of a data or a test table.
+ * expressions, the parameters and the titles of a rule table, the fields and their titles of a data or a test table,
+ * the codes and the titles of the columns of a column match or an algorithm.
  * A lookup has one or two, which its own rows tell.
  */
 const TITLE_ROWS = new Map([
@@ -569,12 +570,19 @@ const TITLE_ROWS = new Map([
     ['simplerules', 1],
     ['smartrules', 1],
     ['spreadsheet', 1],
+    ['calc', 1],
+    ['columnmatch', 2],
+    ['tbasic', 2],
+    ['algorithm', 2],
     ['data', 2],
     ['test', 2],
     ['testmethod', 2],
     ['run', 2],
     ['runmethod', 2],
 ])
+
+/** The kinds of tables whose rows are records: a field a column, or a field a row when written the other way round. */
+const DATA_KINDS = new Set(['data', 'test', 'testmethod', 'run', 'runmethod'])
 
 /** The kind of a table: the first word of its header, in small letters. */
 function kindOf(header: string): string {
@@ -598,15 +606,29 @@ export function isTransposedRules(source: Types.RawTableCell[][], header: string
 }
 
 /**
+ * Whether a data or a test table is written the other way round: a field a row, a record a column. The compiled header
+ * tells it: it takes the row of the fields too when the fields are the columns, and ends above them otherwise.
+ *
+ * @param header       the header of the table, whose first word is the kind of the table
+ * @param headerHeight the rows of the header as compiled, 0 for a table that does not compile, which is not told
+ */
+function isTransposedData(source: Types.RawTableCell[][], header: string, headerHeight: number): boolean {
+    return DATA_KINDS.has(kindOf(header)) && headerHeight === 1 + propertyRowsOf(source)
+}
+
+/**
  * The rows that name the columns of a table, under its header and its properties: as many lines as its kind has, one of
  * a lookup, each as many rows as its cells merged down span, as the titles of a lookup that its conditions in several
- * rows head. A table of other kinds, as a datatype, and a rule table written the other way round have none.
+ * rows head. The compiled header, when known, may go on with more, as the titles of a data table under its row of
+ * references. A table of other kinds, as a datatype, and a rule or a data table written the other way round have none.
  *
- * @param header the header of the table, whose first word is the kind of the table
+ * @param header       the header of the table, whose first word is the kind of the table
+ * @param headerHeight the rows of the header as compiled, 0 when they are not known, as of a version in a conflict or a
+ *                     comparison: a data table written the other way round is then not told from another one
  */
-export function titleRowsOf(source: Types.RawTableCell[][], header: string): number[] {
+export function titleRowsOf(source: Types.RawTableCell[][], header: string, headerHeight = 0): number[] {
     const top = 1 + propertyRowsOf(source)
-    const lines = titleLinesOf(source, header, top)
+    const lines = isTransposedData(source, header, headerHeight) ? 0 : titleLinesOf(source, header, top)
     const rows: number[] = []
     let row = top
     for (let line = 0; line < lines && row < source.length; line++) {
@@ -614,17 +636,22 @@ export function titleRowsOf(source: Types.RawTableCell[][], header: string): num
         rows.push(...Array.from({ length: span }, (_, at) => row + at))
         row += span
     }
+    while (rows.length > 0 && row <= headerHeight) rows.push(row++)
     return rows
 }
 
 /**
- * How many lines of titles a table has under its header and its properties. A lookup of one argument has no second
- * axis, so its first row is a rule already; a datatype names the roles of its columns, `Type | Name | Default…`, only
- * in a row of its own, which a datatype of a type and a name alone leaves out. A rule table written the other way round
- * has none.
+ * How many lines of titles a table has under its header and its properties. A smart lookup is matched by its titles, so
+ * it has them always, with the title of its result above them when it names one. Another lookup of one argument has no
+ * second axis, so its first row is a rule already. A datatype names the roles of its columns, `Type | Name | Default…`,
+ * only in a row of its own, which a datatype of a type and a name alone leaves out. A rule table written the other way
+ * round has none.
  */
 function titleLinesOf(source: Types.RawTableCell[][], header: string, top: number): number {
     const kind = kindOf(header)
+    if (kind === 'smartlookup') {
+        return isResultTitled(source, top) ? 2 : 1
+    }
     if (LOOKUP_KINDS.has(kind)) {
         return argumentsOf(header) > 1 ? 1 : 0
     }
@@ -633,6 +660,24 @@ function titleLinesOf(source: Types.RawTableCell[][], header: string, top: numbe
         return roles[0] === 'type' && roles[1] === 'name' ? 1 : 0
     }
     return isTransposedRules(source, header) ? 0 : TITLE_ROWS.get(kind) ?? 0
+}
+
+/**
+ * Whether the row `top` of a smart lookup holds the title of its result alone, above the titles of its columns, as OpenL
+ * reads it: its first cell has a text, the others of its height are empty, and the row under it is not one cell.
+ */
+function isResultTitled(source: Types.RawTableCell[][], top: number): boolean {
+    const [title, ...others] = source[top] ?? []
+    const height = title?.rowspan ?? 1
+    const below = source[top + height]
+    return !isBlank(title)
+        && others.every((cell) => cell.covered || (isBlank(cell) && (cell.rowspan ?? 1) === height))
+        && below !== undefined && (below[0]?.colspan ?? 1) !== below.length
+}
+
+/** Whether a cell shows nothing, as OpenL takes it: it is empty, or its text is spaces only. */
+function isBlank(cell: Types.RawTableCell | undefined): boolean {
+    return String(cell?.value ?? '').trim() === ''
 }
 
 /** How many arguments the header of a table declares between its first parentheses. */

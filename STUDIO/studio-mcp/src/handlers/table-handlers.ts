@@ -4,14 +4,16 @@
  * the post-edit tail they share lives in `table-edit.ts`.
  */
 import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
+import type { z } from 'zod'
 import type { OpenLClient } from '../client.js'
 import * as schemas from '../schemas.js'
-import { findRows, gridOf, leadingRows, sourceOf, widthOf } from '../table-grid.js'
+import { columnsTitled, findRows, gridOf, leadingRows, rowsAt, shownRows, sourceOf, widthOf, type ColumnSearch, type GridValue } from '../table-grid.js'
 import { isPlainObject, sanitizeError } from '../utils.js'
 import { formatResult, registerTool, textResult, type ToolResponse, TABLE_ID_ALIAS } from './common.js'
 import { cellText, formatStudioPage } from '../markdown-list.js'
 import { tableLabel } from '../text.js'
 import type * as Types from '../types.js'
+import { titleRowsOf } from './file-compare.js'
 import { finishTableEdit } from './table-edit.js'
 
 /**
@@ -40,11 +42,11 @@ async function checkWholeTable(
 }
 
 /**
- * LLM clients frequently send a nested array (the rows of a table) as a JSON *string*; parse such a string back into a
- * value so validation sees the real array. A string that LOOKS like JSON but fails to parse is reported precisely;
- * any other string is left for the schema to reject.
+ * LLM clients frequently send a nested argument (the rows of a table) as a JSON *string*; parse such a string back into
+ * a value so validation sees the real one. A string that LOOKS like JSON but fails to parse is reported precisely, with
+ * the `shape` to pass instead; any other string is left for the schema to reject.
  */
-function coercePayloadJson(value: unknown, payloadArg: string, toolName: string): unknown {
+function coercePayloadJson(value: unknown, payloadArg: string, toolName: string, shape = 'a JSON array'): unknown {
     if (typeof value !== 'string') return value
     const trimmed = value.trim()
     if (!/^[[{]/.test(trimmed)) return value
@@ -54,7 +56,7 @@ function coercePayloadJson(value: unknown, payloadArg: string, toolName: string)
         throw new ProtocolError(
             ProtocolErrorCode.InvalidParams,
             `${toolName}: '${payloadArg}' was provided as a string that is not valid JSON ` +
-                `(${sanitizeError(err)}). Pass '${payloadArg}' as a JSON array, not a string.`
+                `(${sanitizeError(err)}). Pass '${payloadArg}' as ${shape}, not a string.`
         )
     }
 }
@@ -85,6 +87,37 @@ function tableRowsTool(toolName: string): { name: string, validateArgs: (args: u
             }
         },
     }
+}
+
+/** A text written as an object that names a column, `{Gender: 'Female'}`, whether it is valid JSON or not. */
+const COLUMNS_TEXT = /^\{[^{}:]+:.*\}$/s
+
+/**
+ * The arguments of a read whose find names columns in a JSON string, as clients send a nested object, parsed. One that
+ * is no valid JSON is refused: searched as a text, it would tell that the table has no such row.
+ */
+function withColumnsParsed(args: unknown): unknown {
+    if (!isPlainObject(args) || typeof args.find !== 'string' || !COLUMNS_TEXT.test(args.find.trim())) return args
+    return { ...args, find: coercePayloadJson(args.find, 'find', 'get_table', 'an object such as {"Gender":"Female"}') }
+}
+
+/** What a find looks up in a whole table: its text, or its values in the columns it names, an unknown one refused. */
+function searchOf(
+    find: NonNullable<z.infer<typeof schemas.getTableSchema>['find']>,
+    shown: GridValue[][],
+    titleRows: number[]
+): string | ColumnSearch[] {
+    if (typeof find === 'string') return find
+    return Object.entries(find).map(([title, value]) => {
+        const columns = columnsTitled(shown, titleRows, title)
+        if (columns.length === 0) {
+            const titles = new Set(shown[titleRows.at(-1) ?? -1]?.filter((value) => value !== null))
+            throw new ProtocolError(ProtocolErrorCode.InvalidParams, titles.size > 0
+                ? `The table has no column '${title}'. Its columns: ${[...titles].join(', ')}.`
+                : 'No row of this table names its columns: give find a text instead.')
+        }
+        return { columns, values: [value].flat() }
+    })
 }
 
 /** The description of the shape a table is read and written in, which every table tool shares. */
@@ -162,6 +195,7 @@ export function registerTableHandlers(): void {
         schema: schemas.getTableSchema,
         // Agents name the table they look for by its name, which tableId takes when no other table has it
         aliases: { ...TABLE_ID_ALIAS, name: 'tableId' },
+        validateArgs: withColumnsParsed,
         annotations: {
             readOnlyHint: true,
             idempotentHint: true,
@@ -178,19 +212,21 @@ export function registerTableHandlers(): void {
             const totalRows = total ?? offset + source.length
             const read = gridOf(source, offset, table.pos)
             const grid = unbounded && read.rows.length > WHOLE_TABLE_ROWS ? leadingRows(read, offset, FIRST_ROWS) : read
-            const text = args.find
-            if (text !== undefined) {
-                // The header and the row of the titles of the columns tell what the rows found hold
-                const headerRows = (table.headerHeight ?? 1) + 1
-                const found = findRows(grid, text, headerRows)
-                const rows = Object.keys(found.rows).length
-                return formatResult({ ...about, ...found }, {
+            if (args.find !== undefined) {
+                const shown = shownRows(grid)
+                const titleRows = titleRowsOf(source, String(source[0]?.[0]?.value ?? ''), table.headerHeight)
+                const search = searchOf(args.find, shown, titleRows)
+                // The header and the rows of the titles of the columns tell what the rows found hold
+                const headerRows = (titleRows.at(-1) ?? table.headerHeight ?? 1) + 1
+                const found = findRows(shown, search, headerRows)
+                const rows = found.length
+                return formatResult({ ...about, ...rowsAt(grid, found) }, {
                     responseMetadata: { found: { rows, totalRows } },
                     // Too many rows found are cut to the first of them whole, as a slice is
                     truncation: {
                         items: rows,
                         unit: 'rows found',
-                        cut: (count) => ({ ...about, ...findRows(grid, text, headerRows, count) }),
+                        cut: (count) => ({ ...about, ...rowsAt(grid, found.slice(0, count)) }),
                         next: () => 'narrow find to read the others',
                     },
                 })
