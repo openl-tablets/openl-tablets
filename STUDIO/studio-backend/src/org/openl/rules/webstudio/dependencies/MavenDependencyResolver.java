@@ -692,39 +692,11 @@ public class MavenDependencyResolver implements DisposableBean {
         }
     }
 
-    @Locked.Read("repositoryLock")
     private PomProjects resolvePomProjects(ProjectPom pom) {
         var messages = new ArrayList<OpenLMessage>();
-        var repositories = repositories();
-        var collect = new CollectRequest();
-        collect.setRepositories(repositories);
-        List<ArtifactResult> results;
         var byName = new LinkedHashMap<String, String>();
-        try (var session = newSession()) {
-            var model = effectivePom(pom, session, repositories, messages);
-            if (model == null) {
-                return new PomProjects(Map.of(), messages);
-            }
-            byName.putAll(managedProjects(pom, model));
-            if (model.projects().isEmpty()) {
-                return new PomProjects(byName, messages);
-            }
-            // A module of the same build is built with it, not downloaded
-            var root = PomReactor.rootOf(pom);
-            var modules = root == null
-                    ? Set.<String>of()
-                    : cached(new ReactorKey(root.text(), root.path()), () -> PomReactor.modulesOf(root));
-            model.projects()
-                    .stream()
-                    .filter(dependency -> !PomReactor.holds(modules, dependency.getArtifact()))
-                    .forEach(collect::addDependency);
-            if (collect.getDependencies().isEmpty()) {
-                return new PomProjects(byName, messages);
-            }
-            collect.setManagedDependencies(model.managed());
-            results = resolve(session, new DependencyRequest(collect, PROJECTS), messages);
-        }
-        for (ArtifactResult result : results) {
+        // Read outside the lock: the project of an archive may be resolved by a thread that waits for the lock
+        for (ArtifactResult result : downloadPomProjects(pom, byName, messages)) {
             if (result.isResolved()) {
                 var coordinates = coordinatesOf(result.getArtifact());
                 var project = projectAt(coordinates).project();
@@ -737,6 +709,46 @@ public class MavenDependencyResolver implements DisposableBean {
             }
         }
         return new PomProjects(byName, messages);
+    }
+
+    /**
+     * Downloads the archives of the OpenL projects the {@code pom.xml} depends on.
+     *
+     * @param byName   takes the projects the dependency management of the anchor of a pom-less project sets
+     * @param messages takes what went wrong
+     * @return the archives asked for, downloaded or not
+     */
+    @Locked.Read("repositoryLock")
+    private List<ArtifactResult> downloadPomProjects(ProjectPom pom,
+                                                     Map<String, String> byName,
+                                                     List<OpenLMessage> messages) {
+        var repositories = repositories();
+        var collect = new CollectRequest();
+        collect.setRepositories(repositories);
+        try (var session = newSession()) {
+            var model = effectivePom(pom, session, repositories, messages);
+            if (model == null) {
+                return List.of();
+            }
+            byName.putAll(managedProjects(pom, model));
+            if (model.projects().isEmpty()) {
+                return List.of();
+            }
+            // A module of the same build is built with it, not downloaded
+            var root = PomReactor.rootOf(pom);
+            var modules = root == null
+                    ? Set.<String>of()
+                    : cached(new ReactorKey(root.text(), root.path()), () -> PomReactor.modulesOf(root));
+            model.projects()
+                    .stream()
+                    .filter(dependency -> !PomReactor.holds(modules, dependency.getArtifact()))
+                    .forEach(collect::addDependency);
+            if (collect.getDependencies().isEmpty()) {
+                return List.of();
+            }
+            collect.setManagedDependencies(model.managed());
+            return resolve(session, new DependencyRequest(collect, PROJECTS), messages);
+        }
     }
 
     /**
@@ -1003,7 +1015,7 @@ public class MavenDependencyResolver implements DisposableBean {
     }
 
     /** What a downloaded project is kept by: the name it must have, if any, and its coordinates. */
-    private record ProjectKey(@Nullable String name, String coordinates) {
+    record ProjectKey(@Nullable String name, String coordinates) {
     }
 
     /** An answer, being resolved or found, and until when it is kept. */

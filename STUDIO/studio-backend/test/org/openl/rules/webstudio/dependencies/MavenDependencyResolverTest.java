@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -20,12 +21,16 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -1172,6 +1177,69 @@ class MavenDependencyResolverTest {
             assertEquals("answer 1", second.get());
             assertEquals(1, resolutions.get());
         }
+    }
+
+    @Test
+    void waitsForAProjectAnotherThreadResolvesWithoutHoldingUpACleanup() throws Exception {
+        publishProject("com.example", "domain", "1.0.0", "Domain");
+        var rules = projectWithPom("""
+                <dependencies>
+                    <dependency>
+                        <groupId>com.example</groupId>
+                        <artifactId>domain</artifactId>
+                        <version>1.0.0</version>
+                        <type>zip</type>
+                    </dependency>
+                </dependencies>
+                """);
+        var pom = ProjectPoms.inFolder(rules.getProjectFolder(), temp);
+        var domain = new MavenDependencyResolver.DownloadedProject(project("Domain"), null);
+        var started = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        // Daemon threads never waited for at the end: threads in a deadlock fail the test instead of hanging it
+        var executor = Executors.newFixedThreadPool(3, Thread.ofPlatform().daemon().factory());
+        try {
+            // Resolves the project of the archive: once let go, it reads the local repository as a resolution does
+            var resolving = executor.submit(() -> resolver
+                    .cached(new MavenDependencyResolver.ProjectKey(null, "com.example:domain:1.0.0"), () -> {
+                        started.countDown();
+                        await(release);
+                        resolver.librariesToDeploy(List.of("not-coordinates"), null);
+                        return domain;
+                    }));
+            started.await();
+            var waiting = new AtomicReference<Thread>();
+            var projects = executor.submit(() -> {
+                waiting.set(Thread.currentThread());
+                return resolver.projectsOfPom(pom);
+            });
+            awaitJoin(waiting);
+            // A cleanup queued now stops every later reader until it has run
+            var cleanup = executor.submit(() -> resolver.cleanLocalRepository(null, 0));
+
+            assertNotNull(cleanup.get(30, TimeUnit.SECONDS), "the waiting thread holds no lock");
+            release.countDown();
+
+            assertSame(domain, resolving.get(30, TimeUnit.SECONDS));
+            assertEquals(Map.of("Domain", "com.example:domain:1.0.0"),
+                    projects.get(30, TimeUnit.SECONDS).coordinatesByName());
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    /** Waits until the thread waits for the answer another thread resolves. */
+    private static void awaitJoin(AtomicReference<Thread> thread) {
+        Awaitility.await("the thread waits for the answer").atMost(Duration.ofSeconds(30))
+                .pollInterval(Duration.ofMillis(10))
+                .until(() -> isJoining(thread.get()));
+    }
+
+    private static boolean isJoining(Thread thread) {
+        return thread != null && Arrays.stream(thread.getStackTrace())
+                .anyMatch(frame -> "join".equals(frame.getMethodName())
+                        && CompletableFuture.class.getName().equals(frame.getClassName()));
     }
 
     @Test
