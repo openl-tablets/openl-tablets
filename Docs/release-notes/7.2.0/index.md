@@ -98,6 +98,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A compiled project whose Spreadsheet tables hold the results of each other takes less memory, 84 MB instead of 103 MB
   for a project of 69 modules.
 * Reading of large workbooks takes a tenth less time and a quarter less memory.
+* A project of many small workbooks compiles faster, 1.4 s instead of 1.6 s for 1128 workbooks: the texts of the cells
+  are read without their fonts.
 * A workbook of many tables, and of many notes between them, is read faster: only the first word of a table is
   read to tell what the table is.
 * A project of many modules compiles faster: the validators of the table properties are made once for all

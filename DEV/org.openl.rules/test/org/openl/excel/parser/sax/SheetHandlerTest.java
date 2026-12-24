@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.StringReader;
+import java.util.List;
 import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.poi.ss.util.CellAddress;
@@ -15,6 +16,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.xml.sax.InputSource;
 import org.xml.sax.helpers.AttributesImpl;
 
+import org.openl.excel.parser.ExcelParseException;
 import org.openl.excel.parser.ParserDateUtil;
 
 /**
@@ -22,7 +24,7 @@ import org.openl.excel.parser.ParserDateUtil;
  */
 class SheetHandlerTest {
 
-    private final SheetHandler handler = new SheetHandler(null, false, null, new ParserDateUtil());
+    private final SheetHandler handler = new SheetHandler(List.of("zero", "one"), false, null, new ParserDateUtil());
 
     private void openSheet() {
         var attributes = new AttributesImpl();
@@ -46,6 +48,17 @@ class SheetHandlerTest {
     void failsOnAReferenceOfNoCell(String reference) {
         openSheet();
         assertThrows(IllegalArgumentException.class, () -> cell(reference, "5"));
+    }
+
+    @Test
+    void readsASharedStringByItsIndex() {
+        openSheet();
+        sharedCell("A1", "1");
+        handler.endDocument();
+
+        assertArrayEquals(new Object[][]{{"one"}}, handler.getCells());
+        assertThrows(ExcelParseException.class, () -> sharedCell("A2", "x"));
+        assertThrows(IndexOutOfBoundsException.class, () -> sharedCell("A2", "2"));
     }
 
     @Test
@@ -86,7 +99,16 @@ class SheetHandlerTest {
     }
 
     private void cell(String reference, String value) {
+        cell(reference, value, new AttributesImpl());
+    }
+
+    private void sharedCell(String reference, String index) {
         var attributes = new AttributesImpl();
+        attributes.addAttribute("", "t", "t", "CDATA", "s");
+        cell(reference, index, attributes);
+    }
+
+    private void cell(String reference, String value, AttributesImpl attributes) {
         attributes.addAttribute("", "r", "r", "CDATA", reference);
         handler.startElement("", "", "c", attributes);
         handler.startElement("", "", "v", new AttributesImpl());
