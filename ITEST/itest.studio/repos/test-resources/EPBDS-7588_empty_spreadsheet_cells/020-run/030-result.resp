@@ -1,0 +1,69 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "tableName": "EmptyCells",
+  "tableId": "${TABLE_ID}",
+  "executionTimeMs": "##.##",
+  "result": {
+    "Value_Premium": 100.0,
+    "Description_Surcharge": "Extra charge",
+    "Description_Discount": "Not known yet"
+  },
+  "resultSpreadsheet": {
+    "columns": [
+      "Description",
+      "Value"
+    ],
+    "rows": [
+      "Premium",
+      "Surcharge",
+      "Discount"
+    ],
+    "cells": [
+      [
+        null,
+        100.0
+      ],
+      [
+        "Extra charge",
+        null
+      ],
+      [
+        "Not known yet",
+        null
+      ]
+    ],
+    "emptyCells": [
+      {
+        "row": 0,
+        "column": 0
+      },
+      {
+        "row": 2,
+        "column": 1
+      }
+    ]
+  },
+  "resultSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Value_Premium": {
+        "type": "number"
+      },
+      "Description_Surcharge": {
+        "type": "string"
+      },
+      "Value_Surcharge": {
+        "type": "number"
+      },
+      "Description_Discount": {
+        "type": "string"
+      },
+      "Value_Discount": {
+        "type": "number"
+      }
+    }
+  }
+}

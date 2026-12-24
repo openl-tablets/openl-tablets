@@ -71,7 +71,9 @@ public class RunExecutionResultMapper {
             resultValue = convertedResult == null ? NullNode.getInstance() : valueMapper.writeConverted(convertedResult);
             resultSchema = valueMapper.schemaOf(convertedResult);
             // A spreadsheet is also laid out by its rows and columns, so that it reads as the table it comes from.
-            resultSpreadsheet = withSpreadsheet ? valueMapper.spreadsheetOf(actualResult) : null;
+            resultSpreadsheet = withSpreadsheet
+                    ? valueMapper.spreadsheetOf(actualResult, firstUnit.getTest().getTestedMethod())
+                    : null;
         }
 
         // Map input parameters

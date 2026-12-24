@@ -29673,6 +29673,22 @@ Content-Type: application/json
           }
         }
       },
+      "CellPosition": {
+        "type": "object",
+        "description": "***",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32",
+            "description": "***"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32",
+            "description": "***"
+          }
+        }
+      },
       "CellValueArraySchema": {
         "oneOf": [
           {
@@ -38073,6 +38089,13 @@ Content-Type: application/json
             "items": {
               "type": "string",
               "description": "***"
+            }
+          },
+          "emptyCells": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "$ref": "#/components/schemas/CellPosition"
             }
           },
           "rows": {

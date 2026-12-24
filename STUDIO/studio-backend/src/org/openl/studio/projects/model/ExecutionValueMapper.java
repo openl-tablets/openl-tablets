@@ -2,6 +2,7 @@ package org.openl.studio.projects.model;
 
 import java.util.Arrays;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -13,13 +14,18 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.base.INamedThing;
+import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetResultBeanPropertyNamingStrategy;
+import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.rules.table.formatters.FormattersManager;
 import org.openl.rules.testmethod.ParameterWithValueDeclaration;
+import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.studio.common.utils.SpreadsheetResultBean;
 import org.openl.studio.config.SafeSchemaGenerator;
+import org.openl.studio.projects.model.SpreadsheetResultView.CellPosition;
 import org.openl.types.IOpenClass;
+import org.openl.types.IOpenMethod;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.util.OpenClassUtils;
 
@@ -85,10 +91,14 @@ public class ExecutionValueMapper {
      * <p>Use it for a value whose declared type is unknown, next to {@link #convert(Object)}. Every cell is
      * written the same way the value itself is, so a client shows the same values in the grid and in the tree.
      *
-     * @param value value to lay out
+     * <p>The cells left empty in the table are listed when the executed method calculated the result itself. A result
+     * the method took from another table lists none.
+     *
+     * @param value  value to lay out
+     * @param method executed method that returned the value
      * @return the layout of the value, or {@code null} when the value is not a spreadsheet result
      */
-    public @Nullable SpreadsheetResultView spreadsheetOf(@Nullable Object value) {
+    public @Nullable SpreadsheetResultView spreadsheetOf(@Nullable Object value, IOpenMethod method) {
         if (!(value instanceof SpreadsheetResult spreadsheet) || spreadsheet.getRowNames() == null
                 || spreadsheet.getColumnNames() == null || spreadsheet.getResults() == null) {
             return null;
@@ -100,7 +110,33 @@ public class ExecutionValueMapper {
                         .mapToObj(column -> writeConverted(convert(spreadsheet.getValue(row, column))))
                         .toList())
                 .toList();
-        return new SpreadsheetResultView(columns, rows, cells);
+        return new SpreadsheetResultView(columns, rows, cells, emptyCellsOf(spreadsheet, method));
+    }
+
+    private static List<CellPosition> emptyCellsOf(SpreadsheetResult result, IOpenMethod method) {
+        // With a runtime context the versions of a table are executed through their dispatcher.
+        var versions = method instanceof OpenMethodDispatcher dispatcher ? dispatcher.getCandidates() : List.of(method);
+        return versions.stream()
+                .filter(Spreadsheet.class::isInstance)
+                .map(Spreadsheet.class::cast)
+                .filter(spreadsheet -> spreadsheet.isResultOwner(result))
+                .findFirst()
+                .map(spreadsheet -> emptyCellsOf(spreadsheet.getCells()))
+                .orElseGet(List::of);
+    }
+
+    private static List<CellPosition> emptyCellsOf(SpreadsheetCell[][] cells) {
+        return IntStream.range(0, cells.length)
+                .boxed()
+                .flatMap(row -> IntStream.range(0, cells[row].length)
+                        .filter(column -> isBlank(cells[row][column]))
+                        .mapToObj(column -> new CellPosition(row, column)))
+                .toList();
+    }
+
+    /** A cell left empty in a column of a primitive type holds the default of that type, so it is not blank. */
+    private static boolean isBlank(SpreadsheetCell cell) {
+        return cell.isEmpty() && !cell.isDefaultPrimitiveCell();
     }
 
     /**

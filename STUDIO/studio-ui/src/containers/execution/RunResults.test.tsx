@@ -159,6 +159,23 @@ describe('RunResults', () => {
         expect(grid).toHaveTextContent('1200')
     })
 
+    it('leaves an empty cell of a spreadsheet blank and shows null for a formula that returned nothing', async () => {
+        await show({
+            ...value,
+            result: {},
+            resultSpreadsheet: {
+                columns: ['Description', 'Value'],
+                rows: ['Premium', 'Surcharge'],
+                cells: [[null, 1200], ['Extra charge', null]],
+                emptyCells: [{ row: 0, column: 0 }],
+            },
+        })
+
+        const cells = [...screen.getByTestId('spreadsheet-run-result').querySelectorAll('td')]
+        expect(cells.map(cell => cell.textContent))
+            .toEqual(['Premium', '', '1200', 'Surcharge', '"Extra charge"', 'null'])
+    })
+
     it('shows a fractional input and result as the short decimal its binary value stands for', async () => {
         await show({
             ...value,
