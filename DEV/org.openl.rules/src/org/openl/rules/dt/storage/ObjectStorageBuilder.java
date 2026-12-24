@@ -1,7 +1,5 @@
 package org.openl.rules.dt.storage;
 
-import static org.openl.rules.dt.storage.IStorage.StorageType.ELSE;
-import static org.openl.rules.dt.storage.IStorage.StorageType.SPACE;
 import static org.openl.rules.dt.storage.StorageUtils.isFormula;
 
 import java.util.Map;
@@ -21,12 +19,9 @@ public class ObjectStorageBuilder implements IStorageBuilder {
 
     @Override
     public void writeObject(Object loadedValue, int index) {
-        if (loadedValue == null || loadedValue == SPACE) {
+        if (loadedValue == null) {
             storage.setSpace(index);
             info.addSpaceIndex();
-        } else if (loadedValue == ELSE) {
-            storage.setElse(index);
-            info.addElseIndex();
         } else if (isFormula(loadedValue)) {
             storage.setFormula(index, loadedValue);
             info.addFormulaIndex();
@@ -59,13 +54,11 @@ public class ObjectStorageBuilder implements IStorageBuilder {
 
         int spaceIndex = info.getNumberOfFormulas() + firstFormulaIndex;
 
-        int elseIndex = info.getNumberOfSpaces() == 0 ? spaceIndex : spaceIndex + 1;
-
         for (Map.Entry<Object, Integer> e : info.getUniqueIndex().entrySet()) {
             uniqueValues[e.getValue()] = e.getKey();
         }
 
-        mapValues(map, uniqueValues, firstFormulaIndex, spaceIndex, elseIndex);
+        mapValues(map, uniqueValues, firstFormulaIndex, spaceIndex);
 
         int mapMaxValue = uniqueValues.length - 1;
 
@@ -90,18 +83,13 @@ public class ObjectStorageBuilder implements IStorageBuilder {
 
     /**
      * Fills the map with the positions of the stored values in the array of unique values, and puts the formulas and
-     * the special values into that array.
+     * the empty value into that array.
      */
-    private void mapValues(int[] map, Object[] uniqueValues, int firstFormulaIndex, int spaceIndex, int elseIndex) {
+    private void mapValues(int[] map, Object[] uniqueValues, int firstFormulaIndex, int spaceIndex) {
         int formulaCnt = 0;
 
         for (int i = 0; i < map.length; i++) {
-            if (storage.isElse(i)) {
-                map[i] = elseIndex;
-                if (elseIndex < uniqueValues.length) {
-                    uniqueValues[elseIndex] = IStorage.StorageType.ELSE;
-                }
-            } else if (storage.isSpace(i)) {
+            if (storage.isSpace(i)) {
                 map[i] = spaceIndex;
                 if (spaceIndex < uniqueValues.length) {
                     uniqueValues[spaceIndex] = null;

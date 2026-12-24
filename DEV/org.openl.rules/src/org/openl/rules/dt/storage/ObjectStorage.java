@@ -1,7 +1,5 @@
 package org.openl.rules.dt.storage;
 
-import static org.openl.rules.dt.storage.IStorage.StorageType.ELSE;
-
 import java.util.function.Function;
 
 import lombok.Getter;
@@ -35,16 +33,12 @@ public class ObjectStorage implements IStorage {
 
     @Override
     public boolean isSpace(int index) {
-        return values[index] == null || values[index] == StorageType.SPACE;
+        return values[index] == null;
     }
 
     @Override
     public boolean isFormula(int index) {
         return StorageUtils.isFormula(values[index]);
-    }
-
-    boolean isElse(int index) {
-        return values[index] == ELSE;
     }
 
     void setValue(int index, Object o) {
@@ -53,10 +47,6 @@ public class ObjectStorage implements IStorage {
 
     void setSpace(int index) {
         values[index] = null;
-    }
-
-    void setElse(int index) {
-        values[index] = ELSE;
     }
 
     void setFormula(int index, Object formula) {

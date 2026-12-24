@@ -11,21 +11,16 @@ public class StorageInfo {
     private int numberOfSpaces;
     @Getter
     private int numberOfFormulas;
-    private int numberOfElses;
 
     @Getter(AccessLevel.PACKAGE)
     private final Map<Object, Integer> uniqueIndex = new HashMap<>();
 
     int getTotalNumberOfUniqueValues() {
-        return uniqueIndex.size() + numberOfFormulas + (numberOfSpaces > 0 ? 1 : 0) + (numberOfElses > 0 ? 1 : 0);
+        return uniqueIndex.size() + numberOfFormulas + (numberOfSpaces > 0 ? 1 : 0);
     }
 
     void addSpaceIndex() {
         numberOfSpaces++;
-    }
-
-    void addElseIndex() {
-        numberOfElses++;
     }
 
     void addFormulaIndex() {
