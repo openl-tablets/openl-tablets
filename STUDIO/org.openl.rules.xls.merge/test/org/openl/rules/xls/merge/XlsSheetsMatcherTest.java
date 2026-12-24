@@ -12,11 +12,15 @@ import java.util.function.Consumer;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
+import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -152,6 +156,58 @@ class XlsSheetsMatcherTest {
                     workbook,
                     sheetWithFont(workbook, font -> font.setTypeOffset(Font.SS_SUPER))));
         }
+    }
+
+    /** A fill colour written with no value, as some editors write it, is no colour: nothing is filled either way. */
+    @Test
+    void hasChanges_takesAnEmptyFillColourOfAnXlsxCellAsNoColour() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var plain = sheetWithFill(workbook, style -> {
+            });
+            var empty = sheetWithFill(workbook, style -> {
+                style.setFillForegroundColor(new XSSFColor());
+                style.setFillBackgroundColor(new XSSFColor());
+            });
+            var red = sheetWithFill(workbook, style -> {
+                style.setFillForegroundColor(new XSSFColor(new byte[] {(byte) 0xFF, 0, 0}));
+                style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            });
+
+            assertFalse(XlsSheetsMatcher.hasChanges(workbook, plain, workbook, empty));
+            assertFalse(XlsSheetsMatcher.hasChanges(workbook, empty, workbook, plain));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook, plain, workbook, red));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook, empty, workbook, red));
+        }
+    }
+
+    /** The fill colours of .xls cells are compared as before. */
+    @Test
+    void hasChanges_comparesTheFillColoursOfXlsCells() throws IOException {
+        try (var workbook = new HSSFWorkbook()) {
+            var plain = workbook.createSheet();
+            plain.createRow(0).createCell(0).setCellValue("x");
+            var same = workbook.createSheet();
+            same.createRow(0).createCell(0).setCellValue("x");
+            var red = workbook.createSheet();
+            var cell = red.createRow(0).createCell(0);
+            cell.setCellValue("x");
+            var style = workbook.createCellStyle();
+            style.setFillForegroundColor(IndexedColors.RED.getIndex());
+            style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            cell.setCellStyle(style);
+
+            assertFalse(XlsSheetsMatcher.hasChanges(workbook, plain, workbook, same));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook, plain, workbook, red));
+        }
+    }
+
+    private static Sheet sheetWithFill(XSSFWorkbook workbook, Consumer<XSSFCellStyle> change) {
+        var style = workbook.createCellStyle();
+        change.accept(style);
+        var cell = workbook.createSheet().createRow(0).createCell(0);
+        cell.setCellValue("x");
+        cell.setCellStyle(style);
+        return cell.getSheet();
     }
 
     /** A blank .xls cell with the default style is empty, as a blank .xlsx one is. */

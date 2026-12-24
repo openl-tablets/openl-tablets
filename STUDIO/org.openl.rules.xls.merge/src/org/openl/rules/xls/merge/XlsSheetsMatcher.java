@@ -843,13 +843,15 @@ public final class XlsSheetsMatcher {
                             baseCellStyle.getFillForegroundXSSFColor(), cellStyle.getFillForegroundXSSFColor())) {
                 return false;
             }
-        } else {
-            if (differs(baseCursor, "FillBackgroundColor",
-                            baseCursor.cellStyle.getFillBackgroundColor(), cursor.cellStyle.getFillBackgroundColor())
-                    || differs(baseCursor, "FillForegroundColor",
-                            baseCursor.cellStyle.getFillForegroundColor(), cursor.cellStyle.getFillForegroundColor())) {
-                return false;
-            }
+            // The colours are compared above, where a colour with no value is no colour
+            return !differs(baseCursor, "FillPattern",
+                    baseCursor.cellStyle.getFillPattern(), cursor.cellStyle.getFillPattern());
+        }
+        if (differs(baseCursor, "FillBackgroundColor",
+                        baseCursor.cellStyle.getFillBackgroundColor(), cursor.cellStyle.getFillBackgroundColor())
+                || differs(baseCursor, "FillForegroundColor",
+                        baseCursor.cellStyle.getFillForegroundColor(), cursor.cellStyle.getFillForegroundColor())) {
+            return false;
         }
 
         return !differs(baseCursor, "FillPattern",
