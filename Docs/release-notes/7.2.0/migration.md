@@ -99,9 +99,18 @@ their own, as listed for the developers.
   `ruleservice.authentication.enabled` is `true`, a request to a path under `/admin/` needs a token, like a call of a
   rule. Before, every path under `/admin/` was served without one, the list of services and the embedded deployer
   included. The paths under `/admin/healthcheck/`, `/admin/info/` and `/admin/config/` stay open, so probes need no
-  change. A script that reads `/admin/services` or deploys through `/admin/deploy` gets `401 Unauthorized` until it
-  sends the `Authorization: Bearer <token>` header, and the welcome page and the page `/swagger-ui.html` list no
-  services.
+  change, unless the address has a `.` or `..` segment, a `;` parameter, a backslash, or an encoded dot, slash or
+  backslash: such an address always needs a token. A script that reads `/admin/services` or deploys through
+  `/admin/deploy` gets `401 Unauthorized` until it sends the `Authorization: Bearer <token>` header, and the welcome
+  page and the page `/swagger-ui.html` list no services.
+- **Service URL in `rules-deploy.xml`** — OpenL Rule Services refuse a `url` that leads under `admin/` once its `.`
+  and `..` segments are resolved, such as `admin/rates` or `x/../admin/rates`, and a `url` that leads out of the
+  application, such as `../rates` or `x/..`. Such a service is not deployed and is listed as failed with
+  `Service URL 'admin/rates' leads to 'admin/rates', which is reserved for the administration. Set another URL in rules-deploy.xml.`
+  or `Service URL '../rates' leads out of the application. Set a URL such as 'my-service' in rules-deploy.xml.`
+  The other services are deployed as before. Before, the service was published at that address, and one under
+  `admin/healthcheck/`, `admin/info/` or `admin/config/` was called without a token while JWT authentication was on.
+  Set another `url` in the project.
 - **Demo package** — the Demo answers only to the computer it runs on. `start`, `start.cmd` and `start.ps1` make
   Jetty listen on `127.0.0.1`, where it listened on every network interface. The Demo needs no sign-in, so whoever
   reached port 8080 worked in OpenL Studio as an administrator and deployed to OpenL Rule Services. Another
