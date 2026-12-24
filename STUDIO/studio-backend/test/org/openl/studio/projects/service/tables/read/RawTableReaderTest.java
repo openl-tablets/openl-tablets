@@ -354,6 +354,30 @@ class RawTableReaderTest {
     }
 
     @Test
+    void countsThePiecesOfATextWithoutTheSpacesAroundIt(@TempDir Path tempDir) throws Exception {
+        var model = TableTestProjects.projectModel(tempDir.resolve("spaced"), "Spaced", sheet -> {
+            var workbook = (XSSFWorkbook) sheet.getWorkbook();
+            var bold = workbook.createFont();
+            bold.setBold(true);
+            TableTestProjects.row(sheet, 1, 1, "Datatype Greeting");
+            TableTestProjects.row(sheet, 2, 1, "String", "code");
+            // Two spaces before the text and one after it, the last one in a piece of its own.
+            var spaced = new XSSFRichTextString("  alpha beta ");
+            spaced.applyFont(8, 12, bold);
+            sheet.getRow(2).createCell(3).setCellValue(spaced);
+        });
+
+        var view = new RawTableReader().read(TableTestProjects.table(model, "Greeting"),
+                RawTableRead.builder().withStyles(true).build());
+
+        var cell = view.source.get(1).get(2);
+        assertEquals("alpha beta", cell.value());
+        assertEquals(List.of(6, 10), cell.runs().stream().map(RawTableTextRun::to).toList());
+        assertNull(cell.runs().getFirst().style());
+        assertEquals(Boolean.TRUE, view.styles.get(cell.runs().get(1).style()).bold());
+    }
+
+    @Test
     void namesEachStyleOnceAndEachPieceOfTextByWhereItEnds(@TempDir Path tempDir) throws Exception {
         var model = TableTestProjects.projectModel(tempDir.resolve("shared"), "Shared", sheet -> {
             var workbook = (XSSFWorkbook) sheet.getWorkbook();

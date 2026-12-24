@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -401,19 +402,30 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
     /**
      * The pieces of the cell text formatted with fonts of their own, each named by where it ends in the text, or
      * {@code null} when the text takes the cell font.
+     *
+     * <p>The text is the value of the cell, which leaves out the spaces the workbook writes around it. So the pieces
+     * are counted from the first character of the value, and a piece of those spaces alone is left out.
      */
     private static @Nullable List<RawTableTextRun> runsOf(ICell cell, RawTableStyleDictionary styles) {
         var runs = cell.getTextRuns();
         if (runs.isEmpty()) {
             return null;
         }
+        var written = runs.stream().map(TextRun::text).collect(Collectors.joining());
+        var value = StringUtils.trim(written);
+        var start = written.indexOf(value);
         var pieces = new ArrayList<RawTableTextRun>(runs.size());
-        var to = 0;
+        var end = 0;
+        var from = 0;
         for (var run : runs) {
-            to += run.text().length();
-            pieces.add(new RawTableTextRun(to, styles.numberOf(fontOf(run))));
+            end += run.text().length();
+            var to = Math.clamp((long) end - start, 0, value.length());
+            if (to > from) {
+                pieces.add(new RawTableTextRun(to, styles.numberOf(fontOf(run))));
+                from = to;
+            }
         }
-        return pieces;
+        return pieces.isEmpty() ? null : pieces;
     }
 
     /** The font of a run, or {@code null} when the run takes the font of the cell. */

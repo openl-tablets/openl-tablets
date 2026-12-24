@@ -50,6 +50,7 @@ import org.openl.studio.projects.model.tables.StyleTarget;
 import org.openl.studio.projects.model.tables.UnmergeTarget;
 import org.openl.studio.projects.model.tables.UpdateTarget;
 import org.openl.studio.projects.service.tables.format.TextMarks;
+import org.openl.util.StringUtils;
 
 /**
  * Writes {@link RawTableView} back to the original table preserving the exact 2D matrix structure.
@@ -532,13 +533,22 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      * Writes the marks on the text of a cell, leaving a cell that has them as it is. A value written as anything but
      * a text, such as a number or an Excel formula, keeps no marks.
      */
-    private static void writeMarks(XSSFCell cell, List<RawTextMark> marks) {
-        if (cell.getCellType() != CellType.STRING || TextMarks.of(cell).equals(marks)) {
+    private static void writeMarks(XSSFCell cell, List<RawTextMark> read) {
+        if (cell.getCellType() != CellType.STRING) {
             return;
         }
         var text = cell.getStringCellValue();
+        var value = StringUtils.trim(text);
         // The value a cell type takes may be written as another text than the one the marks were checked on.
-        if (!TextMarks.fit(marks, text)) {
+        if (!TextMarks.fit(read, value)) {
+            return;
+        }
+        // The marks are counted in the value, which leaves out the spaces the cell keeps before its text.
+        var spaces = text.indexOf(value);
+        var marks = spaces == 0 ? read : read.stream()
+                .map(mark -> new RawTextMark(mark.from() + spaces, mark.to() + spaces, mark.color()))
+                .toList();
+        if (TextMarks.of(cell).equals(marks)) {
             return;
         }
         var font = cell.getCellStyle().getFont().getCTFont();

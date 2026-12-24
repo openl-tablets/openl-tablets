@@ -86,6 +86,22 @@ class TextMarksWriteTest {
     }
 
     @Test
+    void marksATextTheWorkbookWritesWithSpacesAroundIt() throws IOException {
+        project = TableTestProjects.writeProject(tempDir.resolve("spaced"), "main", "main", new String[][]{
+                {"Datatype Greeting", null, null},
+                {"String", "code", "  alpha beta "}
+        });
+
+        // The marks are counted in the text as it is read: without the spaces around it.
+        apply(update(1, 2, "alpha beta", mark(6, 10, RawTextMarkColor.ERROR)));
+
+        var runs = runsOf(1, 2);
+        assertEquals(List.of("alpha ", "beta"), runs.stream().map(StyledRun::text).toList());
+        assertNull(runs.getFirst().style());
+        assertEquals("#ff0000", runs.get(1).style().color());
+    }
+
+    @Test
     void marksANewValue() {
         apply(update(2, 2, "delta", mark(0, 5, RawTextMarkColor.SUCCESS)));
 
