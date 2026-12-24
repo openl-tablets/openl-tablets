@@ -1,5 +1,8 @@
 package org.openl.rules.table;
 
+import java.util.Arrays;
+import java.util.function.IntUnaryOperator;
+
 /**
  * Helper class, that provides methods for creation logical tables and calculating logical columns and rows.
  */
@@ -9,45 +12,30 @@ public final class LogicalTableHelper {
     }
 
     /**
-     * Gets the number of logical columns in the first table row.<br>
+     * The grid column each logical column of the first table row starts with, and the one after the last.<br>
      * Each not merged cell is one logical column, several merged horizontal cells are one logical column too.
-     *
-     * @param table Original source grid table.
-     * @return number of logical columns in the first table row.
      */
-    static int calcLogicalColumns(IGridTable table) {
-        var width = table.getWidth();
-        if (width == 1) {
-            return 1;
-        }
-
-        var columns = 0;
-
-        int cellWidth;
-        for (var w = 0; w < width; w += cellWidth, columns++) {
-            cellWidth = table.getCell(w, 0).getWidth();
-        }
-        return columns;
+    static int[] columnOffsets(IGridTable table) {
+        return offsets(table.getWidth(), column -> table.getCell(column, 0).getWidth());
     }
 
     /**
-     * Gets the number of logical rows in the first table column.<br>
+     * The grid row each logical row of the first table column starts with, and the one after the last.<br>
      * Each not merged cell is one logical row, several merged vertical cells are one logical row too.
-     *
-     * @param table Original source grid table.
-     * @return number of logical rows in the first table column.
      */
-    static int calcLogicalRows(IGridTable table) {
-        var height = table.getHeight();
-        if (height == 1) {
-            return 1;
+    static int[] rowOffsets(IGridTable table) {
+        return offsets(table.getHeight(), row -> table.getCell(0, row).getHeight());
+    }
+
+    private static int[] offsets(int size, IntUnaryOperator cellSize) {
+        var offsets = new int[size + 1];
+        var count = 0;
+        var offset = 0;
+        while (offset < size) {
+            offset += cellSize.applyAsInt(offset);
+            offsets[++count] = offset;
         }
-        var rows = 0;
-        int cellHeight;
-        for (var h = 0; h < height; h += cellHeight, rows++) {
-            cellHeight = table.getCell(0, h).getHeight();
-        }
-        return rows;
+        return count == size ? offsets : Arrays.copyOf(offsets, count + 1);
     }
 
     /**
@@ -72,13 +60,15 @@ public final class LogicalTableHelper {
      * @return {@link ILogicalTable} table with correctly calculated height and width.
      */
     public static ILogicalTable logicalTable(IGridTable table) {
-        var width = calcLogicalColumns(table);
-        var height = calcLogicalRows(table);
-        if (width == table.getWidth() && height == table.getHeight()) {
+        // One grid column or row is one logical one, whatever its cell is merged with
+        var columnOffset = table.getWidth() == 1 ? null : columnOffsets(table);
+        var rowOffset = table.getHeight() == 1 ? null : rowOffsets(table);
+        if ((columnOffset == null || columnOffset.length == table.getWidth() + 1)
+                && (rowOffset == null || rowOffset.length == table.getHeight() + 1)) {
             return new SimpleLogicalTable(table);
         }
 
-        return new LogicalTable(table, width, height);
+        return new LogicalTable(table, columnOffset, rowOffset);
     }
 
     /**
@@ -227,7 +217,7 @@ public final class LogicalTableHelper {
             return logicalTable.getRowOffset();
         }
 
-        return calculateRowOffsets(table.getHeight(), table.getSource());
+        return rowOffsets(table.getSource());
     }
 
     private static int[] getColumnOffsets(ILogicalTable table) {
@@ -236,32 +226,7 @@ public final class LogicalTableHelper {
             return logicalTable.getColumnOffset();
         }
 
-        return calculateColumnOffsets(table.getWidth(), table.getSource());
+        return columnOffsets(table.getSource());
 
-    }
-
-    static int[] calculateColumnOffsets(int width, IGridTable gt) {
-        int[] columnOffset = new int[width + 1];
-        var offset = 0;
-
-        for (var i = 0; i < width; ++i) {
-            columnOffset[i] = offset;
-            offset += gt.getCell(offset, 0).getWidth();
-        }
-
-        columnOffset[width] = offset; // last+1 column offset is needed to determine last column's width
-        return columnOffset;
-    }
-
-    static int[] calculateRowOffsets(int height, IGridTable gt) {
-        int[] rowOffset = new int[height + 1];
-        var offset = 0;
-
-        for (var i = 0; i < height; ++i) {
-            rowOffset[i] = offset;
-            offset += gt.getCell(0, offset).getHeight();
-        }
-        rowOffset[height] = offset;
-        return rowOffset;
     }
 }

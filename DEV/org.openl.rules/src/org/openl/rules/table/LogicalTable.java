@@ -1,6 +1,7 @@
 package org.openl.rules.table;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Fully implementation for {@link ILogicalTable} interface.<br>
@@ -19,28 +20,15 @@ public class LogicalTable extends ALogicalTable {
     @Getter
     private final int[] columnOffset;
 
-    public LogicalTable(IGridTable table, int width, int height) {
+    /**
+     * @param columnOffset the grid columns the logical ones start with, and the one after the last; {@code null} to
+     *                     take them from the merged cells of the first row
+     * @param rowOffset    the same for the rows; {@code null} to take them from the first column
+     */
+    public LogicalTable(IGridTable table, int @Nullable [] columnOffset, int @Nullable [] rowOffset) {
         super(table);
-        this.rowOffset = LogicalTableHelper.calculateRowOffsets(height, table);
-        this.columnOffset = LogicalTableHelper.calculateColumnOffsets(width, table);
-    }
-
-    public LogicalTable(IGridTable table, int[] columnOffset, int[] rowOffset) {
-        super(table);
-
-        if (columnOffset == null) {
-            var width = LogicalTableHelper.calcLogicalColumns(table);
-            this.columnOffset = LogicalTableHelper.calculateColumnOffsets(width, table);
-        } else {
-            this.columnOffset = columnOffset;
-        }
-
-        if (rowOffset == null) {
-            var height = LogicalTableHelper.calcLogicalRows(table);
-            this.rowOffset = LogicalTableHelper.calculateRowOffsets(height, table);
-        } else {
-            this.rowOffset = rowOffset;
-        }
+        this.columnOffset = columnOffset == null ? LogicalTableHelper.columnOffsets(table) : columnOffset;
+        this.rowOffset = rowOffset == null ? LogicalTableHelper.rowOffsets(table) : rowOffset;
     }
 
     @Override

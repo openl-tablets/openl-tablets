@@ -133,6 +133,8 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   first of them, and a parser that resolves namespaces looks every name up in them. The sheets are read with that
   switched off, and `SpreadsheetNames` follows the declarations: a name with a prefix and an element of another
   namespace are told apart as before.
+- **Merged cells read once** — `LogicalTableHelper` finds where the columns and the rows of a table start in one pass
+  over its first row and its first column. It is done anew for each row and column taken from a table with merged cells.
 - **Shared strings as plain texts** — `SharedStringsHandler` reads the texts of the cells into a list. The table of
   Apache POI makes an XML tree of every text with its fonts first, 29% of the compile time of a project of 1128 small
   workbooks. The fonts are read only for a table that is shown with them.
