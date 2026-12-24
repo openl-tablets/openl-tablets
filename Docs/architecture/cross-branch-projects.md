@@ -178,11 +178,13 @@ the list can be read against the `rules.xml` that declares only the direct ones.
   project in its internal folder, by the mapping of the branch it serves.
 - `getForkPoints(commits, other)` tells, for each commit, where its branch parted from another commit's history: the
   first commit of its first-parent history that the other one's history holds, where the branch was created from it
-  or last merged into it. Merging the other one into the branch does not move it, unlike the merge base. One batched
-  read parses the shared history once and holds the repository read lock for one commit at a time, so a save waits for
-  one walk at most. A commit whose first-parent history never reaches the other one's, or that is not found, is
-  omitted. A found commit whose history cannot be read, and another commit that is not found, fail the whole read, so
-  neither is taken for a history shared with nothing.
+  or last merged into it. Merging the other one into the branch does not move it, unlike the merge base. Only the
+  parents of the commits tell it, never their times, which go back when a computer has a wrong clock or a history is
+  imported. So one batched read reads the whole history of the other commit once, then follows the first parents of
+  each commit up to it. The repository read lock is held for that history and then for one commit at a time, so a save
+  waits for one of them at most. A commit whose first-parent history never reaches the other one's, that is not
+  found, or whose history cannot be read is omitted, so an omitted commit tells nothing about its history. The whole
+  read fails when the other commit is not found or its history cannot be read.
 - `createRepositoryBranch(branch, startPoint)` creates a whole Git ref and returns its first commit. If the branch
   exists already in the local repository, or at the same commit on the Git server, the method returns `null`. If the
   branch on the Git server is at another commit, the method fails. The method does not change an existing branch. The
@@ -338,9 +340,9 @@ parted from the base branch (its fork):
 - Not the merge base: a branch that merges the base branch in after the base branch deleted a project, and keeps the
   project, shares a later commit with the base branch, which lacks the project. Its merge base would tell the project
   new in the branch, its fork point tells it removed from the base branch.
-- The fork points of such branches must be read with one `getForkPoints` call per batch of branches, and the fork
-  point of each branch with one `getPresentPaths` read through the view of that branch. A branch whose projects the
-  base branch all holds needs no fork.
+- The fork points of such branches must be read with one `getForkPoints` call per batch of branches, as each call reads
+  the whole history of the base branch, and the fork point of each branch with one `getPresentPaths` read through the
+  view of that branch. A branch whose projects the base branch all holds needs no fork.
 - A fork must be kept while neither the branch tip nor the base branch tip moves, so a steady refresh reads none.
   When only the base branch moves, the fork points are found again, but a fork point already read for the same
   projects is not read again.
@@ -353,10 +355,9 @@ parted from the base branch (its fork):
 - A branch whose history never reaches the base branch's keeps a fork without a fork point until a tip moves: where its
   projects come from is unknown. A fork that cannot be read is kept the same way, telling nothing until a tip moves,
   when it is read again; the fork the branch had is not kept, as it may tell of a fork point the branch no longer parts
-  at, and reading it again on every build would repeat the failing walk. When the fork points of a batch cannot be read
-  together, each of its branches is asked alone, so one branch whose history cannot be read leaves only its own fork
-  unread. The early snapshot tells no fork, since it holds only projects of the base branch, and a pass that is given
-  up, as at shutdown, reads no more forks.
+  at, and reading it again on every build would repeat the failing walk. When the history of the base branch cannot be
+  read, no fork of the batch tells anything. The early snapshot tells no fork, since it holds only projects of the base
+  branch, and a pass that is given up, as at shutdown, reads no more forks.
 - A project's origin is told from the forks of its readable entries: removed from the base branch when one of them
   held the project, new in its branch when all of them are known and none held it, unknown otherwise.
 - Branch names and protection must never decide the fork: a release branch that is not protected parts like a

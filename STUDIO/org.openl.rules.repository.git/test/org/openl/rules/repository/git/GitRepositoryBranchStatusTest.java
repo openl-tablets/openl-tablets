@@ -15,19 +15,29 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.CommitBuilder;
 import org.eclipse.jgit.lib.ConfigConstants;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.ObjectInserter;
+import org.eclipse.jgit.lib.PersonIdent;
+import org.eclipse.jgit.lib.TreeFormatter;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.util.FileUtils;
@@ -224,8 +234,51 @@ class GitRepositoryBranchStatusTest {
                 "Once merged, the branch parted at its own tip, which the later changes of the base do not move");
     }
 
+    /**
+     * The base went {@code root -> shared -> later commits}, the branch was created from {@code shared} and merged a
+     * feature created from {@code root}. Only the later commits of the base are older than {@code root} by their time.
+     * A walk by the commit times fails differently on a few later commits and on many.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {2, 20})
+    void tellsWhereABranchPartedWhenTheCommitTimesOfTheBaseGoBack(int laterCommits) throws IOException {
+        try (var git = Git.open(new File(root, "repositories/local"));
+             var inserter = git.getRepository().newObjectInserter()) {
+            var rootCommit = commitAt(inserter, 100);
+            var shared = commitAt(inserter, 1000, rootCommit);
+            var baseTip = shared;
+            for (var i = 0; i < laterCommits; i++) {
+                baseTip = commitAt(inserter, 50 - i, baseTip);
+            }
+            var feature = rootCommit;
+            for (var i = 0; i < 5; i++) {
+                feature = commitAt(inserter, 500 + i, feature);
+            }
+            var branchTip = commitAt(inserter, 2000, shared, feature);
+            inserter.flush();
+
+            var forkPoints = repo.getForkPoints(List.of(branchTip.name(), feature.name()), baseTip.name());
+
+            assertEquals(Map.of(branchTip.name(), shared.name(), feature.name(), rootCommit.name()), forkPoints,
+                    "Where a branch parted is told by the parents of the commits, not by their times");
+        }
+    }
+
+    /** Adds a commit made at the given second, which no branch names. */
+    private static ObjectId commitAt(ObjectInserter inserter, long second, ObjectId... parents) throws IOException {
+        var author = new PersonIdent("user1", "user1@mail.to", Instant.ofEpochSecond(second), ZoneOffset.UTC);
+        var commit = new CommitBuilder();
+        commit.setTreeId(inserter.insert(new TreeFormatter()));
+        commit.setParentIds(parents);
+        commit.setAuthor(author);
+        commit.setCommitter(author);
+        commit.setMessage("Commit at " + second);
+        return inserter.insert(commit);
+    }
+
     @Test
-    void failsWhenTheHistoryOfAFoundCommitCannotBeRead() throws IOException {
+    void omitsOnlyTheCommitWhoseHistoryCannotBeRead() throws IOException {
+        var initial = tipOf(BASE);
         var branch = repo.forBranch(BRANCH);
         branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
         var lost = tipOf(BRANCH);
@@ -235,9 +288,11 @@ class GitRepositoryBranchStatusTest {
         var baseTip = tipOf(BASE);
         Files.delete(looseObject(lost));
 
+        assertEquals(Map.of(initial, initial), repo.getForkPoints(List.of(branchTip, initial), baseTip),
+                "A history that cannot be read keeps no other commit from its fork point");
         assertThrows(IOException.class,
-                () -> repo.getForkPoints(List.of(branchTip), baseTip),
-                "A history that cannot be read is not taken for one that shares nothing with the other commit");
+                () -> repo.getForkPoints(List.of(initial), branchTip),
+                "Without the whole history to compare with, no fork point can be told");
     }
 
     /** The file of the local repository that holds the object while it is not packed. */

@@ -3030,7 +3030,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     /**
      * The commit the given one was made on: for a merge, the branch the merge went into. A commit made on nothing has
-     * none. It is read whole, so its author and message can be told.
+     * none. It is parsed, so its author and message can be told when the walk keeps them.
      */
     private static @Nullable RevCommit firstParentOf(RevWalk walk, RevCommit commit) throws IOException {
         return commit.getParentCount() == 0 ? null : walk.parseCommit(commit.getParent(0));
@@ -3805,22 +3805,26 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
         initializeGit(true);
 
-        // One walk serves every commit, so the history the commits share is parsed once. The lock is held for one
-        // commit at a time, so a save waits for one walk at most rather than for the whole batch.
+        // The lock is held for the history of the other commit, then for one commit at a time, so a save never waits
+        // for the whole batch.
         try (var walk = openWalk()) {
-            var otherCommit = lockedCommit(walk, other);
-            if (otherCommit == null) {
-                throw new IOException("Commit '%s' to compare with is not found.".formatted(other));
-            }
+            var otherHistory = lockedHistory(walk, other);
             var result = new HashMap<String, String>();
             for (String commitId : commits) {
-                // A batch of many walks gives up between them once its thread is interrupted, as at shutdown.
+                // A batch of many commits gives up between them once its thread is interrupted, as at shutdown.
                 if (Thread.currentThread().isInterrupted()) {
                     throw new InterruptedIOException("Finding fork points was interrupted.");
                 }
-                var forkPoint = lockedForkPoint(walk, commitId, otherCommit);
-                if (forkPoint != null) {
-                    result.put(commitId, forkPoint.name());
+                try {
+                    var forkPoint = lockedForkPoint(walk, commitId, otherHistory);
+                    if (forkPoint != null) {
+                        result.put(commitId, forkPoint.name());
+                    }
+                } catch (IOException | RuntimeException e) {
+                    log.warn("Failed to find where the branch of commit '{}' parted from commit '{}'",
+                            commitId,
+                            other,
+                            e);
                 }
             }
             return result;
@@ -3836,45 +3840,43 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return headersWalk(git().getRepository());
     }
 
-    /** The commit a commit id names, read under the read lock. */
+    /**
+     * The commit a commit id names with all its ancestors, read under the read lock.
+     *
+     * <p>A walk that stops where two histories meet finds that place by the commit times, so it misses shared commits
+     * when the times go back.
+     *
+     * @param walk a walk that is not started yet
+     * @throws IOException if the commit is not found or its history cannot be read
+     */
     @Locked.Read("repositoryLock")
-    private @Nullable RevCommit lockedCommit(RevWalk walk, String commitId) throws IOException {
-        return findCommit(walk, commitId);
+    private Set<RevCommit> lockedHistory(RevWalk walk, String commitId) throws IOException {
+        var commit = findCommit(walk, commitId);
+        if (commit == null) {
+            throw new IOException("Commit '%s' to compare with is not found.".formatted(commitId));
+        }
+        walk.markStart(commit);
+        var history = new HashSet<RevCommit>();
+        for (var next = walk.next(); next != null; next = walk.next()) {
+            history.add(next);
+        }
+        return history;
     }
 
     /**
-     * The fork point of a commit from another one, read under the read lock.
+     * The first commit of the first-parent history of a commit that the history of another commit holds, read under
+     * the read lock. The branch of the commit was created from the other one there, or last merged into it. Merging
+     * the other one into the branch does not move it, as the first parent of such a merge is the branch's own commit.
      *
      * @return {@code null} when the commit is not found or its first-parent history never reaches the other one's
      */
     @Locked.Read("repositoryLock")
-    private @Nullable RevCommit lockedForkPoint(RevWalk walk, String commitId, RevCommit other) throws IOException {
-        var commit = findCommit(walk, commitId);
-        return commit == null ? null : forkPointOf(walk, commit, other);
-    }
-
-    /**
-     * The first commit of the first-parent history of a commit that the history of another commit holds: where the
-     * branch of the commit was created from the other one, or last merged into it. Merging the other one into the
-     * branch does not move it, as the first parent of such a merge is the branch's own commit.
-     *
-     * <p>The walk is reset first, so it must serve no other walk at the time.
-     *
-     * @return {@code null} when the first-parent history of the commit never reaches the history of the other one
-     */
-    private static @Nullable RevCommit forkPointOf(RevWalk walk, RevCommit commit, RevCommit other) throws IOException {
-        walk.reset();
-        walk.setRevFilter(RevFilter.ALL);
-        walk.markStart(commit);
-        walk.markUninteresting(other);
-        // The commits of the branch the other one's history lacks, as `git rev-list commit ^other` lists them.
-        var own = new HashSet<RevCommit>();
-        for (var next = walk.next(); next != null; next = walk.next()) {
-            own.add(next);
-        }
-        var point = commit;
-        while (point != null && own.contains(point)) {
-            point = point.getParentCount() > 0 ? point.getParent(0) : null;
+    private @Nullable RevCommit lockedForkPoint(RevWalk walk,
+                                                String commitId,
+                                                Set<RevCommit> otherHistory) throws IOException {
+        var point = findCommit(walk, commitId);
+        while (point != null && !otherHistory.contains(point)) {
+            point = firstParentOf(walk, point);
         }
         return point;
     }
