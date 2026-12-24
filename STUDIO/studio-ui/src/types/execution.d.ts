@@ -7,8 +7,13 @@ export type TestStatus = 'TR_OK' | 'TR_NEQ' | 'TR_EXCEPTION'
 export interface SpreadsheetResultView {
     columns: (string | null)[]
     rows: (string | null)[]
-    /** The value of every cell, row by row. A cell that holds nothing carries none. */
+    /** The value of every cell, row by row. A cell without a value carries none. */
     cells: unknown[][]
+    /**
+     * The cells the author left empty. A cell without a value that is not among them calculated nothing. The API
+     * leaves the list out when there is no such cell.
+     */
+    emptyCells?: { row: number, column: number }[]
 }
 
 /** The result of running one table: what it returned, what it was given, and what went wrong. */

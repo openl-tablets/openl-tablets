@@ -12,6 +12,8 @@ interface SpreadsheetRow {
     key: string
     step: string
     cells: unknown[]
+    /** The columns the author left empty in this step. */
+    emptyColumns: number[]
 }
 
 interface SpreadsheetValueProps {
@@ -25,7 +27,8 @@ interface SpreadsheetValueProps {
  *
  * Every step of the spreadsheet is a row and every column of it a column, so the result reads the way the
  * source table does. A cell holding a value with inner structure expands it field by field, the way the trace
- * shows the value of a cell.
+ * shows the value of a cell. A cell the author left empty stays blank, while a formula that returned nothing
+ * shows `null`.
  */
 export const SpreadsheetValue: React.FC<SpreadsheetValueProps> = ({ spreadsheet, keyPrefix }) => {
     const { t } = useTranslation('execution')
@@ -41,20 +44,23 @@ export const SpreadsheetValue: React.FC<SpreadsheetValueProps> = ({ spreadsheet,
         ...spreadsheet.columns.map((column, index): ListTableColumn<SpreadsheetRow> => ({
             key: `column-${index}`,
             title: column ?? '',
-            render: (row: SpreadsheetRow) => (
-                <ValueCell path={`${keyPrefix}-${row.key}-${index}`} styles={valueStyles} value={row.cells[index]} />
+            render: (row: SpreadsheetRow) => (row.emptyColumns.includes(index)
+                ? null
+                : <ValueCell path={`${keyPrefix}-${row.key}-${index}`} styles={valueStyles} value={row.cells[index]} />
             ),
         })),
     ], [spreadsheet.columns, keyPrefix, t, valueStyles])
 
-    const rows: SpreadsheetRow[] = useMemo(
-        () => spreadsheet.rows.map((row, index) => ({
+    const rows: SpreadsheetRow[] = useMemo(() => {
+        const emptyColumns = spreadsheet.rows.map((): number[] => [])
+        spreadsheet.emptyCells?.forEach(({ row, column }) => emptyColumns[row]?.push(column))
+        return spreadsheet.rows.map((row, index) => ({
             key: `row-${index}`,
             step: row ?? '',
             cells: spreadsheet.cells[index] ?? [],
-        })),
-        [spreadsheet.rows, spreadsheet.cells]
-    )
+            emptyColumns: emptyColumns[index] ?? [],
+        }))
+    }, [spreadsheet.rows, spreadsheet.cells, spreadsheet.emptyCells])
 
     return (
         <ListTable<SpreadsheetRow>

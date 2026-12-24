@@ -177,4 +177,15 @@ public class Spreadsheet extends ExecutableRulesMethod {
         return coordinates;
     }
 
+    /**
+     * Whether this Spreadsheet calculated the given result itself. A copy of its result counts too.
+     *
+     * <p>A result it took from another Spreadsheet does not count, even when the steps and the columns of both have the
+     * same names.
+     */
+    public boolean isResultOwner(SpreadsheetResult result) {
+        // Every result of a Spreadsheet, and every copy of one, shares the map of the fields with it.
+        return result.fieldsCoordinates == getFieldsCoordinates();
+    }
+
 }

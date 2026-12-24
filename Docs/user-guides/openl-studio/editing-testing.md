@@ -445,7 +445,9 @@ A rule table can be run on its own, without a test table for it.
     holds is shown with every digit.
 
     A table that returns a spreadsheet shows it as the table its author wrote: a row per step, a column per
-    spreadsheet column, and the calculated value in every cell, unrounded.
+    spreadsheet column, and the calculated value in every cell, unrounded. A cell left empty in the table stays
+    blank, while a formula that returned nothing shows `null`. When the table returns the result of another
+    spreadsheet, both show `null`.
 
     A run that fails shows its error in the **Result** column, in place of the value it did not return. A table
     that returns nothing shows `null` there, as does an input left empty.
