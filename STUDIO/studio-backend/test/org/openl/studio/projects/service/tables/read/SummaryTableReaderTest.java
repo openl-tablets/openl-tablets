@@ -193,4 +193,14 @@ class SummaryTableReaderTest {
             }
         }
     }
+
+    @Test
+    void aFolderIsToldFromTheBaseFolderOnlyWhenTheyShareARoot() {
+        var base = Path.of("/server/work").toAbsolutePath();
+        var folder = Path.of("projects/Pricing");
+
+        assertEquals(folder, SummaryTableReader.relativeTo(base, base.resolve(folder)));
+        // No path leads from a folder with a root to one without: relativize() would fail, as between two drives.
+        assertEquals(folder, SummaryTableReader.relativeTo(base, folder));
+    }
 }

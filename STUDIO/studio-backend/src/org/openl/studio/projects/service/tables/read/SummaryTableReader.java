@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -64,12 +65,22 @@ public class SummaryTableReader extends TableReader<SummaryTableView, SummaryTab
         }
     }
 
+    /**
+     * Tells a folder from the base folder.
+     *
+     * <p>A folder that shares no root with the base, such as one on another drive on Windows, is returned as it is:
+     * no path leads from one to the other.
+     */
+    static Path relativeTo(Path base, Path folder) {
+        return Objects.equals(base.getRoot(), folder.getRoot()) ? base.relativize(folder) : folder;
+    }
+
     @Override
     protected void initialize(SummaryTableView.Builder builder, IOpenLTable table) {
         super.initialize(builder, table);
 
         var url = table.getUriParser();
-        var file = WORKING_FOLDER.relativize(Path.of(url.getWbPath())).resolve(url.getWbName()).toString();
+        var file = relativeTo(WORKING_FOLDER, Path.of(url.getWbPath())).resolve(url.getWbName()).toString();
         builder.file(file.replace("\\", "/"));
         builder.sheet(url.getWsName());
         builder.pos(url.getRange());
