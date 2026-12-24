@@ -13,7 +13,6 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
@@ -46,7 +45,7 @@ class S3RepositoryModificationTest {
         try (var repository = open()) {
             var items = List.of(item("a"), item("b"), item("c"));
 
-            assertThrows(S3Exception.class, () -> repository.save(items));
+            assertThrows(IOException.class, () -> repository.save(items));
         }
 
         assertTrue(wasWritten(path("a")));
@@ -60,7 +59,7 @@ class S3RepositoryModificationTest {
         try (var repository = open()) {
             var items = List.of(item("a"), item("b"));
 
-            assertThrows(S3Exception.class, () -> repository.save(items));
+            assertThrows(IOException.class, () -> repository.save(items));
         }
 
         assertFalse(wasWritten(MARKER_PATH));
@@ -72,7 +71,7 @@ class S3RepositoryModificationTest {
         try (var repository = open()) {
             var files = List.of(data("a"), data("b"), data("c"));
 
-            assertThrows(S3Exception.class, () -> repository.delete(files));
+            assertThrows(IOException.class, () -> repository.delete(files));
         }
 
         assertTrue(s3.requests("DELETE").stream().anyMatch(request -> request.path().equals(path("a"))));

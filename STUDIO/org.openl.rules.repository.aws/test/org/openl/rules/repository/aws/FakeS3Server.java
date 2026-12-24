@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
@@ -17,8 +18,8 @@ import com.sun.net.httpserver.HttpServer;
  * request it receives, so a test can check what is sent over the wire.
  *
  * <p>The bucket lists the versions it is {@link #listVersions(String) given}, none by default, whatever is written to it,
- * and every object holds the same {@link #CONTENT}. A write or a delete of a path {@link #deny(String) denied} fails with
- * Access Denied.
+ * and every object holds the same {@link #CONTENT}. A request to a path {@link #deny(String) denied} fails with Access
+ * Denied, and a deletion of several versions reports the versions that {@link #failDeletionOf(String) fail}.
  *
  * @author Yury Molchan
  */
@@ -36,6 +37,7 @@ final class FakeS3Server implements AutoCloseable {
     private final HttpServer server;
     private final List<Request> requests = new CopyOnWriteArrayList<>();
     private final Set<String> deniedPaths = ConcurrentHashMap.newKeySet();
+    private final Set<String> failingVersions = ConcurrentHashMap.newKeySet();
     private volatile String versions = "";
 
     FakeS3Server() throws IOException {
@@ -53,12 +55,21 @@ final class FakeS3Server implements AutoCloseable {
     }
 
     /**
-     * Makes every later write or delete of the path fail.
+     * Makes every later request to the path fail.
      *
      * @param path the path, starting with the bucket name
      */
     void deny(String path) {
         deniedPaths.add(path);
+    }
+
+    /**
+     * Makes every later deletion of several versions report that this one is not deleted.
+     *
+     * @param versionId the id of the version
+     */
+    void failDeletionOf(String versionId) {
+        failingVersions.add(versionId);
     }
 
     /**
@@ -83,16 +94,16 @@ final class FakeS3Server implements AutoCloseable {
         try (exchange) {
             var uri = exchange.getRequestURI();
             var query = uri.getRawQuery() == null ? "" : uri.getRawQuery();
-            var request = new Request(exchange.getRequestMethod(), uri.getPath(), query, exchange.getRequestHeaders());
-            exchange.getRequestBody().readAllBytes();
+            var body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            var request = new Request(exchange.getRequestMethod(), uri.getPath(), query, exchange.getRequestHeaders(),
+                    body);
             requests.add(request);
             respond(exchange, request);
         }
     }
 
     private void respond(HttpExchange exchange, Request request) throws IOException {
-        var change = request.method().equals("PUT") || request.method().equals("DELETE");
-        if (change && deniedPaths.contains(request.path())) {
+        if (deniedPaths.contains(request.path())) {
             send(exchange, 403, "<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>");
             return;
         }
@@ -101,6 +112,7 @@ final class FakeS3Server implements AutoCloseable {
             case "GET" -> respondToGet(exchange, request);
             case "PUT" -> respondToPut(exchange, request);
             case "DELETE" -> send(exchange, 204, null);
+            case "POST" -> respondToDeletion(exchange, request);
             default -> send(exchange, 501, "<Error><Code>NotImplemented</Code></Error>");
         }
     }
@@ -118,6 +130,15 @@ final class FakeS3Server implements AutoCloseable {
             exchange.sendResponseHeaders(200, body.length);
             exchange.getResponseBody().write(body);
         }
+    }
+
+    private void respondToDeletion(HttpExchange exchange, Request request) throws IOException {
+        var errors = failingVersions.stream()
+                .filter(versionId -> request.body().contains("<VersionId>" + versionId + "</VersionId>"))
+                .map(versionId -> "<Error><Key>key</Key><VersionId>" + versionId + "</VersionId>"
+                        + "<Code>AccessDenied</Code><Message>Access Denied</Message></Error>")
+                .collect(Collectors.joining());
+        send(exchange, 200, "<DeleteResult xmlns=\"" + NAMESPACE + "\">" + errors + "</DeleteResult>");
     }
 
     private static void respondToPut(HttpExchange exchange, Request request) throws IOException {
@@ -149,8 +170,9 @@ final class FakeS3Server implements AutoCloseable {
      * @param path    the path, starting with the bucket name
      * @param query   the raw query, which is empty if there is none
      * @param headers the request headers
+     * @param body    the request body, which is empty if there is none
      */
-    record Request(String method, String path, String query, Headers headers) {
+    record Request(String method, String path, String query, Headers headers, String body) {
 
         String header(String name) {
             return headers.getFirst(name);

@@ -24,6 +24,7 @@ import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.exception.SdkClientException;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -198,7 +199,7 @@ public class S3Repository implements Repository, Closeable {
             } while (request != null);
 
             return result;
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             throw new IOException(e);
         }
     }
@@ -236,7 +237,7 @@ public class S3Repository implements Repository, Closeable {
                 return null;
             }
             return new FileItem(fileData, new DrainableInputStream(doRead(name, fileData.getVersion())));
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             throw new IOException(e);
         }
     }
@@ -251,7 +252,7 @@ public class S3Repository implements Repository, Closeable {
             doSave(data, stream);
             onModified();
             return check(data.getName());
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             throw new IOException(e);
         }
     }
@@ -288,10 +289,10 @@ public class S3Repository implements Repository, Closeable {
     public List<FileData> save(List<FileItem> fileItems) throws IOException {
         try {
             changeEach(fileItems, fileItem -> doSave(fileItem.getData(), fileItem.getStream()));
-        } catch (SdkClientException e) {
+            onModified();
+        } catch (SdkException e) {
             throw new IOException(e);
         }
-        onModified();
         List<FileData> result = new ArrayList<>();
         for (FileItem fileItem : fileItems) {
             result.add(check(fileItem.getData().getName()));
@@ -305,7 +306,7 @@ public class S3Repository implements Repository, Closeable {
             s3.deleteObject(it -> it.bucket(bucketName).key(data.getName()));
             onModified();
             return true;
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             log.error(e.getMessage(), e);
             throw new IOException(e.getMessage(), e);
         }
@@ -318,11 +319,11 @@ public class S3Repository implements Repository, Closeable {
         }
         try {
             changeEach(data, f -> s3.deleteObject(it -> it.bucket(bucketName).key(f.getName())));
-        } catch (SdkClientException e) {
+            onModified();
+        } catch (SdkException e) {
             log.error(e.getMessage(), e);
             throw new IOException(e.getMessage(), e);
         }
-        onModified();
         return true;
     }
 
@@ -383,7 +384,7 @@ public class S3Repository implements Repository, Closeable {
                 marker -> null);
         try {
             return data == null ? null : new FileItem(data, new DrainableInputStream(doRead(name, version)));
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             throw new IOException(e);
         }
     }
@@ -414,7 +415,7 @@ public class S3Repository implements Repository, Closeable {
                 request = nextPage(request, response);
             } while (request != null);
             return null;
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             throw new IOException(e);
         }
     }
@@ -444,7 +445,7 @@ public class S3Repository implements Repository, Closeable {
             }
             onModified();
             return true;
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             log.error(e.getMessage(), e);
             throw new IOException(e.getMessage(), e);
         }
@@ -462,7 +463,7 @@ public class S3Repository implements Repository, Closeable {
                     .applyMutation(encryption::applyTo));
             onModified();
             return checkHistory(destData.getName(), response.versionId());
-        } catch (SdkClientException e) {
+        } catch (SdkException e) {
             throw new IOException(e);
         }
     }
@@ -545,7 +546,12 @@ public class S3Repository implements Repository, Closeable {
                     .map(versionId -> ObjectIdentifier.builder().key(name).versionId(versionId).build())
                     .toList();
             if (!versions.isEmpty()) {
-                s3.deleteObjects(it -> it.bucket(bucketName).delete(d -> d.objects(versions)));
+                var deleted = s3.deleteObjects(it -> it.bucket(bucketName).delete(d -> d.objects(versions)));
+                if (deleted.hasErrors()) {
+                    var error = deleted.errors().getFirst();
+                    throw SdkClientException.create("Failed to delete the version '%s' of '%s': %s"
+                            .formatted(error.versionId(), error.key(), error.message()));
+                }
             }
 
             listVersionsRequest = nextPage(listVersionsRequest, response);
