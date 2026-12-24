@@ -100,6 +100,32 @@ public class FileData {
     private boolean technicalRevision;
     private final Map<Class<? extends AdditionalData>, AdditionalData> additionalData = new HashMap<>();
 
+    /**
+     * A copy of this data under another name. It tells everything else that this data has already read, and this
+     * data stays as it is.
+     *
+     * <p>A data of a repository that reads its fields on demand is not read for the copy: the fields it has not
+     * read yet are empty in the copy.
+     *
+     * @param name the full path of the copy
+     */
+    public FileData renamed(String name) {
+        var copy = new FileData();
+        copy.name = name;
+        copy.size = size;
+        copy.author = author;
+        copy.comment = comment;
+        copy.modifiedAt = modifiedAt;
+        copy.version = version;
+        copy.deleted = deleted;
+        copy.branch = branch;
+        copy.uniqueId = uniqueId;
+        copy.path = path;
+        copy.technicalRevision = technicalRevision;
+        copy.additionalData.putAll(additionalData);
+        return copy;
+    }
+
     public void addAdditionalData(AdditionalData data) {
         if (data != null) {
             additionalData.put(data.getClass(), data);

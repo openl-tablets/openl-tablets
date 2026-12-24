@@ -764,8 +764,8 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
                 } else {
                     name = toInternalPath(mapping, data);
                 }
-                data.setName(name);
-                return new FileItem(data, external.getStream());
+                // A copy: the files are the caller's, and a repository may read them more than once
+                return new FileItem(data.renamed(name), external.getStream());
             }
 
             @Override

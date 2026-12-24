@@ -415,6 +415,30 @@ class MappedRepositoryTest {
     }
 
     @Test
+    void savesTheFilesUnderTheirInternalPathsAndLeavesTheFilesOfTheCallerAsTheyAre() throws Exception {
+        var repository = branchRepository("main", "rules/project", "Project");
+        var names = new ArrayList<String>();
+        when(repository.save(any(FileData.class), any(), eq(ChangesetType.DIFF))).thenAnswer(invocation -> {
+            Iterable<FileItem> files = invocation.getArgument(1);
+            // Read twice, as a repository that tries a save again does
+            files.forEach(file -> names.add(file.getData().getName()));
+            files.forEach(file -> names.add(file.getData().getName()));
+            return invocation.getArgument(0);
+        });
+
+        try (var mapped = MappedRepository.create(repository, "DESIGN/")) {
+            var project = fileData("DESIGN/NewProject");
+            project.addAdditionalData(FileMappingData.forProject("DESIGN/NewProject", "custom/path", "NewProject"));
+            var file = new FileItem("DESIGN/NewProject/rules.xml", new ByteArrayInputStream(new byte[0]));
+
+            mapped.save(project, List.of(file), ChangesetType.DIFF);
+
+            assertEquals(List.of("custom/path/NewProject/rules.xml", "custom/path/NewProject/rules.xml"), names);
+            assertEquals("DESIGN/NewProject/rules.xml", file.getData().getName());
+        }
+    }
+
+    @Test
     void tellsTheScopeAndTheOutcomeOfAMergeByThePathsOfTheRepositoryItself() throws Exception {
         var repository = mock(BranchRepository.class);
         when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setFolders(true).build());
