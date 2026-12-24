@@ -2,6 +2,7 @@ package org.openl.rules.repository.git;
 
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.List;
@@ -87,9 +88,20 @@ final class WildcardBranchNameFilter implements Predicate<String> {
         return new WildcardBranchNameFilter(filtered);
     }
 
+    /**
+     * Tells whether the branch name matches a pattern.
+     *
+     * <p>A name the platform cannot read as a path, such as one with {@code <} or {@code |} on Windows, matches no
+     * pattern.
+     */
     @Override
     public boolean test(String branch) {
-        Path p = Path.of(branch);
+        Path p;
+        try {
+            p = Path.of(branch);
+        } catch (InvalidPathException e) {
+            return false;
+        }
         return matchers.stream().anyMatch(matcher -> matcher.matches(p));
     }
 

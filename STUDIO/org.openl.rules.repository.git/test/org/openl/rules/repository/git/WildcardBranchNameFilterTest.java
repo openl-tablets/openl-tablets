@@ -1,7 +1,9 @@
 package org.openl.rules.repository.git;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.util.stream.Stream;
@@ -56,4 +58,13 @@ class WildcardBranchNameFilterTest {
         assertEquals(expected, WildcardBranchNameFilter.create(patterns).test(branch));
     }
 
+
+    @Test
+    void aNameThatIsNoPathMatchesNoPattern() {
+        var filter = new WildcardBranchNameFilter("**");
+
+        assertTrue(filter.test("release/1.0"));
+        // No platform reads a name with the NUL character as a path.
+        assertFalse(filter.test("release\u0000"));
+    }
 }
