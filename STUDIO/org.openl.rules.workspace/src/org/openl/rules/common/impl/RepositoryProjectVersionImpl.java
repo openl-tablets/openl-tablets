@@ -83,13 +83,10 @@ public class RepositoryProjectVersionImpl implements ProjectVersion {
         return versionName;
     }
 
+    /** Versions of one revision are equal whatever their major and minor numbers, so only the revision is hashed. */
     @Override
     public int hashCode() {
-        int result;
-        result = major;
-        result = 31 * result + minor;
-        result = 31 * result + revision.hashCode();
-        return result;
+        return revision.hashCode();
     }
 
 }

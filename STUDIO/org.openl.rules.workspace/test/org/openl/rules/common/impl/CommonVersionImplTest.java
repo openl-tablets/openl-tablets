@@ -20,6 +20,15 @@ class CommonVersionImplTest {
     }
 
     @Test
+    void equalVersionsOfOneRevisionHaveOneHashCode() {
+        var version1 = new CommonVersionImpl("2.3.17");
+        var version2 = new CommonVersionImpl("7.5.17");
+        assertEquals(version1, version2);
+        assertEquals(version1.hashCode(), version2.hashCode());
+        assertEquals(1, new java.util.HashSet<>(java.util.List.of(version1, version2)).size());
+    }
+
+    @Test
     void testCompareToZeroRevision() {
         var version1 = new CommonVersionImpl("2.3.0");
         var version2 = new CommonVersionImpl("7.5.0");

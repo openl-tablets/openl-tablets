@@ -17,6 +17,16 @@ class RepositoryProjectVersionImplTest {
     }
 
     @Test
+    void equalVersionsOfOneRevisionHaveOneHashCode() {
+        var version1 = new RepositoryProjectVersionImpl(new CommonVersionImpl("1.2.3"), null);
+        var version2 = new RepositoryProjectVersionImpl(new CommonVersionImpl("4.5.3"), null);
+
+        assertEquals(version1, version2);
+        assertEquals(version1.hashCode(), version2.hashCode());
+        assertEquals(new CommonVersionImpl("3").hashCode(), version1.hashCode(), "as the version it is made of");
+    }
+
+    @Test
     void requiresAVersion() {
         assertThrows(NullPointerException.class, () -> new RepositoryProjectVersionImpl(null, null));
     }

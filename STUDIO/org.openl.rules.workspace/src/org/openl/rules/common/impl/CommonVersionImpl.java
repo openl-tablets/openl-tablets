@@ -99,9 +99,10 @@ public class CommonVersionImpl implements CommonVersion {
         return versionName;
     }
 
+    /** Versions of one revision are equal whatever their major and minor numbers, so only the revision is hashed. */
     @Override
     public int hashCode() {
-        return major << 22 ^ minor << 11 ^ revision.hashCode();
+        return revision.hashCode();
     }
 
     @Override
