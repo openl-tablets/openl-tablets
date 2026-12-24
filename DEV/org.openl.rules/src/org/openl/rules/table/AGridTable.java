@@ -52,8 +52,9 @@ public abstract class AGridTable implements IGridTable {
         return result;
     }
 
+    // Under the lock of getUriParser(): a parser being built from the URI reset here is not kept after the reset
     @Override
-    public void resetUri() {
+    public synchronized void resetUri() {
         uri = null;
         urlParser.set(null);
     }
