@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -19,11 +21,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.acls.domain.BasePermission;
 
 import org.openl.rules.repository.api.BranchRepository;
+import org.openl.rules.repository.api.BranchStatus;
 import org.openl.rules.repository.api.BranchTreeRevision;
 import org.openl.rules.repository.api.ConflictResolveData;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.MergeScope;
+import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.RevisionChanges;
 import org.openl.rules.repository.api.UnmergedChanges;
 import org.openl.rules.repository.api.UserInfo;
@@ -262,5 +266,40 @@ class SecureBranchRepositoryTest {
 
         assertThrows(AccessDeniedException.class, () -> repository.merge("feature", author, conflictData));
         verify(delegate, never()).merge("feature", author, conflictData);
+    }
+
+    @Test
+    void tellsBranchStatusesWithRepositoryReadPermission() throws Exception {
+        var statuses = Map.of("feature", mock(BranchStatus.class));
+        when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.READ))).thenReturn(true);
+        when(delegate.getBranchStatuses(List.of("feature"))).thenReturn(statuses);
+
+        assertEquals(statuses, repository.getBranchStatuses(List.of("feature")));
+    }
+
+    @Test
+    void tellsNoBranchStatusesWithoutRepositoryReadPermission() throws Exception {
+        assertEquals(Map.of(), repository.getBranchStatuses(List.of("feature")));
+
+        verify(delegate, never()).getBranchStatuses(any());
+    }
+
+    @Test
+    void searchesTheHistoryOfAReadableFolder() throws Exception {
+        var history = List.of(new FileData());
+        var page = Pageable.unpaged();
+        when(aclService.isGranted(REPOSITORY_ID, "Project", List.of(BasePermission.READ))).thenReturn(true);
+        when(delegate.listHistory("Project", "fix", false, page)).thenReturn(history);
+
+        assertEquals(history, repository.listHistory("Project", "fix", false, page));
+    }
+
+    @Test
+    void refusesToSearchTheHistoryOfAFolderWithoutReadPermission() throws Exception {
+        var page = Pageable.unpaged();
+
+        assertThrows(AccessDeniedException.class, () -> repository.listHistory("Project", "fix", false, page));
+
+        verify(delegate, never()).listHistory(any(), any(), anyBoolean(), any());
     }
 }

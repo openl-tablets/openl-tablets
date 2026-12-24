@@ -144,7 +144,10 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
 
     @Override
     public Map<String, BranchStatus> getBranchStatuses(Collection<String> branches) throws IOException {
-        return branchRepository.getBranchStatuses(branches);
+        if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.READ))) {
+            return branchRepository.getBranchStatuses(branches);
+        }
+        return Map.of();
     }
 
     @Override
@@ -217,6 +220,7 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
                                       String globalFilter,
                                       boolean techRevs,
                                       Pageable pageable) throws IOException {
+        checkReadPermission(name);
         return branchRepository.listHistory(name, globalFilter, techRevs, pageable);
     }
 }

@@ -114,7 +114,7 @@ public class SecureRepository implements Repository, RepositoryDelegate {
         return simpleRepositoryAclService.isGranted(getId(), aclPath(name), List.of(BasePermission.READ));
     }
 
-    private void checkReadPermission(String name) throws IOException {
+    void checkReadPermission(String name) throws IOException {
         if (!canRead(name)) {
             throw new AccessDeniedException(
                     "There is no permission for reading '%s' from '%s' repository.".formatted(name, getName()));
