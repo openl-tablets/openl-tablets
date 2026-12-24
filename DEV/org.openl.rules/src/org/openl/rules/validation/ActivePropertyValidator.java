@@ -12,7 +12,6 @@ import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
-import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
@@ -51,17 +50,13 @@ public class ActivePropertyValidator extends TablesValidator {
 
     /**
      * Reports more than one active table of a group of overloaded tables, and warns about a group without an active
-     * table. A group with a test table is always fine.
+     * table.
      */
     private static void validateGroup(List<TableSyntaxNode> methodsGroup, Set<OpenLMessage> messages) {
         var activeExecutableMethodTable = new ArrayList<TableSyntaxNode>();
         var activeTableFoundCount = 0;
 
         for (TableSyntaxNode executableMethodTable : methodsGroup) {
-            if (executableMethodTable.getMember() instanceof TestSuiteMethod) {
-                activeTableFoundCount++;
-                break;
-            }
             if (executableMethodTable.getTableProperties() != null && isActive(executableMethodTable)) {
                 activeExecutableMethodTable.add(executableMethodTable);
                 activeTableFoundCount++;

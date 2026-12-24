@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.binding.impl.cast.IOpenCast;
-import org.openl.rules.lang.xls.binding.ATableBoundNode;
+import org.openl.rules.lang.xls.binding.AMethodBasedNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
@@ -24,13 +24,19 @@ import org.openl.types.impl.ExecutableMethod;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
+/**
+ * A method a table of rules defines: a decision table, a Spreadsheet, a Method, a ColumnMatch or a TBasic table.
+ *
+ * <p>A call of it is traced, and its arguments of alias types are checked against their domains.
+ *
+ * <p>A Test or a Run table is not such a method, see {@link org.openl.rules.testmethod.TestSuiteMethod}.
+ */
 public abstract class ExecutableRulesMethod extends ExecutableMethod implements ITablePropertiesMethod, IModuleInfo {
 
     private ITableProperties properties;
-    // Not an AMethodBasedNode: the bound node of a TestSuiteMethod is the node of a data table.
     @Getter
     @Setter
-    private ATableBoundNode boundNode;
+    private AMethodBasedNode boundNode;
     private boolean hasAliasTypeParams;
     private IOpenCast[] aliasDatatypeCasts;
 
@@ -40,7 +46,7 @@ public abstract class ExecutableRulesMethod extends ExecutableMethod implements 
     private String singleExpression;
     private boolean singleExpressionRead;
 
-    protected ExecutableRulesMethod(IOpenMethodHeader header, ATableBoundNode boundNode) {
+    protected ExecutableRulesMethod(IOpenMethodHeader header, AMethodBasedNode boundNode) {
         super(header);
         this.boundNode = boundNode;
         hasAliasTypeParams = false;

@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 import lombok.Getter;
+import lombok.Setter;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.jspecify.annotations.Nullable;
@@ -31,10 +32,15 @@ import org.openl.rules.data.ITable;
 import org.openl.rules.data.ITableModel;
 import org.openl.rules.data.PrecisionFieldChain;
 import org.openl.rules.lang.xls.XlsNodeTypes;
+import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
+import org.openl.rules.method.ITablePropertiesMethod;
+import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.testmethod.result.Tolerance;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.syntax.impl.IdentifierNode;
+import org.openl.types.IMemberMetaInfo;
+import org.openl.types.IModuleInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethod;
@@ -42,15 +48,29 @@ import org.openl.types.IOpenMethodHeader;
 import org.openl.types.impl.CollectionElementField;
 import org.openl.types.impl.CollectionType;
 import org.openl.types.impl.DynamicObject;
+import org.openl.types.impl.ExecutableMethod;
 import org.openl.types.impl.ThisField;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ClassUtils;
 import org.openl.util.StringUtils;
 import org.openl.vm.IRuntimeEnv;
 
-public class TestSuiteMethod extends ExecutableRulesMethod {
+/**
+ * The method of a Test or a Run table: it runs the test cases of the table against the tested method.
+ *
+ * <p>It is a method of the module with the properties of its table, but not a rule: its table is a Data table of test
+ * cases. A call of it is not traced and takes no arguments to check.
+ *
+ * <p>A module compiled for the execution has no such method: Test and Run tables are skipped there.
+ */
+public class TestSuiteMethod extends ExecutableMethod implements ITablePropertiesMethod, IModuleInfo {
 
     private static final Pattern DASH_SEPARATOR = Pattern.compile("\\s-\\s");
+    @Getter
+    private final TestMethodBoundNode boundNode;
+    @Getter
+    @Setter
+    private String moduleName;
     @Getter
     private final IOpenMethod testedMethod;
     private TestDescription[] tests;
@@ -67,19 +87,19 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
     private TestSuiteMethod originalTestSuiteMethod;
 
     public TestSuiteMethod(IOpenMethod testedMethod, IOpenMethodHeader header, TestMethodBoundNode boundNode) {
-        super(header, boundNode);
+        super(header);
 
+        this.boundNode = boundNode;
         this.db = boundNode.getDataBase();
         this.testedMethod = testedMethod;
-        initProperties(getSyntaxNode().getTableProperties());
-        runMethod = XlsNodeTypes.XLS_RUN_METHOD.toString().equals(getSyntaxNode().getType());
+        runMethod = XlsNodeTypes.XLS_RUN_METHOD.toString().equals(boundNode.getTableSyntaxNode().getType());
     }
 
     public TestSuiteMethod(IOpenMethod testedMethod, TestSuiteMethod target) {
-        super(target.getHeader(), target.getBoundNode());
+        super(target.getHeader());
+        this.boundNode = target.getBoundNode();
         this.db = target.db;
         this.testedMethod = testedMethod;
-        initProperties(target.getMethodProperties());
         this.runMethod = target.isRunMethod();
         this.testObjects = target.getTestObjects();
         this.dataModel = target.getDataModel();
@@ -171,11 +191,6 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
     }
 
     @Override
-    public TestMethodBoundNode getBoundNode() {
-        return (TestMethodBoundNode) super.getBoundNode();
-    }
-
-    @Override
     public BindingDependencies getDependencies() {
         var bindingDependencies = new RulesBindingDependencies();
 
@@ -255,9 +270,34 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
         return getDataModel().getColumnCount();
     }
 
+    /**
+     * Runs all the test cases of the table.
+     *
+     * @param params ignored: a test table takes no arguments
+     */
     @Override
-    protected TestUnitsResults innerInvoke(Object target, Object[] params, IRuntimeEnv env) {
+    public TestUnitsResults invoke(Object target, Object[] params, IRuntimeEnv env) {
         return new TestSuite(this).invoke(target, env);
+    }
+
+    @Override
+    public Map<String, Object> getProperties() {
+        return getMethodProperties().getAllProperties();
+    }
+
+    @Override
+    public ITableProperties getMethodProperties() {
+        return getSyntaxNode().getTableProperties();
+    }
+
+    @Override
+    public IMemberMetaInfo getInfo() {
+        return this;
+    }
+
+    @Override
+    public TableSyntaxNode getSyntaxNode() {
+        return boundNode.getTableSyntaxNode();
     }
 
     /**
@@ -306,8 +346,7 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
     }
 
     private @Nullable Tolerance getTablePrecision() {
-        var properties = getMethodProperties();
-        var precision = properties == null ? null : properties.getPrecision();
+        var precision = getMethodProperties().getPrecision();
         return precision == null ? null : Tolerance.of(precision);
     }
 
@@ -638,12 +677,5 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
             return CollectionType.MAP;
         }
         return CollectionType.ARRAY;
-    }
-
-    @Override
-    public void clearForExecutionMode() {
-        // Initialize data needed to run tests before removing debug info
-        initializeTestData();
-        super.clearForExecutionMode();
     }
 }
