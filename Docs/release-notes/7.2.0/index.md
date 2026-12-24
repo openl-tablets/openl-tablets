@@ -24,6 +24,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   for each formula, method header and type name.
 * A project of large tables split into table parts, or with many merged cells, compiles faster: a cell finds its
   merged region four times faster.
+* A project whose sheets hold large merged regions compiles many times faster: a project of five workbooks in 0.2 s
+  instead of 5 s.
 * A large decision table compiles faster: when it finds the rules its values depend on, it reads only the columns that
   hold formulas. A table of 786,368 rules takes 0.01 ms for it instead of 50 ms.
 * A decision table whose column titles are matched to input fields compiles faster.

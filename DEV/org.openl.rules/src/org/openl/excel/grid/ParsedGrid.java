@@ -2,7 +2,6 @@ package org.openl.excel.grid;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -164,33 +163,62 @@ public class ParsedGrid extends AGrid {
         return tables;
     }
 
+    /**
+     * Finds the merged regions in the order their first merged cells stand in the sheet, row by row.
+     *
+     * <p>The top left cell of a merged cell is taken from the cell before it in the row or in the column, so the time
+     * depends on the number of the cells only, however large the merged regions are.
+     */
     private void findRegions() {
-        // This algorithm can be improved. Feel free to modify it if it becomes bottleneck.
-        var startPoints = new LinkedHashSet<CellRowCol>();
-
-        // Find top left points
+        // For each column, the row its cells merged upwards begin with, and the last row a region begins with
+        var tops = new int[width];
+        var lastStarts = new int[width];
+        Arrays.fill(lastStarts, -1);
         for (var i = 0; i < cells.length; i++) {
             var row = cells[i];
+            var left = 0;
             for (var j = 0; j < row.length; j++) {
-                var col = row[j];
-
-                if (col instanceof MergedCell) {
-                    var rowCol = findTopLeft(i, j);
-                    startPoints.add(rowCol);
+                if (row[j] != MergedCell.MERGE_WITH_LEFT) {
+                    left = j;
+                    tops[j] = findTop(i, j, tops[j]);
+                }
+                if (row[j] instanceof MergedCell) {
+                    var top = row[left] == MergedCell.MERGE_WITH_UP ? tops[left] : i;
+                    addRegion(top, left, lastStarts);
                 }
             }
         }
+    }
 
-        // Find bottom right points and create regions
-        for (CellRowCol start : startPoints) {
-            var end = findBottomRight(start.row, start.col);
-            var region = new GridRegion(getFirstRowNum() + start.row,
-                    getFirstColNum() + start.col,
-                    getFirstRowNum() + end.row,
-                    getFirstColNum() + end.col);
-            regions.add(region);
-            regionsPool.add(region);
+    /**
+     * The row the cells merged upwards begin with.
+     *
+     * @param topOfCellAbove the row found for the cell above, taken when that cell is merged upwards too
+     */
+    private int findTop(int internalRow, int internalCol, int topOfCellAbove) {
+        if (internalRow == 0 || cellAt(internalRow, internalCol) != MergedCell.MERGE_WITH_UP) {
+            return internalRow;
         }
+        return cellAt(internalRow - 1, internalCol) == MergedCell.MERGE_WITH_UP ? topOfCellAbove : internalRow - 1;
+    }
+
+    /**
+     * Adds the region with the given top left cell, unless it is there already.
+     *
+     * @param lastStarts for each column, the last row a region begins with
+     */
+    private void addRegion(int top, int left, int[] lastStarts) {
+        if (top <= lastStarts[left]) {
+            return;
+        }
+        lastStarts[left] = top;
+        var end = findBottomRight(top, left);
+        var region = new GridRegion(getFirstRowNum() + top,
+                getFirstColNum() + left,
+                getFirstRowNum() + end.row,
+                getFirstColNum() + end.col);
+        regions.add(region);
+        regionsPool.add(region);
     }
 
     private CellRowCol findTopLeft(int internalRow, int internalCol) {

@@ -117,6 +117,9 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   `XlsHelper.createTableSyntaxNode` reads no more of the cell. The words after it are read only for the rules
   tables that may `Collect`. Every word read becomes a node with an interned text, and the first cell of a table
   that is no rules table is often a long text.
+- **The merged regions in one pass** — `ParsedGrid` finds the regions while it goes through the cells once: a merged
+  cell takes the top left cell of its region from the cell before it. A walk from every merged cell to that top left
+  one took time of the number of the cells times the size of the region, five seconds for one sheet of a real project.
 - **Indents of the styles by index** — `SheetHandler` asks for the indent of the style of every cell of a sheet.
   `MinimalStyleTable` keeps the indents in a list by the index of the style, so the question costs no boxed key and
   no hash lookup.
