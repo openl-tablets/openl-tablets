@@ -32,7 +32,7 @@ class UsersRestTest {
 
     private static final String INSERT_EXT_GROUPS_SQL = "INSERT INTO OpenL_External_Groups (loginName, groupName) VALUES ('%s', '%s');";
     private static final String TOKEN_PARAM = "token=";
-    private static final int TOKEN_LENGTH = 8;
+    private static final int TOKEN_LENGTH = 16;
 
     private static HttpClient client;
     private static GreenMail smtpServer;

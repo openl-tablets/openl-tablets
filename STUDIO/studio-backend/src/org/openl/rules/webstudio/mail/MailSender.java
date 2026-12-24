@@ -32,6 +32,11 @@ import org.openl.util.IOUtils;
 @Slf4j
 public class MailSender {
 
+    /**
+     * Long enough that the token cannot be found by trying: 62 symbols in each of the 16 places. A setting of a user
+     * holds no longer value.
+     */
+    private static final int TOKEN_LENGTH = 16;
     private static final String MAIL_VERIFICATION_TEMPLATE = "/templates/email-verification.eml";
 
     private final MailSenderProperties settings;
@@ -46,7 +51,7 @@ public class MailSender {
      * @return true if the e-mail was sent, or false if it could not be sent
      */
     public boolean sendVerificationMail(User user, HttpServletRequest httpServletRequest) {
-        var token = RandomStringUtils.secure().next(8, false, true);
+        var token = RandomStringUtils.secure().nextAlphanumeric(TOKEN_LENGTH);
         var emailWasSent = false;
 
         var verificationLink = createVerificationLink(httpServletRequest.getRequestURL().toString(), token);

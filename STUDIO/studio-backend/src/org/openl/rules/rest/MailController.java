@@ -1,12 +1,14 @@
 package org.openl.rules.rest;
 
-import java.util.Objects;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import jakarta.servlet.http.HttpServletRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,7 +44,7 @@ public class MailController {
         var username = currentUserInfo.getUserName();
         var user = userManagementService.getUser(username);
         var dbToken = userSettingManagementService.getStringProperty(username, MAIL_VERIFY_TOKEN);
-        if (Objects.equals(dbToken, token) && Objects.nonNull(user)) {
+        if (user != null && matches(dbToken, token)) {
             userManagementService.updateUserData(user.getUsername(),
                     user.getFirstName(),
                     user.getLastName(),
@@ -54,6 +56,15 @@ public class MailController {
         } else {
             throw new BadRequestException("mail.wrong.token");
         }
+    }
+
+    /**
+     * Whether the given token is the one sent to the user. No token is waiting once the address is verified, so
+     * nothing matches then. The time the comparison takes tells nothing about the token.
+     */
+    private static boolean matches(@Nullable String sent, String given) {
+        return StringUtils.isNotBlank(sent) && MessageDigest.isEqual(sent.getBytes(StandardCharsets.UTF_8),
+                given.getBytes(StandardCharsets.UTF_8));
     }
 
     @Operation(summary = "mail.send-verification.summary", description = "mail.send-verification.desc")

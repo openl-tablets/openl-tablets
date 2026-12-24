@@ -2,6 +2,10 @@ package org.openl.rules.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -9,6 +13,9 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -59,5 +66,48 @@ class MailControllerTest {
 
         assertEquals("openl.error.400.mail.no.email", error.getErrorCode());
         verifyNoInteractions(mailSender);
+    }
+
+    @Test
+    void verify_tokenSentToTheUser_marksTheAddressVerified() {
+        var user = SimpleUser.builder().setUsername("jdoe").setEmail("jdoe@example.com").build();
+        when(currentUserInfo.getUserName()).thenReturn("jdoe");
+        when(userManagementService.getUser("jdoe")).thenReturn(user);
+        when(userSettingManagementService.getStringProperty("jdoe", MailController.MAIL_VERIFY_TOKEN))
+                .thenReturn("s3cretT0ken");
+
+        controller.verify("s3cretT0ken");
+
+        verify(userManagementService).updateUserData("jdoe", null, null, null, "jdoe@example.com", null, true);
+        verify(userSettingManagementService).setProperty("jdoe", MailController.MAIL_VERIFY_TOKEN, "");
+    }
+
+    @Test
+    void verify_anotherToken_isBadRequest() {
+        var user = SimpleUser.builder().setUsername("jdoe").build();
+        when(currentUserInfo.getUserName()).thenReturn("jdoe");
+        when(userManagementService.getUser("jdoe")).thenReturn(user);
+        when(userSettingManagementService.getStringProperty("jdoe", MailController.MAIL_VERIFY_TOKEN))
+                .thenReturn("s3cretT0ken");
+
+        var error = assertThrows(BadRequestException.class, () -> controller.verify("s3cretT0kem"));
+
+        assertEquals("openl.error.400.mail.wrong.token", error.getErrorCode());
+        verify(userManagementService, never()).updateUserData(any(), any(), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " "})
+    void verify_noTokenWaiting_matchesNothing(String waiting) {
+        var user = SimpleUser.builder().setUsername("jdoe").build();
+        when(currentUserInfo.getUserName()).thenReturn("jdoe");
+        when(userManagementService.getUser("jdoe")).thenReturn(user);
+        when(userSettingManagementService.getStringProperty("jdoe", MailController.MAIL_VERIFY_TOKEN))
+                .thenReturn(waiting);
+
+        assertThrows(BadRequestException.class, () -> controller.verify(" "));
+
+        verify(userManagementService, never()).updateUserData(any(), any(), any(), any(), any(), any(), anyBoolean());
     }
 }
