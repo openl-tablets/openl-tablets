@@ -1,7 +1,6 @@
 package org.openl.binding.impl.cast;
 
 import java.lang.reflect.Array;
-import java.util.Optional;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -66,9 +65,7 @@ final class TypeToAliasCast implements IOpenCast, INestedCastOpenCast {
      */
     @Override
     public @Nullable Object convert(Object from, @Nullable IRuntimeEnv env) {
-        var checked = Optional.ofNullable(env)
-                .map(IRuntimeEnv::getCheckedAliasValues)
-                .orElse(CheckedAliasValues.NONE);
+        var checked = env == null ? CheckedAliasValues.NONE : env.getCheckedAliasValues();
         return checkInDomain(typeCast != null ? typeCast.convert(from, env) : from, checked);
     }
 
