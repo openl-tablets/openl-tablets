@@ -1,4 +1,4 @@
-package org.openl.security.acl;
+package org.openl.security.acl.config;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,18 +17,29 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.acls.domain.GrantedAuthoritySid;
+import org.springframework.security.acls.domain.AclAuthorizationStrategy;
 import org.springframework.security.acls.domain.PrincipalSid;
 import org.springframework.security.acls.model.Acl;
-import org.springframework.security.acls.model.Sid;
-import org.springframework.security.acls.model.SidRetrievalStrategy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-class GrantedAuthorityAclAuthorizationStrategyTest {
+import org.openl.rules.security.SimpleGroup;
+import org.openl.studio.security.RoleHierarchyImpl;
+
+/**
+ * Checks who may change an ACL by the strategy that {@link EnabledAclConfiguration} declares.
+ *
+ * @author Yury Molchan
+ */
+class AclAuthorizationStrategyTest {
+
+    private static final GrantedAuthority ADMIN = new SimpleGrantedAuthority("ADMIN");
+    private static final GrantedAuthority DEVELOPER = new SimpleGrantedAuthority("DEVELOPER");
 
     private final Acl acl = mock(Acl.class);
+    private final AclAuthorizationStrategy strategy = strategy();
 
     @AfterEach
     void signOut() {
@@ -37,10 +48,17 @@ class GrantedAuthorityAclAuthorizationStrategyTest {
 
     @ParameterizedTest
     @ValueSource(ints = {CHANGE_OWNERSHIP, CHANGE_AUDITING, CHANGE_GENERAL})
+    void letsAnAdministratorChangeAnyAcl(int changeType) {
+        signIn("john", ADMIN);
+        when(acl.getOwner()).thenReturn(new PrincipalSid("jane"));
+
+        assertDoesNotThrow(() -> strategy.securityCheck(acl, changeType));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {CHANGE_OWNERSHIP, CHANGE_AUDITING, CHANGE_GENERAL})
     void letsAnAdministratorReachedThroughTheRoleHierarchyChangeAnyAcl(int changeType) {
-        var strategy = strategy(sids(new PrincipalSid("john"), new GrantedAuthoritySid("ADMIN")),
-                new SimpleGrantedAuthority("ADMIN"));
-        signIn("john", "DEVELOPER");
+        signIn("john", new SimpleGroup("Administrators", List.of(ADMIN)));
         when(acl.getOwner()).thenReturn(new PrincipalSid("jane"));
 
         assertDoesNotThrow(() -> strategy.securityCheck(acl, changeType));
@@ -49,9 +67,15 @@ class GrantedAuthorityAclAuthorizationStrategyTest {
     @ParameterizedTest
     @ValueSource(ints = {CHANGE_OWNERSHIP, CHANGE_AUDITING, CHANGE_GENERAL})
     void deniesAUserWhoIsNeitherAnAdministratorNorGrantedTheAcl(int changeType) {
-        var strategy = strategy(sids(new PrincipalSid("john"), new GrantedAuthoritySid("DEVELOPER")),
-                new SimpleGrantedAuthority("ADMIN"));
-        signIn("john", "DEVELOPER");
+        signIn("john", new SimpleGroup("Developers", List.of(DEVELOPER)));
+        when(acl.getOwner()).thenReturn(new PrincipalSid("jane"));
+
+        assertThrows(AccessDeniedException.class, () -> strategy.securityCheck(acl, changeType));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {CHANGE_OWNERSHIP, CHANGE_AUDITING, CHANGE_GENERAL})
+    void deniesAChangeWithNobodySignedIn(int changeType) {
         when(acl.getOwner()).thenReturn(new PrincipalSid("jane"));
 
         assertThrows(AccessDeniedException.class, () -> strategy.securityCheck(acl, changeType));
@@ -59,8 +83,7 @@ class GrantedAuthorityAclAuthorizationStrategyTest {
 
     @Test
     void letsTheUserGrantedTheAclChangeIt() {
-        var strategy = strategy(sids(new PrincipalSid("john")), new SimpleGrantedAuthority("ADMIN"));
-        signIn("john", "DEVELOPER");
+        signIn("john", DEVELOPER);
         when(acl.getOwner()).thenReturn(new PrincipalSid("jane"));
         when(acl.isGranted(any(), any(), anyBoolean())).thenReturn(true);
 
@@ -69,8 +92,7 @@ class GrantedAuthorityAclAuthorizationStrategyTest {
 
     @Test
     void letsTheOwnerChangeTheAclButNotItsAuditing() {
-        var strategy = strategy(sids(new PrincipalSid("john")), new SimpleGrantedAuthority("ADMIN"));
-        signIn("john", "DEVELOPER");
+        signIn("john", DEVELOPER);
         when(acl.getOwner()).thenReturn(new PrincipalSid("john"));
 
         assertDoesNotThrow(() -> strategy.securityCheck(acl, CHANGE_GENERAL));
@@ -78,45 +100,14 @@ class GrantedAuthorityAclAuthorizationStrategyTest {
         assertThrows(AccessDeniedException.class, () -> strategy.securityCheck(acl, CHANGE_AUDITING));
     }
 
-    @Test
-    void requiresTheAuthorityOfEachKindOfChange() {
-        var strategy = strategy(sids(new PrincipalSid("john"), new GrantedAuthoritySid("AUDITOR")),
-                new SimpleGrantedAuthority("OWNER"),
-                new SimpleGrantedAuthority("AUDITOR"),
-                new SimpleGrantedAuthority("EDITOR"));
-        signIn("john", "DEVELOPER");
-        when(acl.getOwner()).thenReturn(new PrincipalSid("jane"));
-
-        assertDoesNotThrow(() -> strategy.securityCheck(acl, CHANGE_AUDITING));
-        assertThrows(AccessDeniedException.class, () -> strategy.securityCheck(acl, CHANGE_GENERAL));
-        assertThrows(AccessDeniedException.class, () -> strategy.securityCheck(acl, CHANGE_OWNERSHIP));
+    private static AclAuthorizationStrategy strategy() {
+        var configuration = new EnabledAclConfiguration();
+        var roleHierarchy = new RoleHierarchyImpl();
+        return configuration.aclAuthorizationStrategy(configuration.sidRetrievalStrategy(roleHierarchy), roleHierarchy);
     }
 
-    @Test
-    void refusesAnUnknownKindOfChange() {
-        var strategy = strategy(sids(new PrincipalSid("john")), new SimpleGrantedAuthority("ADMIN"));
-        signIn("john", "ADMIN");
-
-        assertThrows(IllegalArgumentException.class, () -> strategy.securityCheck(acl, 42));
-    }
-
-    private static GrantedAuthorityAclAuthorizationStrategy strategy(SidRetrievalStrategy sids,
-                                                                     SimpleGrantedAuthority... authorities) {
-        var strategy = new GrantedAuthorityAclAuthorizationStrategy(authorities);
-        strategy.setSidRetrievalStrategy(sids);
-        return strategy;
-    }
-
-    private static SidRetrievalStrategy sids(Sid... sids) {
-        var strategy = mock(SidRetrievalStrategy.class);
-        when(strategy.getSids(any())).thenReturn(List.of(sids));
-        return strategy;
-    }
-
-    private static void signIn(String user, String authority) {
+    private static void signIn(String user, GrantedAuthority authority) {
         SecurityContextHolder.getContext()
-                .setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user,
-                        "",
-                        List.of(new SimpleGrantedAuthority(authority))));
+                .setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, "", List.of(authority)));
     }
 }

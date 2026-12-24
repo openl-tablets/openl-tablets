@@ -14,6 +14,7 @@ import org.springframework.security.access.expression.method.DefaultMethodSecuri
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.acls.AclPermissionEvaluator;
 import org.springframework.security.acls.domain.AclAuthorizationStrategy;
+import org.springframework.security.acls.domain.AclAuthorizationStrategyImpl;
 import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.security.acls.domain.ConsoleAuditLogger;
 import org.springframework.security.acls.domain.DefaultPermissionFactory;
@@ -26,7 +27,6 @@ import org.springframework.security.acls.model.PermissionGrantingStrategy;
 import org.springframework.security.acls.model.SidRetrievalStrategy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import org.openl.security.acl.GrantedAuthorityAclAuthorizationStrategy;
 import org.openl.security.acl.JdbcSidManagingAclService;
 import org.openl.security.acl.MaskPermissionGrantingStrategy;
 import org.openl.security.acl.oid.AclObjectIdentityProviderImpl;
@@ -91,9 +91,12 @@ public class EnabledAclConfiguration {
     }
 
     @Bean
-    public AclAuthorizationStrategy aclAuthorizationStrategy(SidRetrievalStrategy sidRetrievalStrategy) {
-        var strategy = new GrantedAuthorityAclAuthorizationStrategy(new SimpleGrantedAuthority("ADMIN"));
+    public AclAuthorizationStrategy aclAuthorizationStrategy(SidRetrievalStrategy sidRetrievalStrategy,
+                                                             RoleHierarchy roleHierarchy) {
+        var strategy = new AclAuthorizationStrategyImpl(new SimpleGrantedAuthority("ADMIN"));
         strategy.setSidRetrievalStrategy(sidRetrievalStrategy);
+        // An administrator is one whose authorities reach ADMIN, through the privileges of a group as well.
+        strategy.setRoleHierarchy(roleHierarchy);
         return strategy;
     }
 
