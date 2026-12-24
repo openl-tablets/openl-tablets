@@ -1390,3 +1390,10 @@ This section summarizes changes that may require action before or after upgradin
   gets `403 Forbidden`. Before, the permission on one file was enough.
 * **Only a ZIP archive overwrites a project** — `PUT /rest/repos/{repo-name}/projects/{project-name}` with an Excel
   file or a template and `overwrite=true` returns `409` when the project exists.
+* **A Test table is no `ExecutableRulesMethod` in the Java API** — `TestSuiteMethod` extends `ExecutableMethod` and
+  implements `ITablePropertiesMethod` and `IModuleInfo`, so it keeps its table properties, module name and syntax node.
+  Java code that reads the table properties of rules and tests alike checks `instanceof ITablePropertiesMethod`, and
+  code that looks for tests checks `instanceof TestSuiteMethod`, in place of `instanceof ExecutableRulesMethod`.
+  `TestSuiteMethod.clearForExecutionMode()`, `getSingleExpression()` and `isAlias()` are gone, and
+  `ExecutableRulesMethod.getBoundNode()` returns an `AMethodBasedNode`. The OpenTelemetry agent no longer opens a span
+  for a call of a Test table. Rules, their results and the services stay as they were.

@@ -157,6 +157,8 @@ flowchart TD
 
 A **stack frame is one rule-table invocation** (decision table, spreadsheet, method table, column match,
 TBasic). All of these extend `ExecutableRulesMethod`, so one `Tracer.invoke(…, this)` is one frame.
+A Test or a Run table is a `TestSuiteMethod`, which is no `ExecutableRulesMethod`: running it opens no frame, only the
+rules its test cases call do.
 Spreadsheet cells, fired decision-table rules, conditions, and TBasic operations are **sub-steps** (the
 current line) inside the active frame, not separate frames. Only **executable** cells are steps of a live frame — a
 cell whose formula is actually evaluated; constants, plain values, and section dividers never execute. The executed
