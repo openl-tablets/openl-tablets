@@ -2,7 +2,8 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App, Form } from 'antd'
 import type { Repository } from 'types/repositories'
-import { ProjectsTab } from './ProjectsTab'
+import type { Project } from 'types/projects'
+import { groupByRepository, ProjectsTab } from './ProjectsTab'
 
 const { apiCall } = vi.hoisted(() => ({ apiCall: vi.fn() }))
 
@@ -45,6 +46,28 @@ describe('ProjectsTab', () => {
         // A page of the projects would leave out the projects after it
         const [url] = apiCall.mock.calls[0]!
         expect(new URLSearchParams(url.split('?')[1]).get('unpaged')).toBe('true')
+        // The path tells apart the projects of one name
+        expect(new URLSearchParams(url.split('?')[1]).get('fields')).toBe('id,name,repository,path')
+    })
+
+    it('tells the path of a project whose name another project of its repository has too', () => {
+        const projects = [
+            { id: 'p1', name: 'Rates', repository: 'design', path: 'auto/Rates' },
+            { id: 'p2', name: 'Rates', repository: 'design', path: 'home/Rates' },
+            { id: 'p3', name: 'Claims', repository: 'design', path: 'Claims' },
+            // A project of the same name in another repository is in another group already
+            { id: 'p4', name: 'Claims', repository: 'other', path: 'Claims' },
+            // Without a path there is nothing to tell
+            { id: 'p5', name: 'Flat', repository: 'other' },
+            { id: 'p6', name: 'Flat', repository: 'other' },
+        ] as Project[]
+
+        const groups = groupByRepository(projects, repositories('Design'))
+
+        expect(groups.map(group => [group.label, group.options?.map(option => option.label)])).toEqual([
+            ['Design', ['Rates (auto/Rates)', 'Rates (home/Rates)', 'Claims']],
+            ['Other', ['Claims', 'Flat', 'Flat']],
+        ])
     })
 
     it('takes a role away from the keyboard', async () => {

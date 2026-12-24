@@ -23,9 +23,19 @@ const repositoryLabelOf = (repositoryId: string | undefined, designRepositories:
     return id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Unknown Repository'
 }
 
-/** The projects grouped by the repository they are stored in, each group in the order of its first project. */
-const groupByRepository = (projects: Project[], designRepositories: Repository[]): SelectOption[] => {
+/**
+ * The projects grouped by the repository they are stored in, each group in the order of its first project.
+ *
+ * A project whose name another project of its repository has too, in another folder, tells its path after the name,
+ * so the two are told apart.
+ */
+export const groupByRepository = (projects: Project[], designRepositories: Repository[]): SelectOption[] => {
     const groups = new Map<string, SelectOption>()
+    const namesakes = Map.groupBy(projects, project => JSON.stringify([project.repository, project.name]))
+    const labelOf = (project: Project): string => {
+        const repeats = (namesakes.get(JSON.stringify([project.repository, project.name])) ?? []).length > 1
+        return repeats && project.path ? `${project.name} (${project.path})` : project.name
+    }
     projects.forEach(project => {
         let group = groups.get(project.repository)
         if (!group) {
@@ -37,7 +47,7 @@ const groupByRepository = (projects: Project[], designRepositories: Repository[]
             }
             groups.set(project.repository, group)
         }
-        group.options?.push({ label: project.name, value: project.id })
+        group.options?.push({ label: labelOf(project), value: project.id })
     })
     return [...groups.values()]
 }
@@ -49,7 +59,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ designRepositories, se
 
     useEffect(() => {
         // Every project, not a page of them: a role may be granted on any; the repositories only name the groups
-        getProjects({ unpaged: true, sort: 'name', fields: 'id,name,repository' })
+        getProjects({ unpaged: true, sort: 'name', fields: 'id,name,repository,path' })
             .then(page => setProjectList(page.content))
             .catch((error: unknown) => {
                 const errorMessage = error instanceof Error ? error.message : t('users:failed_to_load_projects')
