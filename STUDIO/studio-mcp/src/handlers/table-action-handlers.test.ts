@@ -166,6 +166,84 @@ describe('raw table-source edits', () => {
         expect(cells.filter((cell) => cell.covered)).toHaveLength(covered.length)
     })
 
+    it('keeps covered a cell given the value of the cell merged over it, as openl_get_table answers it', async () => {
+        harness.mockHttp.onPost(`${tablePath}/actions`).reply(204)
+        harness.mockHttp.onGet(tablePath).reply(200, {
+            id: 't1',
+            name: 'T',
+            tableType: 'RawSource',
+            pos: 'B2:D9',
+            // Studio cuts the merged cells of the row it answers alone, and names their areas
+            source: [[{ cell: 'B7', value: 'CA', mergedArea: 'B4:B7' }, { cell: 'C7', value: 2 }, { cell: 'D7', value: 'x', mergedArea: 'D6:D8' }]],
+        })
+
+        await executeTool('edit_table', {
+            projectId: 'p1',
+            tableId: 't1',
+            version: 'v1',
+            action: 'update_row',
+            position: 5,
+            cells: [['CA', 9, 'y']],
+        }, harness.client)
+
+        // The row written alone is read, not the table
+        expect(harness.mockHttp.history.get.find(({ url }) => url === tablePath)?.params).toMatchObject({ startRow: 5, maxRows: 1 })
+        // Another value is sent for Studio to refuse
+        expect(bodyOf(harness.mockHttp.history.post[0]).target.cells).toEqual([{ covered: true }, { value: 9 }, { value: 'y' }])
+    })
+
+    describe('of a merged cell', () => {
+        /** The cells of each edit of a batch as sent, made on a table of a merged cell `CA` down rows 1 and 2, and one across. */
+        const sent = async (...actions: object[]): Promise<unknown[]> => {
+            harness.mockHttp.onPost(/actions/).reply(204)
+            harness.mockHttp.onGet(tablePath).reply((config) => {
+                const { startRow, maxRows } = config.params as { startRow: number, maxRows: number }
+                const rows = [
+                    [{ cell: 'B2', value: 'Rules' }],
+                    [{ cell: 'B3', value: 'CA', rowspan: 2 }, { value: 1 }, { cell: 'D3', value: 'x', colspan: 2 }, { covered: true }],
+                    // Studio cuts the merged cell at the first row it answers
+                    [startRow === 2 ? { cell: 'B4', value: 'CA', mergedArea: 'B3:B4' } : { covered: true }, { value: 2 }, {}, {}],
+                ]
+                return [200, { id: 't1', name: 'T', tableType: 'RawSource', pos: 'B2:E4', source: rows.slice(startRow, startRow + maxRows) }]
+            })
+            await executeTool('edit_table', { projectId: 'p1', tableId: 't1', version: 'v1', actions }, harness.client)
+            const body = bodyOf(harness.mockHttp.history.post[0])
+            return (body.actions ?? body).map(({ target }: { target: { cells?: unknown } }) => target.cells)
+        }
+
+        it('takes the value an edit before gave it, for Studio to refuse the one it had', async () => {
+            const cell = { action: 'update_cell', row: 1, column: 0, value: 'NY' }
+
+            expect((await sent(cell, { action: 'update_row', position: 2, cells: [['CA', 9]] }))[1]).toEqual([{ value: 'CA' }, { value: 9 }])
+            harness.mockHttp.reset()
+            expect((await sent(cell, { action: 'update_row', position: 2, cells: [['NY', 9]] }))[1]).toEqual([{ covered: true }, { value: 9 }])
+        })
+
+        it('does not know the value of a formula an edit before gave it', async () => {
+            const cells = await sent({ action: 'update_cell', row: 1, column: 0, formula: '=A1' }, { action: 'update_row', position: 2, cells: [['CA', 9]] })
+
+            expect(cells[1]).toEqual([{ value: 'CA' }, { value: 9 }])
+        })
+
+        it('takes the value the same edit gives it', async () => {
+            const cells = await sent(
+                { action: 'update_range', row: 1, column: 0, cells: [['NY'], ['NY']] },
+                { action: 'update_column', position: 0, cells: [['Rules', 'TX', 'NY']] }
+            )
+
+            expect(cells).toEqual([[[{ value: 'NY' }], [{ covered: true }]], [{ value: 'Rules' }, { value: 'TX' }, { value: 'NY' }]])
+        })
+
+        it('is kept across columns with nothing to the right of it', async () => {
+            const cells = await sent(
+                { action: 'update_row', position: 1, cells: [['CA', 1, 'x', 'x']] },
+                { action: 'update_cell', row: 0, column: 0, value: 'Rules' }
+            )
+
+            expect(cells[0]).toEqual([{ value: 'CA' }, { value: 1 }, { value: 'x' }, { covered: true }])
+        })
+    })
+
     it('keeps covered the cells of a batch the merges cover until an edit moves cells', async () => {
         harness.mockHttp.onPost(`${tablePath}/actions/batch`).reply(204)
         harness.mockHttp.onGet(tablePath).reply(200, {

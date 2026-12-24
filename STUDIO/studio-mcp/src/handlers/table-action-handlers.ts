@@ -19,8 +19,14 @@ import { finishTableEdit } from './table-edit.js'
 
 type EditArgs = schemas.TableEdit
 
-/** Whether the cell at a row and a column of the table is one a merged cell covers, beside its first one. */
-type Covered = (row: number, column: number) => boolean
+/** A value of a cell of an edit. */
+type CellValue = NonNullable<EditArgs['cells']>[number][number]
+
+/**
+ * Whether a value written at a row and a column of the table leaves a cell a merged cell covers as it is: a null, or
+ * the value of the merged cell, which openl_get_table answers there when it leaves out the first row of the merge.
+ */
+type Covered = (row: number, column: number, value: CellValue) => boolean
 
 /** The action Studio takes for an edit, the cells a merged cell covers told apart from empty ones. */
 type Edit = (args: EditArgs, covered: Covered) => Types.RawTableSourceAction
@@ -29,11 +35,11 @@ type Edit = (args: EditArgs, covered: Covered) => Types.RawTableSourceAction
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
 /**
- * Lines of values as Studio takes them: a cell of each value, and a null where a merged cell covers the cell of
- * `line` and `index`, a covered cell, which Studio refuses a value for.
+ * Lines of values as Studio takes them: a cell of each value, and a covered cell, which Studio refuses a value for,
+ * where the value leaves the cell of `line` and `index` covered as it is.
  */
 function cellsOf(lines: EditArgs['cells'], covered: Covered = () => false): Types.RawCellInput[][] {
-    return lines!.map((line, i) => line.map((value, j) => (value === null && covered(i, j) ? { covered: true } : { value })))
+    return lines!.map((line, i) => line.map((value, j) => (covered(i, j, value) ? { covered: true } : { value })))
 }
 
 /** Rows or columns added: Studio takes them as one block, however many there are. */
@@ -51,7 +57,7 @@ function deleteLines(type: 'rows' | 'columns'): Edit {
 function updateLine(type: 'row' | 'column'): Edit {
     return ({ position, cells }, covered) => ({
         operation: 'update',
-        target: { type, position, cells: cellsOf(cells, (_, index) => (type === 'row' ? covered(position!, index) : covered(index, position!)))[0] },
+        target: { type, position, cells: cellsOf(cells, (_, index, value) => (type === 'row' ? covered(position!, index, value) : covered(index, position!, value)))[0] },
     })
 }
 
@@ -71,7 +77,7 @@ const EDITS: Record<schemas.EditAction, Edit> = {
     }),
     update_range: ({ row, column, cells }, covered) => ({
         operation: 'update',
-        target: { type: 'range', row, column, cells: cellsOf(cells, (line, index) => covered(row! + line, column! + index)) },
+        target: { type: 'range', row, column, cells: cellsOf(cells, (line, index, value) => covered(row! + line, column! + index, value)) },
     }),
     merge: ({ row, column, rowspan, colspan }) => ({ operation: 'merge', target: { type: 'cells', row, column, rowspan, colspan } }),
     unmerge: ({ row, column }) => ({ operation: 'unmerge', target: { type: 'cells', row, column } }),
@@ -92,20 +98,67 @@ const RESHAPES: ReadonlySet<schemas.EditAction> = new Set([
     'unmerge',
 ])
 
+/** A value an edit writes at a row and a column of the table; undefined for a formula, whose value is not known. */
+type Written = [row: number, column: number, value: CellValue | undefined]
+
+/* eslint-disable @typescript-eslint/no-non-null-assertion -- the schema has checked the arguments of each action */
+/** The values an edit writes at positions of the table as it is; none for an edit that inserts, deletes or merges. */
+function writtenBy({ action, row, column, position, value, cells }: EditArgs): Written[] {
+    switch (action) {
+        case 'update_cell':
+            return [[row!, column!, value]]
+        case 'update_row':
+            return cells![0].map((item, at) => [position!, at, item])
+        case 'update_column':
+            return cells![0].map((item, at) => [at, position!, item])
+        case 'update_range':
+            return cells!.flatMap((line, i) => line.map((item, j): Written => [row! + i, column! + j, item]))
+        default:
+            return []
+    }
+}
+/* eslint-enable @typescript-eslint/no-non-null-assertion */
+
 /**
- * The cells a merged cell of the table covers, read when an edit overwrites cells with a null that may be one of them,
- * for the null to keep the cell covered.
+ * The cells the merged cells of the table cover, for a null and for the value of the merged cell to keep them covered.
+ * Answers them for one edit after another: a merged cell holds the value an edit before, or the edit itself, writes.
+ * Only the rows from the first to the last one the edits overwrite are read.
  */
 async function coveredCells(
     client: OpenLClient,
     args: { projectId: string, tableId: string },
     edits: EditArgs[]
-): Promise<Covered> {
-    if (!edits.some((edit) => OVERWRITES.has(edit.action) && edit.cells?.some((line) => line.includes(null)))) {
-        return () => false
+): Promise<(edit: EditArgs) => Covered> {
+    const rows = edits.filter(({ action }) => OVERWRITES.has(action)).flatMap(writtenBy).map(([row]) => row)
+    if (rows.length === 0) {
+        return () => () => false
     }
-    const { source } = await client.getTable(args.projectId, args.tableId)
-    return (row, column) => source[row]?.[column]?.covered === true
+    const offset = rows.reduce((first, row) => Math.min(first, row), rows[0])
+    const limit = rows.reduce((last, row) => Math.max(last, row), offset) - offset + 1
+    const { source, pos } = await client.getTable(args.projectId, args.tableId, { offset, limit })
+    const grid = gridOf(source, offset, pos)
+    /** The first cell of the merged cell covering a cell, and what the first cell of each merged cell holds. */
+    const firstOf = new Map<string, string>()
+    const held = new Map<string, CellValue | undefined>()
+    for (const [row, column, rowspan, colspan] of grid.merges ?? []) {
+        const first = `${row},${column}`
+        // A merged cell from above the rows read has its value in the first of them
+        const top = Math.max(row, offset)
+        held.set(first, grid.rows[top - offset]?.[column] ?? null)
+        for (let at = top; at < Math.min(row + rowspan, offset + limit); at++) {
+            for (let across = column; across < column + colspan; across++) firstOf.set(`${at},${across}`, first)
+        }
+        firstOf.delete(first)
+    }
+    return (edit) => {
+        for (const [row, column, value] of writtenBy(edit)) {
+            if (held.has(`${row},${column}`)) held.set(`${row},${column}`, value)
+        }
+        return (row, column, value) => {
+            const first = firstOf.get(`${row},${column}`)
+            return first !== undefined && (value === null || JSON.stringify(value) === JSON.stringify(held.get(first)))
+        }
+    }
 }
 
 /** The most cells a refused edit names the values of. */
@@ -179,11 +232,11 @@ export function registerTableActionHandlers(): void {
         handler: async (args, client): Promise<ToolResponse> => {
             // The schema has checked that an edit without 'actions' names its action
             const edits = args.actions ?? [args as EditArgs]
-            const covered = await coveredCells(client, args, edits)
             // The merged cells of the table as it was read hold until an edit moves or merges cells
             const found = edits.findIndex(({ action }) => RESHAPES.has(action))
             const reshaped = found < 0 ? edits.length : found
-            const actions = edits.map((edit, index) => EDITS[edit.action](edit, index <= reshaped ? covered : () => false))
+            const coveredFor = await coveredCells(client, args, edits.slice(0, reshaped))
+            const actions = edits.map((edit, index) => EDITS[edit.action](edit, index < reshaped ? coveredFor(edit) : () => false))
             const reportedId = await (actions.length === 1
                 ? client.editTableSource(args.projectId, args.tableId, actions[0], args.version)
                 : client.editTableSourceBatch(args.projectId, args.tableId, actions, args.version))

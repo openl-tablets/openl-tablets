@@ -213,10 +213,17 @@ export const listTablesSchema = z.strictObject({
     ...paginationShape,
 })
 
+/** A value a column is looked up by, as openl_get_table answers it. */
+const lookupValueSchema = z.union([nonBlankString, z.number(), z.boolean()])
+
 export const getTableSchema = z.strictObject({
     projectId: projectIdSchema,
     tableId: tableIdSchema.describe('The id, or the name of a table no other table shares; openl_list_tables lists both.'),
-    find: nonBlankString.optional().describe("Read only the rows with a cell containing this text, case-insensitive, and the header rows, 'rows' keyed by position. '900' finds the number 900."),
+    find: z.union([
+        nonBlankString,
+        z.record(nonBlankString, z.union([lookupValueSchema, z.array(lookupValueSchema).min(1)]))
+            .refine((columns) => Object.keys(columns).length > 0, { error: 'find names no column: give a title and its value, or a text.' }),
+    ]).optional().describe("Read only the header rows and the rows found, 'rows' keyed by position, case-insensitive: by a text any cell contains ('900' finds the number 900), or by whole values of columns named by title, every column matching, a list by any of its values: {\"Gender\":\"Female\",\"Age\":[\"25 - 29\",\"30 - 34\"]}. A merged cell is found in each row it covers."),
     offset: z.number().int().min(0).optional().describe('The first row to read, from 0; the next slice starts at window.next_offset.'),
     limit: z.number().int().min(1).optional().describe('How many rows to read from offset; omit to read up to 100 rows whole, or the first 50 of a larger table. A merged cell the slice cuts keeps its value in its first row there, and merges names its whole area.'),
     styles: z.boolean().optional().describe("Add 'styles', the Excel style of each styled cell: colours, font, alignment, indent, borders."),

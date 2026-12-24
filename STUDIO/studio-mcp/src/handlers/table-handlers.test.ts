@@ -269,6 +269,9 @@ describe('reading tables', () => {
 })
 
 describe('openl_get_table find', () => {
+    /** Cells of these values, a row a line. */
+    const cells = (...lines: unknown[][]): object[][] => lines.map((line) => line.map((value) => ({ value })))
+
     it('reads the header rows and the rows with a cell holding the text, a number by its digits, at their positions', async () => {
         harness.mockHttp.onGet(tablePath('TAB0000000000001')).reply(200, rawTable('TAB0000000000001', [
             [{ value: 'SmartLookup Double RegionFactor(String region, String plan)', colspan: 3 }, { covered: true }, { covered: true }],
@@ -304,6 +307,143 @@ describe('openl_get_table find', () => {
         expect(response.found).toEqual({ rows: 600, totalRows: 600 })
         expect(response.truncation_message).toBe(`Response truncated due to size. It holds ${found.length} of 600 rows found; `
             + 'narrow find to read the others.')
+    })
+
+    /**
+     * A lookup keyed as the one of EPBDS-17072: ten durations, each merged over 18 rows, of two genders, each merged
+     * over nine rows, of nine ages. Its rows from 2 hold the values, two plans wide.
+     */
+    const ages = ['< 25', '25 - 29', '30 - 34', '35 - 39', '40 - 44', '45 - 49', '50 - 54', '55 - 59', '60+']
+    const durations = ['<=4', '5', '6', '7', '8', '9', '10', '11', '12', '13+']
+    const lookup = [
+        [{ value: 'SmartLookup Double BaseRate(String benefitDuration, String gender, String age, String plan)', colspan: 5 }, ...Array.from({ length: 4 }, () => ({ covered: true }))],
+        ['benefitDuration', 'Gender', 'Age', 'Silver', 'Gold'].map((value) => ({ value })),
+        ...durations.flatMap((duration) => ['Male', 'Female'].flatMap((gender, genders) => ages.map((age, row) => [
+            genders + row === 0 ? { value: duration, rowspan: 18 } : { covered: true },
+            row === 0 ? { value: gender, rowspan: 9 } : { covered: true },
+            { value: age },
+            { value: 1.5 },
+            { value: 2.5 },
+        ]))),
+    ]
+
+    /** What a find answers of a table, and the positions of the rows it found under the row of the titles. */
+    const found = async (source: object[][], find: unknown, extra: object = {}): Promise<{ data: any, at: number[] }> => {
+        harness.mockHttp.onGet(tablePath('t1')).reply(200, rawTable('t1', source, { headerHeight: 1, ...extra }))
+        const data = dataOf(await executeTool('get_table', { projectId: 'p1', tableId: 't1', find }, harness.client))
+        return { data, at: Object.keys(data.rows).map(Number).filter((row) => row > 1) }
+    }
+    const range = (first: number, last: number): number[] => Array.from({ length: last - first + 1 }, (_, at) => first + at)
+    const rowsOfGender = (first: number): number[] => durations.flatMap((_, group) => range(first + group * 18, first + 8 + group * 18))
+
+    it.each([
+        ['a text in a merged cell', '<=4', range(2, 19)],
+        ['a text in a cell of its own', '25 - 29', durations.flatMap((_, group) => [3 + group * 18, 12 + group * 18])],
+        ['a whole value of a column, not a part of another', { gender: 'male' }, rowsOfGender(2)],
+        ['a value in the rows a merged cell covers', { Gender: 'Female' }, rowsOfGender(11)],
+        ['the values of several columns', { benefitDuration: '<=4', Gender: 'Female', Age: '25 - 29' }, [12]],
+        ['any of the values of a column, a number by its digits', { benefitDuration: ['<=4', 6, '13+'] }, [...range(2, 19), ...range(38, 55), ...range(164, 181)]],
+        ['columns sent as a JSON string', '{"benefitDuration":"5","Age":"60+"}', [28, 37]],
+        ['a value the column does not hold', { Age: 'Female' }, []],
+    ])('finds %s in every row that holds it', async (_case, find, rows) => {
+        expect((await found(lookup, find)).at).toEqual(rows)
+    })
+
+    it('answers the value of a merged cell in the first row found of those it covers', async () => {
+        const { data } = await found(lookup, { benefitDuration: ['<=4'], Age: ['25 - 29', '30 - 34'] })
+
+        expect(data.rows).toMatchObject({
+            3: ['<=4', 'Male', '25 - 29', 1.5, 2.5],
+            4: [null, null, '30 - 34', 1.5, 2.5],
+            12: [null, 'Female', '25 - 29', 1.5, 2.5],
+        })
+        expect(data.merges).toEqual([[0, 0, 1, 5], [2, 0, 18, 1], [2, 1, 9, 1], [11, 1, 9, 1]])
+    })
+
+    it('names a column by any of the rows of titles, and finds an element of an array and a value of a merged title', async () => {
+        const rules = [
+            [{ value: 'Rules Double rate(String state, Integer age)' }],
+            [{ value: 'C1' }, { value: 'C2', colspan: 2 }, { covered: true }, { value: 'RET1' }],
+            [{ value: 'state' }, { value: 'min <= age && age < max', colspan: 2 }, { covered: true }, { value: 'rate' }],
+            [{ value: 'String[] state' }, { value: 'Integer min' }, { value: 'Integer max' }, { value: 'Double rate' }],
+            [{ value: 'State' }, { value: 'Age\nrange', colspan: 2 }, { covered: true }, { value: 'Rate' }],
+            [{ value: ['CA', 'NY'] }, { value: 18 }, { value: 30 }, { value: 1.5 }],
+            [{ value: 'TX' }, { value: 30 }, { value: 65 }, { value: 1.2 }],
+        ]
+
+        expect((await found(rules, { State: 'NY' }, { headerHeight: 4 })).at).toEqual([2, 3, 4, 5])
+        expect((await found(rules, { 'Age range': 30, C1: 'TX' }, { headerHeight: 4 })).at).toEqual([2, 3, 4, 6])
+    })
+
+    it('reads the titles of a data table under its row of references, and those of a lookup in two rows', async () => {
+        const data = cells(['Data Address addresses'], ['city', 'state'], [null, '>states code'],
+            ['City', 'State of residence'], ['Paris', 'TX'], ['Rome', 'NY'])
+        const twoRows = [
+            [{ value: 'SmartLookup Double rate(String state, String plan, String gender)' }],
+            [{ value: 'State', rowspan: 2 }, { value: 'Silver', colspan: 2 }, { covered: true }],
+            [{ covered: true }, { value: 'M' }, { value: 'F' }],
+            [{ value: 'TX' }, { value: 1 }, { value: 2 }],
+            [{ value: 'NY' }, { value: 2 }, { value: 3 }],
+        ]
+
+        expect((await found(data, { 'State of residence': 'NY' }, { headerHeight: 3 })).at).toEqual([2, 3, 5])
+        expect((await found(twoRows, { Silver: 3 })).at).toEqual([2, 4])
+    })
+
+    it.each([
+        // The fields of the one argument, a datatype, are matched to the titles
+        ['a smart lookup of one datatype', cells(['SmartLookup Double BaseRate ( MyObject myObj )'],
+            ['benefitDuration', 'Gender', 'Age / Elimination Period', '1 - 4'], ['<=4', 'Male', '< 25', 1], ['<=4', 'Female', '25 - 29', 2]), 1, { Gender: 'Female', 'Age / Elimination Period': '25 - 29' }, [3]],
+        ['a smart lookup under the title of its result', [
+            [{ value: 'SmartLookup Double Rate(String state, String plan)' }],
+            [{ value: 'Rate', colspan: 3 }, { covered: true }, { covered: true }],
+            ...cells(['State', 'Silver', 'Gold'], ['TX', 1, 2], ['NY', 3, 4]),
+        ], 1, { State: 'NY' }, [2, 4]],
+        ['a smart lookup whose title of the result stands beside cells of spaces', cells(['SmartLookup Double Rate(String state, String plan)'],
+            ['Rate', '  ', null], ['State', 'Silver', 'Gold'], ['TX', 1, 2], ['NY', 3, 4]), 1, { State: 'NY' }, [2, 4]],
+        ['a spreadsheet declared by Calc', cells(['Calc SpreadsheetResult x()'], ['Step', 'Value'], ['A', 1], ['B', 2]), 1, { Step: 'B' }, [3]],
+        ['a column match', cells(['ColumnMatch <MATCH> String x(Integer n)'], ['names', 'operation', 'values'], ['Name', 'Operation', 'Value'],
+            ['Return Values', null, 'No'], ['n', 'match', 2]), 2, { Name: 'n' }, [2, 4]],
+        ['an algorithm', cells(['Algorithm Integer x(Integer n)'], ['Label', 'Operation'], ['Label', 'What to do'],
+            [null, 'VAR'], [null, 'RETURN']), 2, { 'What to do': 'RETURN' }, [2, 4]],
+    ])('finds by the columns of %s', async (_case, source, headerHeight, find, rows) => {
+        expect((await found(source, find, { headerHeight })).at).toEqual(rows)
+    })
+
+    it('finds a cell of several values by any of them and by the whole list', async () => {
+        const rules = cells(['SimpleRules Double rate(String state)'], ['State', 'Rate'], [['CA', 'TX'], 1], ['NY', 2])
+
+        expect((await found(rules, { State: 'tx' })).at).toEqual([2])
+        expect((await found(rules, { State: 'CA, TX' })).at).toEqual([2])
+        expect((await found(rules, { State: 'CA, NY' })).at).toEqual([])
+    })
+
+    it('answers the formula and the note of a merged cell with its value, where its first row is left out', async () => {
+        const { data } = await found([
+            ...cells(['SimpleRules Double rate(Integer base, String age)'], ['Base', 'Age', 'Rate']),
+            [{ value: 5, rowspan: 2, formula: '=2+3', comment: 'agreed' }, { value: '< 25' }, { value: 1 }],
+            [{ covered: true }, { value: '25+' }, { value: 2 }],
+        ], { Age: '25+' })
+
+        expect(data).toMatchObject({ rows: { 3: [5, '25+', 2] }, merges: [[2, 0, 2, 1]], formulas: [[3, 0, '=2+3']], notes: [[3, 0, 'agreed']] })
+    })
+
+    it('searches a table of many rows and merged cells', async () => {
+        const rows = Array.from({ length: 130_000 }, (_, row) => [row % 2 === 0 ? { value: `key ${row}`, rowspan: 2 } : { covered: true }, { value: row }])
+
+        // The last row is found by the cell merged from the row above it
+        expect((await found([...cells(['SimpleRules Double rate(String key)'], ['Key', 'Rate']), ...rows], { Key: 'key 129998' })).at)
+            .toEqual([130_000, 130_001])
+    })
+
+    it.each([
+        ['an unknown column with the titles it has', lookup, { Gendr: 'Male' }, "The table has no column 'Gendr'. Its columns: benefitDuration, Gender, Age, Silver, Gold."],
+        ['a column of a table that names none', [[{ value: 'Method void run()' }], [{ value: 'return;' }]], { Gender: 'Male' }, 'No row of this table names its columns: give find a text instead.'],
+        ['no column', lookup, {}, 'find names no column'],
+        ['a column of a data table written the other way round', cells(['Data Address addresses'], ['city', 'City', 'Paris', 'Rome'], ['zip', 'Zip', 1, 2]), { city: 'Rome' }, 'No row of this table names its columns: give find a text instead.'],
+        ['columns in a string that is no JSON', lookup, "{'Gender': 'Male'}", "'find' was provided as a string that is not valid JSON"],
+    ])('refuses %s', async (_case, source, find, message) => {
+        await expect(found(source, find)).rejects.toThrow(message)
     })
 
     it('refuses a find in a slice before reading', async () => {
