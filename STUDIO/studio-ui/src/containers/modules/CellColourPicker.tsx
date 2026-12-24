@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Popover, Tooltip } from 'antd'
 import type { RawCellColor } from 'types/tables'
 import { ColourPalette } from './ColourPalette'
@@ -46,6 +46,15 @@ export const CellColourPicker: React.FC<CellColourPickerProps> = ({
             onPreview(null)
         }
     }
+
+    // A button disabled while its palette is open — no cell is picked any more — closes it for good: the palette
+    // does not come back with the next cell picked, and the colour it showed on the cell is taken back off.
+    useEffect(() => {
+        if (disabled && open) {
+            setOpen(false)
+            onPreview(null)
+        }
+    }, [disabled, open, onPreview])
 
     const palette = (
         <ColourPalette
