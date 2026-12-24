@@ -204,6 +204,14 @@ the body of the table.
   `Double` or `String`. Listing them gathered the properties of the class and of all its super types into a new
   map for every such parameter of every rule, in every module that takes the rule from a dependency.
 
+### Types looked up as classes
+
+The type of a name is looked up in the module first, and then as a Java class of the project. Most names of a formula
+are no class, so what a failed lookup costs counts: every library of the application is asked.
+
+- **No class has a space in its name** — `TypeResolver` does not look up the name of a combined type of Spreadsheet
+  results, such as `SpreadsheetResultA & SpreadsheetResultB`, as a class.
+
 ### Combined types of Spreadsheet results
 
 A step that holds the result of one of several Spreadsheet tables has the type that combines their types, and a

@@ -404,7 +404,11 @@ public class TypeResolver implements INameSpacedTypeFactory {
     private final ConcurrentHashMap<String, IOpenClass> found = new ConcurrentHashMap<>();
 
     @Override
-    public IOpenClass getType(String name) throws AmbiguousTypeException {
+    public @Nullable IOpenClass getType(String name) throws AmbiguousTypeException {
+        if (name.indexOf(' ') >= 0) {
+            // The name of a type of the rules, such as the merged result of several spreadsheets: 'A & B'
+            return null;
+        }
         var foundTypes = new HashSet<IOpenClass>();
 
         var cls = CORE_CLASSES.get(name);
