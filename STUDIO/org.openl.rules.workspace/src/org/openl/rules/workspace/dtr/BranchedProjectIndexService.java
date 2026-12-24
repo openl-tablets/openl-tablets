@@ -821,66 +821,41 @@ public final class BranchedProjectIndexService implements AutoCloseable {
         /**
          * The branches of a batch with their forks read, up to the branch the pass is given up at.
          *
-         * <p>The fork points of the batch are found together. When they cannot be, each branch is asked alone, so a
-         * branch whose history cannot be read keeps no other branch of the batch from its fork.
+         * <p>One call finds the fork points of the batch, as each call reads the whole history of the default branch.
+         * When it fails, no fork of the batch tells anything.
          */
         private List<BranchSnapshot> readBatch(List<BranchSnapshot> batch, BranchSnapshot base, String baseTip) {
-            var together = batch.size() > 1 ? forkPointsTogether(batch, baseTip) : null;
-            var failures = new LinkedHashMap<String, Exception>();
+            var forkPoints = forkPointsOf(batch, baseTip);
             var read = new ArrayList<BranchSnapshot>();
             for (var branch : batch) {
                 if (abandoned()) {
                     break;
                 }
-                var fork = together == null
-                        ? forkAlone(branch, base, baseTip, failures)
-                        : forkOf(branch, outsideOf(branch, base), baseTip, together.get(tipOf(branch)));
-                read.add(branch.withFork(fork));
-            }
-            if (!failures.isEmpty() && !abandoned()) {
-                log.warn("Failed to find where branches {} parted from the default branch in repository '{}'.",
-                        failures.keySet(),
-                        repository.getId(),
-                        failures.values().iterator().next());
+                var forkPoint = forkPoints.get(tipOf(branch));
+                read.add(branch.withFork(forkOf(branch, outsideOf(branch, base), baseTip, forkPoint)));
             }
             return read;
         }
 
-        /** The fork points of the branches of a batch, or {@code null} when they cannot be read together. */
-        private @Nullable Map<String, String> forkPointsTogether(List<BranchSnapshot> batch, String baseTip) {
-            try {
-                return forkPointsOf(batch, baseTip);
-            } catch (IOException | RuntimeException e) {
-                log.debug("The fork points of a batch cannot be read together in repository '{}'.",
-                        repository.getId(),
-                        e);
-                return null;
-            }
-        }
-
         /**
-         * The fork of a branch whose fork point is asked alone: one that tells nothing when it cannot be read, the
-         * failure kept by the branch name.
+         * The fork point of each branch tip with the default branch tip, a tip without one left out. Empty when they
+         * cannot be read.
          */
-        private BranchFork forkAlone(BranchSnapshot branch,
-                                               BranchSnapshot base,
-                                               String baseTip,
-                                               Map<String, Exception> failures) {
-            try {
-                var forkPoints = forkPointsOf(List.of(branch), baseTip);
-                return forkOf(branch, outsideOf(branch, base), baseTip, forkPoints.get(tipOf(branch)));
-            } catch (IOException | RuntimeException e) {
-                failures.put(branch.branch(), e);
-                return BranchFork.unknown(tipOf(branch), baseTip);
-            }
-        }
-
-        /** The fork point of each branch tip with the default branch tip, a tip without one left out. */
-        private Map<String, String> forkPointsOf(List<BranchSnapshot> branches, String baseTip) throws IOException {
+        private Map<String, String> forkPointsOf(List<BranchSnapshot> branches, String baseTip) {
             var tips = branches.stream()
                     .map(Coordinator::tipOf)
                     .collect(Collectors.toSet());
-            return repository.getForkPoints(tips, baseTip);
+            try {
+                return repository.getForkPoints(tips, baseTip);
+            } catch (IOException | RuntimeException e) {
+                if (!abandoned()) {
+                    log.warn("Failed to find where {} branches parted from the default branch in repository '{}'.",
+                            branches.size(),
+                            repository.getId(),
+                            e);
+                }
+                return Map.of();
+            }
         }
 
         private static String tipOf(BranchSnapshot branch) {

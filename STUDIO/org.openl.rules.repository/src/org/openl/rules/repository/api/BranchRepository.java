@@ -184,17 +184,17 @@ public interface BranchRepository extends SearchableRepository {
      * <p>A commit made on the other one parted at itself, as does the other commit. Commits are named by their full
      * ids.
      *
-     * <p>A commit whose first-parent history never reaches the other one's and a commit that is not found are
-     * omitted, so an omitted commit tells nothing about its history.
+     * <p>A commit whose first-parent history never reaches the other one's, one that is not found and one whose
+     * history cannot be read are omitted, so an omitted commit tells nothing about its history.
      *
-     * <p>A commit that is found but cannot be read fails the whole call, as does another commit that is not found:
-     * neither is taken for a history shared with nothing, so the caller can ask again later.
+     * <p>The whole history of the other commit is read, once for all the commits. The call fails when that history
+     * cannot be read or the other commit is not found.
      *
      * @param commits full commit ids
      * @param other   the full id of the commit each one is compared with
      * @return the full id of the commit each branch parted at, keyed by the commit id as it was given
-     * @throws IOException if the repository or one of the commits cannot be read, or the other commit is not
-     *                     found
+     * @throws IOException if the repository or the history of the other commit cannot be read, or the other commit
+     *                     is not found
      */
     @NonNull Map<@NonNull String, @NonNull String> getForkPoints(@NonNull Collection<@NonNull String> commits,
                                                                  @NonNull String other) throws IOException;

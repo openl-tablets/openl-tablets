@@ -243,26 +243,21 @@ class BranchedProjectIndexServiceTest {
     }
 
     @Test
-    void readsTheOtherForksOfABatchWhenOneBranchCannotBeRead() throws Exception {
+    void asksForTheForkPointsOfABatchOnceWhenTheyCannotBeRead() throws Exception {
         var repository = new TestBranchRepository();
         repository.put("main", "main-2", "tree-main", NOW, "DESIGN/Common");
         repository.put("release", "release-1", "tree-release", NOW, "DESIGN/Claims");
-        repository.partedAt("release-1", "main-1", "DESIGN/Claims");
-        repository.put("broken", "broken-1", "tree-broken", NOW, "DESIGN/Broken");
-        repository.partedAt("broken-1", "main-0");
-        repository.failForkPointOf("broken-1");
+        repository.put("feature", "feature-1", "tree-feature", NOW, "DESIGN/Pricing");
+        repository.failForkPointLookup(true);
 
         try (var service = new BranchedProjectIndexService()) {
             await(register(service, repository));
             var snapshot = awaitSnapshot(service, told -> told.branches().get("release").fork() != null);
 
-            assertEquals(Boolean.TRUE, snapshot.branches().get("release").heldAtFork("DESIGN/Claims"),
-                    "A branch whose history cannot be read keeps no other branch of the batch from its fork");
-            assertNull(snapshot.branches().get("broken").heldAtFork("DESIGN/Broken"),
-                    "The branch that cannot be read tells nothing");
-            assertEquals(Set.of(Set.of("release-1", "broken-1"), Set.of("broken-1"), Set.of("release-1")),
-                    Set.copyOf(repository.forkPointLookups()),
-                    "The batch is asked together, then each of its branches alone");
+            assertNull(snapshot.branches().get("release").heldAtFork("DESIGN/Claims"));
+            assertNull(snapshot.branches().get("feature").heldAtFork("DESIGN/Pricing"));
+            assertEquals(List.of(Set.of("release-1", "feature-1")), repository.forkPointLookups(),
+                    "Each lookup reads the whole history of the default branch, so no branch is asked alone");
         }
     }
 
@@ -882,7 +877,6 @@ class BranchedProjectIndexServiceTest {
         private final List<Set<String>> forkPointLookups = new CopyOnWriteArrayList<>();
         private final List<Set<String>> forkLookups = new CopyOnWriteArrayList<>();
         private final AtomicReference<@Nullable Runnable> beforeForkPointsReturn = new AtomicReference<>();
-        private final Set<String> unreadableTips = ConcurrentHashMap.newKeySet();
         private volatile boolean forkPointLookupFails;
         private volatile boolean forkLookupFails;
         private volatile boolean presenceLookupFails;
@@ -969,7 +963,7 @@ class BranchedProjectIndexServiceTest {
             });
             when(repository.getForkPoints(anyCollection(), anyString())).thenAnswer(invocation -> {
                 Collection<String> requested = invocation.getArgument(0);
-                var fails = forkPointLookupFails || requested.stream().anyMatch(unreadableTips::contains);
+                var fails = forkPointLookupFails;
                 forkPointLookups.add(Set.copyOf(requested));
                 Optional.ofNullable(beforeForkPointsReturn.getAndSet(null)).ifPresent(Runnable::run);
                 if (fails) {
@@ -992,11 +986,6 @@ class BranchedProjectIndexServiceTest {
         /** Runs the action once, while the next fork points are looked up. */
         private void beforeForkPointsReturn(Runnable action) {
             beforeForkPointsReturn.set(action);
-        }
-
-        /** Makes every lookup that asks for the fork point of the tip fail, as a history that cannot be read does. */
-        private void failForkPointOf(String tip) {
-            unreadableTips.add(tip);
         }
 
         private void failForkPointLookup(boolean fails) {
