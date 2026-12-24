@@ -1,9 +1,10 @@
 package org.openl.rules.maven;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.text.WordUtils;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.descriptor.MojoDescriptor;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
@@ -28,6 +29,9 @@ import org.apache.maven.plugins.annotations.Parameter;
 public final class HelpMojo extends AbstractMojo {
 
     private static final String INDENT = "      ";
+
+    /** The width a description is wrapped to, before the indentation of its context. */
+    private static final int WIDTH = 90;
 
     @Parameter(defaultValue = "${plugin}", readonly = true)
     private PluginDescriptor plugin;
@@ -163,9 +167,42 @@ public final class HelpMojo extends AbstractMojo {
         if (StringUtils.isNotBlank(description)) {
             description.lines()
                     // Column width descriptions are word-wrapped to before per-context indentation is applied.
-                    .flatMap(l -> WordUtils.wrap(l, 90).lines())
+                    .flatMap(l -> wrap(l).stream())
                     .forEach(l -> sb.append(prefix).append(l).append(nl));
         }
+    }
+
+    /**
+     * Splits a line of text into lines of at most 90 characters, each ending at the last space that fits.
+     *
+     * <p>A word longer than that is kept whole, on a line of its own. The spaces a line would start with are dropped,
+     * so a blank line gives no line at all.
+     */
+    static List<String> wrap(String line) {
+        var lines = new ArrayList<String>();
+        var length = line.length();
+        var start = firstNonSpace(line, 0);
+        while (length - start > WIDTH) {
+            var space = line.lastIndexOf(' ', start + WIDTH);
+            if (space < start) {
+                space = line.indexOf(' ', start + WIDTH);
+            }
+            var end = space < 0 ? length : space;
+            lines.add(line.substring(start, end));
+            start = firstNonSpace(line, end);
+        }
+        if (start < length) {
+            lines.add(line.substring(start));
+        }
+        return lines;
+    }
+
+    private static int firstNonSpace(String line, int from) {
+        var index = from;
+        while (index < line.length() && line.charAt(index) == ' ') {
+            index++;
+        }
+        return index;
     }
 
 }
