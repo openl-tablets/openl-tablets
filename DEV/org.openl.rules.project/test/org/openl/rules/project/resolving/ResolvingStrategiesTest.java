@@ -69,6 +69,19 @@ class ResolvingStrategiesTest {
     }
 
     @Test
+    void workbooksOfOneNameGiveTheModuleOfTheFirstFileName(@TempDir Path projectFolder) throws Exception {
+        for (var fileName : List.of("Rules.xlsx", "Rules.xlsm", "Rules.xls", "Other.xlsx", "Other.xlsm")) {
+            Files.createFile(projectFolder.resolve(fileName));
+        }
+
+        var descriptor = new SimpleXlsResolvingStrategy().resolveProject(projectFolder);
+
+        assertEquals(List.of("Other.xlsm", "Rules.xls"),
+                descriptor.getModules().stream().map(Module::getRulesRootPath).toList());
+        assertEquals(List.of("Other", "Rules"), descriptor.getModules().stream().map(Module::getName).toList());
+    }
+
+    @Test
     void testSimpleZip() throws Exception {
         Path projectZip = Path.of("test-resources/Tutorial 1%20+.zip");
         try (FileSystem fs = FileSystems.newFileSystem(ZipUtils.toJarURI(projectZip), Map.of())) {
