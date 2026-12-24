@@ -74,7 +74,7 @@ import org.openl.studio.projects.rest.annotations.ChangesNothing;
 import org.openl.studio.projects.rest.annotations.ProjectId;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
-import org.openl.studio.projects.service.tables.graph.GraphDirection;
+import org.openl.studio.projects.service.graph.GraphDirection;
 import org.openl.studio.projects.service.tables.graph.ProjectTablesGraphService;
 import org.openl.studio.projects.service.trace.DebugFrame;
 import org.openl.studio.projects.service.trace.DebugSession;

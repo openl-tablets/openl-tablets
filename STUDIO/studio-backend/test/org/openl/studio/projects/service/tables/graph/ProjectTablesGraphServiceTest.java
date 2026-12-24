@@ -29,6 +29,7 @@ import org.openl.studio.projects.model.tables.DatatypeNodeView;
 import org.openl.studio.projects.model.tables.ExecutableNodeView;
 import org.openl.studio.projects.model.tables.TableGraphNodeKind;
 import org.openl.studio.projects.model.tables.TableNodeView;
+import org.openl.studio.projects.service.graph.GraphDirection;
 import org.openl.studio.projects.service.tables.read.SummaryTableReader;
 import org.openl.studio.projects.service.tables.read.VocabularyTableReader;
 
