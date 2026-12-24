@@ -91,6 +91,30 @@ public class OpenLClassLoader extends GroovyClassLoader {
             groovyClassLoaders.add(loader);
         }
         bundleClassLoaders.add(classLoader1);
+        // What was added may have the source of a class looked up before
+        forgetAbsentSourcesOf(this);
+    }
+
+    @Override
+    public void addURL(URL url) {
+        super.addURL(url);
+        // What was added may have the source of a class looked up before
+        forgetAbsentSourcesOf(this);
+    }
+
+    /**
+     * Makes the next lookup of a class without a source search the classpath again, here and in every class loader
+     * visible from this one: a file written into a folder of the classpath may be the source.
+     */
+    public void forgetAbsentSources() {
+        visibleFrom(this).forEach(OpenLClassLoader::forgetAbsentSourcesOf);
+    }
+
+    private static void forgetAbsentSourcesOf(ClassLoader loader) {
+        if (loader instanceof GroovyClassLoader groovy
+                && groovy.getResourceLoader() instanceof JaxrsBeanSkippingResourceLoader sources) {
+            sources.forgetAbsent();
+        }
     }
 
     public void addGeneratedClass(String name, byte[] byteCode) {

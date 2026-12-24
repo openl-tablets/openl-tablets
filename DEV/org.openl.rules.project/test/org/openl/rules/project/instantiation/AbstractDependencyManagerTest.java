@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -333,6 +334,27 @@ class AbstractDependencyManagerTest {
 
         assertEquals(List.of(), dependencyManager.getLibraries(project));
         assertEquals(List.of(), dependencyManager.getDependencyMessages(project));
+    }
+
+    /** The class loader of a project is kept when a module is reset, and finds what was written into its folder. */
+    @Test
+    void aGroovySourceWrittenBeforeAResetIsFoundAfterIt(@TempDir Path folder) throws Exception {
+        var scripts = Files.createDirectory(folder.resolve("groovy"));
+        var project = new ProjectDescriptor();
+        project.setName("Rates");
+        project.setProjectFolder(folder);
+        project.setClasspath(List.of("groovy/"));
+        var dependency = AbstractDependencyManager.buildResolvedDependency(project);
+        var dependencyManager = managerOf(new StubLoader(dependency));
+        var classLoader = dependencyManager.getExternalJarsClassLoader(project);
+        assertThrows(ClassNotFoundException.class, () -> classLoader.loadClass("Late"));
+
+        Files.writeString(scripts.resolve("Late.groovy"), "class Late {}");
+        dependencyManager.reset(dependency);
+
+        assertSame(classLoader, dependencyManager.getExternalJarsClassLoader(project));
+        assertEquals("Late", classLoader.loadClass("Late").getName());
+        dependencyManager.resetAll();
     }
 
     /**
