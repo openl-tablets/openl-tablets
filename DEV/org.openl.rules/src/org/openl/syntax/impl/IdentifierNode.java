@@ -7,7 +7,6 @@ package org.openl.syntax.impl;
 import lombok.Getter;
 
 import org.openl.source.IOpenSourceCodeModule;
-import org.openl.util.StringPool;
 import org.openl.util.text.ILocation;
 
 /**
@@ -22,8 +21,8 @@ public class IdentifierNode extends TerminalNode {
     public IdentifierNode(String type, ILocation location, String identifier, IOpenSourceCodeModule module) {
         super(type, location, module);
         var x = identifier.replace("`", "");
-        this.originalIdentifier = x.equals(identifier) ? null : StringPool.intern(identifier);
-        this.identifier = StringPool.intern(x);
+        this.originalIdentifier = x.equals(identifier) ? null : identifier.intern();
+        this.identifier = x.intern();
     }
 
     public String getOriginalText() {

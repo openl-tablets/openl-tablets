@@ -20,7 +20,9 @@ public class DecisionRowField extends AOpenField {
                      IDecisionRow condOrAction,
                      ConditionOrActionDataType dataType,
                      DecisionTableDataType decisionTableDataType) {
-        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + condOrAction.getName(), dataType, decisionTableDataType);
+        super((SpreadsheetStructureBuilder.DOLLAR_SIGN + condOrAction.getName()).intern(),
+                dataType,
+                decisionTableDataType);
         this.numberOfTableParameters = decisionTable.getSignature().getNumberOfParameters();
         this.conditionOrAction = condOrAction;
         this.dataType = dataType;

@@ -2,7 +2,6 @@ package org.openl.rules.calc;
 
 import org.openl.types.IOpenClass;
 import org.openl.types.impl.DynamicObjectField;
-import org.openl.util.StringPool;
 
 public abstract class ASpreadsheetField extends DynamicObjectField {
 
@@ -11,7 +10,7 @@ public abstract class ASpreadsheetField extends DynamicObjectField {
     }
 
     protected ASpreadsheetField(IOpenClass declaringClass, String columnName, String rowName, IOpenClass type) {
-        super(declaringClass, createFieldName(columnName, rowName), type);
+        super(declaringClass, createFieldName(columnName, rowName).intern(), type);
     }
 
     public static String createFieldName(String columnName, String rowName) {
@@ -22,6 +21,6 @@ public abstract class ASpreadsheetField extends DynamicObjectField {
         if (rowName != null) {
             builder.append(SpreadsheetStructureBuilder.DOLLAR_SIGN).append(rowName);
         }
-        return StringPool.intern(builder.toString());
+        return builder.toString();
     }
 }

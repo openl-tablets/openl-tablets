@@ -26,7 +26,6 @@ import org.openl.studio.projects.model.trace.FrameKind;
 import org.openl.studio.projects.model.trace.TableProfile;
 import org.openl.types.IOpenMethod;
 import org.openl.types.Invokable;
-import org.openl.util.StringPool;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -199,8 +198,8 @@ final class DebugHookImpl implements DebugHook {
         }
         if (profiling && enclosing != null) {
             // Executed inside another step's formula: leave a reference there, like the legacy nested leaf.
-            top.recordExecutedChild(enclosing.stepRef(), CallNode.referenceTo(StringPool.intern(top.getUri()),
-                    StringPool.intern(ref), StringPool.intern(location.label())));
+            top.recordExecutedChild(enclosing.stepRef(), CallNode.referenceTo(intern(top.getUri()),
+                    intern(ref), intern(location.label())));
         }
         // This whole step — its own time plus any nested steps — is nested time for the step it ran inside.
         nestedStepNanos = nestedAtStepEnter + wall;
@@ -223,8 +222,8 @@ final class DebugHookImpl implements DebugHook {
         // ref-to-node, but only under another step — a top-level re-read adds nothing to the tree.
         var location = top.getLocation();
         if (profiling && location != null && !location.stepRef().equals(original.ref())) {
-            top.recordExecutedChild(location.stepRef(), CallNode.referenceTo(StringPool.intern(top.getUri()),
-                    StringPool.intern(original.ref()), StringPool.intern(original.label())));
+            top.recordExecutedChild(location.stepRef(), CallNode.referenceTo(intern(top.getUri()),
+                    intern(original.ref()), intern(original.label())));
         }
         return true;
     }
@@ -363,7 +362,7 @@ final class DebugHookImpl implements DebugHook {
                     .add(frame.getDurationNanos(), selfNanos);
             // Profiling also keeps the returned frame's structure (no values) so the executed tree survives
             // the pop. A returned root frame has no parent to hold it, so it becomes the completed tree.
-            var node = frame.toCallNode(StringPool::intern, detailedTitles);
+            var node = frame.toCallNode(DebugHookImpl::intern, detailedTitles);
             if (parent != null) {
                 parent.addChildNanos(frame.getDurationNanos());
                 parent.recordExecutedChild(frame.getCallerRef(), node);
@@ -502,5 +501,10 @@ final class DebugHookImpl implements DebugHook {
         private TableProfile toProfile() {
             return new TableProfile(uri, name, kind, count, selfNanos, totalNanos);
         }
+    }
+
+    /** One instance for equal texts: a tree of calls repeats the same names thousands of times. */
+    private static @Nullable String intern(@Nullable String text) {
+        return text == null ? null : text.intern();
     }
 }

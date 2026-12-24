@@ -892,7 +892,10 @@ public class SpreadsheetStructureBuilder {
             ret = buildArrayForHeaders(headers.values().toArray(EMPTY_SPREADSHEET_HEADER_DEFINITION_ARRAY), e -> !e.getDefinition().isTildePresented());
         }
         for (var i = 0; i < ret.length; i++) {
-            ret[i] = JavaKeywordUtils.toJavaIdentifier(ret[i]);
+            // A row or a column left out of the result model has no name
+            if (ret[i] != null) {
+                ret[i] = JavaKeywordUtils.toJavaIdentifier(ret[i]).intern();
+            }
         }
         return ret;
     }

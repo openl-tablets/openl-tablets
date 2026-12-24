@@ -35,9 +35,11 @@ public class FieldChain extends AOpenField {
                       IOpenField[] fields,
                       IdentifierNode[] fieldAccessorChainTokens,
                       boolean hasAccessByArrayId) {
-        super(getFieldName(fields, fieldAccessorChainTokens, hasAccessByArrayId), type);
+        super(getFieldName(fields, fieldAccessorChainTokens, hasAccessByArrayId).intern(), type);
         this.fields = fields;
-        this.ownerPath = fields.length > 1 ? makeNames(Arrays.copyOf(fields, fields.length - 1)) : null;
+        this.ownerPath = fields.length > 1
+                ? makeNames(Arrays.copyOf(fields, fields.length - 1)).intern()
+                : null;
     }
 
     private static String getFieldName(IOpenField[] fields,

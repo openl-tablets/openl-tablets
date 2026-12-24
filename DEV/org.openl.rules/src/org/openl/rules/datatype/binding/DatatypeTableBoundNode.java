@@ -780,7 +780,7 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
         var rawFieldName = parts[0];
         final boolean isTransient = useTransientSuffix ? rawFieldName.endsWith(TRANSIENT_FIELD_SUFFIX)
                 : !rawFieldName.endsWith(NON_TRANSIENT_FIELD_SUFFIX);
-        String fieldName = extractFieldName(rawFieldName);
+        String fieldName = extractFieldName(rawFieldName).intern();
         if (TableNameChecker.isInvalidJavaIdentifier(fieldName)) {
             var errorMessage = "Bad field name: '%s'.".formatted(fieldName);
             BindHelper.processError(errorMessage, nameCellSource, bindingContext);

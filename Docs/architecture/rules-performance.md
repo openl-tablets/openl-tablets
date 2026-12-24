@@ -322,6 +322,12 @@ After a module is bound, the validators of `RulesCompileContext` check it.
   steps and tens of thousands of array types. So all array types share the map with their own field `length`, make
   their Java name when asked for it, and a step makes the array of the types declaring it only for a caller. A type
   holds its maps in `volatile` fields, not in an `AtomicReference` for each of them.
+- **Repeated texts** — the tables of a project repeat the names of steps, columns, fields and types, and each workbook
+  brings its own copy of the same values. A name the engine makes itself, such as `drivers[0]` or `$Value$Total`, a
+  text loaded from a cell and a text literal of a formula go through `String.intern()`. An entry of that pool takes 16
+  bytes outside the heap and is dropped with its text. A pool of the engine's own took five times more in the heap,
+  and one lock. A call reads the whole text, about five times slower than a lookup in a map, so a name that is only
+  looked up is not interned, nor is a text of a cell longer than 500 characters, which seldom repeats.
 - **Answers asked once** — what a call would look up again is read when the module compiles: the cell of a
   Spreadsheet step, the types that can hold a value of a vocabulary (`XlsModuleOpenClass.getVocabularyTypes()`),
   the parameter annotations of a service method.

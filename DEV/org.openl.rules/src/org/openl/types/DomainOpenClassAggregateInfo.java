@@ -18,7 +18,7 @@ public class DomainOpenClassAggregateInfo extends JavaArrayAggregateInfo {
     @Override
     public IOpenClass getIndexedAggregateType(IOpenClass componentType) {
         IOpenClass openClass = getArrayType(componentType);
-        return new DomainOpenClass(componentType.getName() + "[]",
+        return new DomainOpenClass((componentType.getName() + "[]").intern(),
                 openClass,
                 componentType.getDomain(),
                 ((DomainOpenClass) componentType).getModule(),

@@ -83,7 +83,7 @@ class InspectionsTest {
         assertNull(checkWarning("Double num = null; num >=== num", SAME_SIDES));
         assertNull(checkWarning("double num = 0.0 / 0; num < num", SAME_SIDES));
         assertNull(checkWarning("float num = (float) (0.0 / 0); num > num", SAME_SIDES));
-        assertEquals(Boolean.FALSE, checkWarning("\"abc\" ==== \"abc\"", SAME_SIDES));
+        assertEquals(Boolean.TRUE, checkWarning("\"abc\" ==== \"abc\"", SAME_SIDES));
 
         assertEquals(Boolean.FALSE, checkWarning("Double num = 0.0 / 0; num < num", ALWAYS_FALSE));
         assertEquals(Boolean.FALSE, checkWarning("Double num = null; num > num", ALWAYS_FALSE));

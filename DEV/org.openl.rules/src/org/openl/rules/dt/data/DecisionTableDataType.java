@@ -117,7 +117,7 @@ public class DecisionTableDataType extends ComponentOpenClass {
         if (f != null) {
             nonConflictConditionParamNames.computeIfAbsent(f.getName(), e -> new ArrayList<>()).add(f);
             nonConflictConditionParamNamesNonStrictMatch
-                    .computeIfAbsent(f.getName().toLowerCase(Locale.ROOT), e -> new ArrayList<>())
+                    .computeIfAbsent(f.getName().toLowerCase(Locale.ROOT).intern(), e -> new ArrayList<>())
                     .add(f);
         }
     }

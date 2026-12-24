@@ -91,6 +91,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Reading numbers written as text in cells, such as 1,500 or 17.5%, takes less time.
 * A compiled project whose Data tables share a workbook with large tables takes less memory.
 * A compiled project with decision tables takes less memory.
+* Reduced the memory of a compiled project whose tables and workbooks repeat the same names and texts.
 * A compiled project no longer keeps the bytecode of the classes generated for its Datatype tables and for the
   results of its Spreadsheet tables: about 6 KB for a Datatype of 20 fields and 11 KB for a Spreadsheet of 50 steps.
 * A compiled project with Spreadsheet tables takes less memory in OpenL Rule Services: a formula no longer keeps the
@@ -1418,3 +1419,7 @@ This section summarizes changes that may require action before or after upgradin
   `TestSuiteMethod.clearForExecutionMode()`, `getSingleExpression()` and `isAlias()` are gone, and
   `ExecutableRulesMethod.getBoundNode()` returns an `AMethodBasedNode`. The OpenTelemetry agent no longer opens a span
   for a call of a Test table. Rules, their results and the services stay as they were.
+* **`====` finds equal texts of the rules equal** — two equal texts written in formulas, such as
+  `"abc" ==== "abc"`, or in cells, up to 500 characters long, are strictly equal, and `!===` is `false` for them. A rule
+  that told them apart gets another result.
+* **`org.openl.util.StringPool` is removed** — Java code that calls `StringPool.intern(text)` no longer compiles.

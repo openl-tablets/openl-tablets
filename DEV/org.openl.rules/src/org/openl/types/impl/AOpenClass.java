@@ -69,7 +69,7 @@ public abstract class AOpenClass implements IOpenClass {
         } else if (nonUniqueLCaseFieldMap.containsKey(lname)) {
             nonUniqueLCaseFieldMap.get(lname).add(f);
         } else {
-            uniqueLCaseFieldMap.put(lname, f);
+            uniqueLCaseFieldMap.put(lname.intern(), f);
         }
     }
 
@@ -102,7 +102,7 @@ public abstract class AOpenClass implements IOpenClass {
         if (dim > 0) {
             IOpenClass arrayType = ComponentTypeArrayOpenClass.createComponentTypeArrayOpenClass(openClass, dim);
             if (openClass.getDomain() != null) {
-                return new DomainOpenClass(openClass.getName() + "[]".repeat(dim),
+                return new DomainOpenClass((openClass.getName() + "[]".repeat(dim)).intern(),
                         arrayType,
                         openClass.getDomain(),
                         openClass instanceof BelongsToModuleOpenClass btmoc ? btmoc.getModule()

@@ -74,6 +74,12 @@ their own, as listed for the developers.
   where a part is a word Java reserves, such as `enum`, `class` or `true`, stops the module with
   `Incorrect value 'org.enum.beans' for property 'Datatype Package'`. Before, the classes were generated in that
   package, and Java code could not refer to them. Rename the part, such as `org.enums.beans`.
+* **The strict operators find equal texts of the rules equal.** `====` is `true`, and `!===` is `false`, for two equal
+  texts written in cells or formulas, such as `"abc" ==== "abc"`. Before, two equal texts written in formulas were
+  never strictly equal, however short. Two equal texts of cells were when they had up to 4 characters, and could be
+  when they came from one workbook. A text that a rule builds, such as `"ab" + "c"`, a text passed to the rule in a
+  request, and a text longer than 500 characters in a cell are still not always strictly equal to an equal text.
+  Compare texts with `==` and `!=`, which work as before.
 
 ## Administrators
 
@@ -138,7 +144,8 @@ their own, as listed for the developers.
     * `org.openl.util.StringUtils.split(String)`: `org.apache.commons.lang3.StringUtils.split(String)`;
     * `CollectionUtils.isNotEmpty(T array)` for a primitive array, such as `int[]`: `!CollectionUtils.isEmpty(array)`;
     * `CollectionUtils.map(Iterable, Mapper)` and the `CollectionUtils.Mapper` interface: `stream().map(...).toList()`;
-    * `StringTool.NEW_LINE`: `"\n"`.
+    * `StringTool.NEW_LINE`: `"\n"`;
+    * `StringPool.intern(String)`: `String.intern()`, which does not take `null`.
 * **Exceptions and formatters lose their constructors without arguments.** `ExcelParseException`,
   `CreateTableException`, `OpenLAlgorithmExecutionException`, `RuleServiceRuntimeException`,
   `RuleServiceUndeployException`, `MethodInvocationException`, `KafkaServiceConfigurationException`,

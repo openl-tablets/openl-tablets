@@ -2,6 +2,7 @@ package org.openl.rules.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -10,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenField;
+import org.openl.types.impl.CollectionElementField;
+import org.openl.types.impl.CollectionType;
 import org.openl.types.java.JavaOpenClass;
 
 /**
@@ -54,5 +57,23 @@ class FieldChainTest {
         assertEquals("drivers[0].name", chain.getName());
         // The links that are not resolved yet have no name in the path
         assertEquals("drivers[0]", chain.getOwnerPath());
+    }
+
+    @Test
+    void chainsOfTheSameFieldsShareTheirNames() {
+        var first = new FieldChain(JavaOpenClass.STRING, new IOpenField[]{field("policy"), field("driver"), field("name")});
+        var second = new FieldChain(JavaOpenClass.STRING, new IOpenField[]{field("policy"), field("driver"), field("name")});
+
+        assertSame(first.getName(), second.getName());
+        assertSame(first.getOwnerPath(), second.getOwnerPath());
+    }
+
+    @Test
+    void elementsOfTheSameIndexShareTheirName() {
+        var first = new CollectionElementField(field("drivers"), 0, JavaOpenClass.STRING, CollectionType.ARRAY);
+        var second = new CollectionElementField(field("drivers"), 0, JavaOpenClass.STRING, CollectionType.ARRAY);
+
+        assertEquals("drivers[0]", first.getName());
+        assertSame(first.getName(), second.getName());
     }
 }

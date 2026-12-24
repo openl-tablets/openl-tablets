@@ -408,7 +408,6 @@ Verify downstream modules still build:
 
 ## Known Technical Debt
 
-- `RuleRowHelper` (`rules/binding/`) — string interning may cause memory issues
 - `ComponentOpenClass` (`binding/impl/component/`) — calls methods in constructor
 - `TypeBoundNode` (`binding/impl/`) — static method access design issue
 - `TypeResolver` (`conf/`) — missing security blocking for system class access

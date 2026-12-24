@@ -769,7 +769,7 @@ public class DecisionTableLoader {
             return StringUtils.EMPTY;
         }
 
-        return headerStr.toUpperCase(Locale.ROOT);
+        return headerStr.toUpperCase(Locale.ROOT).intern();
     }
 
     private void loadRow(DecisionTable decisionTable,

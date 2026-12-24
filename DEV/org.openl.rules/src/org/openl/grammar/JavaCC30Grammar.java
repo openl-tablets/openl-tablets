@@ -202,7 +202,7 @@ public abstract class JavaCC30Grammar implements IGrammar {
     }
 
     public void literal(String type, TextInterval pos, String image) {
-        push(new LiteralNode(type, pos, image, module));
+        push(new LiteralNode(type, pos, image.intern(), module));
     }
 
     public void literal(String type, TextInterval pos, int args) {

@@ -837,8 +837,8 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
 
     /** The short name of a custom spreadsheet result type, with the short prefix of its name. */
     private static String shortNameOf(String name) {
-        return Spreadsheet.SPREADSHEETRESULT_SHORT_TYPE_PREFIX + name
-                .substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length());
+        return (Spreadsheet.SPREADSHEETRESULT_SHORT_TYPE_PREFIX
+                + name.substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length())).intern();
     }
 
     @Override
