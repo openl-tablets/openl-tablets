@@ -307,10 +307,10 @@ After a module is bound, the validators of `RulesCompileContext` check it.
   `MethodBoundNode.invokeWithOwnArguments`, and `CastingMethodCaller` converts them in that array, not in a copy.
 - **Direct calls** — Java methods are called through `org.openl.types.java.MethodInvoker`. A method called often
   gets a generated class that calls it directly (`DirectCalls`), so the JIT inlines an operator into the formula.
-- **Conversions** — a conversion of an argument that is a static Java method, such as `Integer` to `Double`, takes
-  its two arguments themselves (`MethodInvoker.invokeStatic`), so a converted argument makes no array. An operator
-  keeps the array of its two operands: called this way it saves the 24 bytes of the array and measures about 10 ns
-  slower, 412 against 462 ns for a Spreadsheet of five additions.
+- **Operators and conversions** — an operator, and a conversion of an argument such as `Integer` to `Double`, that is a
+  static Java method takes its two arguments themselves (`MethodInvoker.invokeStatic`), so neither makes an array. The
+  arrays of the operands were a quarter to 40% of the memory the tests of real projects allocated. Without them five
+  additions alone take 50 ns longer, and the tests of the projects run as fast as before or a few percent faster.
 - **Array elements** — code on the path of a call reads and writes elements through `org.openl.util.ArrayElements`,
   never `java.lang.reflect.Array`.
 - **Return** — the `return` that ends a method body gives its value without an exception.
