@@ -363,9 +363,9 @@ public final class Booleans {
      * </p>
      *
      * <p>
-     * {@code 'true'}, {@code 'on'}, {@code 'y'}, {@code 't'} or {@code 'yes'} (case insensitive) or {@code '1'}
+     * {@code 'true'}, {@code 'on'}, {@code 'y'} or {@code 'yes'} (case insensitive) or {@code '1'}
      * will return {@code true}. <br/>
-     * {@code 'false'}, {@code 'off'}, {@code 'n'}, {@code 'f'} or {@code 'no'} (case insensitive) or {@code '0'} will
+     * {@code 'false'}, {@code 'off'}, {@code 'n'} or {@code 'no'} (case insensitive) or {@code '0'} will
      * return {@code false}. Otherwise, {@code null} is returned.
      * </p>
      *
@@ -375,9 +375,9 @@ public final class Booleans {
      *   toBoolean("true")  = Boolean.TRUE
      *   toBoolean("0")     = Boolean.FALSE
      *   toBoolean("1")     = Boolean.TRUE
-     *   toBoolean("T")     = Boolean.TRUE // i.e. T[RUE]
+     *   toBoolean("T")     = null // only the whole word stands for true
      *   toBoolean("false") = Boolean.FALSE
-     *   toBoolean("f")     = Boolean.FALSE // i.e. f[alse]
+     *   toBoolean("f")     = null // only the whole word stands for false
      *   toBoolean("No")    = Boolean.FALSE
      *   toBoolean("n")     = Boolean.FALSE // i.e. n[o]
      *   toBoolean("on")    = Boolean.TRUE

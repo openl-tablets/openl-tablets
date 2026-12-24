@@ -343,6 +343,8 @@ class BooleansTest {
     void toBooleanOfUnknownValue() {
         assertNull(Booleans.toBoolean(""));
         assertNull(Booleans.toBoolean("foo"));
+        assertNull(Booleans.toBoolean("t"));
+        assertNull(Booleans.toBoolean("F"));
         assertNull(Booleans.toBoolean("y "));
         assertNull(Booleans.toBoolean("false "));
         assertNull(Booleans.toBoolean((Character) 'b'));
