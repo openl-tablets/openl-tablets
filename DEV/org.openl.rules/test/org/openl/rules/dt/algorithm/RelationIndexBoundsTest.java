@@ -2,6 +2,7 @@ package org.openl.rules.dt.algorithm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.OutputStream;
@@ -11,6 +12,7 @@ import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.List;
 
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -18,9 +20,15 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.rules.TestUtils;
+import org.openl.rules.dt.DecisionTable;
+import org.openl.rules.dt.algorithm.evaluator.ARangeIndexEvaluator;
+import org.openl.rules.dt.algorithm.evaluator.DefaultConditionEvaluator;
 import org.openl.rules.runtime.RulesEngineFactory;
+import org.openl.types.IOpenClass;
 
 /**
  * Conditions {@code input > limit} and {@code input <= limit} of a Rules table give the rules the comparison gives,
@@ -30,7 +38,12 @@ import org.openl.rules.runtime.RulesEngineFactory;
  */
 class RelationIndexBoundsTest {
 
+    /** Limits around zero, a power of two and the number right below it, from the lowest one. */
+    private static final String[] UP_TO = {"-2", "-1.5", "0", "1.5", "1.99999988079071044921875", "2", "4"};
+    private static final String[] ABOVE = {"4", "2", "1.99999988079071044921875", "1.5", "0", "-1.5", "-2"};
+
     private static Object rules;
+    private static IOpenClass module;
 
     @BeforeAll
     static void compile(@TempDir Path dir) throws Exception {
@@ -49,6 +62,12 @@ class RelationIndexBoundsTest {
             row = table(sheet, row, "Long", "longUpTo", "<=", "5", "9223372036854775807");
             row = table(sheet, row, "Short", "shortUpTo", "<=", "5", "32767");
             row = table(sheet, row, "Byte", "byteUpTo", "<=", "5", "127");
+            for (var type : List.of("Double", "Float")) {
+                row = table(sheet, row, type, type + "Above", ">", ABOVE);
+                row = tableWithFormulas(sheet, row, type, type + "AboveByRows", ">", ABOVE);
+                row = table(sheet, row, type, type + "UpTo", "<=", UP_TO);
+                row = tableWithFormulas(sheet, row, type, type + "UpToByRows", "<=", UP_TO);
+            }
             row = between(sheet, row, "BigDecimal", "bigDecimalBetween", "1.5", "2.5");
             row = between(sheet, row, "Integer", "intBetween", "5", "2147483647");
             between(sheet, row, "Integer", "intAboveTheLargest", "2147483647", "2147483647");
@@ -59,7 +78,55 @@ class RelationIndexBoundsTest {
         var factory = new RulesEngineFactory<>(workbook.toString());
         assertFalse(factory.getCompiledOpenClass().hasErrors(),
                 () -> factory.getCompiledOpenClass().getAllMessages().toString());
+        module = factory.getCompiledOpenClass().getOpenClass();
         rules = factory.newEngineInstance();
+    }
+
+    /**
+     * {@code >} and {@code <=} take two numbers a rounding apart as equal. An index finds the rules these operators
+     * find, for the numbers right below and above each limit.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"DoubleAbove", "DoubleUpTo"})
+    void doubleNextToALimitFindsTheRuleTheOperatorFinds(String table) {
+        assertInstanceOf(ARangeIndexEvaluator.class, conditionEvaluator(table));
+        assertInstanceOf(DefaultConditionEvaluator.class, conditionEvaluator(table + "ByRows"));
+        for (var limit : UP_TO) {
+            var value = Double.parseDouble(limit);
+            for (var i = 0; i < 4; i++) {
+                value = Math.nextDown(value);
+            }
+            for (var i = 0; i < 9; i++) {
+                assertEquals(TestUtils.<Object>invoke(rules, table + "ByRows", value),
+                        TestUtils.invoke(rules, table, value),
+                        table + " of " + value);
+                value = Math.nextUp(value);
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"FloatAbove", "FloatUpTo"})
+    void floatNextToALimitFindsTheRuleTheOperatorFinds(String table) {
+        assertInstanceOf(ARangeIndexEvaluator.class, conditionEvaluator(table));
+        assertInstanceOf(DefaultConditionEvaluator.class, conditionEvaluator(table + "ByRows"));
+        for (var limit : UP_TO) {
+            var value = Float.parseFloat(limit);
+            for (var i = 0; i < 4; i++) {
+                value = Math.nextDown(value);
+            }
+            for (var i = 0; i < 9; i++) {
+                assertEquals(TestUtils.<Object>invoke(rules, table + "ByRows", value),
+                        TestUtils.invoke(rules, table, value),
+                        table + " of " + value);
+                value = Math.nextUp(value);
+            }
+        }
+    }
+
+    private static Object conditionEvaluator(String table) {
+        var method = module.getMethods().stream().filter(m -> m.getName().equals(table)).findFirst().orElseThrow();
+        return ((DecisionTable) method).getConditionRows()[0].getConditionEvaluator();
     }
 
     @Test
@@ -118,13 +185,36 @@ class RelationIndexBoundsTest {
      * @return the row after the table
      */
     private static int table(Sheet sheet, int row, String type, String name, String operator, String... limits) {
+        return writeTable(sheet, row, type, name, operator, "", limits);
+    }
+
+    /**
+     * Writes such a table with its limits as formulas: no index holds them, so each rule is checked by the
+     * condition.
+     */
+    private static int tableWithFormulas(Sheet sheet,
+                                         int row,
+                                         String type,
+                                         String name,
+                                         String operator,
+                                         String... limits) {
+        return writeTable(sheet, row, type, name, operator, "= (" + type + ") ", limits);
+    }
+
+    private static int writeTable(Sheet sheet,
+                                  int row,
+                                  String type,
+                                  String name,
+                                  String operator,
+                                  String limitPrefix,
+                                  String... limits) {
         row(sheet, row++, "Rules String " + name + "(" + type + " input)");
         row(sheet, row++, "C1", "RET1");
         row(sheet, row++, "input " + operator + " limit", "result");
         row(sheet, row++, type + " limit", "String result");
         row(sheet, row++, "Limit", "Result");
         for (var limit : limits) {
-            row(sheet, row++, limit, limit);
+            row(sheet, row++, limitPrefix + limit, limit);
         }
         return row + 1;
     }

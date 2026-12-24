@@ -5,11 +5,26 @@ import java.math.BigInteger;
 import java.util.Date;
 import java.util.Objects;
 
+import org.openl.rules.operator.Comparison;
+
 public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     C convert(T param);
 
+    /**
+     * Gives the lowest value that is greater than a value, as the {@code >} operator compares them.
+     */
     C increment(C value);
+
+    /**
+     * Gives the lowest value that is not less than or equal to a value, as the {@code <=} operator compares them.
+     *
+     * <p>It is the value {@link #increment(Comparable)} gives, but for the decimal numbers: their {@code >} and
+     * {@code <=} take two numbers a rounding apart as equal, each by the rounding of its first number.
+     */
+    default C incrementPastEqual(C value) {
+        return increment(value);
+    }
 
     abstract class NumberTypeAdaptor<N extends Number, C extends Comparable<C>> implements ITypeAdaptor<N, C> {
         @Override
@@ -91,32 +106,70 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
+    /**
+     * Compares {@code double} numbers. A bound next to a value is the nearest number the operator of the bound tells
+     * from the value: the operators take two numbers a rounding apart as equal.
+     */
     ITypeAdaptor<Double, Double> DOUBLE = new NumberTypeAdaptor<>() {
 
         @Override
         public Double increment(Double value) {
-            if (value.isNaN()) {
-                return Double.NaN;
-            }
-            if (value.isInfinite()) {
+            if (value.isNaN() || value.isInfinite()) {
                 return value;
             }
-            return value + Math.ulp(value);
+            double limit = value;
+            var next = Math.nextUp(limit);
+            // an infinity is greater than any number, so the search ends
+            while (!Boolean.TRUE.equals(Comparison.gt(next, limit))) {
+                next = Math.nextUp(next);
+            }
+            return next;
+        }
+
+        @Override
+        public Double incrementPastEqual(Double value) {
+            if (value.isNaN() || value.isInfinite()) {
+                return value;
+            }
+            double limit = value;
+            var next = Math.nextUp(limit);
+            while (Boolean.TRUE.equals(Comparison.le(next, limit))) {
+                next = Math.nextUp(next);
+            }
+            return next;
         }
 
     };
 
+    /**
+     * Compares {@code float} numbers, as {@link #DOUBLE} compares the {@code double} ones.
+     */
     ITypeAdaptor<Float, Float> FLOAT = new NumberTypeAdaptor<>() {
 
         @Override
         public Float increment(Float value) {
-            if (value.isNaN()) {
-                return Float.NaN;
-            }
-            if (value.isInfinite()) {
+            if (value.isNaN() || value.isInfinite()) {
                 return value;
             }
-            return value + Math.ulp(value);
+            float limit = value;
+            var next = Math.nextUp(limit);
+            while (!Boolean.TRUE.equals(Comparison.gt(next, limit))) {
+                next = Math.nextUp(next);
+            }
+            return next;
+        }
+
+        @Override
+        public Float incrementPastEqual(Float value) {
+            if (value.isNaN() || value.isInfinite()) {
+                return value;
+            }
+            float limit = value;
+            var next = Math.nextUp(limit);
+            while (Boolean.TRUE.equals(Comparison.le(next, limit))) {
+                next = Math.nextUp(next);
+            }
+            return next;
         }
 
     };
