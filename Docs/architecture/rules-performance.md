@@ -120,9 +120,13 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
 - **The merged regions in one pass** — `ParsedGrid` finds the regions while it goes through the cells once: a merged
   cell takes the top left cell of its region from the cell before it. A walk from every merged cell to that top left
   one took time of the number of the cells times the size of the region, five seconds for one sheet of a real project.
-- **Indents of the styles by index** — `SheetHandler` asks for the indent of the style of every cell of a sheet.
-  `MinimalStyleTable` keeps the indents in a list by the index of the style, so the question costs no boxed key and
-  no hash lookup.
+- **Styles by index** — `SheetHandler` asks for the indent and the number format of the style of every cell of a
+  sheet. `MinimalStyleTable` keeps the indents and the formats in lists by the index of the style, so the question
+  costs no boxed key, no lookup and no new object.
+- **The place of a cell in two numbers** — a sheet has many times more cells than values, as Excel writes every cell
+  that has a style. `SheetHandler` reads the reference of a cell, such as `AB12`, character by character into the row
+  and the column. A `CellAddress` of Apache POI cuts the text into parts, a quarter of the memory a compilation of
+  large workbooks allocated.
 - **One XML parser for a workbook** — `SAXReader` reads the workbook part, the styles and every sheet with one
   XML parser. Making a parser costs more than reading a small sheet, and a workbook of rules has many of them.
 

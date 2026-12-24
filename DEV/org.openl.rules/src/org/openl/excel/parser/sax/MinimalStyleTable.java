@@ -6,12 +6,18 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 import org.apache.poi.ss.usermodel.BuiltinFormats;
+import org.jspecify.annotations.Nullable;
 
 public class MinimalStyleTable {
     /**
      * Contains number format indexes only.
      */
     private final List<Integer> numberFormatIdList = new ArrayList<>();
+    /**
+     * The number format of each style, made when a cell of the style is read first. Asked for every number and every
+     * empty cell of a sheet.
+     */
+    private final List<@Nullable NumberFormat> numberFormats = new ArrayList<>();
     /**
      * The indent of each style, {@code null} for a style without one. Asked for every cell of a sheet.
      */
@@ -31,13 +37,17 @@ public class MinimalStyleTable {
             styleIndex = 0;
         }
 
-        var numberFormatId = numberFormatIdList.get(styleIndex);
-        var formatString = formatStrings.get(numberFormatId);
-        if (formatString == null) {
-            formatString = BuiltinFormats.getBuiltinFormat(numberFormatId);
+        var numberFormat = numberFormats.get(styleIndex);
+        if (numberFormat == null) {
+            var numberFormatId = numberFormatIdList.get(styleIndex);
+            var formatString = formatStrings.get(numberFormatId);
+            if (formatString == null) {
+                formatString = BuiltinFormats.getBuiltinFormat(numberFormatId);
+            }
+            numberFormat = new NumberFormat(numberFormatId, formatString);
+            numberFormats.set(styleIndex, numberFormat);
         }
-
-        return new NumberFormat(numberFormatId, formatString);
+        return numberFormat;
     }
 
     public Short getIndent(int styleIndex) {
@@ -46,6 +56,7 @@ public class MinimalStyleTable {
 
     void addStyle(Integer numberFormatId) {
         numberFormatIdList.add(numberFormatId);
+        numberFormats.add(null);
         indents.add(null);
     }
 
