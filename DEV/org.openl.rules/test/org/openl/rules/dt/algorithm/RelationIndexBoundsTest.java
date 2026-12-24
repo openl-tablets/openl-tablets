@@ -44,7 +44,14 @@ class RelationIndexBoundsTest {
             row = table(sheet, row, "String", "stringUpTo", "<=", "abc", "b");
             row = table(sheet, row, "Date", "dateAbove", ">", "01/01/2021", "01/01/2020");
             row = table(sheet, row, "Date", "dateUpTo", "<=", "01/01/2020", "01/01/2021");
-            between(sheet, row);
+            row = table(sheet, row, "Integer", "intUpTo", "<=", "5", "2147483647");
+            row = table(sheet, row, "Integer", "intAbove", ">", "2147483647", "5");
+            row = table(sheet, row, "Long", "longUpTo", "<=", "5", "9223372036854775807");
+            row = table(sheet, row, "Short", "shortUpTo", "<=", "5", "32767");
+            row = table(sheet, row, "Byte", "byteUpTo", "<=", "5", "127");
+            row = between(sheet, row, "BigDecimal", "bigDecimalBetween", "1.5", "2.5");
+            row = between(sheet, row, "Integer", "intBetween", "5", "2147483647");
+            between(sheet, row, "Integer", "intAboveTheLargest", "2147483647", "2147483647");
             try (OutputStream out = Files.newOutputStream(workbook)) {
                 book.write(out);
             }
@@ -66,6 +73,30 @@ class RelationIndexBoundsTest {
     void bigDecimalBetweenTwoLimits() {
         assertEquals("1.5..2.5", TestUtils.invoke(rules, "bigDecimalBetween", new BigDecimal("1.55")));
         assertNull(TestUtils.invoke(rules, "bigDecimalBetween", new BigDecimal("2.55")));
+    }
+
+    @Test
+    void upToTheLargestValueOfTheType() {
+        assertEquals("2147483647", TestUtils.invoke(rules, "intUpTo", 7));
+        assertEquals("2147483647", TestUtils.invoke(rules, "intUpTo", Integer.MAX_VALUE));
+        assertEquals("5", TestUtils.invoke(rules, "intUpTo", 5));
+        assertEquals("9223372036854775807", TestUtils.invoke(rules, "longUpTo", 7L));
+        assertEquals("32767", TestUtils.invoke(rules, "shortUpTo", (short) 7));
+        assertEquals("127", TestUtils.invoke(rules, "byteUpTo", (byte) 7));
+    }
+
+    @Test
+    void aboveTheLargestValueOfTheType() {
+        assertEquals("5", TestUtils.invoke(rules, "intAbove", Integer.MAX_VALUE));
+        assertNull(TestUtils.invoke(rules, "intAbove", 5));
+    }
+
+    @Test
+    void betweenALimitAndTheLargestValueOfTheType() {
+        assertEquals("5..2147483647", TestUtils.invoke(rules, "intBetween", 7));
+        assertEquals("5..2147483647", TestUtils.invoke(rules, "intBetween", Integer.MAX_VALUE));
+        assertNull(TestUtils.invoke(rules, "intBetween", 5));
+        assertNull(TestUtils.invoke(rules, "intAboveTheLargest", Integer.MAX_VALUE));
     }
 
     @Test
@@ -100,16 +131,19 @@ class RelationIndexBoundsTest {
 
     /**
      * Writes a Rules table with the condition {@code min < input and input <= max}.
+     *
+     * @return the row after the table
      */
-    private static void between(Sheet sheet, int row) {
-        row(sheet, row++, "Rules String bigDecimalBetween(BigDecimal input)");
+    private static int between(Sheet sheet, int row, String type, String name, String min, String max) {
+        row(sheet, row++, "Rules String " + name + "(" + type + " input)");
         row(sheet, row, "C1", "", "RET1");
         sheet.addMergedRegion(new CellRangeAddress(row, row, 0, 1));
         row(sheet, ++row, "min < input and input <= max", "", "result");
         sheet.addMergedRegion(new CellRangeAddress(row, row, 0, 1));
-        row(sheet, ++row, "BigDecimal min", "BigDecimal max", "String result");
+        row(sheet, ++row, type + " min", type + " max", "String result");
         row(sheet, ++row, "Min", "Max", "Result");
-        row(sheet, row + 1, "1.5", "2.5", "1.5..2.5");
+        row(sheet, ++row, min, max, min + ".." + max);
+        return row + 2;
     }
 
     private static void row(Sheet sheet, int index, String... values) {

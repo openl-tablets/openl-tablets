@@ -1041,6 +1041,11 @@ class DependentParametersOptimizedAlgorithm {
             return param == null || !evaluatorFactory.hasMin() ? null : bound(param, Bound.LOWER);
         }
 
+        @Override
+        public boolean isAboveAllValues(Object param) {
+            return param != null && evaluatorFactory.hasMin() && bound(param, Bound.LOWER) == null;
+        }
+
         private C bound(Object param, Bound bound) {
             var v = typeAdaptor.convert(conditionCasts.castToInputType(param));
             return evaluatorFactory.needsIncrement(bound) ? typeAdaptor.increment(v) : v;

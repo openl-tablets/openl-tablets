@@ -41,7 +41,8 @@ public class SingleRangeIndexEvaluator extends ARangeIndexEvaluator {
             if (vFrom != null) {
                 nodes.add(new IndexNode(vFrom, ruleN));
                 isNaturalOrder = true;
-            } else if (vTo != null) {
+            } else if (vTo != null || !rangeAdaptor.isAboveAllValues(origVal)) {
+                // an upper bound past the largest value of the type has no value: every value is below it
                 nodes.add(new IndexNode(vTo, ruleN));
                 isNaturalOrder = false;
             }

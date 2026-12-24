@@ -187,10 +187,11 @@ public abstract class ARangeIndexEvaluator extends AConditionEvaluator {
     @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
     public static class IndexNode {
         /**
-         * Orders the index nodes by their values. A node without a value goes first.
+         * Orders the index nodes by their values. A node without a value goes last: its bound is past the largest
+         * value of the type, so it is above every value.
          */
         public static final Comparator<IndexNode> BY_VALUE = Comparator.comparing(IndexNode::getValue,
-                Comparator.nullsFirst(Comparator.naturalOrder()));
+                Comparator.nullsLast(Comparator.naturalOrder()));
 
         @Getter
         private final Comparable<Object> value;

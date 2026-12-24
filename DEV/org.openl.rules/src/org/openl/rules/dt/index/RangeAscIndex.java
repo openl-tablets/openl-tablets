@@ -111,10 +111,10 @@ public class RangeAscIndex extends ARuleIndexV2 {
         return low;
     }
 
-    /** Compares two bounds as {@link IndexNode#BY_VALUE} does: no bound comes first. */
+    /** Compares two bounds as {@link IndexNode#BY_VALUE} does: no bound comes last. */
     private static int compare(Comparable<Object> bound, Comparable<Object> key) {
         if (bound == null) {
-            return key == null ? 0 : -1;
+            return key == null ? 0 : 1;
         }
         return key == null ? 1 : bound.compareTo(key);
     }
