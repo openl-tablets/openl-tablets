@@ -46,11 +46,19 @@ export const densityTheme = (compact: boolean): ThemeConfig =>
     (compact ? { algorithm: antdTheme.compactAlgorithm } : {})
 
 /**
- * Tints the browser's own chrome — the address bar on a phone, the title bar of an installed app — in the
- * page's surface colour, so it follows the theme and the appearance like the page does. Renders nothing.
+ * Keeps what the browser draws itself in step with the page. Renders nothing.
+ *
+ * The scrollbars and the native controls take the appearance in force.
+ *
+ * The browser's own chrome — the address bar on a phone, the title bar of an installed app — takes the page's
+ * surface colour.
  */
-const ThemeColorMeta = () => {
-    const { colorBgContainer } = useTheme()
+const BrowserAppearance = () => {
+    const { colorBgContainer, isDarkMode } = useTheme()
+    useEffect(() => {
+        // On the element itself: index.html paints the remembered appearance there, and no stylesheet overrides it.
+        document.documentElement.style.colorScheme = isDarkMode ? 'dark' : 'light'
+    }, [isDarkMode])
     useEffect(() => {
         let meta = document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
         if (!meta) {
@@ -115,7 +123,7 @@ export const AppThemeProvider = ({ children }: PropsWithChildren) => {
                 theme={theme}
                 themeMode={themeMode}
             >
-                <ThemeColorMeta />
+                <BrowserAppearance />
                 {children}
             </ThemeProvider>
         </AppThemeContext.Provider>

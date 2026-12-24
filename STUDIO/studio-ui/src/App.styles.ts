@@ -14,7 +14,6 @@ import './styles/customToken'
 export const AppStyles = createGlobalStyle(({ theme }) => `
     :root {
         ${paletteVariables(theme.openl)}
-        color-scheme: ${theme.isDarkMode ? 'dark' : 'light'};
     }
 
     html, body {

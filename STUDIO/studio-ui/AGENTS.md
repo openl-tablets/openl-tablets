@@ -262,8 +262,10 @@ The build writes two pages (`build.rollupOptions.input`):
   and `AppStyles` before the auth gate, so the surface is painted while the profile is still loading. A
   third-party widget with a theme of its own (CodeMirror in `CodeEditor`) is handed the theme and the appearance
   too (`editorTheme`). The provider also keeps the `theme-color`
-  meta on the surface colour in force, and `AppStyles` sits directly under it, so the loading fallback is
-  themed as well.
+  meta on the surface colour in force and the `color-scheme` of the root element on the appearance in force, so the
+  scrollbars and the native controls follow a switch. It sets `color-scheme` in the element's own style, where
+  `index.html` paints it first: a rule of a stylesheet does not override that. `AppStyles` sits directly under the
+  provider, so the loading fallback is themed as well.
 - **Theme**: the same switcher picks the theme — `THEMES` in `styles/themes.ts`, remembered under
   `openl.theme.name` and defaulting to `standard`, which is Ant Design's own. Every other theme is the colour scheme
   of a well-known code editor, in a light and a dark variant that the appearance picks between; a pair of schemes

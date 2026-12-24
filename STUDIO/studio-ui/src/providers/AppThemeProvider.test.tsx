@@ -28,6 +28,7 @@ const ThemeProbe = () => {
             <span data-testid="primary">{theme.colorPrimary}</span>
             <span data-testid="surface">{theme.colorBgContainer}</span>
             <button onClick={() => setThemeMode('dark')} type="button">go dark</button>
+            <button onClick={() => setThemeMode('light')} type="button">go light</button>
             <button onClick={() => setCompact(!compact)} type="button">toggle density</button>
             <button onClick={() => setThemeName('dracula')} type="button">go dracula</button>
         </>
@@ -48,6 +49,19 @@ describe('AppThemeProvider', () => {
 
         expect(screen.getByTestId('dark').textContent).toBe('true')
         expect(meta()).toBe(screen.getByTestId('surface').textContent)
+    })
+
+    it('has the browser draw its scrollbars in a newly picked appearance', async () => {
+        // the page shell paints the remembered appearance on the root element before the bundle arrives
+        document.documentElement.style.colorScheme = 'light'
+        renderProbe()
+        const scheme = () => getComputedStyle(document.documentElement).colorScheme
+
+        await userEvent.click(screen.getByText('go dark'))
+        expect(scheme()).toBe('dark')
+
+        await userEvent.click(screen.getByText('go light'))
+        expect(scheme()).toBe('light')
     })
 
     it('follows the system when nothing was picked yet', () => {
