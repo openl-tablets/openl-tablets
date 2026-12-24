@@ -95,6 +95,13 @@ their own, as listed for the developers.
   its repository. Before, the permission to write, create or delete one file of the project was enough. A user who
   has only such a permission gets `403 Forbidden` now. Before the upgrade, give the role on the project to these users
   and CI accounts.
+- **Demo package** — the Demo answers only to the computer it runs on. `start`, `start.cmd` and `start.ps1` make
+  Jetty listen on `127.0.0.1`, where it listened on every network interface. The Demo needs no sign-in, so whoever
+  reached port 8080 worked in OpenL Studio as an administrator and deployed to OpenL Rule Services. Another
+  computer, or the host of a virtual machine or a container that runs the Demo, no longer opens it. To open it,
+  set the `OPENL_DEMO_HOST` environment variable to the address to listen on, such as `0.0.0.0` for every network
+  interface, before the start: `OPENL_DEMO_HOST=0.0.0.0 ./start`, or `set OPENL_DEMO_HOST=0.0.0.0` and then
+  `start.cmd`.
 
 ## Developers
 

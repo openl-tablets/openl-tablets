@@ -7,6 +7,11 @@
 # Usage:
 #   Double-click the 'start.cmd' file.
 #
+# The DEMO needs no sign-in, so it answers to this computer only. To open it to the
+# network, set the address to listen on, 0.0.0.0 for every network interface:
+#   set OPENL_DEMO_HOST=0.0.0.0
+#   start.cmd
+#
 # Compatibility:
 # - Windows 10/11
 # - Architectures (x86_64/amd64, arm64)
@@ -344,6 +349,9 @@ if (-not $OPENL_HOME) {
     }
 }
 
+# The address Jetty listens on: this computer only, unless OPENL_DEMO_HOST names another one
+$OPENL_DEMO_HOST = if ($env:OPENL_DEMO_HOST) { $env:OPENL_DEMO_HOST } else { "127.0.0.1" }
+
 # --- 7. RUN JETTY SERVER ---
 # -----------------------------------------------------------------------------------
 Write-Host "============================================================" -ForegroundColor Magenta
@@ -352,12 +360,18 @@ Write-Host "  Java Command: $JAVA_CMD"
 Write-Host "    Jetty Home: $JETTY_HOME"
 Write-Host "    OpenL Home: $OPENL_HOME"
 Write-Host "   Webapps Dir: $WEBAPPS_DIR"
+Write-Host "   Listen Host: $OPENL_DEMO_HOST"
 Write-Host "  Total Memory: $TotalRamMB MB"
 Write-Host "   Memory Opts: $_JAVA_MEMORY"
 if ($env:JAVA_OPTS) {
     Write-Host "    Java  Opts: $env:JAVA_OPTS"
 }
 Write-Host "============================================================" -ForegroundColor Magenta
+if ($OPENL_DEMO_HOST -notmatch '^(127(\.\d{1,3}){3}|localhost|\[?::1\]?)$') {
+    Write-Host ("WARN: OPENL_DEMO_HOST opens the DEMO to the network: anyone who reaches ${OPENL_DEMO_HOST}:8080 " +
+        "works in OpenL Studio as an administrator and deploys to OpenL Rule Services without a sign-in.") `
+        -ForegroundColor Yellow
+}
 Write-Host " Access OpenL Studio at: `e[94m http://localhost:8080/webstudio `e[0m"
 Write-Host "Access Rule Services at: `e[94m http://localhost:8080/webservice `e[0m"
 if ($NODE_CMD) {
@@ -383,6 +397,7 @@ $javaArgs = @(
     "-Djetty.home=$JETTY_HOME",
     "-Djetty.base=$JETTY_HOME",
     "-Djetty.deploy.webappsDir=$WEBAPPS_DIR",
+    "-Djetty.http.host=$OPENL_DEMO_HOST",
     "-Djava.io.tmpdir=$env:TEMP",
     "-jar",
     (Join-Path $JETTY_HOME "start.jar"),

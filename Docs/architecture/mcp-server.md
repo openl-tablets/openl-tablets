@@ -126,7 +126,8 @@ sequenceDiagram
 
 - **Docker image** — the OpenL Studio image carries Node.js and serves the server at `/mcp`; the Rule Services images
   built from the same `Dockerfile` carry neither.
-- **`DEMO`** — Studio and its server at `/webstudio` and `/webstudio/mcp`, next to OpenL Rule Services.
+- **`DEMO`** — Studio and its server at `/webstudio` and `/webstudio/mcp`, next to OpenL Rule Services. Jetty listens
+  on `127.0.0.1` unless `OPENL_DEMO_HOST` names another address, as the single-user mode asks for no credentials.
 - **WAR in a customer container** — carries the server, its supervisor and the `/mcp` servlet, but no Node.js: the
   operator installs a runtime. Every servlet container of the [supported platforms](../supported-platforms.md) serves
   `<context>/mcp` alike: the endpoint is a servlet of the webapp and needs nothing from the container.

@@ -75,6 +75,14 @@ The Demo is designed to work out-of-the-box with a smart default configuration.
 * Is already connected to OpenL Studio.
 * Allows all **CORS requests**, which makes it easier for developers to integrate and test rules from other web applications.
 
+### Network Access
+
+* The Demo answers only to the computer it runs on, at `http://localhost:8080/`. Another computer, or the host of a
+  virtual machine that runs the Demo, cannot open it.
+* The reason is that the Demo needs no sign-in: whoever reaches it works in OpenL Studio as an administrator and
+  deploys to OpenL Rule Services.
+* To open it to other computers, see [Open the Demo to Other Computers](#6-optional-open-the-demo-to-other-computers).
+
 ---
 
 ## 4. Launching the Demo Application
@@ -143,7 +151,34 @@ For more advanced topics, such as deploying OpenL Tablets to your own applicatio
 
 * [OpenL Tablets Installation Guide > Deploying OpenL Studio](../../installation-guide/quick-start.md#3-deploy-openl-studio)
 
-## 6. Accessing the Welcome Page
+## 6. Optional: Open the Demo to Other Computers
+
+By default, the Demo listens on the address `127.0.0.1`, so only the computer it runs on reaches it. The
+`OPENL_DEMO_HOST` environment variable sets another address to listen on. The value `0.0.0.0` stands for every network
+interface of the computer.
+
+On macOS and Linux:
+
+```bash
+OPENL_DEMO_HOST=0.0.0.0 bash start
+```
+
+On Windows, in the Command Prompt:
+
+```
+set OPENL_DEMO_HOST=0.0.0.0
+start.cmd
+```
+
+The Demo is then open at `http://<address of the computer>:8080/`, and the startup script prints a warning.
+
+> [!Note]
+> Do this only in a network you trust. Anyone who reaches the Demo works in OpenL Studio as an administrator, connects
+> to its MCP server and deploys projects to OpenL Rule Services, all without a sign-in.
+
+---
+
+## 7. Accessing the Welcome Page
 
 After launching, your default web browser should automatically open the welcome page. If it doesn't, you can manually navigate to this address:
 

@@ -10,6 +10,10 @@
 # Usage:
 #   ./start
 #
+# The DEMO needs no sign-in, so it answers to this computer only. To open it to the
+# network, set the address to listen on, 0.0.0.0 for every network interface:
+#   OPENL_DEMO_HOST=0.0.0.0 ./start
+#
 # Compatibility:
 # - Linux (Ubuntu, RHEL)
 # - macOS
@@ -378,6 +382,8 @@ if [[ -z "$OPENL_HOME" ]]; then
   fi
 fi
 
+# The address Jetty listens on: this computer only, unless OPENL_DEMO_HOST names another one
+OPENL_DEMO_HOST="${OPENL_DEMO_HOST:-127.0.0.1}"
 
 # --- 7. RUN JETTY SERVER ---
 # -----------------------------------------------------------------------------------
@@ -387,12 +393,18 @@ echo "  Java Command: $JAVA_CMD"
 echo "    Jetty Home: $JETTY_HOME"
 echo "    OpenL Home: $OPENL_HOME"
 echo "   Webapps Dir: $WEBAPPS_DIR"
+echo "   Listen Host: $OPENL_DEMO_HOST"
 echo "  Total Memory: $total_ram_kb MB"
 echo "   Memory Opts: $_JAVA_MEMORY"
 if [ -n "$JAVA_OPTS" ]; then
 echo "    Java  Opts: $JAVA_OPTS"
 fi
 echo "============================================================"
+loopback='^(127(\.[0-9]{1,3}){3}|localhost|\[?::1]?)$'
+if [[ ! "$(printf %s "$OPENL_DEMO_HOST" | tr '[:upper:]' '[:lower:]')" =~ $loopback ]]; then
+    echo "WARN: OPENL_DEMO_HOST opens the DEMO to the network: anyone who reaches $OPENL_DEMO_HOST:8080 works in" \
+        "OpenL Studio as an administrator and deploys to OpenL Rule Services without a sign-in."
+fi
 echo -e " Access OpenL Studio at: \033[94m http://localhost:8080/webstudio \033[0m"
 echo -e "Access Rule Services at: \033[94m http://localhost:8080/webservice \033[0m"
 if [ -n "$NODE_CMD" ]; then
@@ -420,6 +432,7 @@ exec "$JAVA_CMD" \
     -Djetty.home="$JETTY_HOME" \
     -Djetty.base="$JETTY_HOME" \
     -Djetty.deploy.webappsDir="$WEBAPPS_DIR" \
+    -Djetty.http.host="$OPENL_DEMO_HOST" \
     -Djava.io.tmpdir="${TMPDIR:-/tmp}" \
     -jar "$JETTY_HOME/start.jar" \
     --module=http,ext,ee10-deploy,ee10-websocket-jakarta

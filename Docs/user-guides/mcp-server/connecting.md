@@ -43,7 +43,9 @@ The server answers at the address OpenL Studio opens at, followed by `/mcp`:
 | Behind a company web server       | `https://studio.example.com`        | `https://studio.example.com/mcp`      |
 
 When OpenL Studio runs on another computer, use the address of that computer, and HTTPS to keep the token from being
-sent in clear text.
+sent in clear text. The Demo package answers only to the computer it runs on, unless it is started with the
+`OPENL_DEMO_HOST` environment variable; see
+[Open the Demo to Other Computers](../getting-started/demo-package/index.md#6-optional-open-the-demo-to-other-computers).
 
 ### Negotiating the Protocol Version
 
