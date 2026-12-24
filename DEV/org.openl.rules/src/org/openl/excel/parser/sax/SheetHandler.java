@@ -26,6 +26,9 @@ import org.openl.util.StringUtils;
  * cell, one holding only spaces, an empty merged region and the used range the sheet records add nothing, wherever
  * they stand: Excel often keeps such cells, or a stale used range, long after their content is gone.
  *
+ * <p>The text of an inline string of several fonts is that of its runs together, without its phonetic text, as a
+ * shared string is read.
+ *
  * <p>It takes the names of the elements as they are written, from an XML parser that resolves no namespaces.
  */
 @Slf4j
@@ -55,6 +58,8 @@ public class SheetHandler extends DefaultHandler {
     private boolean vIsOpen;
     // Set when an Inline String "is" is seen
     private boolean isInlineStringOpen;
+    // Set when the phonetic text "rPh" of an inline string is seen
+    private boolean isPhoneticOpen;
 
     private final StringBuilder value = new StringBuilder();
 
@@ -96,8 +101,14 @@ public class SheetHandler extends DefaultHandler {
             // Clear contents cache
             value.setLength(0);
         } else if ("is".equals(name)) {
-            // Inline string outer tag
+            // Inline string outer tag: its text comes in one or several "t"
+            readCell();
             isInlineStringOpen = true;
+            value.setLength(0);
+        } else if ("t".equals(name)) {
+            vIsOpen = isInlineStringOpen && !isPhoneticOpen;
+        } else if ("rPh".equals(name)) {
+            isPhoneticOpen = true;
         } else if ("c".equals(name)) {
             // c => cell
             cellRef = attributes.getValue("r");
@@ -213,26 +224,35 @@ public class SheetHandler extends DefaultHandler {
 
         if (isTextTag(name)) {
             vIsOpen = false;
-
-            // Process the value contents as required, now we have it all
-            var parsedValue = switch (nextDataType) {
-                case BOOLEAN -> value.isEmpty() ? null : value.charAt(0) != '0';
-                // A FORMULA is a formula with a text result, and an ERROR the text Excel shows for the error, such
-                // as #DIV/0!: only the value counts, stored as inline text is
-                case FORMULA, INLINE_STRING, ERROR -> StringUtils.trimToNull(value.toString());
-                case SHARED_STRING_TABLE_STRING -> parseSharedString();
-                case NUMBER -> parseNumber();
-            };
-
-            var row = currentRow - start.getRow();
-            var col = currentColumn - start.getColumn();
-
-            // An empty cell is empty already: it must not stretch the grid
-            if (parsedValue != null) {
-                setCell(row, col, indent != null && indent != 0 ? new AlignedValue(parsedValue, indent) : parsedValue);
-            }
+            writeCell();
         } else if ("is".equals(name)) {
             isInlineStringOpen = false;
+            writeCell();
+        } else if ("t".equals(name)) {
+            vIsOpen = false;
+        } else if ("rPh".equals(name)) {
+            isPhoneticOpen = false;
+        }
+    }
+
+    /** Puts the value read for a cell into the grid. */
+    private void writeCell() {
+        // Process the value contents as required, now we have it all
+        var parsedValue = switch (nextDataType) {
+            case BOOLEAN -> value.isEmpty() ? null : value.charAt(0) != '0';
+            // A FORMULA is a formula with a text result, and an ERROR the text Excel shows for the error, such
+            // as #DIV/0!: only the value counts, stored as inline text is
+            case FORMULA, INLINE_STRING, ERROR -> StringUtils.trimToNull(value.toString());
+            case SHARED_STRING_TABLE_STRING -> parseSharedString();
+            case NUMBER -> parseNumber();
+        };
+
+        var row = currentRow - start.getRow();
+        var col = currentColumn - start.getColumn();
+
+        // An empty cell is empty already: it must not stretch the grid
+        if (parsedValue != null) {
+            setCell(row, col, indent != null && indent != 0 ? new AlignedValue(parsedValue, indent) : parsedValue);
         }
     }
 
@@ -327,7 +347,7 @@ public class SheetHandler extends DefaultHandler {
     }
 
     private boolean isTextTag(String name) {
-        return "v".equals(name) || "inlineStr".equals(name) || "t".equals(name) && isInlineStringOpen;
+        return "v".equals(name) || "inlineStr".equals(name);
     }
 
     @Override

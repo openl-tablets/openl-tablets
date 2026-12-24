@@ -125,6 +125,24 @@ class SheetHandlerTest {
         assertArrayEquals(new Object[][]{{7}}, handler.getCells());
     }
 
+    @Test
+    void readsAnInlineStringOfSeveralRunsWithoutItsPhoneticText() throws Exception {
+        var xml = """
+                <worksheet xmlns='%s'>\
+                <c r='A1' t='inlineStr'><is><t>plain</t></is></c>\
+                <c r='B1' t='inlineStr'><is><r><rPr><b/></rPr><t>one </t></r><r><t>two</t></r>\
+                <rPh sb='0' eb='1'><t>phonetic</t></rPh><phoneticPr fontId='1'/></is></c>\
+                <c r='C1' t='inlineStr'><is><t> </t></is></c>\
+                <c r='D1' t='inlineStr'><is/></c>\
+                <c r='E1'><v>7</v></c>\
+                </worksheet>""".formatted(XSSFRelation.NS_SPREADSHEETML);
+        var factory = SAXParserFactory.newInstance();
+        factory.setNamespaceAware(false);
+        factory.newSAXParser().parse(new InputSource(new StringReader(xml)), handler);
+
+        assertArrayEquals(new Object[][]{{"plain", "one two", null, null, 7}}, handler.getCells());
+    }
+
     private void cell(String reference, String value) {
         cell(reference, value, new AttributesImpl());
     }
