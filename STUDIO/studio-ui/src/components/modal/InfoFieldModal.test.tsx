@@ -16,4 +16,14 @@ describe('InfoFieldModal', () => {
         expect(await screen.findByText('What the field means')).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'common:btn.ok' })).toBeInTheDocument()
     })
+
+    it.each(['{Enter}', ' '])('opens the dialog from the keyboard, on "%s"', async key => {
+        render(<InfoFieldModal text="What the field means" />)
+
+        await userEvent.tab()
+        expect(screen.getByRole('button', { name: 'common:details' })).toHaveFocus()
+        await userEvent.keyboard(key)
+
+        expect(await screen.findByText('What the field means')).toBeInTheDocument()
+    })
 })
