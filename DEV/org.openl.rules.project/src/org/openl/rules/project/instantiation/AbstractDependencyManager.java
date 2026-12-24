@@ -281,9 +281,11 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
                 .orElse(null);
     }
 
-    /** The project and every project it depends on, directly or through other projects. */
-    private Set<ProjectDescriptor> findVisibleProjects(ProjectDescriptor project) {
-        var visible = new HashSet<ProjectDescriptor>();
+    /**
+     * The project and every project it depends on, directly or through other projects. The project itself is the first.
+     */
+    public Set<ProjectDescriptor> findVisibleProjects(ProjectDescriptor project) {
+        var visible = new LinkedHashSet<ProjectDescriptor>();
         visible.add(project);
         var queue = new ArrayDeque<ProjectDescriptor>();
         queue.add(project);

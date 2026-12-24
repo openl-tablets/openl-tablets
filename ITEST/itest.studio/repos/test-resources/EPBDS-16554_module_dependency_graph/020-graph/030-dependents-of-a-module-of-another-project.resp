@@ -1,0 +1,102 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "projects": [
+    {
+      "name": "${QUOTES}",
+      "projectId": "${QUOTES_ID}",
+      "dependencies": [
+        {
+          "name": "${RATES}"
+        },
+        {
+          "name": "${COMMON}",
+          "autoIncluded": true
+        },
+        {
+          "name": "${LOST}",
+          "notOpened": true
+        }
+      ],
+      "modules": [
+        {
+          "id": "${QUOTES}/Quote",
+          "name": "Quote",
+          "path": "rules/Quote.xlsx",
+          "references": [
+            {
+              "text": "${RATES}/Zone*",
+              "modules": [
+                "${RATES}/ZoneRates"
+              ],
+              "file": "rules/Quote.xlsx",
+              "sheet": "Env",
+              "cell": "C3",
+              "tableId": "***"
+            },
+            {
+              "text": "Discount",
+              "modules": [
+                "${QUOTES}/Discount"
+              ],
+              "file": "rules/Quote.xlsx",
+              "sheet": "Env",
+              "cell": "C4",
+              "tableId": "***"
+            },
+            {
+              "text": "Nowhere",
+              "problem": "notFound",
+              "file": "rules/Quote.xlsx",
+              "sheet": "Env",
+              "cell": "C5",
+              "tableId": "***"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "${RATES}",
+      "projectId": "${RATES_ID}",
+      "dependencies": [
+        {
+          "name": "${COMMON}"
+        }
+      ],
+      "dependents": [
+        "${QUOTES}"
+      ],
+      "modules": [
+        {
+          "id": "${RATES}/ZoneRates",
+          "name": "ZoneRates",
+          "path": "rules/ZoneRates.xlsx",
+          "dependents": [
+            "${QUOTES}/Quote"
+          ],
+          "references": [
+            {
+              "text": "Types",
+              "modules": [
+                "${COMMON}/Types"
+              ],
+              "file": "rules/ZoneRates.xlsx",
+              "sheet": "Env",
+              "cell": "C3",
+              "tableId": "***"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "moduleCycles": [
+    [
+      "${QUOTES}/Discount",
+      "${QUOTES}/Quote"
+    ]
+  ]
+}
+

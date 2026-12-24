@@ -492,6 +492,7 @@ i18next.addResourceBundle('en', 'repository', {
             revisions: 'Revisions',
             local_changes: 'Local Changes',
             dependencies: 'Table Dependencies',
+            module_dependencies: 'Module Dependencies',
             compare: 'Compare Excel files',
             // The folders a properties table stands in, by the scope it declares.
             module_properties: 'Module Properties',
@@ -700,6 +701,7 @@ i18next.addResourceBundle('en', 'repository', {
             libraries: 'Libraries',
             dependencies: 'Dependencies',
             depends_on: 'Depends on',
+            dependency_graph: 'Dependency Graph',
             used_by: 'Used by',
             version_patterns: 'Version patterns',
             pattern_help_open: 'How file name patterns work',

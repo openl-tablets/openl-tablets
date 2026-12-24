@@ -13,8 +13,10 @@ import org.openl.CompiledOpenClass;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.classloader.OpenLClassLoader;
+import org.openl.dependency.AmbiguousDependencyException;
 import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.DependencyBindingContext;
+import org.openl.dependency.DependencyReference;
 import org.openl.dependency.IDependencyManager;
 import org.openl.dependency.ResolvedDependency;
 import org.openl.exception.OpenLCompilationException;
@@ -92,7 +94,8 @@ public class OpenLCompileManager {
 
         // compile source dependencies
         var failures = new LinkedHashSet<OpenLMessage>();
-        var dependencies = resolveDependencies(source, parsedCode, dependencyManager, failures);
+        var references = new ArrayList<DependencyReference>();
+        var dependencies = resolveDependencies(source, parsedCode, dependencyManager, failures, references);
         allMessages.addAll(failures);
 
         var sortedResolvedDependencies = new ArrayList<>(dependencies);
@@ -126,10 +129,16 @@ public class OpenLCompileManager {
         FullClassnameSupport.transformIdentifierBindersWithBindingContextInfo(bindingContext, parsedCode);
 
         var boundCode = binder.bind(parsedCode, bindingContext);
-        if (!failures.isEmpty() && boundCode.getTopNode().getType() instanceof XlsModuleOpenClass module) {
-            module.setDependencyMissing(true);
-        }
         var executionMode = bindingContext.isExecutionMode();
+        if (boundCode.getTopNode().getType() instanceof XlsModuleOpenClass module) {
+            // The binding may have set the mark already, for a dependency named only in a formula
+            if (!failures.isEmpty()) {
+                module.setDependencyMissing(true);
+            }
+            if (!executionMode) {
+                module.setDependencyReferences(List.copyOf(references));
+            }
+        }
         // What the parser warns about, such as an unknown keyword of an Environment table, is a message of the module
         allMessages.addAll(executionMode ? clearOpenLMessagesForExecutionMode(parsedCode.getMessages())
                 : parsedCode.getMessages());
@@ -144,19 +153,38 @@ public class OpenLCompileManager {
         return new ProcessedCode(boundCode, allMessages, messages);
     }
 
+    /**
+     * Finds the modules and the projects the source depends on.
+     *
+     * <p>A name written in several rows is looked up once. Its failure is told once, and each row has its reference.
+     *
+     * @param failures   takes the errors of the names that find nothing, or too much
+     * @param references takes what each {@code dependency} row of the source finds
+     */
     private Set<ResolvedDependency> resolveDependencies(IOpenSourceCodeModule source,
                                                         IParsedCode parsedCode,
                                                         IDependencyManager dependencyManager,
-                                                        Set<OpenLMessage> failures) {
+                                                        Set<OpenLMessage> failures,
+                                                        List<DependencyReference> references) {
         var dependencies = new LinkedHashSet<ResolvedDependency>();
         if (dependencyManager != null) {
-            var allDeps = new LinkedHashSet<>(Arrays.asList(parsedCode.getDependencies()));
+            var rows = Arrays.asList(parsedCode.getDependencies());
+            var allDeps = new LinkedHashSet<>(rows);
             allDeps.addAll(getExternalDependencies(source));
             for (IDependency dependency : allDeps) {
+                Collection<ResolvedDependency> found = List.of();
+                var ambiguous = false;
                 try {
-                    dependencies.addAll(dependencyManager.resolveDependency(dependency, true));
+                    found = dependencyManager.resolveDependency(dependency, true);
+                    dependencies.addAll(found);
                 } catch (OpenLCompilationException e) {
+                    ambiguous = e instanceof AmbiguousDependencyException;
                     failures.add(OpenLMessagesUtils.newErrorMessage(e));
+                }
+                for (IDependency row : rows) {
+                    if (row.equals(dependency)) {
+                        references.add(new DependencyReference(row.getNode(), found, ambiguous));
+                    }
                 }
             }
         }

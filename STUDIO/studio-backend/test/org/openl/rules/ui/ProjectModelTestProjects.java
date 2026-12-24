@@ -14,12 +14,12 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 
-/** Projects the tests of {@link ProjectModel} write, and the waits on what the model compiles of them. */
+/** Projects the tests of a {@link ProjectModel} write, and the waits on what the model compiles of them. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-final class ProjectModelTestProjects {
+public final class ProjectModelTestProjects {
 
     /** The module of the project with the given name. */
-    static Module module(ProjectDescriptor project, String name) {
+    public static Module module(ProjectDescriptor project, String name) {
         return project.getModules()
                 .stream()
                 .filter(module -> module.getName().equals(name))
@@ -28,7 +28,7 @@ final class ProjectModelTestProjects {
     }
 
     /** Waits for the compilation the model runs now, however it ends. */
-    static void awaitCompiled(ProjectModel model) {
+    public static void awaitCompiled(ProjectModel model) {
         try {
             model.getCurrentCompilation().future().join();
         } catch (CancellationException | CompletionException ended) {
@@ -37,7 +37,7 @@ final class ProjectModelTestProjects {
     }
 
     /** Writes a module of the tables given, each one below the other with an empty row between. */
-    static void writeModule(Path project, String name, String[][]... tables) throws IOException {
+    public static void writeModule(Path project, String name, String[][]... tables) throws IOException {
         try (var book = new HSSFWorkbook()) {
             var sheet = book.createSheet(name);
             var rowIndex = 0;

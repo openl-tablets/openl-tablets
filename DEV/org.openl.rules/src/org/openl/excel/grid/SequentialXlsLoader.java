@@ -75,7 +75,11 @@ public class SequentialXlsLoader {
      */
     private final Set<String> preprocessedWorkBooks = new HashSet<>();
     private final List<WorkbookSyntaxNode> workbookNodes = new ArrayList<>();
-    private final Set<IDependency> dependencies = new LinkedHashSet<>();
+    /**
+     * The dependencies of the Environment tables, each on its cell. A name that the tables write two times is here two
+     * times.
+     */
+    private final List<IDependency> dependencies = new ArrayList<>();
 
     private WorksheetSyntaxNode[] createWorksheetNodes(TablePartProcessor tablePartProcessor,
                                                        XlsWorkbookSourceCodeModule workbookSourceModule) {

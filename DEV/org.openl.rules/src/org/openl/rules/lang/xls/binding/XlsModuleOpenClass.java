@@ -39,6 +39,7 @@ import org.openl.binding.impl.module.ModuleSpecificType;
 import org.openl.classloader.OpenLClassLoader;
 import org.openl.conf.ImportUsage;
 import org.openl.dependency.CompiledDependency;
+import org.openl.dependency.DependencyReference;
 import org.openl.engine.OpenLSystemProperties;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.binding.MessageCall;
@@ -162,6 +163,14 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     @Getter
     @Setter
     private boolean dependencyMissing;
+
+    /**
+     * What each {@code dependency} row of the Environment tables of the module names, or an empty list in the execution
+     * mode. The rows of the same name follow each other, each with its cell.
+     */
+    @Getter
+    @Setter
+    private List<DependencyReference> dependencyReferences = List.of();
 
     /**
      * What the compilation of the module finds through its imports, or {@code null} when the module keeps no record, as

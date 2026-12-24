@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
@@ -426,7 +426,7 @@ describe('ModuleActionBar', () => {
     it('stands every action disabled on a project nobody has opened, the comparison of files too', async () => {
         render(<ModuleActionBar disabled moduleName="Claims" project={project({ canViewHistory: true })} />)
 
-        for (const key of ['revisions', 'dependencies', 'compare']) {
+        for (const key of ['revisions', 'dependencies', 'moduleDependencies', 'compare']) {
             expect(await screen.findByTestId(`module-${key}`)).toBeDisabled()
         }
     })
@@ -452,6 +452,14 @@ describe('ModuleActionBar', () => {
             expect(screen.getByTestId(`module-${key}`)).toBeInTheDocument()
         }
         expect(screen.queryByTestId('module-actions-more')).toBeNull()
+    })
+
+    it('opens the graph of the modules at the module on screen', async () => {
+        const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+        await bar({ canWrite: true })
+
+        fireEvent.click(await screen.findByTestId('module-moduleDependencies'))
+        expect(opened).toHaveBeenCalledExactlyOnceWith('/projects/p1/graph?module=Claims', 'graph_win', expect.any(String))
     })
 
     it('offers no history to a reader who may not read it', async () => {

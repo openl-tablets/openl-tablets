@@ -21,6 +21,33 @@ export type ExecutionWindowRequest =
 
 export const EXECUTION_WINDOW_KEY = 'openl.execution.window'
 export const EXECUTION_EDITOR_NAVIGATION = 'openl:execution:navigate'
+
+const openTab = (href: string): boolean => window.open(href, '_blank') !== null
+
+/**
+ * Sends the editor this window was opened from to the address and brings it forward, or opens a new tab when there is
+ * no such editor any more. The editor takes the address when it prevents the default of the event. A window that shows
+ * another page now, such as the API documentation, lets the event pass.
+ *
+ * @return false when neither takes the address
+ */
+export const openInEditor = (href: string): boolean => {
+    if (!window.opener || window.opener.closed) return openTab(href)
+    try {
+        if (window.opener.dispatchEvent(new CustomEvent(EXECUTION_EDITOR_NAVIGATION, { cancelable: true, detail: href }))) {
+            return openTab(href)
+        }
+    } catch {
+        return false
+    }
+    try {
+        window.opener.focus()
+    } catch {
+        // The editor has the navigation request even if the browser refuses to focus it.
+    }
+    return true
+}
+
 let launchSequence = 0
 
 const hasStatus = (error: unknown, status: number): boolean =>

@@ -135,8 +135,8 @@ function segment(value: string): string {
     return encodeURIComponent(value)
 }
 
-/** The path of a project in the Studio API, by its opaque id. */
-function projectPath(projectId: string): string {
+/** The path of a project, by its opaque id. The Studio API and the pages of OpenL Studio both have it. */
+export function projectPath(projectId: string): string {
     return `/projects/${segment(projectId)}`
 }
 
@@ -1270,7 +1270,7 @@ export class OpenLClient {
             tableId?: string
             module?: string
             layer?: 'executable' | 'datatype' | 'all'
-            direction?: 'DEPENDENCIES' | 'DEPENDENTS' | 'BOTH'
+            direction?: 'dependencies' | 'dependents' | 'both'
             depth?: number
         }
     ): Promise<Types.TableNodeView[]> {
@@ -1283,6 +1283,15 @@ export class OpenLClient {
             ? { direction: options.direction || undefined, depth: options.depth ?? 1 }
             : { module: options?.module || undefined, layer: options?.layer || undefined }
         return (await this.http.get<Types.TableNodeView[]>(url, { params: { ...params, fields: GRAPH_NODE_FIELDS } })).data
+    }
+
+    /** Return how the modules a project is compiled with depend on each other: all of them, or those around one. */
+    async getModuleDependencies(
+        projectId: string,
+        { module, direction, depth }: { module?: string, direction?: 'dependencies' | 'dependents' | 'both', depth?: number } = {}
+    ): Promise<Types.ModuleGraphView> {
+        const params = module ? { module, direction, depth: depth ?? 1 } : {}
+        return (await this.http.get<Types.ModuleGraphView>(`${projectPath(projectId)}/modules/graph`, { params })).data
     }
 
     /** Return the modules declared by a project descriptor, each followed by the modules it holds. */

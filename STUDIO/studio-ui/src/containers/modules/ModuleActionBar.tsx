@@ -3,6 +3,7 @@ import type { ConfirmDiscard } from './useDiscardConfirm'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Modal, Tooltip } from 'antd'
 import {
+    ApartmentOutlined,
     CheckCircleOutlined,
     DiffOutlined,
     ExperimentOutlined,
@@ -16,6 +17,7 @@ import {
 import type { SummaryTable } from 'types/tables'
 import type { Project } from '../../types/projects'
 import { supportsRevisionSearch } from '../../utils/repositoryFeatures'
+import { openModuleGraphWindow } from '../moduleGraphWindow'
 import { LocalChangesView } from '../projects/LocalChangesView'
 import { RevisionsPanel } from '../projects/RevisionsPanel'
 import { openExcelFilesCompareWindow } from '../projects/compare'
@@ -275,6 +277,13 @@ export const ModuleActionBar = ({
             run: () => window.dispatchEvent(new CustomEvent('openTableGraphModal', {
                 detail: { projectId: project.id, projectName: project.name, module: ofModule ? moduleName : undefined },
             })),
+        },
+        {
+            key: 'moduleDependencies',
+            label: t('browser.module.module_dependencies'),
+            icon: <ApartmentOutlined />,
+            disabled,
+            run: () => openModuleGraphWindow(project.id, ofModule ? moduleName : undefined),
         },
         {
             key: 'compare',

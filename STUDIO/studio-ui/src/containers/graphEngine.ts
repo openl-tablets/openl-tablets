@@ -33,7 +33,7 @@ export const redrawAfterRestyle = (cy: Core) => {
     })
 }
 
-/** A graph that cannot be read is told in its own dialog, not on an error page. */
+/** A graph that cannot be read is told where it would be drawn, not on an error page. */
 export const GRAPH_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true }
 
 /**

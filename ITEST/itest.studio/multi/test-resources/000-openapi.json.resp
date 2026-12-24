@@ -15692,6 +15692,160 @@ Content-Type: application/json
         ]
       }
     },
+    "/projects/{projectId}/modules/graph": {
+      "get": {
+        "description": "***",
+        "operationId": "***",
+        "parameters": [
+          {
+            "description": "***",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "***",
+            "in": "query",
+            "name": "module",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "***",
+            "in": "query",
+            "name": "direction",
+            "schema": {
+              "type": "string",
+              "default": "both",
+              "enum": [
+                "dependencies",
+                "dependents",
+                "both"
+              ]
+            }
+          },
+          {
+            "description": "***",
+            "in": "query",
+            "name": "depth",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "description": "***",
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleGraphView"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseError"
+                }
+              }
+            },
+            "description": "***"
+          }
+        },
+        "summary": "***",
+        "tags": [
+          "Projects (BETA)"
+        ]
+      }
+    },
     "/projects/{projectId}/modules/{moduleName}/compile": {
       "delete": {
         "description": "***",
@@ -19043,11 +19197,11 @@ Content-Type: application/json
             "name": "direction",
             "schema": {
               "type": "string",
-              "default": "BOTH",
+              "default": "both",
               "enum": [
-                "DEPENDENCIES",
-                "DEPENDENTS",
-                "BOTH"
+                "dependencies",
+                "dependents",
+                "both"
               ]
             }
           },
@@ -33870,6 +34024,41 @@ Content-Type: application/json
           }
         }
       },
+      "ModuleGraphView": {
+        "type": "object",
+        "description": "***",
+        "properties": {
+          "moduleCycles": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          },
+          "projectCycles": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          },
+          "projects": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "$ref": "#/components/schemas/ProjectNodeView"
+            }
+          }
+        }
+      },
       "ModuleMessageSource": {
         "type": "object",
         "allOf": [
@@ -33951,6 +34140,93 @@ Content-Type: application/json
             }
           }
         ]
+      },
+      "ModuleNodeView": {
+        "type": "object",
+        "description": "***",
+        "properties": {
+          "dependencies": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "dependents": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "id": {
+            "type": "string",
+            "description": "***"
+          },
+          "name": {
+            "type": "string",
+            "description": "***"
+          },
+          "notCompiled": {
+            "type": "boolean",
+            "description": "***"
+          },
+          "path": {
+            "type": "string",
+            "description": "***"
+          },
+          "references": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "$ref": "#/components/schemas/ModuleReferenceView"
+            }
+          }
+        }
+      },
+      "ModuleReferenceView": {
+        "type": "object",
+        "description": "***",
+        "properties": {
+          "cell": {
+            "type": "string",
+            "description": "***"
+          },
+          "file": {
+            "type": "string",
+            "description": "***"
+          },
+          "modules": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "problem": {
+            "type": "string",
+            "description": "***",
+            "enum": [
+              "notFound",
+              "ambiguous"
+            ]
+          },
+          "sheet": {
+            "type": "string",
+            "description": "***"
+          },
+          "tableId": {
+            "type": "string",
+            "description": "***"
+          },
+          "text": {
+            "type": "string",
+            "description": "***"
+          }
+        }
       },
       "ModuleViewModel": {
         "type": "object",
@@ -35090,6 +35366,24 @@ Content-Type: application/json
           }
         }
       },
+      "ProjectLinkView": {
+        "type": "object",
+        "description": "***",
+        "properties": {
+          "autoIncluded": {
+            "type": "boolean",
+            "description": "***"
+          },
+          "name": {
+            "type": "string",
+            "description": "***"
+          },
+          "notOpened": {
+            "type": "boolean",
+            "description": "***"
+          }
+        }
+      },
       "ProjectLockInfo": {
         "type": "object",
         "properties": {
@@ -35153,6 +35447,42 @@ Content-Type: application/json
           },
           "rulesXml": {
             "$ref": "#/components/schemas/RulesXmlSection"
+          }
+        }
+      },
+      "ProjectNodeView": {
+        "type": "object",
+        "description": "***",
+        "properties": {
+          "dependencies": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "$ref": "#/components/schemas/ProjectLinkView"
+            }
+          },
+          "dependents": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "modules": {
+            "type": "array",
+            "description": "***",
+            "items": {
+              "$ref": "#/components/schemas/ModuleNodeView"
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "***"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "***"
           }
         }
       },

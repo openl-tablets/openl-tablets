@@ -102,6 +102,21 @@ describe('ExecutionWindow', () => {
         expect(screen.getByTestId('tests-window')).toHaveAttribute('data-opened', 'true')
     })
 
+    it('opens a table in a new tab when the original window shows no editor any more', async () => {
+        const open = vi.spyOn(window, 'open').mockReturnValue({} as Window)
+        const focus = vi.fn()
+        // Nobody listens to the event there, so nobody prevents its default
+        vi.stubGlobal('opener', { closed: false, dispatchEvent: () => true, focus })
+        publishExecution({ kind: 'tests', projectId: 'p1', tableId: 't1' })
+        render(<ExecutionWindow />)
+
+        await userEvent.click(screen.getByTestId('tests-window'))
+
+        expect(open).toHaveBeenCalledWith('/projects/p1/modules/Rules?table=t1', '_blank')
+        expect(focus).not.toHaveBeenCalled()
+        expect(screen.getByTestId('tests-window')).toHaveAttribute('data-opened', 'true')
+    })
+
     it('reports navigation failure when the editor rejects the event', async () => {
         const dispatchEvent = vi.fn(() => { throw new Error('Editor unavailable') })
         const focus = vi.fn()

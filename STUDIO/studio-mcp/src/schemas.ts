@@ -270,7 +270,7 @@ export const getTableDependenciesSchema = z.strictObject({
     tableId: tableIdSchema.optional().describe('The table whose neighborhood to read; omit for the whole graph.'),
     module: nonBlankString.optional().describe('Without tableId, the module to limit the graph to.'),
     layer: z.enum(['executable', 'datatype', 'all']).optional().describe('Without tableId: executable tables, datatypes and vocabularies, or all of them.'),
-    direction: z.enum(['DEPENDENCIES', 'DEPENDENTS', 'BOTH']).optional().describe('With tableId: DEPENDENCIES it calls, DEPENDENTS calling it, BOTH by default.'),
+    direction: z.enum(['dependencies', 'dependents', 'both']).optional().describe('With tableId: dependencies it calls, dependents calling it, both by default.'),
     depth: z.number().int().min(1).optional().describe('With tableId, how many calls away to go; 1 by default, the direct ones.'),
 }).superRefine((value, ctx) => {
     if (value.tableId) {
@@ -283,6 +283,21 @@ export const getTableDependenciesSchema = z.strictObject({
     }
     if (!value.tableId && (value.direction || value.depth !== undefined)) {
         ctx.addIssue({ code: 'custom', path: [value.direction ? 'direction' : 'depth'], message: 'direction and depth require tableId.' })
+    }
+})
+
+export const getModuleDependenciesSchema = z.strictObject({
+    projectId: projectIdSchema,
+    level: z.enum(['modules', 'projects']).optional().describe('modules by default; projects leaves the modules out.'),
+    module: nonBlankString.optional().describe('The module whose neighborhood to read, or Project/Module for one of another project; omit for the whole graph.'),
+    direction: z.enum(['dependencies', 'dependents', 'both']).optional().describe('With module: dependencies it uses, dependents using it, both by default.'),
+    depth: z.number().int().min(1).optional().describe('With module, how many dependencies away to go; 1 by default, the direct ones.'),
+}).superRefine((value, ctx) => {
+    if (value.level === 'projects' && value.module) {
+        ctx.addIssue({ code: 'custom', path: ['module'], message: 'module cannot be combined with level projects, which leaves the modules out.' })
+    }
+    if (!value.module && (value.direction || value.depth !== undefined)) {
+        ctx.addIssue({ code: 'custom', path: [value.direction ? 'direction' : 'depth'], message: 'direction and depth require module.' })
     }
 })
 

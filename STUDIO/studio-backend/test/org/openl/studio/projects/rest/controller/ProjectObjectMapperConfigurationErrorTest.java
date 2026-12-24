@@ -39,6 +39,7 @@ import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
+import org.openl.studio.projects.service.modules.ModuleGraphService;
 import org.openl.studio.projects.service.project.compile.ProjectHandle;
 import org.openl.studio.projects.service.run.ExecutionRunResultRegistry;
 import org.openl.studio.projects.service.run.RunExecutorService;
@@ -122,6 +123,7 @@ class ProjectObjectMapperConfigurationErrorTest {
                 objectMapperService,
                 mock(ProjectsMergeConflictsSessionHolder.class),
                 mock(ProjectTablesGraphService.class),
+                mock(ModuleGraphService.class),
                 mock(RepositoryConfigService.class),
                 mock(ProjectMigrationService.class),
                 mock(ProjectRevisionService.class),

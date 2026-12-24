@@ -90,6 +90,8 @@ This section describes dependencies configuration.
 
     A module can contain any number of dependencies. Dependency modules can also have dependencies. Avoid using cyclic dependencies.
 
+    OpenL Studio displays the dependencies among modules and projects, the cyclic ones included, as described in [Viewing Module and Project Dependencies](../../openl-studio/rules-editor.md#viewing-module-and-project-dependencies).
+
     ![Example of configuring module dependencies](../ref-guide-images/dependenciesConfiguration.jpeg)
 
     *Example of configuring module dependencies*

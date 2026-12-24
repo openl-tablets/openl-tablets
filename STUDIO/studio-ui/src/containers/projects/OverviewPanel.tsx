@@ -24,6 +24,7 @@ import {
     UnlockOutlined,
     UploadOutlined,
 } from '@ant-design/icons'
+import { ProjectStatus } from '../../constants/project'
 import type { Project, ProjectDependency, ProjectModule } from '../../types/projects'
 import {
     type DeclaredDependency,
@@ -38,6 +39,7 @@ import { OpenApiActions, useOpenApiActions } from './openApiActions'
 import { EditableList, EditableStringList } from './EditableList'
 import { EditToolbar } from './EditToolbar'
 import { FieldError } from '../../components/FieldError'
+import { openModuleGraphWindow } from '../moduleGraphWindow'
 import { PropertiesPatternHelpModal } from './PropertiesPatternHelpModal'
 import { formatDateTime, useDateFormats } from '../../utils/dateFormat'
 import { useStyles } from './OverviewPanel.styles'
@@ -51,6 +53,13 @@ import { BranchSwitcher } from './BranchSwitcher'
 import { GitCommitMessage } from './GitCommitMessage'
 import { useProjectTags } from './useProjectTags'
 import { shortRevision } from './revisions'
+
+/** The statuses of a project that is not in the workspace. */
+const NOT_IN_WORKSPACE = new Set([ProjectStatus.Closed, ProjectStatus.Deleted])
+
+/** Whether there is something to compile: the project is open and has a module. A pattern that matches no file gives none. */
+const canBeCompiled = ({ status, descriptor }: Project): boolean =>
+    !NOT_IN_WORKSPACE.has(status) && (descriptor?.modules ?? []).some(module => module.modules?.length !== 0)
 
 /** A part of the overview, folded away by its own heading when the reader has no use for it. */
 const Section = ({ icon, title, action, hint, hintTestId, onHelp, helpLabel, helpTestId, children }: { icon?: ReactNode; title: string; action?: ReactNode; hint?: string | undefined; hintTestId?: string; onHelp?: (() => void) | undefined; helpLabel?: string | undefined; helpTestId?: string; children: ReactNode }) => {
@@ -643,8 +652,10 @@ const ExposedMethodsSection = ({ editor }: { editor: DescriptorEditor }) => {
 }
 
 /** The projects this one depends on — the declared list while editing — and the projects using it. */
-const DependenciesSection = ({ editor, dependsOn, usedBy, libraries, projectNames }: {
+const DependenciesSection = ({ editor, dependsOn, usedBy, libraries, projectNames, graphOf }: {
     editor: DescriptorEditor
+    /** The project whose graph is offered, which only an opened one has. */
+    graphOf?: string | undefined
     dependsOn: ProjectDependency[]
     usedBy: ProjectDependency[]
     libraries: string[]
@@ -658,7 +669,20 @@ const DependenciesSection = ({ editor, dependsOn, usedBy, libraries, projectName
         return null
     }
     return (
-        <Section icon={<ApartmentOutlined />} title={t('browser.overview.dependencies')}>
+        <Section
+            icon={<ApartmentOutlined />}
+            title={t('browser.overview.dependencies')}
+            action={graphOf !== undefined && !editing && (
+                <Button
+                    data-testid="dependency-graph"
+                    size="small"
+                    type="link"
+                    onClick={() => openModuleGraphWindow(graphOf)}
+                >
+                    {t('browser.overview.dependency_graph')}
+                </Button>
+            )}
+        >
             {editing
                 ? (
                     // Editing the declared depends-on; used-by is derived from other projects
@@ -1161,6 +1185,7 @@ export const OverviewPanel = ({
                 <DependenciesSection
                     dependsOn={project.dependencies ?? []}
                     editor={descriptor.editor}
+                    graphOf={canBeCompiled(project) ? project.id : undefined}
                     libraries={project.libraries ?? []}
                     projectNames={descriptor.projectNames}
                     usedBy={project.usedBy ?? []}

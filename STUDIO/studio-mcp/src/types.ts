@@ -296,6 +296,52 @@ export interface TableNodeView {
     vocabulary?: { truncated?: boolean, valueCount?: number, valuesPreview?: unknown[], valueType?: string }
 }
 
+/** A dependency of a module, as a row of an Environment table writes it, with the place of the row. */
+export interface ModuleReferenceView {
+    text: string
+    /** The ids of the modules the name finds; absent when there is a problem. */
+    modules?: string[]
+    problem?: 'notFound' | 'ambiguous'
+    file: string
+    sheet?: string
+    cell?: string
+    tableId?: string
+}
+
+/** A module of the module dependency graph; modules are told by `Project/Module`. Studio leaves an empty list out. */
+export interface ModuleNodeView {
+    id: string
+    name: string
+    path: string
+    dependencies?: string[]
+    dependents?: string[]
+    references?: ModuleReferenceView[]
+    notCompiled?: boolean
+}
+
+/** A project another one names in its descriptor. */
+export interface ProjectLinkView {
+    name: string
+    autoIncluded?: boolean
+    notOpened?: boolean
+}
+
+/** A project of the module dependency graph, with the projects its descriptor names. */
+export interface ProjectNodeView {
+    name: string
+    projectId?: string
+    dependencies?: ProjectLinkView[]
+    dependents?: string[]
+    modules?: ModuleNodeView[]
+}
+
+/** The projects and the modules a project is compiled with, and the circles they make. */
+export interface ModuleGraphView {
+    projects: ProjectNodeView[]
+    projectCycles?: string[][]
+    moduleCycles?: string[][]
+}
+
 /** One allowed value of an enum-backed table property. */
 interface PropertyValueView {
     code?: string

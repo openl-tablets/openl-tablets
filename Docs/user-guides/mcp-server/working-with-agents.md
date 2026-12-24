@@ -102,7 +102,8 @@ The tools of the MCP server have names that start with `openl_` and fall into th
 -   **Tables** — listing, reading, creating, copying, changing, running, and deleting tables, finding the rows of a
     table by a text or by the values of its columns, adding or removing rows and columns, merging cells, listing the
     properties a table accepts, adding, changing, or removing the properties of a table without rewriting its cells,
-    and showing the dependencies between tables.
+    and showing the dependencies between tables, modules and projects. The agent can also give you a link to the graph
+    of the modules or of the projects in OpenL Studio.
 -   **Project files** — reading, writing, searching, copying, moving, and deleting any file of a project. A short
     text file is read in the conversation; any other file, a workbook or an image for one, the agent downloads and
     uploads by a link it runs `curl` with, so the content of the file never fills the conversation.
@@ -123,6 +124,7 @@ Find projects and rules:
 Show the projects of the design repository.
 List the tables of the Auto Insurance project.
 Which tables does the CalculatePremium table depend on?
+Give me a link to the graph of the projects that Auto Insurance depends on.
 ```
 
 Change rules:

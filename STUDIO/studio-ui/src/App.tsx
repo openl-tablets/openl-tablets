@@ -68,6 +68,8 @@ function App() {
             if (typeof href !== 'string') return
             const destination = new URL(href, location.href)
             if (destination.origin !== location.origin || !destination.pathname.startsWith(`${CONFIG.CONTEXT}/`)) return
+            // Tells the window that asks that the editor takes the address
+            event.preventDefault()
             void router.navigate(`${destination.pathname.slice(CONFIG.CONTEXT.length)}${destination.search}${destination.hash}`)
         }
         window.addEventListener(EXECUTION_EDITOR_NAVIGATION, navigateFromResults)

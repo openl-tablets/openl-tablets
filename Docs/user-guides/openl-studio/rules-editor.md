@@ -252,6 +252,49 @@ If **Auto-included** is cleared or the single module mode is selected, the root 
 
 For more information on project and module dependencies, see the [OpenL Tablets Reference Guide > Project, Module, and Rule Dependencies](../reference-guide/04-working-with-projects/02-project-module-and-rule-dependencies.md#project-module-and-rule-dependencies).
 
+### Viewing Module and Project Dependencies
+
+The **Module Dependencies** graph displays how the modules of a project use each other and the modules of the projects it depends on. The same graph displays the dependencies of the projects alone.
+
+To open the graph, do one of the following:
+
+-   Open a module and click **Module Dependencies** in the row of the module buttons. The graph opens with this module selected.
+-   Open the **Overview** tab of the page of an open project and click **Dependency Graph** in the **Dependencies** section. The graph opens with the projects. The section displays the button when the project has modules. A project without dependencies on other projects can have no **Dependencies** section. In this case, open the graph from a module.
+
+The graph opens in a separate window. To share the graph, copy the address of this window. A person who opens the link sees the graph of the project in their own workspace, where the project must be open.
+
+![The Module Dependencies graph with a module selected, its dependencies with their cells in the panel, and the problems under the graph](images/module-dependency-graph.png "Dependencies among modules of several projects")
+
+*Dependencies among modules of several projects*
+
+Use the switch above the graph to select what it displays:
+
+-   **Modules** displays a frame for each project, with the modules of the project inside. A solid line leads from a module to a module it uses.
+-   **Projects** displays a box for each project. A dashed line leads to a project it depends on. A thick solid line leads to a project it includes automatically.
+
+![The Module Dependencies graph displaying the projects alone](images/project-dependency-graph.png "Dependencies among projects")
+
+*Dependencies among projects*
+
+Select a module or a project to display its details in the panel on the right:
+
+-   For a module, **Depends On** lists each dependency with the file and the cell of the **Environment** table where it is written. Click the cell to open the table in OpenL Studio. The window with the graph stays open. **Used By** lists the modules that use the module.
+-   For a project, **Depends On** lists the projects its descriptor names and marks the ones that are auto-included or not open. **Used By** lists the projects of the graph that depend on it.
+
+The list under the graph displays these problems:
+
+-   Modules or projects that depend on each other in a circle.
+-   Names that find no module or several modules.
+-   Projects that are not open. Such a project is closed or does not exist. The **Overview** tab marks a project that does not exist as **Not Found**.
+
+Click a problem to display it in the graph.
+
+The graph includes the project and all the projects it depends on. It does not include the projects that use it. For example, if project A depends on project B, open the graph of project A to see how A uses B.
+
+The graph displays the modules the project is compiled with. A grey module is not compiled, for example in the single module mode, and its dependencies are not known.
+
+The graph displays the dependencies written in the **Environment** tables. It does not display a module or a project that only a formula names, such as `Rates.findRate()`.
+
 ### Editing Localization Messages
 
 The **Localization** screen shows the localization messages of a project, the `message*.properties` files of its `i18n` folder, as one table of all languages, and changes them. The `msg` function of the rules reads these messages. For more information on localization, see [OpenL Tablets Reference Guide > Project Localization](../reference-guide/04-working-with-projects/04-project-localization.md#project-localization).

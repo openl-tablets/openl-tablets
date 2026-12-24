@@ -82,6 +82,9 @@ The server renders no page. A Spring backend answers the REST API under `/rest` 
   ([Maven Dependencies in OpenL Studio](architecture/maven-dependencies.md)).
 - **Editing** — a table write locks the project ([Project Editing Lock](architecture/project-editing-lock.md)) and
   compiles only the module that changed.
+- **Dependency graphs** — Studio reads the dependencies of tables, modules and projects from the result of the
+  compilation ([Table Dependency Graph](architecture/table-dependency-graph.md),
+  [Module Dependency Graph](architecture/module-dependency-graph.md)).
 - **Live updates** — the server pushes changes of projects and compile states over the WebSocket
   ([WebSocket Change Notifications](architecture/websocket-change-notifications.md)).
 - **Clients** — state of one client is kept per client, not per HTTP session
