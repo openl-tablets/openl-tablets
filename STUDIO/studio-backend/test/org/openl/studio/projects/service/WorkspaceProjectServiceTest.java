@@ -95,6 +95,7 @@ import org.openl.rules.project.abstraction.ProjectStatus;
 import org.openl.rules.project.abstraction.RepositoryWriteException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.impl.local.LocalRepository;
+import org.openl.rules.project.impl.local.ProjectState;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
 import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.instantiation.ReloadType;
@@ -1537,6 +1538,52 @@ class WorkspaceProjectServiceTest {
         assertEquals(List.of(AuditAction.PROJECT_DELETED, AuditAction.ROLE_REVOKED),
                 audited.stream().map(AuditEvent::action).toList());
         audited.forEach(event -> assertEquals("Lang2", event.details().get("path")));
+    }
+
+    @Test
+    void delete_project_closes_it_for_the_other_users_without_opening_their_workspaces() throws Exception {
+        var workspacesRoot = Files.createDirectories(tempDir.resolve("workspaces"));
+        Files.createDirectories(workspacesRoot.resolve("john"));
+        Files.createDirectories(workspacesRoot.resolve("mary"));
+        var localWorkspace = mock(LocalWorkspace.class);
+        when(localWorkspace.getLocation()).thenReturn(workspacesRoot.resolve("user").toFile());
+        var userWorkspace = mock(UserWorkspace.class);
+        when(userWorkspace.getLocalWorkspace()).thenReturn(localWorkspace);
+        var designRepository = mock(DesignTimeRepository.class);
+        when(userWorkspace.getDesignTimeRepository()).thenReturn(designRepository);
+        var aclProjectsHelper = mock(AclProjectsHelper.class);
+        var projectStateValidator = mock(ProjectStateValidator.class);
+        var webStudio = mock(WebStudio.class);
+        var model = mock(ProjectModel.class);
+        when(webStudio.getModel()).thenReturn(model);
+        var service = newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class),
+                userWorkspace, projectStateValidator, webStudio, aclProjectsHelper);
+        var workspaces = (LocalWorkspaceManager) ReflectionTestUtils.getField(service, "localWorkspaceManager");
+        // John has the project of the design repository opened; Mary has one of that name from another repository.
+        var johns = localRepositoryWith("Pricing", "design");
+        var marys = localRepositoryWith("Pricing", "other");
+        when(workspaces.getRepository("john", "design")).thenReturn(johns);
+        when(workspaces.getRepository("mary", "design")).thenReturn(marys);
+        var project = mock(RulesProject.class);
+        fillProject(project, repository(), "Pricing", "Pricing");
+        when(aclProjectsHelper.hasPermission(project, BasePermission.DELETE)).thenReturn(true);
+        when(projectStateValidator.canDelete(project)).thenReturn(true);
+
+        service.delete(project, null);
+
+        var deleted = forClass(FileData.class);
+        verify(johns).delete(deleted.capture());
+        assertEquals("Pricing", deleted.getValue().getName());
+        verify(marys, never()).delete(any(FileData.class));
+        verify(workspaces, never()).getWorkspace(any());
+    }
+
+    private static LocalRepository localRepositoryWith(String project, String repositoryId) {
+        var state = mock(ProjectState.class);
+        when(state.getRepositoryId()).thenReturn(repositoryId);
+        var repository = mock(LocalRepository.class);
+        when(repository.getProjectState(project)).thenReturn(state);
+        return repository;
     }
 
     @Test

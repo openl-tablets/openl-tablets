@@ -57,6 +57,27 @@ class LocalWorkspaceManagerImplTest {
     }
 
     @Test
+    void readsTheFolderOfAUserWithoutOpeningAWorkspace() {
+        var repository = manager.getRepository("user.1", "design");
+
+        assertEquals("design", repository.getId());
+        assertEquals(tempFolder.toPath().resolve("user.1").toAbsolutePath().normalize(), repository.getRoot());
+        assertEquals(java.util.Map.of(), manager.localWorkspaces, "no workspace is kept for a user not signed in");
+        assertThrows(IllegalArgumentException.class, () -> manager.getRepository("../other", "design"));
+    }
+
+    @Test
+    void readsTheFolderOfASignedInUserThroughTheWorkspace() {
+        var workspace = manager.getWorkspace("user.1");
+
+        var repository = manager.getRepository("user.1", "design");
+
+        assertEquals("design", repository.getId());
+        assertEquals(workspace.getRepository("design").getRoot(), repository.getRoot());
+        assertSame(workspace, manager.getWorkspace("user.1"));
+    }
+
+    @Test
     void dontCreateEmptyFolder() {
         var workspace1 = manager.getWorkspace(
                 new WorkspaceUserImpl("user.1", username -> new UserInfo("user.1", "user.1@email", "User 1"))

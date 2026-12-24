@@ -13,6 +13,7 @@ import org.springframework.core.env.PropertyResolver;
 
 import org.openl.rules.project.abstraction.LockEngine;
 import org.openl.rules.project.impl.local.DummyLockEngine;
+import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.impl.local.LockEngineImpl;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
 import org.openl.rules.repository.IgnoredPaths;
@@ -41,7 +42,7 @@ public class LocalWorkspaceManagerImpl implements LocalWorkspaceManager, LocalWo
     private final boolean inPlace;
 
     // User name -> user workspace
-    private final Map<String, LocalWorkspaceImpl> localWorkspaces = new ConcurrentHashMap<>();
+    final Map<String, LocalWorkspaceImpl> localWorkspaces = new ConcurrentHashMap<>();
 
     // User name -> metainfo registry. Registries are shared by all sessions of a user and are retained
     // for the JVM lifetime, so workspace instance churn cannot fork the local-changes state.
@@ -135,6 +136,19 @@ public class LocalWorkspaceManagerImpl implements LocalWorkspaceManager, LocalWo
     @Override
     public LocalWorkspace getWorkspace(String userId) {
         return localWorkspaces.computeIfAbsent(userId, this::createWorkspace);
+    }
+
+    @Override
+    public LocalRepository getRepository(String userId, String repositoryId) {
+        var workspace = localWorkspaces.get(userId);
+        if (workspace != null) {
+            return workspace.getRepository(repositoryId);
+        }
+        var repository = new LocalRepository(userDir(userId), registryOf(userId));
+        repository.ignore(ignoredPaths);
+        repository.setId(repositoryId);
+        repository.initialize();
+        return repository;
     }
 
     @Override

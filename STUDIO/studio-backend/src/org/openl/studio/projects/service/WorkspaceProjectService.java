@@ -1439,7 +1439,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             return;
         }
         try {
-            var repository = localWorkspaceManager.getWorkspace(file.getName()).getRepository(repoId);
+            // Not through a workspace: one opened here for a user who is not signed in would be kept for good
+            var repository = localWorkspaceManager.getRepository(file.getName(), repoId);
             repository.initialize();
 
             var projectState = repository.getProjectState(businessName);
