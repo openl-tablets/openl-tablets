@@ -277,6 +277,7 @@ check every rule. [Decision Table Condition Indexing](decision-table-condition-i
 of indexes. For the cost of a call it matters that:
 
 - a condition that holds a formula in some of its cells is still indexed by its value rules and by its bounds;
+- the rules of an index are gathered in arrays of numbers (`DecisionTableRuleNodeBuilder`), without an object for each;
 - a range index keeps the rules of all its bounds in one array and the blank rules of an equality condition as a
   set of bits;
 - a call makes no map and no array it does not use, and a rule that returns a plain value makes no object for the

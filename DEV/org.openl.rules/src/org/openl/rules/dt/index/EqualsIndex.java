@@ -1,8 +1,8 @@
 package org.openl.rules.dt.index;
 
 import java.math.BigDecimal;
+import java.nio.IntBuffer;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -90,9 +90,12 @@ public class EqualsIndex extends ARuleIndex {
             if (map == null) {
                 nodeMap = Map.of();
             } else {
-                var rulesToNode = new HashMap<List<Integer>, DecisionTableRuleNode>();
+                // The values of the same rules share one node: a buffer is equal by the numbers it holds
+                var rulesToNode = new HashMap<IntBuffer, DecisionTableRuleNode>();
                 for (Map.Entry<Object, DecisionTableRuleNodeBuilder> element : map.entrySet()) {
-                    var node = rulesToNode.computeIfAbsent(element.getValue().getRules(), key -> element.getValue().makeNode());
+                    var rules = element.getValue().makeRulesAry();
+                    var node = rulesToNode.computeIfAbsent(IntBuffer.wrap(rules),
+                            key -> new DecisionTableRuleNode(rules));
                     nodeMap.put(element.getKey(), node);
                 }
             }
