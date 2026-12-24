@@ -72,22 +72,32 @@ public final class Comparison {
         return x == y;
     }
 
+    /**
+     * Tells whether two numbers are equal or a rounding apart, as {@link #eq(double, double)} does.
+     */
     public static boolean eq(float x, float y) {
         if (x == y) {
             return true;
         } else if (Float.isInfinite(x) || Float.isInfinite(y) || Float.isNaN(x) || Float.isNaN(y)) {
             return Float.isNaN(x) && Float.isNaN(y);
         }
-        return Math.abs(x - y) <= Math.ulp(x);
+        return Math.abs(x - y) <= Math.max(Math.ulp(x), Math.ulp(y));
     }
 
+    /**
+     * Tells whether two numbers are equal or a rounding apart: they differ by at most one unit in the last place of
+     * the larger of them. So {@code x == y} is {@code y == x}, and exactly one of {@code x < y}, {@code x == y} and
+     * {@code x > y} holds for two numbers.
+     *
+     * <p>An infinity equals only the infinity of the same sign, and NaN equals only NaN.
+     */
     public static boolean eq(double x, double y) {
         if (x == y) {
             return true;
         } else if (Double.isInfinite(x) || Double.isInfinite(y) || Double.isNaN(x) || Double.isNaN(y)) {
             return Double.isNaN(x) && Double.isNaN(y);
         }
-        return Math.abs(x - y) <= Math.ulp(x);
+        return Math.abs(x - y) <= Math.max(Math.ulp(x), Math.ulp(y));
     }
 
     public static boolean eq(Float x, Float y) {
@@ -216,14 +226,14 @@ public final class Comparison {
         if (Float.isNaN(x) || Float.isNaN(y)) {
             return null;
         }
-        return x > y && (Float.isInfinite(x) || (x - y) > Math.ulp(x));
+        return x > y && !eq(x, y);
     }
 
     public static @Nullable Boolean gt(double x, double y) {
         if (Double.isNaN(x) || Double.isNaN(y)) {
             return null;
         }
-        return x > y && (Double.isInfinite(x) || (x - y) > Math.ulp(x));
+        return x > y && !eq(x, y);
     }
 
     public static @Nullable Boolean gt(Float x, Float y) {

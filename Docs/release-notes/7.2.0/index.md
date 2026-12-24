@@ -523,6 +523,11 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   an `IntRange` used for a decimal number lost its open borders, so `<5` held `5.0`.
 * Fixed a decision table with an index never finding the largest `Long` number in a range of whole numbers that holds
   it, such as `7+`.
+* Fixed `==` of two `Double` or `Float` numbers depending on their order next to a power of two:
+  `1.0 == 0.9999999999999998` was `true` and `0.9999999999999998 == 1.0` was `false`, and neither `<` nor `>` held for
+  the pair. The numbers are now equal in any order.
+* Fixed a decision table with an index and one that checks each rule choosing different rules for a `Double` or `Float`
+  input one rounding below the limit of `input >= limit` or `input < limit`.
 
 ### Server Locale and Charset
 

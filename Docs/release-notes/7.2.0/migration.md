@@ -94,6 +94,15 @@ their own, as listed for the developers.
   holds a number above the `Long` range. A `BigInteger` or `BigDecimal` beyond the `Long` range cast to an `IntRange`
   gives the range of the nearest `Long` number, as a `Double` does, where it gave the range of another number. To
   check the whole part of a number, as before, cut it first: `range.contains((long) amount)`.
+* **`==` of two decimal numbers does not depend on their order.** Two `Double` or `Float` numbers are equal when they
+  differ by at most one unit in the last place of the larger of them. Before, the unit was taken from the left number,
+  so next to a power of two, where the unit doubles, `1.0 == 0.9999999999999998` was `true` and
+  `0.9999999999999998 == 1.0` was `false`. Such a pair is equal now in any order, for `!=`, `<`, `>`, `<=` and `>=`
+  too: `-0.9999999999999998 > -1.0` is `false`, where it was `true`. Only two numbers one or two units in the last
+  place apart, on the two sides of a power of two, compare in another way than before. A decision table with the
+  condition `input >= limit` or `input < limit` on a `Double` or `Float` takes an input one such unit below the limit as
+  equal to it, as the operators do, also when it finds the rule through an index. Compare with the strict operators,
+  such as `====` and `<==`, to tell such numbers apart.
 
 ## Administrators
 

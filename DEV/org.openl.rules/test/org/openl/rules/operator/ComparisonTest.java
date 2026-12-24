@@ -79,6 +79,103 @@ class ComparisonTest {
         assertFalse(Comparison.eq(nil, pos));
     }
 
+    /**
+     * 1 and the number two steps below it are one rounding of 1 apart, and two roundings of the lower number.
+     */
+    @Test
+    void equalityDoesNotDependOnTheOrderOfTheNumbers() {
+        var below = 0.9999999999999998;
+        assertTrue(Comparison.eq(1.0, below));
+        assertTrue(Comparison.eq(below, 1.0));
+        assertFalse(Comparison.ne(below, 1.0));
+        assertFalse(Comparison.lt(below, 1.0));
+        assertFalse(Comparison.gt(1.0, below));
+        assertTrue(Comparison.ge(below, 1.0));
+        assertTrue(Comparison.le(1.0, below));
+        assertTrue(Comparison.eq(-1.0, -below));
+        assertTrue(Comparison.eq(-below, -1.0));
+        assertFalse(Comparison.gt(-below, -1.0));
+        assertFalse(Comparison.lt(-1.0, -below));
+
+        var belowFloat = Math.nextDown(Math.nextDown(1f));
+        assertTrue(Comparison.eq(1f, belowFloat));
+        assertTrue(Comparison.eq(belowFloat, 1f));
+        assertFalse(Comparison.gt(-belowFloat, -1f));
+
+        // three steps below 1 are more than its rounding
+        assertFalse(Comparison.eq(1.0, Math.nextDown(below)));
+        assertFalse(Comparison.eq(Math.nextDown(below), 1.0));
+        assertTrue(Comparison.lt(Math.nextDown(below), 1.0));
+    }
+
+    /**
+     * Exactly one of {@code <}, {@code ==} and {@code >} holds for two numbers, and the other operators follow them.
+     * The numbers are the neighbours of zero, of powers of two, where the rounding changes, and of the ends of the
+     * type.
+     */
+    @Test
+    void doublesCompareOneWay() {
+        var bases = new double[]{0, Double.MIN_NORMAL, 0.25, 0.5, 1, 1.5, 2, 4, 1024, 0.1, 1e300, Double.MAX_VALUE,
+                Double.POSITIVE_INFINITY};
+        for (var base : bases) {
+            var values = new double[24];
+            var down = base;
+            var up = base;
+            for (var i = 0; i < 12; i += 2) {
+                values[i] = down;
+                values[i + 1] = -down;
+                values[i + 12] = up;
+                values[i + 13] = -up;
+                down = Math.nextDown(down);
+                up = Math.nextUp(up);
+            }
+            for (var x : values) {
+                for (var y : values) {
+                    assertComparesOneWay(x, y, Comparison.eq(x, y), Comparison.gt(x, y), Comparison.lt(x, y));
+                    assertEquals(Comparison.eq(x, y), Comparison.eq(y, x), x + " == " + y);
+                    assertEquals(!Comparison.eq(x, y), Comparison.ne(x, y), x + " != " + y);
+                    assertEquals(Comparison.eq(x, y) || Comparison.gt(x, y), Comparison.ge(x, y), x + " >= " + y);
+                    assertEquals(Comparison.eq(x, y) || Comparison.lt(x, y), Comparison.le(x, y), x + " <= " + y);
+                    assertEquals(Comparison.gt(x, y), Comparison.lt(y, x), x + " > " + y);
+                }
+            }
+        }
+    }
+
+    @Test
+    void floatsCompareOneWay() {
+        var bases = new float[]{0, Float.MIN_NORMAL, 0.25f, 0.5f, 1, 1.5f, 2, 4, 1024, 0.1f, 1e30f, Float.MAX_VALUE,
+                Float.POSITIVE_INFINITY};
+        for (var base : bases) {
+            var values = new float[24];
+            var down = base;
+            var up = base;
+            for (var i = 0; i < 12; i += 2) {
+                values[i] = down;
+                values[i + 1] = -down;
+                values[i + 12] = up;
+                values[i + 13] = -up;
+                down = Math.nextDown(down);
+                up = Math.nextUp(up);
+            }
+            for (var x : values) {
+                for (var y : values) {
+                    assertComparesOneWay(x, y, Comparison.eq(x, y), Comparison.gt(x, y), Comparison.lt(x, y));
+                    assertEquals(Comparison.eq(x, y), Comparison.eq(y, x), x + " == " + y);
+                    assertEquals(!Comparison.eq(x, y), Comparison.ne(x, y), x + " != " + y);
+                    assertEquals(Comparison.eq(x, y) || Comparison.gt(x, y), Comparison.ge(x, y), x + " >= " + y);
+                    assertEquals(Comparison.eq(x, y) || Comparison.lt(x, y), Comparison.le(x, y), x + " <= " + y);
+                    assertEquals(Comparison.gt(x, y), Comparison.lt(y, x), x + " > " + y);
+                }
+            }
+        }
+    }
+
+    private static void assertComparesOneWay(double x, double y, boolean equal, boolean greater, boolean less) {
+        var holding = (equal ? 1 : 0) + (greater ? 1 : 0) + (less ? 1 : 0);
+        assertEquals(1, holding, x + " and " + y + ": == " + equal + ", > " + greater + ", < " + less);
+    }
+
     @Test
     void testIntegerEq() {
         final Integer inf_pos = Integer.MAX_VALUE;

@@ -1042,11 +1042,9 @@ class DependentParametersOptimizedAlgorithm {
 
         private C bound(Object param, Bound bound) {
             var v = typeAdaptor.convert(conditionCasts.castToInputType(param));
-            if (!evaluatorFactory.needsIncrement(bound)) {
-                return v;
-            }
-            // the lower bound of input > limit, or the upper bound of input <= limit
-            return bound == Bound.LOWER ? typeAdaptor.increment(v) : typeAdaptor.incrementPastEqual(v);
+            // input > limit and input <= limit part at the value above the limit, input >= limit and input < limit
+            // at the limit, as the operators compare them
+            return evaluatorFactory.needsIncrement(bound) ? typeAdaptor.increment(v) : typeAdaptor.atLeast(v);
         }
 
         @Override

@@ -69,6 +69,10 @@ class RelationIndexBoundsTest {
                 row = tableWithFormulas(sheet, row, type, type + "AboveByRows", ">", ABOVE);
                 row = table(sheet, row, type, type + "UpTo", "<=", UP_TO);
                 row = tableWithFormulas(sheet, row, type, type + "UpToByRows", "<=", UP_TO);
+                row = table(sheet, row, type, type + "From", ">=", ABOVE);
+                row = tableWithFormulas(sheet, row, type, type + "FromByRows", ">=", ABOVE);
+                row = table(sheet, row, type, type + "Below", "<", UP_TO);
+                row = tableWithFormulas(sheet, row, type, type + "BelowByRows", "<", UP_TO);
             }
             row = between(sheet, row, "BigDecimal", "bigDecimalBetween", "1.5", "2.5");
             row = between(sheet, row, "Integer", "intBetween", "5", "2147483647");
@@ -85,11 +89,11 @@ class RelationIndexBoundsTest {
     }
 
     /**
-     * {@code >} and {@code <=} take two numbers a rounding apart as equal. An index finds the rules these operators
-     * find, for the numbers right below and above each limit.
+     * {@code >}, {@code <=}, {@code >=} and {@code <} take two numbers a rounding apart as equal. An index finds the
+     * rules these operators find, for the numbers right below and above each limit.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"DoubleAbove", "DoubleUpTo"})
+    @ValueSource(strings = {"DoubleAbove", "DoubleUpTo", "DoubleFrom", "DoubleBelow"})
     void doubleNextToALimitFindsTheRuleTheOperatorFinds(String table) {
         assertInstanceOf(ARangeIndexEvaluator.class, conditionEvaluator(table));
         assertInstanceOf(DefaultConditionEvaluator.class, conditionEvaluator(table + "ByRows"));
@@ -108,7 +112,7 @@ class RelationIndexBoundsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"FloatAbove", "FloatUpTo"})
+    @ValueSource(strings = {"FloatAbove", "FloatUpTo", "FloatFrom", "FloatBelow"})
     void floatNextToALimitFindsTheRuleTheOperatorFinds(String table) {
         assertInstanceOf(ARangeIndexEvaluator.class, conditionEvaluator(table));
         assertInstanceOf(DefaultConditionEvaluator.class, conditionEvaluator(table + "ByRows"));

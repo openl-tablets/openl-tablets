@@ -12,18 +12,18 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
     C convert(T param);
 
     /**
-     * Gives the lowest value that is greater than a value, as the {@code >} operator compares them.
+     * Gives the lowest value that is greater than a value, as the {@code >} and {@code <=} operators compare them.
      */
     C increment(C value);
 
     /**
-     * Gives the lowest value that is not less than or equal to a value, as the {@code <=} operator compares them.
+     * Gives the lowest value that is not less than a value, as the {@code >=} and {@code <} operators compare them.
      *
-     * <p>It is the value {@link #increment(Comparable)} gives, but for the decimal numbers: their {@code >} and
-     * {@code <=} take two numbers a rounding apart as equal, each by the rounding of its first number.
+     * <p>It is the value itself, but for the decimal numbers: their operators take two numbers a rounding apart as
+     * equal, so a number right below the value is not less than it.
      */
-    default C incrementPastEqual(C value) {
-        return increment(value);
+    default C atLeast(C value) {
+        return value;
     }
 
     abstract class NumberTypeAdaptor<N extends Number, C extends Comparable<C>> implements ITypeAdaptor<N, C> {
@@ -127,16 +127,19 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
         }
 
         @Override
-        public Double incrementPastEqual(Double value) {
+        public Double atLeast(Double value) {
             if (value.isNaN() || value.isInfinite()) {
                 return value;
             }
             double limit = value;
-            var next = Math.nextUp(limit);
-            while (Boolean.TRUE.equals(Comparison.le(next, limit))) {
-                next = Math.nextUp(next);
+            var lowest = limit;
+            // an infinity is less than any number, so the search ends
+            var next = Math.nextDown(limit);
+            while (Boolean.TRUE.equals(Comparison.ge(next, limit))) {
+                lowest = next;
+                next = Math.nextDown(next);
             }
-            return next;
+            return lowest;
         }
 
     };
@@ -160,16 +163,18 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
         }
 
         @Override
-        public Float incrementPastEqual(Float value) {
+        public Float atLeast(Float value) {
             if (value.isNaN() || value.isInfinite()) {
                 return value;
             }
             float limit = value;
-            var next = Math.nextUp(limit);
-            while (Boolean.TRUE.equals(Comparison.le(next, limit))) {
-                next = Math.nextUp(next);
+            var lowest = limit;
+            var next = Math.nextDown(limit);
+            while (Boolean.TRUE.equals(Comparison.ge(next, limit))) {
+                lowest = next;
+                next = Math.nextDown(next);
             }
-            return next;
+            return lowest;
         }
 
     };

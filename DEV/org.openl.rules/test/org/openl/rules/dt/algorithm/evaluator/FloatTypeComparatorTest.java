@@ -17,6 +17,15 @@ class FloatTypeComparatorTest {
         assertEquals(0, comparator.compare(-0.0, 0.0));
     }
 
+    /** 1 and the number two steps below it are one rounding of 1 apart, and two roundings of the lower number. */
+    @Test
+    void equalityDoesNotDependOnTheOrderOfTheNumbers() {
+        assertEquals(0, comparator.compare(1.0, 0.9999999999999998));
+        assertEquals(0, comparator.compare(0.9999999999999998, 1.0));
+        assertTrue(comparator.compare(0.9999999999999997, 1.0) < 0);
+        assertTrue(comparator.compare(1.0, 0.9999999999999997) > 0);
+    }
+
     @Test
     void distinctValuesKeepTheirOrder() {
         assertTrue(comparator.compare(1.0, 2.0) < 0);
