@@ -30,7 +30,7 @@ public final class TestResultComparatorFactory {
         } else if (ClassUtils.isAssignable(clazz, Collection.class)) {
             return tolerance == null ? CollectionComparator.INSTANCE : new CollectionComparator(tolerance);
         } else if (ClassUtils.isAssignable(clazz, Map.class)) {
-            return MapComparator.INSTANCE;
+            return tolerance == null ? MapComparator.INSTANCE : new MapComparator(tolerance);
         } else if (Object.class == clazz || Serializable.class == clazz) {
             return tolerance == null ? ObjectComparator.INSTANCE : new ObjectComparator(tolerance);
         }

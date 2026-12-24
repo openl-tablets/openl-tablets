@@ -2,17 +2,21 @@ package org.openl.rules.testmethod.result;
 
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 /**
+ * Compares two maps of the same keys by their values, within the precision of the test when it has one.
+ *
  * @author Yury Molchan
  */
 final class MapComparator extends GenericComparator<Map<?, ?>> {
 
-    static final TestResultComparator INSTANCE = new MapComparator();
+    static final TestResultComparator INSTANCE = new MapComparator(null);
 
-    /**
-     * Use {@link #INSTANCE} instead.
-     */
-    private MapComparator() {
+    private final TestResultComparator comparator;
+
+    MapComparator(@Nullable Tolerance tolerance) {
+        comparator = TestResultComparatorFactory.getComparator(Object.class, tolerance);
     }
 
     @Override
@@ -23,5 +27,12 @@ final class MapComparator extends GenericComparator<Map<?, ?>> {
     @Override
     boolean isEmpty(Map<?, ?> object) {
         return object.isEmpty();
+    }
+
+    @Override
+    boolean equals(Map<?, ?> expected, Map<?, ?> actual) {
+        return expected.keySet().equals(actual.keySet()) && expected.entrySet()
+                .stream()
+                .allMatch(entry -> comparator.isEqual(entry.getValue(), actual.get(entry.getKey())));
     }
 }
