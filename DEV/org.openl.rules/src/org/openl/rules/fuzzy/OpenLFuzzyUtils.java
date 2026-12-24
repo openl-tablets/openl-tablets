@@ -242,6 +242,9 @@ public final class OpenLFuzzyUtils {
         if (source == null) {
             return StringUtils.EMPTY;
         }
+        if (isTokenString(source)) {
+            return source;
+        }
         var tokens = WORD_BOUNDARY.split(source);
 
         tokens = concatTokens(tokens, UPPER_CASE);
@@ -261,9 +264,43 @@ public final class OpenLFuzzyUtils {
         return sb.toString();
     }
 
+    /**
+     * Whether the text is a token string already: words of small Latin letters or of digits with one space between
+     * them, where a word may start with one digit. Token strings are joined and tokenized again for every field.
+     */
+    private static boolean isTokenString(String text) {
+        var word = 0;
+        var letters = false;
+        for (var i = 0; i < text.length(); i++) {
+            var c = text.charAt(i);
+            if (c == ' ') {
+                if (i == word) {
+                    return false;
+                }
+                word = i + 1;
+                letters = false;
+            } else if (c >= '0' && c <= '9') {
+                if (letters) {
+                    // A digit after letters starts the next word
+                    return false;
+                }
+            } else if (c < 'a' || c > 'z' || !letters && i > word + 1) {
+                // The last of several digits goes to the word of the letters after it: '12a' is '1 2a'
+                return false;
+            } else {
+                letters = true;
+            }
+        }
+        return word < text.length();
+    }
+
     // Matching (graph theory) in bigraph
     // Ford–Fulkerson algorithm
     public static List<Pair<Integer, Integer>> findMaximumMatching(List<Pair<Integer, Integer>> edges) {
+        if (edges.size() < 2) {
+            // Most tokens share no word with a title or one
+            return edges;
+        }
         var n1 = 0;
         var n2 = 0;
         // Find vertex numbers
@@ -369,7 +406,7 @@ public final class OpenLFuzzyUtils {
 
         String[][] tokensList = new String[tokens.length][];
         for (var i = 0; i < tokens.length; i++) {
-            tokensList[i] = tokens[i].getValue().split(" ");
+            tokensList[i] = tokens[i].words();
         }
 
         double[][][] distances = getDistances(sourceTokens, tokensList);
