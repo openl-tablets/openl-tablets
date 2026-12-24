@@ -42,7 +42,7 @@ public final class LockEngineImpl implements LockEngine {
     }
 
     @Override
-    public void forceUnlock(String repoId, @Nullable String branch, String projectName) {
+    public synchronized void forceUnlock(String repoId, @Nullable String branch, String projectName) {
         var lockId = getId(repoId, branch, projectName);
         lockManager.getLock(lockId).forceUnlock();
     }

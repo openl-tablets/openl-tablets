@@ -90,7 +90,7 @@ abstract class AbstractArchiveRepository implements Repository, Closeable {
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         openedFileSystems.values().forEach(IOUtils::closeQuietly);
     }
 

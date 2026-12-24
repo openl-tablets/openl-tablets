@@ -1,5 +1,6 @@
 package org.openl.rules.repository.zip;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -257,6 +259,32 @@ class ZippedLocalRepositoryTest {
         var files = flatMap(repository.list("/withInnerZip"), FileData::getName);
         assertExistsFileData(files.get("withInnerZip/docs.zip"));
         assertArrayEquals(inner.toByteArray(), read(repository.read("/withInnerZip/docs.zip").getStream()));
+    }
+
+    /** A close waits for an archive being opened, so it closes that archive too. */
+    @Test
+    void aCloseWaitsForTheOtherWorkOnTheOpenArchives() throws IOException, InterruptedException {
+        assertNotNull(repository.check("singleDeployment/rules.xml"));
+        Thread close;
+
+        // The monitor of the repository guards the archives it keeps open
+        synchronized (repository) {
+            close = Thread.ofPlatform().start(() -> IOUtils.closeQuietly(repository));
+
+            assertEquals(Thread.State.BLOCKED, blockedOrTerminated(close), "the close waits");
+            assertNotNull(repository.check("singleDeployment/rules.xml"), "the archive is still open");
+        }
+        close.join(10_000);
+
+        assertEquals(Thread.State.TERMINATED, close.getState());
+    }
+
+    /** The state of a thread once it waits for a monitor or ends, whichever comes first. */
+    private static Thread.State blockedOrTerminated(Thread thread) {
+        return await().atMost(Duration.ofSeconds(10))
+                .pollDelay(Duration.ZERO)
+                .pollInterval(Duration.ofMillis(1))
+                .until(thread::getState, state -> state == Thread.State.BLOCKED || state == Thread.State.TERMINATED);
     }
 
     @Test
