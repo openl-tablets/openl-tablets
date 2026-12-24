@@ -77,6 +77,18 @@ class SheetHandlerTest {
     }
 
     @Test
+    void aBooleanCellWithoutAValueIsEmpty() {
+        openSheet();
+        booleanCell("A1", "");
+        booleanCell("B1", "1");
+        booleanCell("C1", "0");
+        handler.endDocument();
+
+        assertEquals(new CellAddress("B1"), handler.getStart());
+        assertArrayEquals(new Object[][]{{true, false}}, handler.getCells());
+    }
+
+    @Test
     void placesTheCellsOfASheet() {
         openSheet();
         cell("Y3", "1");
@@ -121,6 +133,12 @@ class SheetHandlerTest {
         var attributes = new AttributesImpl();
         attributes.addAttribute("", "t", "t", "CDATA", "s");
         cell(reference, index, attributes);
+    }
+
+    private void booleanCell(String reference, String value) {
+        var attributes = new AttributesImpl();
+        attributes.addAttribute("", "t", "t", "CDATA", "b");
+        cell(reference, value, attributes);
     }
 
     private void cell(String reference, String value, AttributesImpl attributes) {

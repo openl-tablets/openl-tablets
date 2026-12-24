@@ -216,7 +216,7 @@ public class SheetHandler extends DefaultHandler {
 
             // Process the value contents as required, now we have it all
             var parsedValue = switch (nextDataType) {
-                case BOOLEAN -> value.charAt(0) != '0';
+                case BOOLEAN -> value.isEmpty() ? null : value.charAt(0) != '0';
                 // A FORMULA is a formula with a text result, and an ERROR the text Excel shows for the error, such
                 // as #DIV/0!: only the value counts, stored as inline text is
                 case FORMULA, INLINE_STRING, ERROR -> StringUtils.trimToNull(value.toString());
