@@ -225,6 +225,12 @@ describe('raw table-source edits', () => {
             expect(cells[1]).toEqual([{ value: 'CA' }, { value: 9 }])
         })
 
+        it('takes a number and its text as one value, as Studio does', async () => {
+            const cells = await sent({ action: 'update_cell', row: 1, column: 0, value: '0.5' }, { action: 'update_row', position: 2, cells: [[0.5, 9]] })
+
+            expect(cells[1]).toEqual([{ covered: true }, { value: 9 }])
+        })
+
         it('takes the value the same edit gives it', async () => {
             const cells = await sent(
                 { action: 'update_range', row: 1, column: 0, cells: [['NY'], ['NY']] },

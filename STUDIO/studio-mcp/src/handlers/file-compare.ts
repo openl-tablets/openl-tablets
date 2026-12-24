@@ -675,9 +675,9 @@ function isResultTitled(source: Types.RawTableCell[][], top: number): boolean {
         && below !== undefined && (below[0]?.colspan ?? 1) !== below.length
 }
 
-/** Whether a cell shows nothing, as OpenL takes it: it is empty, or its text is spaces only. */
+/** Whether a cell shows nothing, as OpenL takes it: it is empty, or its text is of spaces and control characters only. */
 function isBlank(cell: Types.RawTableCell | undefined): boolean {
-    return String(cell?.value ?? '').trim() === ''
+    return /^[\s\p{Z}\p{Cc}]*$/u.test(String(cell?.value ?? ''))
 }
 
 /** How many arguments the header of a table declares between its first parentheses. */
