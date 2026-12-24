@@ -4,6 +4,8 @@ import java.io.Reader;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.IOpenParser;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
@@ -23,11 +25,11 @@ public class Parser implements IOpenParser {
     private static final int MAX_KEPT_TEXT = 4096;
 
     /**
-     * The parser the last text was read by, waiting for the next one. A new parser allocates eight kilobytes of
-     * tables before it reads a formula of a few characters; the one kept allocates them once. A thread that finds
-     * none, as another thread is parsing with it, makes its own.
+     * The parser the last text was read by, waiting for the next one, whichever module that is of. A new parser
+     * allocates eight kilobytes of tables before it reads a formula of a few characters; the one kept allocates them
+     * once. A thread that finds none, as another thread is parsing with it, makes its own.
      */
-    private final AtomicReference<BExGrammarWithParsingHelp> spare = new AtomicReference<>();
+    static final AtomicReference<@Nullable BExGrammarWithParsingHelp> SPARE = new AtomicReference<>();
 
     @Override
     public IParsedCode parseAsMethodBody(IOpenSourceCodeModule source) {
@@ -55,7 +57,7 @@ public class Parser implements IOpenParser {
     }
 
     private IParsedCode parse(IOpenSourceCodeModule source, BiConsumer<IGrammar, Reader> rule) {
-        var kept = spare.getAndSet(null);
+        var kept = SPARE.getAndSet(null);
         var grammar = kept == null ? new BExGrammarWithParsingHelp() : kept;
         grammar.setModule(source);
         var text = source.getCharacterStream();
@@ -67,7 +69,7 @@ public class Parser implements IOpenParser {
         var parsed = new ParsedCode(grammar.getTopNode(), nonNullError, null);
         if (text instanceof FastStringReader sized && sized.length() <= MAX_KEPT_TEXT) {
             grammar.release();
-            spare.set(grammar);
+            SPARE.set(grammar);
         }
         return parsed;
     }
