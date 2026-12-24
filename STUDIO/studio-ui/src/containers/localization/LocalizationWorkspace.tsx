@@ -49,6 +49,13 @@ const touchesMessages = (files: string[]): boolean =>
     files.length === 0 || files.some(file => file === BUNDLE_FOLDER || file.startsWith(`${BUNDLE_FOLDER}/`))
 
 /**
+ * Whether a change of the project may have changed its modules. Only a change of the localization files alone leaves
+ * them as they are: the descriptor lists the modules, by a pattern of file names too, so any other file may be one.
+ */
+const touchesModules = (files: string[]): boolean =>
+    files.length === 0 || files.some(file => !touchesMessages([file]))
+
+/**
  * The messages of a project in all their languages: the `message*.properties` files of its `i18n` folder.
  *
  * <p>The messages belong to the project rather than to one of its modules, so they have a screen of their own,
@@ -190,7 +197,8 @@ const LocalizationScreen = () => {
     const branch = project?.branch ?? null
     const read = project !== null
     // The modules are those of the branch the project stands on: a read of the branch left behind is none of them.
-    // They are read again once an action of the header changed the project and it is read back.
+    // They are read again once an action of the header changed the project and it is read back, and once the server
+    // tells of a change that may have changed them.
     const [projectReads, setProjectReads] = useState(0)
     const modulesAsked = modulesQuery(projectId, branch)
     const modulesRead = useQuery({ ...modulesAsked, enabled: read }, queryClient)
@@ -200,6 +208,9 @@ const LocalizationScreen = () => {
     useLiveProjectChanges(readable ? projectId : undefined, changed => {
         if (touchesMessages(changed)) {
             reread()
+        }
+        if (touchesModules(changed)) {
+            setProjectReads(count => count + 1)
         }
     }, { holdWhile: saving })
 

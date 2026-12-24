@@ -10,6 +10,7 @@ import type { MessagesPage } from '../../types/localization'
 import type { Project } from '../../types/projects'
 import { LocalizationWorkspace } from './LocalizationWorkspace'
 import { forgetWorkspaceReads } from '../../services/keptReads'
+import { useLiveProjectChanges } from '../../hooks/useLiveProjectChanges'
 
 const { navigateMock, route } = vi.hoisted(() => ({
     navigateMock: vi.fn(),
@@ -163,6 +164,31 @@ describe('LocalizationWorkspace', () => {
 
         await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Main' }, { name: 'Added' }]))
         expect(listModules).toHaveBeenCalledTimes(2)
+    })
+
+    it('reads the modules again once the server tells of a change that may have changed them', async () => {
+        vi.mocked(getProject).mockResolvedValue({ ...project(), branch: 'main' })
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }] as never)
+        renderScreen()
+        await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Main' }]))
+        const pinged = (files: string[]) => act(() => vi.mocked(useLiveProjectChanges).mock.lastCall![1](files))
+
+        // A change of the messages alone leaves the modules as they are.
+        pinged(['i18n/message.properties'])
+        await waitFor(() => expect(fetchMessageKeys).toHaveBeenCalledTimes(2))
+        expect(listModules).toHaveBeenCalledTimes(1)
+
+        // Another session added a module: a change of the descriptor, or of files the server did not name.
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }, { name: 'Added' }] as never)
+        pinged(['rules.xml'])
+        await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Main' }, { name: 'Added' }]))
+        // No message file was named, so the messages are not read again.
+        expect(fetchMessageKeys).toHaveBeenCalledTimes(2)
+
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }] as never)
+        pinged([])
+        await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Main' }]))
+        expect(listModules).toHaveBeenCalledTimes(3)
     })
 
     it('only shows the messages of a project the user may not write to, as the project tells it', async () => {
