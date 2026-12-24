@@ -525,16 +525,17 @@ public final class GridTool {
             }
 
             // merge right cells in each row
+            var firstRow = headerRegion.getBottom() + 1;
             IGridRegion cellToExpandRegion;
-            for (var row = headerRegion.getBottom() + 1; row < tableRegion
-                    .getBottom(); row = cellToExpandRegion.getBottom() + 1) {
+            for (var row = firstRow; row < tableRegion.getBottom(); row = cellToExpandRegion.getBottom() + 1) {
                 cellToExpandRegion = grid.getCell(leftCell + regionWidth - 1, row).getAbsoluteRegion();
 
                 actions.add(new MergeCellsAction(new GridRegion(row + 1,
                         cellToExpandRegion.getLeft(),
                         cellToExpandRegion.getBottom() + 1,
                         leftCell + 2)));
-
+            }
+            if (firstRow < tableRegion.getBottom()) {
                 actions.add(new SetBorderStyleAction(leftCell + 2,
                         topCell,
                         grid.getCell(leftCell + regionWidth - 1, topCell).getStyle(),

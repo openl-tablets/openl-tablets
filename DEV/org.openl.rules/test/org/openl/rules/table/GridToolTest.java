@@ -171,6 +171,38 @@ class GridToolTest {
     }
 
     /**
+     * A table in B2:C5 with no properties: the first one makes the table three columns wide, as a properties section
+     * is.
+     */
+    @Test
+    void widensATableOfTwoColumnsForItsFirstProperty() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var sheet = workbook.createSheet("Rules");
+            sheet.createRow(1).createCell(1).setCellValue("Rules String hello()");
+            sheet.addMergedRegion(CellRangeAddress.valueOf("B2:C2"));
+            for (var row = 2; row <= 4; row++) {
+                var cells = sheet.createRow(row);
+                cells.createCell(1).setCellValue("left" + row);
+                cells.createCell(2).setCellValue("right" + row);
+            }
+            var grid = XlsSheetGridModel.of(sheet);
+            var table = new GridRegion(1, 1, 4, 2);
+
+            GridTool.insertProp(table, grid, "state", "NY", mock(MetaInfoWriter.class))
+                    .doAction(new GridTable(table, grid));
+
+            assertEquals("properties", grid.getCell(1, 2).getStringValue());
+            assertEquals("state", grid.getCell(2, 2).getStringValue());
+            assertEquals("NY", grid.getCell(3, 2).getStringValue());
+            assertEquals("left2", grid.getCell(1, 3).getStringValue());
+            assertEquals("right2", grid.getCell(2, 3).getStringValue());
+            assertEquals(new GridRegion(1, 1, 1, 3), grid.getCell(1, 1).getAbsoluteRegion());
+            assertEquals(new GridRegion(3, 2, 3, 3), grid.getCell(2, 3).getAbsoluteRegion());
+            assertEquals(new GridRegion(4, 2, 4, 3), grid.getCell(2, 4).getAbsoluteRegion());
+        }
+    }
+
+    /**
      * A table in B2:D7 whose header is merged over two rows, B2:D3, and whose properties stand in B4:D5.
      */
     @Test
