@@ -8,8 +8,13 @@ import static org.mockito.Mockito.mock;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.excel.parser.MergedCell;
@@ -59,6 +64,79 @@ class ParsedGridTest {
         assertEquals(1, grid.getNumberOfMergedRegions());
         assertEquals("0:1-1:1", print(grid.getMergedRegion(0)));
         assertNull(grid.getCell(1, 1).getObjectValue());
+    }
+
+    /**
+     * Regions of any size and place, a mark that leads nowhere included, are those a walk from every merged cell to
+     * its top left one finds, in the order of the cells.
+     */
+    @Test
+    void findsTheRegionsAWalkFromEveryMergedCellFinds() throws IOException {
+        var random = new Random(42);
+        for (var round = 0; round < 50; round++) {
+            var cells = new Object[1 + random.nextInt(8)][];
+            var width = 1 + random.nextInt(8);
+            for (var i = 0; i < cells.length; i++) {
+                cells[i] = random.ints(width, 0, 6).mapToObj(n -> switch (n) {
+                    case 0 -> null;
+                    case 1 -> "a";
+                    case 2, 3 -> MergedCell.MERGE_WITH_LEFT;
+                    default -> MergedCell.MERGE_WITH_UP;
+                }).toArray();
+            }
+            var expected = walk(cells);
+
+            var grid = parse(cells);
+
+            assertEquals(expected, IntStream.range(0, grid.getNumberOfMergedRegions())
+                    .mapToObj(grid::getMergedRegion).map(ParsedGridTest::print).toList());
+        }
+    }
+
+    /** Walks from every merged cell to the left and up, and from there down and to the right. */
+    private static List<String> walk(Object[][] cells) {
+        var regions = new LinkedHashSet<String>();
+        for (var i = 0; i < cells.length; i++) {
+            for (var j = 0; j < cells[i].length; j++) {
+                if (cells[i][j] instanceof MergedCell) {
+                    var top = i;
+                    var left = j;
+                    while (left > 0 && cells[top][left] == MergedCell.MERGE_WITH_LEFT) {
+                        left--;
+                    }
+                    while (top > 0 && cells[top][left] == MergedCell.MERGE_WITH_UP) {
+                        top--;
+                    }
+                    var bottom = top;
+                    var right = left;
+                    while (bottom < cells.length - 1 && cells[bottom + 1][right] == MergedCell.MERGE_WITH_UP) {
+                        bottom++;
+                    }
+                    while (right < cells[bottom].length - 1 && cells[bottom][right + 1] == MergedCell.MERGE_WITH_LEFT) {
+                        right++;
+                    }
+                    regions.add(top + ":" + left + "-" + bottom + ":" + right);
+                }
+            }
+        }
+        return List.copyOf(regions);
+    }
+
+    /** A walk from every cell of the region to its top left one would take minutes. */
+    @Test
+    @Timeout(20)
+    void findsARegionOfMillionsOfCells() throws IOException {
+        var cells = new Object[20_000][100];
+        for (var row : cells) {
+            Arrays.fill(row, MergedCell.MERGE_WITH_LEFT);
+            row[0] = MergedCell.MERGE_WITH_UP;
+        }
+        cells[0][0] = "Title";
+
+        var grid = parse(cells);
+
+        assertEquals(1, grid.getNumberOfMergedRegions());
+        assertEquals("0:0-19999:99", print(grid.getMergedRegion(0)));
     }
 
     private ParsedGrid parse(Object[][] cells) throws IOException {
