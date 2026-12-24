@@ -151,7 +151,9 @@ Table types: `Datatype`, `Vocabulary`, `Spreadsheet`, `SimpleSpreadsheet`, `Simp
 `Spreadsheet` or a `SimpleSpreadsheet` table with a merged cell under its header, a `SmartLookup` or `SimpleLookup`
 table with a column of values over several sheet columns, and a `SmartRules` table with a column over more than two
 sheet columns are read as `RawSource`: their model names each step and column by one cell, or two for a range, so
-their values would be lost and written back into the wrong cells.
+their values would be lost and written back into the wrong cells. Such a table is written as `RawSource` too: a
+write endpoint given a model of another type for it answers `400` with
+`openl.error.400.table.view.not-supported.message`.
 
 **Rules for every table endpoint:**
 

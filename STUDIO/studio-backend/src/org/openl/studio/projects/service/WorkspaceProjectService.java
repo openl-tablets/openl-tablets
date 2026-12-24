@@ -3100,12 +3100,37 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         return new OpenLTableContext(table, moduleModel);
     }
 
-    /** The writer of the table, which stamps the edit and knows the compiled module of the table. */
+    /**
+     * The writer of the table, which stamps the edit and knows the compiled module of the table.
+     *
+     * @throws BadRequestException when the table is written in the shape of its kind, while it is read as a grid
+     */
     private TableWriter<? extends TableView> editWriter(OpenLTableContext context, String tableType) {
+        requireShapedRead(context.table(), tableType, readers);
         var writer = tableWritersFactory.getTableWriter(context.table(), tableType);
         writer.stampEditWith(systemPropertiesService.onEdit());
         writer.setCompiledModule(context.module().compiledModuleOf(context.table().getSyntaxNode()));
         return writer;
+    }
+
+    /**
+     * Refuses a write in the shape of a table kind to a table that is read as the grid it is.
+     *
+     * <p>A table no reader takes is read as a grid, because its cells do not sit where the shape of its kind names
+     * them. Writing that shape back would put the values into the wrong cells, so such a table is written as a
+     * grid only.
+     *
+     * @param tableType the type of the view the table is written in
+     * @param readers   the readers that give a table the shape of its kind
+     * @throws BadRequestException when the view is not a grid and no reader takes the table
+     */
+    static void requireShapedRead(IOpenLTable table, String tableType,
+                                  List<? extends EditableTableReader<?, ?>> readers) {
+        if (!RawTableView.TABLE_TYPE.equals(tableType)
+                && readers.stream().noneMatch(reader -> reader.supports(table))) {
+            throw new BadRequestException("table.view.not-supported.message",
+                    new Object[]{tableType, RawTableView.TABLE_TYPE});
+        }
     }
 
     /**

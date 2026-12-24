@@ -170,6 +170,12 @@ their own, as listed for the developers.
   `org.openl.rules.binding.TablePropertiesImpl` then. Recompile the Java code that uses the type, such as a client of
   the service. Code that created it with `new TableProperties(properties)` no longer compiles: the properties come
   from rules only.
+* **A table read as `RawSource` is written as `RawSource`.** `PUT /rest/projects/{projectId}/tables/{tableId}` and
+  `POST .../tables/{tableId}/lines` of OpenL Studio answer `400` with
+  `openl.error.400.table.view.not-supported.message` when the model is of a type such as `SmartLookup` or `Data` and
+  the table is read as `RawSource`, as a lookup with a column of values over several sheet columns or a table with a
+  merged cell under its header is. Before, the write was accepted and put the values into the wrong cells. Read the
+  table and write it in the `tableType` the read answers.
 * **`org.openl.meta.StringValue` is removed.** It was the last of the value types with meta information, and the
   engine no longer used it for the values of rules. A table that names the `StringValue` type works as before: the
   name has meant `String` since those types were replaced. Java code that uses the class, such as a field of a bean,

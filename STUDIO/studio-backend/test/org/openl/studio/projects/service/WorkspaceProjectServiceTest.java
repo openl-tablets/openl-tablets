@@ -95,8 +95,8 @@ import org.openl.rules.project.abstraction.ProjectStatus;
 import org.openl.rules.project.abstraction.RepositoryWriteException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.impl.local.LocalRepository;
-import org.openl.rules.project.impl.local.ProjectState;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
+import org.openl.rules.project.impl.local.ProjectState;
 import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.instantiation.ReloadType;
 import org.openl.rules.project.model.ExposedMethods;
@@ -198,6 +198,7 @@ import org.openl.studio.projects.service.tables.TableRunStateService;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 import org.openl.studio.projects.service.tables.TableVersionService;
 import org.openl.studio.projects.service.tables.UploadFormatting;
+import org.openl.studio.projects.service.tables.read.EditableTableReader;
 import org.openl.studio.projects.service.tables.read.RawTableReader;
 import org.openl.studio.projects.service.tables.read.SummaryTableReader;
 import org.openl.studio.projects.service.tables.read.TableEditorsReader;
@@ -2843,6 +2844,27 @@ class WorkspaceProjectServiceTest {
         // The empty module was registered before the write failed, so it is removed to leave no phantom behind.
         // The lock the request took goes back with the refusal — see ProjectLockInterceptorTest.
         verify(tableCreatorService).deleteModule(project, "NewModule", "rules/NewModule.xlsx");
+    }
+
+    /**
+     * A table no reader takes is read as a grid: the shape of its kind names other cells than the table holds, so a
+     * write in that shape would put the values into the wrong cells.
+     */
+    @Test
+    void a_table_read_as_a_grid_is_not_written_in_the_shape_of_its_kind() {
+        var table = mock(IOpenLTable.class);
+        var other = mock(IOpenLTable.class);
+        EditableTableReader<?, ?> reader = mock(EditableTableReader.class);
+        when(reader.supports(other)).thenReturn(true);
+        var readers = List.of(reader);
+
+        var refused = assertThrows(BadRequestException.class,
+                () -> WorkspaceProjectService.requireShapedRead(table, "SmartLookup", readers));
+
+        assertEquals("openl.error.400.table.view.not-supported.message", refused.getErrorCode());
+        assertArrayEquals(new Object[]{"SmartLookup", "RawSource"}, refused.getArgs());
+        assertDoesNotThrow(() -> WorkspaceProjectService.requireShapedRead(table, RawTableView.TABLE_TYPE, readers));
+        assertDoesNotThrow(() -> WorkspaceProjectService.requireShapedRead(other, "SmartLookup", readers));
     }
 
     @Test

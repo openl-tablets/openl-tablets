@@ -58,7 +58,9 @@ Coverage Form Data  Number Of Employees   Area     Expected Premium
 
 A table that does not hold a row for each test case and a cell for each value is read as a matrix of cells, with the
 `tableType` `RawSource`; see [Raw Tables API](raw-tables-api.md). Such a table has a merged cell under its header, such
-as a test case whose array values take several rows, or is written transposed, its test cases across the columns.
+as a test case whose array values take several rows, or is written transposed, its test cases across the columns. It
+is written as `RawSource` as well: the write endpoints below answer `400` with
+`openl.error.400.table.view.not-supported.message` for it.
 
 ## Writing a Table
 
