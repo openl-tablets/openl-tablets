@@ -18,6 +18,7 @@ import org.openl.rules.calc.SpreadsheetResultOpenClass;
 import org.openl.rules.dt.DTScale;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.data.RuleExecutionObject;
+import org.openl.rules.dt.storage.StorageUtils;
 import org.openl.rules.enumeration.DTEmptyResultProcessingEnum;
 import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -86,23 +87,15 @@ public class Action extends FunctionalRow implements IAction {
     @Override
     public @Nullable Object executeAction(int ruleN, Object target, Object[] params, IRuntimeEnv env) {
 
-        if (target instanceof IDynamicObject object) {
-            target = new RuleExecutionObject(ruleExecutionType, object, ruleN, poolOf(env));
-        }
-
         if (isSingleReturnParam) {
             if (skipEmptyResult && isEmpty(ruleN)) {
                 return null;
             }
 
-            Object returnValue;
-            if (getNumberOfParams() == 1) {
-                returnValue = loadValue(0, ruleN, target, params, env);
-            } else {
-                // every value is loaded, as its formula may fail
-                Object[] dest = new Object[getNumberOfParams()];
-                loadValues(dest, 0, ruleN, target, params, env);
-                returnValue = dest[0];
+            var returnValue = getStorageValue(0, ruleN);
+            if (StorageUtils.isFormula(returnValue)) {
+                // only a formula reads the rule it runs for
+                returnValue = loadValue(0, ruleN, ruleOf(target, ruleN, env), params, env);
             }
             var method = getMethod();
             var methodType = method.getType();
@@ -119,10 +112,17 @@ public class Action extends FunctionalRow implements IAction {
             // has different type than return type of method. We should skip
             // optimization for this step and invoke method.
             //
-            return ifSpreadsheetResultUseDTSprType(executeActionInternal(ruleN, target, params, env), env);
         }
 
-        return ifSpreadsheetResultUseDTSprType(executeActionInternal(ruleN, target, params, env), env);
+        return ifSpreadsheetResultUseDTSprType(
+                executeActionInternal(ruleN, ruleOf(target, ruleN, env), params, env), env);
+    }
+
+    /** The target that knows the rule, for a formula reading the rule or its parameters. */
+    private Object ruleOf(Object target, int ruleN, IRuntimeEnv env) {
+        return target instanceof IDynamicObject object
+                ? new RuleExecutionObject(ruleExecutionType, object, ruleN, poolOf(env))
+                : target;
     }
 
     private void setCustomSpreadsheetResultOpenClassToArray(Object o,
