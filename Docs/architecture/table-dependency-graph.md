@@ -123,6 +123,8 @@ shapes already mean. A datatype is a box, not a named dot:
   boxes' own sizes. **Reset Size** gives a box its own size back, in the place it stood before it was first resized —
   or where it stands, once the graph was laid out again around it. The lines follow a box, and the subject area grows
   around it; the frame of a subject area is sized by its entities and has no handles.
+- **The graph is drawn once more after a change of style**, such as another size of a box or another selection.
+  Cytoscape may draw a restyled box blurred, from a smaller picture it kept, and lose the redraw with the sharp one.
 - **The frame of a box is even**, unlike a callable table's, whose border thickens with how much it is used. How
   many types are built on a datatype is not what a data model is read for, and a heavy frame would fight the
   members inside the box.
