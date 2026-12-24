@@ -160,7 +160,7 @@ public final class OpenClassUtils {
         //
         boolean contains;
         if (domain instanceof EnumDomain<?> enumDomain) {
-            contains = belongsToEnum(enumDomain.getAllObjects(), value.toString());
+            contains = belongsToEnum(enumDomain, value.toString());
         } else {
             contains = domain.selectObject(value);
         }
@@ -175,18 +175,19 @@ public final class OpenClassUtils {
     }
 
 
-    public static boolean belongsToEnum(Object[] arrayEnum, String inputKey) {
-        for (Object entry : arrayEnum) {
-            if (entry == null) {
-                continue;
-            }
-            String generatedEnumKey;
-            if (entry instanceof Object[] arrayEntry) {
-                generatedEnumKey = generateKey(arrayEntry);
-            } else {
-                generatedEnumKey = entry.toString();
-            }
-            if (inputKey.equals(generatedEnumKey)) {
+    /**
+     * Whether the domain lists a value written as the given text.
+     *
+     * <p>A value that is an array is written as its elements separated by commas, without the empty ones.
+     */
+    @SuppressWarnings("unchecked")
+    public static boolean belongsToEnum(EnumDomain<?> domain, String text) {
+        // A domain of texts, the usual one, answers without reading its values one by one
+        if (((EnumDomain<Object>) domain).contains(text)) {
+            return true;
+        }
+        for (var entry : domain) {
+            if (entry != null && text.equals(entry instanceof Object[] array ? generateKey(array) : entry.toString())) {
                 return true;
             }
         }
