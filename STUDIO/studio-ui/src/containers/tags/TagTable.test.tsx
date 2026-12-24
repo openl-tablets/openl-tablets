@@ -63,9 +63,21 @@ describe('TagTable', () => {
     it('asks in the language of the screen before it deletes a tag type', async () => {
         renderTable()
 
-        await userEvent.click(within(screen.getByText('LOB').closest('tr')!).getByRole('img', { name: 'delete' }))
+        await userEvent.click(
+            within(screen.getByText('LOB').closest('tr')!).getByRole('button', { name: 'tags:delete_typeLOB' })
+        )
 
         expect(await screen.findByText('tags:delete_type_confirmLOB')).toBeInTheDocument()
+    })
+
+    it.each(['{Enter}', ' '])('asks before it deletes a tag type from the keyboard, on "%s"', async key => {
+        renderTable()
+
+        const row = within(screen.getByText('Region').closest('tr')!)
+        row.getByRole('button', { name: 'tags:delete_typeRegion' }).focus()
+        await userEvent.keyboard(key)
+
+        expect(await screen.findByText('tags:delete_type_confirmRegion')).toBeInTheDocument()
     })
 
     it('offers a handle to drag each tag type by', () => {

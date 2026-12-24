@@ -28,6 +28,7 @@ import { TagTableTagsCell, type Tag, type TagActions } from './TagTableTagsCell'
 import { useStyles } from './TagTable.styles'
 import { useSharedStyles } from '../projects/sharedStyles'
 import { DeleteOutlined, HolderOutlined } from '@ant-design/icons'
+import { onActivate } from '../../utils/keyboardActivate'
 
 export interface TagType {
     id: number;
@@ -219,7 +220,14 @@ export const TagTable: FC<TagTableProps> = ({
                     onConfirm={() => handleDelete(tagType)}
                     title={t('tags:delete_type_confirm', { name: tagType.name })}
                 >
-                    <DeleteOutlined style={{ cursor: 'pointer', color: token.colorError }} />
+                    {/* Pressed from the keyboard, the icon is clicked, which is what opens the question. */}
+                    <DeleteOutlined
+                        aria-label={t('tags:delete_type', { name: tagType.name })}
+                        onKeyDown={e => onActivate(() => e.currentTarget.click())(e)}
+                        role="button"
+                        style={{ cursor: 'pointer', color: token.colorError }}
+                        tabIndex={0}
+                    />
                 </Popconfirm>
             ),
         },

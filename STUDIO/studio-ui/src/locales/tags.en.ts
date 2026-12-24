@@ -7,6 +7,7 @@ i18next.addResourceBundle('en', 'tags', {
     tags: 'Tags',
     tag_type: 'Tag Type',
     actions: 'Actions',
+    delete_type: 'Delete the {{name}} tag type',
     delete_type_confirm: 'Delete the {{name}} tag type?',
     // Description
     tag_types_and_values: 'Tag Types and Values',
