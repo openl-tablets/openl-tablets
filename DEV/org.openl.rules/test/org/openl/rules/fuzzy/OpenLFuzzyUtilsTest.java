@@ -66,4 +66,33 @@ class OpenLFuzzyUtilsTest {
         assertEquals(Objects.hash(3, "driver age"), token.hashCode());
         assertEquals(Objects.hash(0, null), new Token(null, 0).hashCode());
     }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+            // the same words, then words written nearly the same, then a word that is not found
+            "Driver Age,       driver age,   2, 0, 0",
+            "Vehicel Year,     vehicle year, 2, 0, 0",
+            "Driver Age Limit, driver age,   2, 0, 1",
+            "State,            us state,     1, 1, 0"})
+    void theTokenOfTheMostSimilarWordsIsFound(String title, String expected, int found, int missed, int unmatched) {
+        var results = OpenLFuzzyUtils.fuzzyExtract(title, tokens(), false);
+
+        assertEquals(1, results.size());
+        var result = results.getFirst();
+        assertEquals(expected, result.getToken().getValue());
+        assertEquals(found, result.getFoundTokensCount());
+        assertEquals(missed, result.getMissedTokensCount());
+        assertEquals(unmatched, result.getUnmatchedTokensCount());
+    }
+
+    @Test
+    void aTitleWithoutASimilarWordFindsNothing() {
+        assertEquals(List.of(), OpenLFuzzyUtils.fuzzyExtract("Premium", tokens(), false));
+        assertEquals(List.of(), OpenLFuzzyUtils.fuzzyExtract("Premium", tokens(), true));
+        assertEquals(List.of(), OpenLFuzzyUtils.fuzzyExtract("Premium", new Token[0], true));
+    }
+
+    private static Token[] tokens() {
+        return new Token[]{new Token("driver age", 0), new Token("vehicle year", 0), new Token("us state", 0)};
+    }
 }

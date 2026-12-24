@@ -409,9 +409,9 @@ public final class OpenLFuzzyUtils {
             tokensList[i] = tokens[i].words();
         }
 
-        double[][][] distances = getDistances(sourceTokens, tokensList);
+        var similarities = similaritiesOf(sourceTokens, tokensList);
 
-        var buildBySimilarity = buildByHighestSimilarity(distances, sourceTokens, tokens, tokensList);
+        var buildBySimilarity = buildByHighestSimilarity(similarities, sourceTokens, tokens, tokensList);
         var maxMatchedTokens = buildBySimilarity.getMaxMatchedTokens();
 
         List<Pair<String, String>> similarity = buildBySimilarity.getSimilarity();
@@ -454,28 +454,35 @@ public final class OpenLFuzzyUtils {
                 .toList();
     }
 
-    private static double[][][] getDistances(String[] sourceTokens, String[][] tokensList) {
-        double[][][] distances = new double[tokensList.length][sourceTokens.length][];
+    /** The similarities of one word of a token to each word of the source. */
+    private static final class WordSimilarities {
+        private final double[] toSource;
+        /** The highest of them: most words are similar to none, and it tells so without looking at each. */
+        private final double best;
+
+        private WordSimilarities(double[] toSource) {
+            this.toSource = toSource;
+            this.best = Arrays.stream(toSource).max().orElse(0d);
+        }
+    }
+
+    /** The similarities of each word of each token. The tokens share most of their words, and their similarities. */
+    private static WordSimilarities[][] similaritiesOf(String[] sourceTokens, String[][] tokensList) {
         boolean[] sm = new boolean[sourceTokens.length];
         for (var k = 0; k < sourceTokens.length; k++) {
             sm[k] = TOKENS_STRONG_MATCH.contains(sourceTokens[k]);
         }
-        // The tokens share most of their words, so the similarities of a word are computed once
-        var similaritiesOfWords = new HashMap<String, double[]>();
+        var similaritiesOfWords = new HashMap<String, WordSimilarities>();
+        var similarities = new WordSimilarities[tokensList.length][];
         for (var i = 0; i < tokensList.length; i++) {
             var tokenWords = tokensList[i];
-            for (var k = 0; k < sourceTokens.length; k++) {
-                distances[i][k] = new double[tokenWords.length];
-            }
+            similarities[i] = new WordSimilarities[tokenWords.length];
             for (var q = 0; q < tokenWords.length; q++) {
-                var similarities = similaritiesOfWords.computeIfAbsent(tokenWords[q],
-                        word -> getSimilarities(sourceTokens, sm, word));
-                for (var k = 0; k < sourceTokens.length; k++) {
-                    distances[i][k][q] = similarities[k];
-                }
+                similarities[i][q] = similaritiesOfWords.computeIfAbsent(tokenWords[q],
+                        word -> new WordSimilarities(getSimilarities(sourceTokens, sm, word)));
             }
         }
-        return distances;
+        return similarities;
     }
 
     /**
@@ -499,13 +506,13 @@ public final class OpenLFuzzyUtils {
      * Matches the tokens at the highest similarity that still matches as many words as the acceptable similarity
      * does.
      */
-    private static BuildBySimilarity buildByHighestSimilarity(double[][][] distances,
+    private static BuildBySimilarity buildByHighestSimilarity(WordSimilarities[][] similarities,
                                                               String[] sourceTokens,
                                                               Token[] tokens,
                                                               String[][] tokensList) {
-        var buildBySimilarity1 = new BuildBySimilarity(distances, 1.0d, sourceTokens, tokens, tokensList)
+        var buildBySimilarity1 = new BuildBySimilarity(similarities, 1.0d, sourceTokens, tokens, tokensList)
                 .invoke();
-        var buildBySimilarity = new BuildBySimilarity(distances,
+        var buildBySimilarity = new BuildBySimilarity(similarities,
                 ACCEPTABLE_SIMILARITY_VALUE,
                 sourceTokens,
                 tokens,
@@ -518,7 +525,7 @@ public final class OpenLFuzzyUtils {
             var b = 1.0d;
             while (b - a > 1e-4) {
                 var p = (a + b) / 2;
-                var pSimilarity = new BuildBySimilarity(distances, p, sourceTokens, tokens, tokensList)
+                var pSimilarity = new BuildBySimilarity(similarities, p, sourceTokens, tokens, tokensList)
                         .invoke();
                 if (pSimilarity.maxMatchedTokens == maxMatchedTokens) {
                     a = p;
@@ -594,6 +601,8 @@ public final class OpenLFuzzyUtils {
     }
 
     private static class BuildBySimilarity {
+        private static final Pair<String, String> NOTHING_SIMILAR = Pair.of("", "");
+
         private final String[] sourceTokens;
         private final String[][] tokensList;
         @Getter
@@ -605,9 +614,9 @@ public final class OpenLFuzzyUtils {
         @Getter
         private final double acceptableSimilarity;
         private final Token[] tokens;
-        private final double[][][] distances;
+        private final WordSimilarities[][] similarities;
 
-        public BuildBySimilarity(double[][][] distances,
+        public BuildBySimilarity(WordSimilarities[][] similarities,
                                  double acceptableSimilarity,
                                  String[] sourceTokens,
                                  Token[] tokens,
@@ -616,7 +625,7 @@ public final class OpenLFuzzyUtils {
             this.tokens = tokens;
             this.tokensList = tokensList;
             this.acceptableSimilarity = acceptableSimilarity;
-            this.distances = distances;
+            this.similarities = similarities;
         }
 
         public BuildBySimilarity invoke() {
@@ -624,6 +633,10 @@ public final class OpenLFuzzyUtils {
             maxMatchedTokens = 0;
             f = new int[tokensList.length];
             for (var i = 0; i < tokensList.length; i++) {
+                if (!hasSimilarWord(i)) {
+                    similarity.add(NOTHING_SIMILAR);
+                    continue;
+                }
                 var c = 0;
                 var source1 = new ArrayList<String>();
                 var target1 = new ArrayList<String>();
@@ -653,6 +666,15 @@ public final class OpenLFuzzyUtils {
             return this;
         }
 
+        private boolean hasSimilarWord(int i) {
+            for (var word : similarities[i]) {
+                if (word.best >= acceptableSimilarity) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /**
          * Returns the pairs of a source word and a word of the token that are similar enough.
          */
@@ -660,7 +682,7 @@ public final class OpenLFuzzyUtils {
             var edges = new ArrayList<Pair<Integer, Integer>>();
             for (var k = 0; k < sourceTokens.length; k++) {
                 for (var q = 0; q < tokensList[i].length; q++) {
-                    var d = distances[i][k][q];
+                    var d = similarities[i][q].toSource[k];
                     if (d >= acceptableSimilarity) {
                         edges.add(Pair.of(k, q));
                     }
