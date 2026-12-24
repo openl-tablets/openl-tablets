@@ -68,18 +68,15 @@ public final class Tokenizer {
             int character;
             var token = new TokenReader(source);
             do {
-                var f = true;
                 character = reader.read();
                 position++;
-                if (token.isEnd(character) && token.isStarted()) {
-                    f = false;
+                if (!token.isEnd(character)) {
+                    token.append(character, position);
+                } else if (token.isStarted()) {
                     var node = token.take(position);
                     if (node != null) {
                         return node;
                     }
-                }
-                if (f) {
-                    token.append(character, position);
                 }
             } while (character != EOF);
 

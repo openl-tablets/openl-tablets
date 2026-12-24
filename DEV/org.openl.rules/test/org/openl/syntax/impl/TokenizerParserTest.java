@@ -30,6 +30,20 @@ class TokenizerParserTest {
     }
 
     @Test
+    void theFirstTokenStartsWhereTheFirstOfAllTokensDoes() throws Exception {
+        var source = new StringSourceCodeModule("   Rules double hello()", null);
+
+        var first = Tokenizer.firstHeaderToken(source);
+
+        var firstOfAll = Tokenizer.headerTokens(source)[0].getLocation();
+        assertEquals(3, first.getLocation().getStart().getAbsolutePosition(null));
+        assertEquals(firstOfAll.getStart().getAbsolutePosition(null),
+                first.getLocation().getStart().getAbsolutePosition(null));
+        assertEquals(firstOfAll.getEnd().getAbsolutePosition(null),
+                first.getLocation().getEnd().getAbsolutePosition(null));
+    }
+
+    @Test
     void stopsSkippingWhenTheLocationStartsBeyondTheEndOfTheSource() throws Exception {
         var source = new StringSourceCodeModule("ab", null);
 
