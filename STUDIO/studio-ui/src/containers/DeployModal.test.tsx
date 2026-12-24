@@ -160,11 +160,14 @@ const mockApiCall = services.apiCall as MockedFunction<typeof services.apiCall>
 /** The read of the deployment repositories, which leaves a failure to a message over the dialog. */
 const REPOSITORIES_READ = ['/production-repos', undefined, { suppressErrorPages: true }] as const
 
-const openModal = async (detail: Record<string, unknown>) => {
+const openModal = async (detail: Record<string, unknown> | null) => {
     await act(async () => {
         window.dispatchEvent(new CustomEvent('openDeployModal', { detail }))
     })
 }
+
+/** A dialog is closed by its own event with no detail. */
+const closeModal = () => openModal(null)
 
 const defaultDetail = {
     id: 'proj-1',
@@ -241,9 +244,7 @@ describe('DeployModal', () => {
         renderDeployModal()
         await openModal(defaultDetail)
         expect(await screen.findByRole('dialog')).toBeInTheDocument()
-        await act(async () => {
-            window.dispatchEvent(new CustomEvent('openDeployModal', { detail: null }))
-        })
+        await closeModal()
 
         mockApiCall.mockImplementation(url => Promise.resolve(url === '/production-repos'
             ? [{ id: 'repo-1', name: 'Production' }]
@@ -302,7 +303,7 @@ describe('DeployModal', () => {
         )
     })
 
-    it('asks no comment for a repository that keeps none, and deploys without one', async () => {
+    it('asks for a comment only when the chosen repository keeps one, and deploys without one otherwise', async () => {
         mockApiCall.mockReset()
         mockApiCall
             .mockResolvedValueOnce([
@@ -311,14 +312,22 @@ describe('DeployModal', () => {
                     name: 'Local',
                     features: { branches: false, searchable: false, mappedFolders: false, comments: false },
                 },
+                { id: 'git', name: 'Git' },
             ])
+            .mockResolvedValueOnce([{ id: 'git-1', name: 'GitDeploy' }])
             .mockResolvedValueOnce([{ id: 'dep-1', name: 'Deploy1' }])
             .mockResolvedValueOnce(undefined)
         renderDeployModal()
         await openModal(defaultDetail)
 
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
+        // A required field that goes away with the choice of the repository is not asked for before the choice.
+        await screen.findByRole('option', { name: 'Git' })
+        expect(screen.queryByLabelText('deploy:comment.label')).not.toBeInTheDocument()
+
+        await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'git')
+        await screen.findByRole('option', { name: 'GitDeploy' })
         expect(screen.getByLabelText('deploy:comment.label')).toBeInTheDocument()
+
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'local')
         await screen.findByRole('option', { name: 'Deploy1' })
 
@@ -332,6 +341,27 @@ describe('DeployModal', () => {
             expect.objectContaining({ method: 'POST', body: JSON.stringify({ projectId: 'proj-1' }) }),
             { throwError: true, suppressErrorPages: true }
         ))
+    })
+
+    it('keeps the chosen repository and its comment when a late read of the repositories fails', async () => {
+        let repositories: Promise<unknown> = Promise.resolve([{ id: 'git', name: 'Git' }])
+        mockApiCall.mockReset().mockImplementation(url => (url === '/production-repos'
+            ? repositories
+            : Promise.resolve([{ id: 'dep-1', name: 'Deploy1' }])))
+        renderDeployModal()
+        await openModal(defaultDetail)
+        await screen.findByRole('option', { name: 'Git' })
+        await closeModal()
+
+        const lateRead = Promise.withResolvers<unknown>()
+        repositories = lateRead.promise
+        await openModal(defaultDetail)
+        await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'git')
+        await userEvent.type(screen.getByLabelText('deploy:comment.label'), 'Release')
+        await act(async () => lateRead.resolve(undefined))
+
+        expect(screen.getByRole('option', { name: 'Git' })).toBeInTheDocument()
+        expect(screen.getByLabelText('deploy:comment.label')).toHaveValue('Release')
     })
 
     it('lets a project with a Maven dependency take its dependencies from the Maven repository', async () => {
