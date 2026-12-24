@@ -98,22 +98,31 @@ public class DecisionTableAlgorithmBuilder {
             var arrayAccess = StringUtils.matches(ARRAY_ACCESS_PATTERN, v);
             if (isFirst) {
                 if (arrayAccess) {
-                    type = type.getComponentClass();
+                    type = nestedElementType(type.getComponentClass(), v);
                 }
                 isFirst = false;
                 continue;
             }
-            if (arrayAccess) {
-                v = v.substring(0, v.indexOf('['));
-            }
-            IOpenField field = type.getField(v);
+            IOpenField field = type.getField(arrayAccess ? v.substring(0, v.indexOf('[')) : v);
             if (field == null) {
                 return null;
             }
             type = field.getType();
             if (type.isArray() && arrayAccess) {
-                type = type.getComponentClass();
+                type = nestedElementType(type.getComponentClass(), v);
             }
+        }
+        return type;
+    }
+
+    /**
+     * The type a path with several indexes, such as {@code grid[0][1]}, reads from the element at its first index:
+     * each further index reads an element of the array before it.
+     */
+    private static IOpenClass nestedElementType(IOpenClass elementType, String path) {
+        var type = elementType;
+        for (var i = path.indexOf("]["); i >= 0 && type != null && type.isArray(); i = path.indexOf("][", i + 1)) {
+            type = type.getComponentClass();
         }
         return type;
     }

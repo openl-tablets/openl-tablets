@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
@@ -130,10 +131,7 @@ class DependentParametersOptimizedAlgorithm {
                                                             IBindingContext bindingContext,
                                                             ICondition[] conditions) {
 
-        EvaluatorFactory evaluatorFactory = determineOptimizedEvaluationFactory(condition,
-                signature,
-                bindingContext,
-                conditions);
+        EvaluatorFactory evaluatorFactory = determineOptimizedEvaluationFactory(condition, signature, conditions);
 
         if (evaluatorFactory == null) {
             return null;
@@ -409,48 +407,58 @@ class DependentParametersOptimizedAlgorithm {
         return null;
     }
 
-    private static String buildFieldName(IndexNode indexNode, IBindingContext bindingContext) {
-        String value;
+    /**
+     * The path of an element of an array, such as {@code policy.grid[0][1]}.
+     *
+     * @return the path, or {@code null} when the index is not a literal or the array is not read by fields and
+     * literal indexes alone: such an expression has no path to index by
+     */
+    private static @Nullable String buildFieldName(IndexNode indexNode) {
         var children = indexNode.getChildren();
-        if (children != null && children.length == 1 && children[0] instanceof LiteralBoundNode literalBoundNode) {
-            if ("literal.string".equals(literalBoundNode.getSyntaxNode().getType())) {
-                value = "[\"" + literalBoundNode.getValue().toString() + "\"]";
-            } else {
-                value = "[" + literalBoundNode.getValue().toString() + "]";
-            }
-        } else {
-            BindHelper.processError("Cannot parse array index.", indexNode.getSyntaxNode(), bindingContext);
+        if (children == null || children.length != 1 || !(children[0] instanceof LiteralBoundNode literalBoundNode)) {
             return null;
         }
-
-        if (indexNode.getTargetNode() != null) {
-            if (indexNode.getTargetNode() instanceof FieldBoundNode targetFieldNode) {
-                return buildFieldName(targetFieldNode, bindingContext) + value;
-            }
-            if (indexNode.getTargetNode() instanceof IndexNode targetIndexNode) {
-                return value + buildFieldName(targetIndexNode, bindingContext);
-            }
-            BindHelper.processError("Cannot parse array index.", indexNode.getSyntaxNode(), bindingContext);
-        }
-        return value;
+        var index = "literal.string".equals(literalBoundNode.getSyntaxNode().getType())
+                ? "[\"" + literalBoundNode.getValue() + "\"]"
+                : "[" + literalBoundNode.getValue() + "]";
+        var array = buildFieldName(indexNode.getTargetNode());
+        return array == null ? null : array + index;
     }
 
-    private static String buildFieldName(FieldBoundNode field, IBindingContext bindingContext) {
+    /**
+     * The path of a field, such as {@code policy.driver.age}.
+     *
+     * @return the path, or {@code null} when the field is read from anything but fields and elements of arrays
+     */
+    private static @Nullable String buildFieldName(FieldBoundNode field) {
         var value = field.getFieldName();
-        if (field.getTargetNode() != null) {
-            if (field.getTargetNode() instanceof FieldBoundNode targetFieldNode) {
-                return buildFieldName(targetFieldNode, bindingContext) + "." + value;
-            }
-            if (field.getTargetNode() instanceof IndexNode targetIndexNode) {
-                return buildFieldName(targetIndexNode, bindingContext) + "." + value;
-            }
-            return null;
+        if (field.getTargetNode() == null) {
+            return value;
         }
-        return value;
+        var target = buildFieldName(field.getTargetNode());
+        return target == null ? null : target + "." + value;
     }
 
-    private static Triple<String, RelationType, String> parseMethodBoundExpression(MethodBoundNode methodBoundNode,
-                                                                                   IBindingContext ctx) {
+    private static @Nullable String buildFieldName(@Nullable IBoundNode node) {
+        return switch (node) {
+            case FieldBoundNode field -> buildFieldName(field);
+            case IndexNode index -> buildFieldName(index);
+            case null, default -> null;
+        };
+    }
+
+    /**
+     * The paths two sides of a relation read, or {@code null} when a side has no path.
+     */
+    private static @Nullable Triple<String, RelationType, String> relation(FieldBoundNode left,
+                                                                           RelationType type,
+                                                                           FieldBoundNode right) {
+        var leftPath = buildFieldName(left);
+        var rightPath = buildFieldName(right);
+        return leftPath == null || rightPath == null ? null : Triple.of(leftPath, type, rightPath);
+    }
+
+    private static Triple<String, RelationType, String> parseMethodBoundExpression(MethodBoundNode methodBoundNode) {
         var children = methodBoundNode.getChildren();
         if (children != null && children.length == 2 && children[0] instanceof FieldBoundNode fieldBoundNode0 && children[1] instanceof FieldBoundNode fieldBoundNode1) {
             RelationType relationType;
@@ -459,7 +467,7 @@ class DependentParametersOptimizedAlgorithm {
             } else {
                 return null;
             }
-            return Triple.of(buildFieldName(fieldBoundNode0, ctx), relationType, buildFieldName(fieldBoundNode1, ctx));
+            return relation(fieldBoundNode0, relationType, fieldBoundNode1);
         }
 
         return null;
@@ -478,8 +486,7 @@ class DependentParametersOptimizedAlgorithm {
         return declaringClass != null && RulesUtils.class == declaringClass.getInstanceClass();
     }
 
-    private static Triple<String, RelationType, String> parseBinaryOpExpression(BinaryOpNode binaryOpNode,
-                                                                                IBindingContext bindingContext) {
+    private static Triple<String, RelationType, String> parseBinaryOpExpression(BinaryOpNode binaryOpNode) {
         var children = binaryOpNode.getChildren();
         if (children != null && children.length == 2 && children[0] instanceof FieldBoundNode fieldBoundNode0 && children[1] instanceof FieldBoundNode fieldBoundNode1) {
             RelationType relationType;
@@ -507,20 +514,17 @@ class DependentParametersOptimizedAlgorithm {
                 return null;
             }
 
-            return Triple.of(buildFieldName(fieldBoundNode0, bindingContext),
-                    relationType,
-                    buildFieldName(fieldBoundNode1, bindingContext));
+            return relation(fieldBoundNode0, relationType, fieldBoundNode1);
         }
         return null;
     }
 
-    private static Triple<String, RelationType, String> oneParameterExpressionParse(ICondition condition,
-                                                                                    IBindingContext bindingContext) {
+    private static Triple<String, RelationType, String> oneParameterExpressionParse(ICondition condition) {
         var expression = indexExpressionNode(condition);
         if (expression instanceof BinaryOpNode binaryOpNode) {
-            return parseBinaryOpExpression(binaryOpNode, bindingContext);
+            return parseBinaryOpExpression(binaryOpNode);
         } else if (expression instanceof MethodBoundNode methodBoundNode) {
-            return parseMethodBoundExpression(methodBoundNode, bindingContext);
+            return parseMethodBoundExpression(methodBoundNode);
         }
         return null;
     }
@@ -534,8 +538,7 @@ class DependentParametersOptimizedAlgorithm {
      *
      * <p>Returns the parsed lookup, or {@code null} when the expression has another shape.
      */
-    private static Triple<String, RelationType, String> emptyOrContainsParse(ICondition condition,
-                                                                             IBindingContext bindingContext) {
+    private static Triple<String, RelationType, String> emptyOrContainsParse(ICondition condition) {
         var expression = indexExpressionNode(condition);
         if (!(expression instanceof BinaryOpNodeOr or) || !(or
                 .getLeft() instanceof MethodBoundNode isEmptyCall) || !(or
@@ -546,11 +549,11 @@ class DependentParametersOptimizedAlgorithm {
         if (!isEmptyMethod(isEmptyCall) || arguments == null || arguments.length != 1 || !(arguments[0] instanceof FieldBoundNode field)) {
             return null;
         }
-        var parsed = parseMethodBoundExpression(containsCall, bindingContext);
+        var parsed = parseMethodBoundExpression(containsCall);
         if (parsed == null || parsed.getMiddle() != RelationType.IN) {
             return null;
         }
-        var columnName = buildFieldName(field, bindingContext);
+        var columnName = buildFieldName(field);
         // the emptiness must be asked about the very array the lookup searches, and it must be the column
         return columnName != null && columnName.equals(parsed.getLeft()) && columnName
                 .equals(condition.getParams()[0].getName()) ? parsed : null;
@@ -575,8 +578,7 @@ class DependentParametersOptimizedAlgorithm {
      *
      * <p>Returns the parsed calls, or an empty list when the expression is not such a chain.
      */
-    private static List<Triple<String, RelationType, String>> containsChainParse(ICondition condition,
-                                                                                 IBindingContext bindingContext) {
+    private static List<Triple<String, RelationType, String>> containsChainParse(ICondition condition) {
         var expression = indexExpressionNode(condition);
         if (!(expression instanceof BinaryOpNodeOr)) {
             return List.of();
@@ -588,7 +590,7 @@ class DependentParametersOptimizedAlgorithm {
             if (!(operand instanceof MethodBoundNode methodBoundNode)) {
                 return List.of();
             }
-            var parsed = parseMethodBoundExpression(methodBoundNode, bindingContext);
+            var parsed = parseMethodBoundExpression(methodBoundNode);
             if (parsed == null || parsed.getMiddle() != RelationType.IN) {
                 return List.of();
             }
@@ -685,8 +687,7 @@ class DependentParametersOptimizedAlgorithm {
     }
 
     private static Pair<Triple<String, RelationType, String>, Triple<String, RelationType, String>> twoParameterExpressionParse(
-            ICondition condition,
-            IBindingContext bindingContext) {
+            ICondition condition) {
         if (condition.getIndexMethod() != null) {
             var boundNode = condition.getIndexMethod().getMethodBodyBoundNode();
             if (boundNode instanceof BlockNode blockNode) {
@@ -695,7 +696,7 @@ class DependentParametersOptimizedAlgorithm {
                     blockNode = node;
                     children = blockNode.getChildren();
                     if (children.length == 1 && children[0] instanceof BinaryOpNodeAnd binaryOpNode) {
-                        return parseTwoRelations(binaryOpNode, bindingContext);
+                        return parseTwoRelations(binaryOpNode);
                     }
                 }
             }
@@ -711,15 +712,12 @@ class DependentParametersOptimizedAlgorithm {
      * equality
      */
     private static Pair<Triple<String, RelationType, String>, Triple<String, RelationType, String>> parseTwoRelations(
-            BinaryOpNodeAnd binaryOpNode,
-            IBindingContext bindingContext) {
+            BinaryOpNodeAnd binaryOpNode) {
         var children = binaryOpNode.getChildren();
         if (children.length == 2 && children[0] instanceof BinaryOpNode binaryOpNode0
                 && children[1] instanceof BinaryOpNode binaryOpNode1) {
-            var parsedExpr1 = parseBinaryOpExpression(binaryOpNode0,
-                    bindingContext);
-            var parsedExpr2 = parseBinaryOpExpression(binaryOpNode1,
-                    bindingContext);
+            var parsedExpr1 = parseBinaryOpExpression(binaryOpNode0);
+            var parsedExpr2 = parseBinaryOpExpression(binaryOpNode1);
 
             if (parsedExpr1 != null && parsedExpr2 != null) {
                 if (RelationType.EQ.equals(parsedExpr1.getMiddle()) || RelationType.EQ
@@ -734,7 +732,6 @@ class DependentParametersOptimizedAlgorithm {
 
     private static EvaluatorFactory determineOptimizedEvaluationFactory(ICondition condition,
                                                                         IMethodSignature signature,
-                                                                        IBindingContext bindingContext,
                                                                         ICondition[] conditions) {
         var params = condition.getParams();
 
@@ -746,16 +743,15 @@ class DependentParametersOptimizedAlgorithm {
 
         switch (params.length) {
             case 1:
-                var emptyOrContains = emptyOrContainsParse(condition, bindingContext);
+                var emptyOrContains = emptyOrContainsParse(condition);
                 if (emptyOrContains != null) {
                     return makeOneParameterContainsFactory(emptyOrContains, condition, signature, conditions);
                 }
-                var containsChain = containsChainParse(condition, bindingContext);
+                var containsChain = containsChainParse(condition);
                 if (!containsChain.isEmpty()) {
                     return makeContainsInInputArrayChainFactory(containsChain, signature, conditions);
                 }
-                var parsedExpression = oneParameterExpressionParse(condition,
-                        bindingContext);
+                var parsedExpression = oneParameterExpressionParse(condition);
                 if (parsedExpression == null) {
                     return null;
                 }
@@ -765,9 +761,7 @@ class DependentParametersOptimizedAlgorithm {
                     default -> makeOneParameterRangeFactory(parsedExpression, condition, signature);
                 };
             case 2:
-                var parsedExpressionWithTwoParams = twoParameterExpressionParse(
-                        condition,
-                        bindingContext);
+                var parsedExpressionWithTwoParams = twoParameterExpressionParse(condition);
                 if (parsedExpressionWithTwoParams == null) {
                     return null;
                 }
