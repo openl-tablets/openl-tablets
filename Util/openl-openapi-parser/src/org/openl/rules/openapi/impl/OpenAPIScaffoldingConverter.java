@@ -61,6 +61,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
     static final String SPREADSHEET_RESULT_CLASS_NAME = SpreadsheetResult.class.getName();
     private static final String GET_PREFIX = "get";
     private static final String PATH_SEPARATOR = "/";
+    private static final String ROOT_NAME = "root";
 
     @Override
     public ProjectModel extractProjectModel(String pathTo) {
@@ -829,7 +830,8 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
             var normalizedPath = replaceBrackets(path);
             var formattedName = generateSpreadsheetName(normalizedPath,
                     multipleOperations,
-                    operationEntry.getKey().name());
+                    operationEntry.getKey().name(),
+                    operationEntry.getValue().getOperationId());
             spr.setName(formattedName);
             spr.setParameters(parameters);
             pathInfo.setFormattedPath(formattedName);
@@ -846,8 +848,24 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         return spreadsheetParserModels;
     }
 
-    private String generateSpreadsheetName(String normalizedPath, boolean multipleOperations, String operationName) {
+    /**
+     * Names the spreadsheet of an operation by its path, with the operation added when the path has several.
+     * <p>
+     * A path that gives no name, such as {@code /} or {@code /{id}}, is named by the {@code operationId}, or
+     * {@code root} when that gives no name either.
+     */
+    private String generateSpreadsheetName(String normalizedPath,
+                                           boolean multipleOperations,
+                                           String operationName,
+                                           @Nullable String operationId) {
         String potentialName = normalizeName(normalizedPath);
+        if (potentialName.isEmpty()) {
+            var idName = normalizeName(StringUtils.trimToEmpty(operationId));
+            if (!idName.isEmpty()) {
+                return idName;
+            }
+            potentialName = ROOT_NAME;
+        }
         if (multipleOperations) {
             potentialName += operationName;
         }

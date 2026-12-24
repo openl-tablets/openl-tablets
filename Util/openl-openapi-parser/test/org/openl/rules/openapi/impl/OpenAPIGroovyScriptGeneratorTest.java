@@ -114,6 +114,25 @@ class OpenAPIGroovyScriptGeneratorTest {
     }
 
     @Test
+    void testRootPathNames() throws Exception {
+        var projectModel = converter.extractProjectModel("test.converter/paths/root_path.yaml");
+
+        var names = projectModel.getSpreadsheetResultModels()
+                .stream()
+                .map(SpreadsheetModel::getName)
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("rootGET", "rootPOST", "finditem"), names);
+
+        var generated = new OpenAPIJavaClassGenerator(projectModel).generate();
+        var interfaceClass = defineClass(generated.getAnnotationTemplateGroovyFile().getScriptText());
+
+        assertEquals("/", interfaceClass.getDeclaredMethod("rootGET").getAnnotation(Path.class).value());
+        assertEquals("/", interfaceClass.getDeclaredMethod("rootPOST", String.class).getAnnotation(Path.class).value());
+        assertEquals("/{id}",
+                interfaceClass.getDeclaredMethod("finditem", int.class).getAnnotation(Path.class).value());
+    }
+
+    @Test
     void testOpenAPIJavaInterfaceGenerator() throws Exception {
         var projectModel = converter.extractProjectModel("test.converter/paths/openapi.json");
 
