@@ -17,6 +17,7 @@ import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -4373,11 +4374,27 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     private File workTreeFile(String path) throws IOException {
         validatePath(path);
         var root = getLocalGitRoot().toPath();
-        var file = root.resolve(path);
+        var file = resolveInside(root, path);
         for (var folder = file.getParent(); folder != null && !folder.equals(root); folder = folder.getParent()) {
             refuseLink(path, folder);
         }
         return file.toFile();
+    }
+
+    /**
+     * Resolves a path against the working tree and refuses one that leaves it.
+     *
+     * <p>The check of the path itself knows no Windows drive: {@code C:/x} passes it and resolves to another place
+     * on Windows.
+     *
+     * @throws InvalidPathException if the resolved path is outside the working tree
+     */
+    static Path resolveInside(Path root, String path) {
+        var file = root.resolve(path);
+        if (!file.toAbsolutePath().normalize().startsWith(root.toAbsolutePath().normalize())) {
+            throw new InvalidPathException(path, "Path is outside the working tree");
+        }
+        return file;
     }
 
     /**
