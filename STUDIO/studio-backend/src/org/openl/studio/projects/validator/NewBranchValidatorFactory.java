@@ -1,9 +1,9 @@
 package org.openl.studio.projects.validator;
 
 import java.util.function.Function;
-import javax.annotation.ParametersAreNonnullByDefault;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -16,7 +16,7 @@ import org.openl.rules.workspace.RepositorySettingNames;
  * @author Vladyslav Pikus
  */
 @Component
-@ParametersAreNonnullByDefault
+@NullMarked
 @RequiredArgsConstructor
 public class NewBranchValidatorFactory implements Function<BranchRepository, NewBranchValidator> {
 

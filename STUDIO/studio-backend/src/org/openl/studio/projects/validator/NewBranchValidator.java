@@ -3,9 +3,9 @@ package org.openl.studio.projects.validator;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.regex.PatternSyntaxException;
-import javax.annotation.ParametersAreNonnullByDefault;
-import jakarta.annotation.Nullable;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
@@ -17,12 +17,12 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-@ParametersAreNonnullByDefault
+@NullMarked
 public class NewBranchValidator implements Validator {
 
     private final BranchRepository repository;
-    private final String customRegex;
-    private final String customRegexError;
+    private final @Nullable String customRegex;
+    private final @Nullable String customRegexError;
 
     public NewBranchValidator(BranchRepository repository,
                               @Nullable String customRegex,

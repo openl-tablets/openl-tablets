@@ -1,8 +1,7 @@
 package org.openl.rules.rest.acl.resolver;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-import jakarta.annotation.Nullable;
-
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.acls.domain.GrantedAuthoritySid;
 import org.springframework.security.acls.domain.PrincipalSid;
@@ -17,7 +16,7 @@ import org.springframework.web.method.support.ModelAndViewContainer;
  * in controller methods. The resolver determines whether the SID is a {@link PrincipalSid}
  * or a {@link GrantedAuthoritySid} based on request parameters.
  */
-@ParametersAreNonnullByDefault
+@NullMarked
 public class AclSidArgumentResolver implements HandlerMethodArgumentResolver {
 
     private static final String PARAM_SID = "sid";
@@ -29,7 +28,7 @@ public class AclSidArgumentResolver implements HandlerMethodArgumentResolver {
     }
 
     @Override
-    public Object resolveArgument(MethodParameter parameter,
+    public @Nullable Object resolveArgument(MethodParameter parameter,
                                   @Nullable ModelAndViewContainer mavContainer,
                                   NativeWebRequest webRequest,
                                   @Nullable WebDataBinderFactory binderFactory) {
@@ -42,7 +41,7 @@ public class AclSidArgumentResolver implements HandlerMethodArgumentResolver {
                 : new GrantedAuthoritySid(sid);
     }
 
-    private String getSid(NativeWebRequest webRequest) {
+    private @Nullable String getSid(NativeWebRequest webRequest) {
         return webRequest.getParameter(PARAM_SID);
     }
 

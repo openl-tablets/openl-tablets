@@ -15,12 +15,11 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.ParametersAreNonnullByDefault;
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.acls.domain.BasePermission;
 
 import org.openl.rules.project.abstraction.AProject;
@@ -50,7 +49,7 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-@ParametersAreNonnullByDefault
+@NullMarked
 @RequiredArgsConstructor
 @Slf4j
 public abstract class AbstractProjectService<T extends AProject> {
@@ -65,7 +64,6 @@ public abstract class AbstractProjectService<T extends AProject> {
     protected final RepositoryAclService designRepositoryAclService;
     protected final ProjectAccessService projectAccessService;
 
-    @Nonnull
     public ProjectsPageResponse getProjects(ProjectCriteriaQuery query, Pageable page) {
         var scope = projectScope(query, true);
         var summaryScope = query.includeSummary()
@@ -134,7 +132,6 @@ public abstract class AbstractProjectService<T extends AProject> {
      * @param query the projects to count; its repository, status and tag filters are ignored
      * @return the tag types, each with its values and their counts
      */
-    @Nonnull
     public List<TagFacetSummary> getTagCounts(ProjectCriteriaQuery query) {
         return tagCounts(projectScope(query.withoutFacetFilters(), false));
     }
@@ -161,7 +158,6 @@ public abstract class AbstractProjectService<T extends AProject> {
      * Restricts the page content to the requested status, or excludes deleted projects when no status is
      * requested. Applied to the page content only, not to the summary counts.
      */
-    @Nonnull
     protected Predicate<AProject> buildStatusFilterCriteria(ProjectCriteriaQuery query,
                                                             Map<AProject, ProjectStatus> statuses) {
         if (query.includeDeleted()) {
@@ -207,12 +203,11 @@ public abstract class AbstractProjectService<T extends AProject> {
         return status == null ? "" : status.name();
     }
 
-    private static ZonedDateTime modifiedAtOf(AProject project) {
+    private static @Nullable ZonedDateTime modifiedAtOf(AProject project) {
         // An unreadable project (getFileData may throw a repository I/O failure) simply has no timestamp.
         return readFileData(project).map(FileData::getModifiedAt).map(DateTimes::atSystemZone).orElse(null);
     }
 
-    @Nonnull
     protected Predicate<AProject> buildFilterCriteria(ProjectCriteriaQuery query) {
         Predicate<AProject> filter = ALL_PROJECTS;
         if (StringUtils.isNotBlank(query.name())) {
@@ -281,7 +276,6 @@ public abstract class AbstractProjectService<T extends AProject> {
         return project.getRepository().supports().branches() ? fileData.map(FileData::getBranch) : Optional.empty();
     }
 
-    @Nonnull
     private Predicate<AProject> buildTagsFilterCriteria(ProjectCriteriaQuery query) {
         if (!query.tagValues().isEmpty()) {
             return project ->
