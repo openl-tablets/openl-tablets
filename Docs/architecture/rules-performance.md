@@ -306,6 +306,8 @@ After a module is bound, the validators of `RulesCompileContext` check it.
 - **Execution mode** — the meta info of the cells, the syntax nodes of compiled expressions and the binding
   context are dropped (`XlsModuleOpenClass.clearForExecutionMode()`, `CompositeMethod.removeDebugInformation`). A
   kept syntax node holds the source of its table, and with it the workbook.
+  The values of a decision table are walked through only for a parameter that has formulas: a lookup table repeats
+  each value of a condition for a whole row or column of its results.
 - **Generated classes** — the bytecode of a generated class is kept only for the `generate` goal of the OpenL
   Maven Plugin.
 - **Small types and steps** — a module that merges the results of many Spreadsheet tables keeps hundreds of thousands of

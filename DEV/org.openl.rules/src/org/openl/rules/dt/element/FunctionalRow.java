@@ -816,8 +816,9 @@ public abstract class FunctionalRow implements IDecisionRow {
     public void removeDebugInformation() {
         Optional.ofNullable(method).ifPresent(CompositeMethod::removeDebugInformation);
         if (storage != null) {
-            for (IStorage st : storage) {
-                var rules = st.size();
+            for (var param = 0; param < storage.length; param++) {
+                var st = storage[param];
+                var rules = hasFormulaValues(param) ? st.size() : 0;
                 for (var i = 0; i < rules; i++) {
                     var paramValue = st.getValue(i);
                     if (paramValue instanceof CompositeMethod compositeMethod) {

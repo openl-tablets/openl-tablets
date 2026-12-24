@@ -30,6 +30,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   hold formulas. A table of 786,368 rules takes 0.01 ms for it instead of 50 ms.
 * A decision table whose column titles are matched to input fields compiles faster.
 * A Simple or Smart rules table of many merged cells compiles faster.
+* Large lookup tables compile faster: a project of them takes 1.0 s instead of 1.2 s.
 * A call of a function taking a variable number of generic arguments compiles faster.
 * A value of an alias type is checked once per execution also when it passes a chain of casts or goes into a one-element
   array.
