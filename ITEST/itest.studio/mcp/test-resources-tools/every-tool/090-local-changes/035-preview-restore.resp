@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "A restore of Main to # changes 1 table; 'added' is a table the restore removes, 'removed' one it brings back.\n\n| sheet | table | since the version |\n| --- | --- | --- |\n| Scratch | SimpleRules String Grade(Integer score) | changed |"
+        "text": "A restore of Main to # changes 1 table; 'added' is a table the restore removes, 'removed' one it brings back.\n\n| sheet | table | since the version |\n| --- | --- | --- |\n| Scratch | SimpleRules String Grade(Integer score) | changed |\n\nThe changed cells of a table, with their old values: name it in table as listed. An edit made in Excel, or a workbook uploaded or written as a file, after the last table edit in Studio is not compared: openl_get_table reads the table as it is."
       }
     ],
     "resultType": "complete",

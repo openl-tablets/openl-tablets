@@ -92,9 +92,10 @@ The tools of the MCP server have names that start with `openl_` and fall into th
     files a revision changed or that changed between two revisions, the tables of a workbook that changed with a link
     to compare them in OpenL Studio, and the changed cells of one table.
 -   **Projects** — listing, creating, copying, opening, saving, and closing projects, checking how a project compiles,
-    which names the dependencies closed or missing, listing its modules and sheets, restoring a previous version of a
-    module, and checking, reading, and changing the localization messages of a project by key, a page of keys at a time,
-    without loading its localization files whole.
+    which names the dependencies closed or missing, listing its modules and sheets, showing the cells of a table changed
+    since a version of the local history, restoring a previous version of a module, and checking, reading, and changing
+    the localization messages of a project by key, a page of keys at a time, without loading its localization files
+    whole.
 -   **Branches and merges** — creating and deleting branches, checking whether two branches can be merged, merging
     them, showing merge conflicts, a conflicting text file line by line and a conflicting workbook table by table with
     a link to compare it in OpenL Studio, when it belongs to a project, and a table cell by cell included, and
@@ -147,6 +148,7 @@ Work with versions:
 Show the history of the project.
 Which files did the last revision change?
 What changed in Rates.xlsx in the last revision? Show the changed cells of AgeFactor.
+Put the rate of US in AgeFactor back to what it was this morning, and keep my other changes.
 Create the branch feature/young-drivers for the project.
 Check whether feature/young-drivers can be merged into master, and merge it.
 Show the conflicting cells of Rates.xlsx. Take their rate of US, and keep everything else as merged.

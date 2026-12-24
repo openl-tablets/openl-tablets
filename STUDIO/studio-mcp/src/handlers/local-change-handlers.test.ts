@@ -1,9 +1,9 @@
 /**
  * Integration tests of the local change tools of src/handlers/local-change-handlers.ts: the local history of a module
- * of a project, and the restore of one of its versions.
+ * of a project, what changed since one of its versions, and the restore of a version.
  */
 
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { executeTool } from './index.js'
 import { bodyOf } from '../testing/mock-http.js'
 import { dataOf, harness, textOf, useToolHarness } from '../testing/harness.js'
@@ -114,7 +114,7 @@ describe('local change handlers', () => {
         expect(text.length).toBeLessThanOrEqual(25_000)
         expect(text).toMatch(/^A restore of Lookups to l1 changes 2000 tables;/)
         expect(text).toMatch(/\| Rates \| RateFactorOfTheRegionNumber0 \| changed \|\n/)
-        expect(text).toMatch(/\n\n… \d+ more tables\.$/)
+        expect(text).toMatch(/\n\n… \d+ more tables\.\n\nThe changed cells of a table/)
     })
 
     it('names a sheet Studio compares whole alone, and no sheet changed only outside its tables', async () => {
@@ -141,11 +141,157 @@ describe('local change handlers', () => {
         }, harness.client))
 
         expect(text).toContain('A restore of Lookups to l1 changes 1 table;')
-        expect(text).toMatch(/\| Notes \| {2}\| removed \|$/)
+        expect(text).toMatch(/\| Notes \| {2}\| removed \|$/m)
         expect(text).not.toContain('Regions')
     })
 
-    it('tells a restore to the current version changes nothing, without comparing', async () => {
+    describe('of one table since a version', () => {
+        /** The changes of a table of the module Lookups since the version l1, by the name asked for. */
+        const changesSince = async (table: string, page: { limit?: number, offset?: number } = {}): Promise<string> =>
+            textOf(await executeTool('list_project_local_changes', {
+                projectId: 'p1',
+                module: 'Lookups',
+                historyId: 'l1',
+                table,
+                ...page,
+            }, harness.client))
+
+        beforeEach(() => {
+            harness.mockHttp.onGet('/projects/p1/local-history', { params: { module: 'Lookups' } })
+                .reply(200, [{ id: 'l3_current', current: true }, { id: 'l2' }, { id: 'l1' }])
+            harness.mockHttp.onPost('/projects/p1/local-history/compare').reply(202, { id: 'c1' })
+            harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [
+                { name: 'Costs', status: 'changed', children: [
+                    { id: '0-0', name: 'SimpleRules Double MISCCost(String factor)', status: 'changed' },
+                    { id: '0-1', name: 'SimpleRules Double IndustryFactor(String industry)', status: 'changed' },
+                    { id: '0-2', name: 'SimpleRules Double Untouched(String industry)', status: 'equal' },
+                ] },
+            ] })
+            const costs = (atp: number, fee: number) => ({
+                source: [
+                    [{ cell: 'B2', value: 'SimpleRules Double MISCCost(String factor)', colspan: 2 }, { cell: 'C2', covered: true }],
+                    [{ cell: 'B3', value: 'Factor' }, { cell: 'C3', value: 'Cost' }],
+                    [{ cell: 'B4', value: 'Fixed ATP' }, { cell: 'C4', value: atp }],
+                    [{ cell: 'B5', value: 'Fee' }, { cell: 'C5', value: fee }],
+                ],
+                changedCells: ['C4', 'C5'],
+            })
+            harness.mockHttp.onGet('/compare/c1/tables/0-0').reply(200, {
+                id: '0-0',
+                name: 'SimpleRules Double MISCCost(String factor)',
+                status: 'changed',
+                firstRange: 'B2:C5',
+                secondRange: 'B2:C5',
+                first: costs(0.01, 3),
+                second: costs(0.5, 4),
+                rows: ['equal', 'equal', 'changed', 'changed'].map((status, at) => ({ first: at, second: at, status })),
+                columns: ['equal', 'changed'].map((status, at) => ({ first: at, second: at, status })),
+            })
+            harness.mockHttp.onDelete('/compare/c1').reply(204)
+        })
+
+        it('tells the old and the current value of each changed cell, and restores nothing (EPBDS-17065)', async () => {
+            expect(await changesSince('MISCCost')).toBe([
+                'Lookups: version l1 → the last version of the history',
+                'An edit made in Excel, or a workbook uploaded or written as a file, after the last table edit in Studio is not compared: openl_get_table reads the table as it is.',
+                'The version holds what stands before an arrow: openl_edit_table brings it back.',
+                '',
+                '### Costs / SimpleRules Double MISCCost(String factor): changed',
+                '',
+                '2 changes.',
+                '',
+                '- C4 (row Fixed ATP): 0.01 → 0.5',
+                '- C5 (row Fee): 3 → 4',
+            ].join('\n'))
+            // The module is compared alone, from the version to the current one, and the comparison dropped once read
+            expect(harness.mockHttp.history.post.map((request) => [request.url, bodyOf(request)])).toEqual([
+                ['/projects/p1/local-history/compare', { first: 'l1', second: 'l3_current' }],
+            ])
+            expect(harness.mockHttp.history.delete.map((request) => request.url)).toEqual(['/compare/c1'])
+        })
+
+        it('pages the changes', async () => {
+            const page = await changesSince('MISCCost', { limit: 1, offset: 1 })
+
+            expect(page).toContain('2 changes; 2–2 below.')
+            expect(page).toContain('- C5 (row Fee): 3 → 4')
+            expect(page).not.toContain('C4')
+            // The notes come with the first page only
+            expect(page).not.toContain('An edit made in Excel')
+        })
+
+        it('tells how to bring back a table gone since, its covered cells in place, and that an added one has no old values', async () => {
+            const answerWhole = (status: 'added' | 'removed'): void => {
+                const side = {
+                    source: [
+                        [{ value: 'Rules Double gone(String kind)', colspan: 3 }, { covered: true }, { covered: true }],
+                        [{ value: 'Dog', rowspan: 2 }, { value: 'Basic' }, { value: 1 }],
+                        [{ covered: true }, { value: 'Gold' }, { value: 2, rowspan: 2 }],
+                        [{ value: 'Cat' }, { value: 'Basic' }, { covered: true }],
+                    ],
+                    changedCells: [],
+                }
+                harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [
+                    { name: 'Costs', status: 'changed', children: [{ id: '0-3', name: 'Rules Double gone(String kind)', status }] },
+                ] })
+                harness.mockHttp.onGet('/compare/c1/tables/0-3').reply(200, {
+                    id: '0-3',
+                    name: 'Rules Double gone(String kind)',
+                    status,
+                    ...(status === 'removed' ? { firstRange: 'B2:D5', first: side } : { secondRange: 'B2:D5', second: side }),
+                })
+            }
+
+            answerWhole('removed')
+            const removed = await changesSince('gone')
+            answerWhole('added')
+            const added = await changesSince('gone')
+
+            expect(removed).toMatch(/No table has this header now: [^#]*### Costs \/ .*: removed at B2:D5/)
+            expect(removed).toContain('openl_create_project_table creates it again')
+            expect(removed).toMatch(/- row 2: Rules Double gone\(String kind\)\n- row 3: Dog \| Basic \| 1\n- row 4: \(merged\) \| Gold \| 2\n- row 5: Cat \| Basic \| \(merged\)$/)
+            expect(added).toContain('a table listed as removed may be its earlier form')
+            expect(added).not.toContain('openl_edit_table')
+        })
+
+        it('takes a table by the name the list tells it by, a line break in it and versions of one rule told apart', async () => {
+            harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [
+                { name: 'Costs', status: 'changed', children: [
+                    { id: '0-0', name: 'Rules Double rate(String s,\nString t)', status: 'changed' },
+                    { id: '0-1', name: 'Rules Double fee(String s)', status: 'changed', secondRange: 'B2:C5' },
+                    { id: '0-2', name: 'Rules Double fee(String s)', status: 'changed', secondRange: 'B8:C11' },
+                ] },
+            ] })
+            for (const id of ['0-0', '0-2']) {
+                harness.mockHttp.onGet(`/compare/c1/tables/${id}`).reply(200, { id, name: `table ${id}`, status: 'changed' })
+            }
+
+            const list = textOf(await executeTool('list_project_local_changes',
+                { projectId: 'p1', module: 'Lookups', historyId: 'l1' }, harness.client))
+            const names = list.split('\n').filter((line) => line.startsWith('| Costs')).map((line) => line.split(' | ')[1])
+
+            expect(names).toEqual([
+                'Rules Double rate(String s, String t)',
+                'Rules Double fee(String s) [B2:C5]',
+                'Rules Double fee(String s) [B8:C11]',
+            ])
+            expect(await changesSince(names[0])).toContain('table 0-0')
+            expect(await changesSince(names[2])).toContain('table 0-2')
+        })
+
+        it('refuses a table that did not change since the version, naming the module', async () => {
+            await expect(changesSince('Untouched')).rejects
+                .toThrow("No table that differs in 'Lookups' is named 'Untouched': list them without table. An edit made in Excel")
+            expect(harness.mockHttp.history.delete).toHaveLength(1)
+        })
+
+        it('refuses a table without the version it is compared with', async () => {
+            await expect(executeTool('list_project_local_changes', { projectId: 'p1', module: 'Lookups', table: 'MISCCost' },
+                harness.client)).rejects.toThrow(/name the historyId of the version/)
+        })
+    })
+
+    it('tells that nothing follows the last version of the history, without comparing', async () => {
         harness.mockHttp.onGet('/projects/p1/local-history', { params: { module: 'Lookups' } })
             .reply(200, [{ id: 'l3_current', current: true }])
 
@@ -155,7 +301,7 @@ describe('local change handlers', () => {
             historyId: 'l3_current',
         }, harness.client))
 
-        expect(text).toBe('l3_current is the current version of Lookups: a restore to it changes nothing.')
+        expect(text).toMatch(/^l3_current is the last version of the history of Lookups: nothing later to compare\. An edit made in Excel/)
         expect(harness.mockHttp.history.post).toHaveLength(0)
     })
 

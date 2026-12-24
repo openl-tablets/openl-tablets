@@ -1,0 +1,22 @@
+HTTP/1.1 200 OK
+
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Main: version # → the last version of the history\nAn edit made in Excel, or a workbook uploaded or written as a file, after the last table edit in Studio is not compared: openl_get_table reads the table as it is.\nThe version holds what stands before an arrow: openl_edit_table brings it back.\n\n### Scratch / SimpleRules String Grade(Integer score): changed\n\n1 change.\n\n- C6 (row >= 90): A+ → A"
+      }
+    ],
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "studio-mcp",
+        "version": "*",
+        "description": "The MCP server built into OpenL Studio"
+      }
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 1
+}

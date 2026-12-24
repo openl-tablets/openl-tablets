@@ -44,7 +44,39 @@ async function readTableBack(
 }
 
 /**
- * Shared post-edit tail for the table-writing tools (update, creation, property change, copy and raw edits).
+ * The end of a write to a table that was there (update, property change and raw edits), whose old values the local
+ * history holds: see {@link finishTableWrite}.
+ *
+ * @param args       the arguments of the edit: the table
+ * @param reportedId the id Studio answered for the table, when the edit renamed it
+ * @param editVerb   the verb of the write for its notes ("update", "edit")
+ */
+export async function finishTableEdit(
+    client: OpenLClient,
+    args: { projectId: string, tableId: string },
+    reportedId: string | undefined,
+    editVerb: string
+): Promise<ToolResponse> {
+    return finishTableWrite(client, args, reportedId ?? args.tableId, editVerb,
+        'read the old values with openl_list_project_local_changes (historyId, table) and set them back')
+}
+
+/**
+ * The end of a write that made a new table (creation and copy), which has no old values: see {@link finishTableWrite}.
+ *
+ * @param table    the new table
+ * @param editVerb the verb of the write for its notes ("creation", "copy")
+ */
+export async function finishTableCreation(
+    client: OpenLClient,
+    table: { projectId: string, tableId: string },
+    editVerb: string
+): Promise<ToolResponse> {
+    return finishTableWrite(client, table, table.tableId, editVerb, 'delete the table with openl_delete_table')
+}
+
+/**
+ * Shared tail of the table-writing tools.
  *
  * Reads the table back to trigger the studio recompile (noting a failure with
  * the tool's own verb, e.g. "update"/"edit"), and answers the current `tableId` and its `version`, with the
@@ -55,18 +87,18 @@ async function readTableBack(
  * and the `errors` of its compilation, each led by the cell it points to: the edit was applied, but the table needs
  * a fix.
  *
- * @param args       the arguments of the edit: the table
- * @param reportedId the id Studio answered for the table, when the edit renamed it
- * @param editVerb   the verb of the write for the recompile-miss note ("update", "creation", "edit")
+ * @param written   the table as the write named it
+ * @param currentId the id the table has after the write
+ * @param editVerb  the verb of the write for its notes
+ * @param undo      how an agent undoes the write when the table does not compile after it
  */
-export async function finishTableEdit(
+async function finishTableWrite(
     client: OpenLClient,
-    args: { projectId: string, tableId: string },
-    reportedId: string | undefined,
-    editVerb: string
+    { projectId, tableId: requestedId }: { projectId: string, tableId: string },
+    currentId: string,
+    editVerb: string,
+    undo: string
 ): Promise<ToolResponse> {
-    const { projectId, tableId: requestedId } = args
-    const currentId = reportedId ?? requestedId
     const notes: string[] = []
     const idChanged = currentId !== requestedId
     if (idChanged) {
@@ -91,9 +123,7 @@ export async function finishTableEdit(
             return typeof cell === 'string' ? `${cell}: ${item.summary ?? ''}` : item.summary ?? ''
         })
     if (errors.length > 0) {
-        notes.push(
-            `The table does NOT compile after the ${editVerb}, which WAS applied: fix the errors, or restore the module from its local edit history (openl_list_project_local_changes, openl_restore_project_local_change).`
-        )
+        notes.push(`The table does NOT compile after the ${editVerb}, which WAS applied: fix the errors, or ${undo}.`)
     }
     if (errors.some((error) => error.includes(NO_HORIZONTAL_INPUT))) {
         notes.push(ONE_INPUT_LOOKUP)

@@ -483,6 +483,19 @@ describe('openl_create_project_table', () => {
         expect(dataOf(result)).toEqual({ tableId: 't1', version: 'v1' })
     })
 
+    it('offers to delete a new table that does not compile, which has no old values to set back', async () => {
+        harness.mockHttp.onPost(tablesPath).reply(201, { id: 't1', name: 'X', tableType: 'RawSource', file: 'Main.xlsx' })
+        harness.mockHttp.onGet(tablePath('t1')).reply(200, rawTable('t1', undefined, {
+            messages: [{ severity: 'ERROR', summary: 'Broken formula.', location: { cell: 'B2' } }],
+        }))
+
+        const { note } = dataOf(await executeTool('create_project_table',
+            { projectId: 'p1', module: 'Main', name: 'X', rows: [['Rules void X()']] }, harness.client))
+
+        expect(note).toContain('openl_delete_table')
+        expect(note).not.toContain('openl_list_project_local_changes')
+    })
+
     it.each([
         ['the rows sent as a JSON string', '[["Datatype X"]]', undefined],
         ['rows sent as a string that is no JSON', '[["Datatype X"]', /not valid JSON/],

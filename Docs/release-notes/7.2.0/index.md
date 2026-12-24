@@ -200,6 +200,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A workbook of many tables uploads faster when its tables are formatted on save.
 * A paged read of a table lays out only the rows of the page, not one more.
 * Reading the cells of a table with many date values is faster.
+* The built-in MCP server tells the old and the current value of the cells of a table changed since a version of the
+  local history, so an AI agent puts one value back without restoring the whole module.
 * The built-in MCP server reads the counts of a test run without a page of failed tests.
 * The project status of the built-in MCP server needs one request fewer when the project has unsaved changes.
 * The projects list checks fewer permissions to tell whether a project can be copied.

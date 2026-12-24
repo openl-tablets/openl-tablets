@@ -21,7 +21,15 @@ import { DEFAULT_PAGE_SIZE } from '../schemas.js'
 import type * as Types from '../types.js'
 import { isWorkbook } from '../utils.js'
 import type { ToolHandlerExtra } from './common.js'
-import { COMPARISON_WAIT, differingTables, withComparison } from './comparison.js'
+import {
+    changedTablesOf,
+    COMPARISON_WAIT,
+    listedNameOf,
+    rangedNameOf,
+    rangeOf,
+    withComparison,
+    type DifferingTable
+} from './comparison.js'
 import { waitForResult } from './wait.js'
 
 /** What the comparison of a file is asked for. */
@@ -169,20 +177,6 @@ function sideOf(request: FileComparisonRequest, version: Version): Types.Compari
         : { path: request.path, revision: version.revision, branch: request.branch }
 }
 
-/** A table that differs, with the sheet it is on and whether another table of the sheet has its name. */
-interface DifferingTable {
-    sheet: string
-    table: Types.ComparisonNodeView
-    twin: boolean
-}
-
-/** The tables two workbooks differ in, by sheet, the tables only pushed by rows inserted above them left out. */
-function changedTablesOf(comparison: Types.ComparisonView): DifferingTable[] {
-    const twins = twinsOf(comparison)
-    return comparison.sheets.flatMap((sheet) => differingTables(sheet)
-        .map((table) => ({ sheet: sheet.name ?? '', table, twin: twins.has(`${sheet.name ?? ''}\n${table.name ?? ''}`) })))
-}
-
 /**
  * The tables of a workbook that differ, or the changes of the one table the request names. The comparison Studio
  * made is dropped once read.
@@ -202,13 +196,33 @@ async function compareWorkbook(
             // Studio writes a whole workbook anew on every save, so a file changed and changed back is still modified
             return under(head, 'No table differs: the workbook changed outside its tables only, or was saved anew unchanged.')
         }
-        if (request.table === undefined) {
-            return workbookSummary(comparison, tables, request, head)
-        }
-        const { sheet, table, twin } = tableNamed(tables, request)
-        const view = await waitForResult((read) => client.getComparisonTable(id, table.id ?? '', read), COMPARISON_WAIT, extra)
-        return tableChanges(sheet, view, twin, request, head)
+        return request.table === undefined
+            ? workbookSummary(comparison, tables, request, head)
+            : changesOfTable(client, id, tableNamed(tables, request.table, request.path), request, head, extra)
     }, extra)
+}
+
+/** Which changes of a table are asked for: without a limit they fill an answer. */
+interface ChangesPage {
+    limit?: number
+    offset: number
+}
+
+/**
+ * The changes of one table two versions of a workbook differ in, cell by cell, under the head lines.
+ *
+ * @param id the comparison, which Studio still keeps: the table is read from it
+ */
+export async function changesOfTable(
+    client: OpenLClient,
+    id: string,
+    { sheet, table, twin }: DifferingTable,
+    page: ChangesPage,
+    head: string[],
+    extra: ToolHandlerExtra | undefined
+): Promise<string> {
+    const view = await waitForResult((read) => client.getComparisonTable(id, table.id ?? '', read), COMPARISON_WAIT, extra)
+    return tableChanges(sheet, view, twin, page, head)
 }
 
 /** How many tables or sheets are added, removed, changed or moved, as `2 added, 5 changed`, in that order. */
@@ -226,25 +240,9 @@ function changeOf(table: Types.ComparisonNodeView): string {
     return table.moved && table.status !== 'moved' ? `${change}, moved` : change
 }
 
-/** Where a table stands: in the later version, else in the earlier one, which alone holds a table removed. */
-function rangeOf(table: Pick<Types.ComparisonNodeView, 'firstRange' | 'secondRange'>): string | undefined {
-    return table.secondRange ?? table.firstRange
-}
-
-/** A table with the range it stands at, as `name [B2:C6]`, which tells apart tables of one name. */
-function rangedNameOf({ table }: DifferingTable): string {
-    const range = rangeOf(table)
-    return range ? `${table.name ?? ''} [${range}]` : table.name ?? ''
-}
-
 /** A table after its sheet, with its range, as `Rates / name [B2:C6]`, which tells apart tables of every sheet. */
 function sheetedNameOf(changed: DifferingTable): string {
     return `${changed.sheet} / ${rangedNameOf(changed)}`
-}
-
-/** A table of the summary, with its range when another table of the sheet has its name, as the versions of a rule. */
-function summaryNameOf(changed: DifferingTable): string {
-    return changed.twin ? rangedNameOf(changed) : changed.table.name ?? ''
 }
 
 /**
@@ -268,7 +266,7 @@ function workbookSummary(
         ...pageOf(tables, request.offset, request.limit ?? DEFAULT_PAGE_SIZE),
         columns: [
             { header: 'sheet', value: ({ sheet }) => sheet },
-            { header: 'table', value: summaryNameOf },
+            { header: 'table', value: listedNameOf },
             { header: 'change', value: ({ table }) => changeOf(table) },
         ],
         // Told once, with the first page
@@ -320,18 +318,26 @@ function wordBeforeParameters(header: string): string | undefined {
     return undefined
 }
 
+/** A name as two are compared: in small letters, a line break as the space and `\\|` as the `|` a list writes for them. */
+function comparableName(name: string): string {
+    return name.replaceAll(String.raw`\|`, '|').replaceAll(/\s+/g, ' ').trim().toLowerCase()
+}
+
 /**
  * The table that differs a request names, in any case: by its name as the summary lists it, by its name with its
  * range, alone or after its sheet (`Rates / name [B2:C6]`), by its header, or by its name in OpenL. A name several
  * tables have, as the versions of a rule, is refused with the names that tell them apart. A table is never taken by
  * its place in the comparison, which another table holds once the versions change between two calls.
+ *
+ * @param comparedIn  what holds the tables, a workbook or a module, as a refusal tells it
+ * @param notCompared what the comparison leaves out, told when no table has the name
  */
-function tableNamed(tables: DifferingTable[], { table: wanted = '', path }: FileComparisonRequest): DifferingTable {
-    const name = wanted.toLowerCase()
+export function tableNamed(tables: DifferingTable[], wanted: string, comparedIn: string, notCompared?: string): DifferingTable {
+    const name = comparableName(wanted)
     const named = (changed: DifferingTable): boolean => {
         const header = changed.table.name ?? ''
         return [sheetedNameOf(changed), rangedNameOf(changed), header, shortNameOf(header)]
-            .some((candidate) => candidate.toLowerCase() === name)
+            .some((candidate) => comparableName(candidate) === name)
     }
     const found = tables.filter(named)
     if (found.length === 1) {
@@ -339,23 +345,12 @@ function tableNamed(tables: DifferingTable[], { table: wanted = '', path }: File
     }
     if (found.length === 0) {
         throw new ProtocolError(ProtocolErrorCode.InvalidParams,
-            `No table that differs in '${path}' is named '${wanted}': list them without table.`)
+            [`No table that differs in '${comparedIn}' is named '${wanted}': list them without table.`, notCompared]
+                .filter(Boolean).join(' '))
     }
     const names = found.map((changed) => `'${sheetedNameOf(changed)}'`)
     throw new ProtocolError(ProtocolErrorCode.InvalidParams,
-        `'${wanted}' names ${found.length} tables that differ in '${path}': ${names.join(', ')}. Name one as written here.`)
-}
-
-/** The tables of a sheet whose name another table of the sheet has too, such as the versions of a rule, by sheet and name. */
-function twinsOf(comparison: Types.ComparisonView): Set<string> {
-    const counts = new Map<string, number>()
-    for (const sheet of comparison.sheets) {
-        for (const table of sheet.children ?? []) {
-            const key = `${sheet.name ?? ''}\n${table.name ?? ''}`
-            counts.set(key, (counts.get(key) ?? 0) + 1)
-        }
-    }
-    return new Set([...counts].filter(([, count]) => count > 1).map(([key]) => key))
+        `'${wanted}' names ${found.length} tables that differ in '${comparedIn}': ${names.join(', ')}. Name one as written here.`)
 }
 
 /**
@@ -416,20 +411,60 @@ function kindOfCell(cell: Types.RawTableCell | undefined): string {
     return typeof value === 'string' ? 'text' : typeof value
 }
 
-/** A value as a change tells it, an empty one named so. */
-function changed(text: string): string {
-    return text === '' ? '(empty)' : text
+/**
+ * A value as a change tells it: an empty one named so, and a text that reads as a number or a boolean quoted, which
+ * would be written back as one.
+ */
+function toldValue(cell: Types.RawTableCell | undefined): string {
+    const text = textOfCell(cell)
+    if (text === '') {
+        return '(empty)'
+    }
+    const readsAsAnotherKind = /^(?:true|false)$/i.test(text) || !Number.isNaN(Number(text))
+    return kindOfCell(cell) === 'text' && readsAsAnotherKind ? JSON.stringify(text) : text
 }
 
-/** The values of a row, the cells a merge covers left out. */
+/**
+ * The values of a row or a column in their places, a cell a merge covers named so. The cells the last value itself is
+ * merged over to the end of the line, as a header over its table, are left out: they hold nothing more.
+ *
+ * @param spanOf how many cells of the line a cell takes
+ */
+function valuesInPlace(cells: Types.RawTableCell[], spanOf: (cell: Types.RawTableCell) => number): string[] {
+    const last = cells.findLastIndex((cell) => !cell.covered)
+    const endsLine = last >= 0 && last + spanOf(cells[last]) >= cells.length
+    return cells.slice(0, endsLine ? last + 1 : undefined)
+        .map((cell) => (cell.covered ? '(merged)' : toldValue(cell)))
+}
+
+/** The values of a row. */
 function rowValues(row: Types.RawTableCell[] | undefined): string {
-    return (row ?? []).filter((cell) => !cell.covered).map((cell) => changed(textOfCell(cell))).join(' | ')
+    return valuesInPlace(row ?? [], (cell) => cell.colspan ?? 1).join(' | ')
 }
 
-/** The values of a column, top to bottom, the cells a merge covers left out. */
-function columnValues(source: Types.RawTableCell[][], column: number): string {
-    return source.map((row) => row[column]).filter((cell) => cell && !cell.covered)
-        .map((cell) => changed(textOfCell(cell))).join(' | ')
+/** How many characters of the values of a column one change tells at most, unless a value alone is longer. */
+const COLUMN_PART = 2_000
+
+/**
+ * The values of a column added or removed, top to bottom: one change, or several of the rows each names for a column
+ * of many values, so a page is cut between them.
+ *
+ * @param firstRow the row of the sheet the table starts at
+ */
+function columnParts(change: string, source: Types.RawTableCell[][], column: number, firstRow: number): string[] {
+    const values = valuesInPlace(source.map((row) => row[column] ?? {}), (cell) => cell.rowspan ?? 1)
+    const parts: Array<{ from: number, to: number, text: string }> = []
+    for (const [at, value] of values.entries()) {
+        const last = parts.at(-1)
+        if (last && last.text.length + value.length <= COLUMN_PART) {
+            last.text += ` | ${value}`
+            last.to = at
+        } else {
+            parts.push({ from: at, to: at, text: value })
+        }
+    }
+    return parts.map(({ from, to, text }) =>
+        `${change}${parts.length > 1 ? `, rows ${firstRow + from}–${firstRow + to}` : ''}: ${text}`)
 }
 
 /** The first row and column of a range in A1 notation, from 1 and from 0. */
@@ -500,15 +535,15 @@ function tableOf(view: Types.ComparisonTableView): ComparedTable {
     }
 }
 
-/** A column added or removed, with its values. */
+/** A column added or removed, with its values, a long one in several changes. */
 function columnChangeOf(table: ComparedTable, column: Types.ComparisonLine): string[] {
     if (column.status === 'added' && column.second !== undefined) {
         const letter = letterOf(table.secondCorner.column + column.second)
-        return [`column ${letter} added: ${columnValues(table.second, column.second)}`]
+        return columnParts(`column ${letter} added`, table.second, column.second, table.secondCorner.row)
     }
     if (column.status === 'removed' && column.first !== undefined) {
         const letter = letterOf(table.firstCorner.column + column.first)
-        return [`old column ${letter} removed: ${columnValues(table.first, column.first)}`]
+        return columnParts(`old column ${letter} removed`, table.first, column.first, table.firstCorner.row)
     }
     return []
 }
@@ -800,7 +835,7 @@ function cellChange(places: CellPlaces, before: Types.RawTableCell | undefined, 
         return `${name}: ${was} (${kinds[0]}) → ${now} (${kinds[1]})`
     }
     if (was !== now) {
-        return `${name}: ${changed(was)} → ${changed(now)}`
+        return `${name}: ${toldValue(before)} → ${toldValue(after)}`
     }
     const merges = [mergeOf(before, places.was), mergeOf(after, places.address)]
     const partOfAMerge = was === '' && merges.includes('covered by a merged cell') && merges.includes('not merged')
@@ -827,7 +862,7 @@ function tableChanges(
     sheet: string,
     view: Types.ComparisonTableView,
     twin: boolean,
-    request: FileComparisonRequest,
+    page: ChangesPage,
     head: string[]
 ): string {
     const notes: string[] = []
@@ -841,7 +876,7 @@ function tableChanges(
     // Without a limit the changes fill an answer: every page asks Studio to compare both workbooks again
     return pageUnder([...head, '', `### ${sheet} / ${name}: ${statusOf(view)}`, ...notes], {
         noun: 'changes',
-        ...pageOf(changeLinesOf(view), request.offset, request.limit),
+        ...pageOf(changeLinesOf(view), page.offset, page.limit),
         render: (items) => items.map((change) => `- ${change}`).join('\n'),
     })
 }
