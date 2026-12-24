@@ -1,9 +1,12 @@
 package org.openl.rules.ruleservice.simple;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.TimeZone;
 import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.Test;
@@ -42,5 +45,21 @@ class RulesFrontendImplTest {
         assertEquals(false, frontend.execute("service", "canRedeploy"));
         assertEquals(false, frontend.getValue("service", "redeployable"));
         assertEquals(true, new Service().canRedeploy());
+    }
+
+    @Test
+    void aMethodRefusedToTheFrontendKeepsTheCauseOfTheRefusal() throws Exception {
+        // A public class of a package the JDK exports to nobody: its own public methods are refused to a caller
+        var bean = TimeZone.getTimeZone("UTC");
+        var service = mock(OpenLService.class);
+        when(service.getName()).thenReturn("zone");
+        when(service.getServiceBean()).thenReturn(bean);
+        var frontend = new RulesFrontendImpl();
+        frontend.registerService(service);
+
+        var refused = assertThrows(InternalError.class, () -> frontend.execute("zone", "getRawOffset"));
+
+        assertInstanceOf(IllegalAccessException.class, refused.getCause());
+        assertEquals(refused.getCause().toString(), refused.getMessage());
     }
 }

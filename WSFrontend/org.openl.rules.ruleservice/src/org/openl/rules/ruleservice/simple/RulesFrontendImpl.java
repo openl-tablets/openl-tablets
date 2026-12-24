@@ -115,7 +115,7 @@ public class RulesFrontendImpl implements RulesFrontend {
         try {
             return serviceMethod.invoke(serviceBean, params);
         } catch (IllegalAccessException e) {
-            throw new InternalError(e.toString());
+            throw new InternalError(e.toString(), e);
         } catch (InvocationTargetException e) {
             var t = e.getCause();
             throw new MethodInvocationException(t.toString(), t);
