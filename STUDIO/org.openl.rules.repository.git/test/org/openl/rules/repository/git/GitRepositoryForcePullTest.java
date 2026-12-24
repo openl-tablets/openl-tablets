@@ -1,7 +1,9 @@
 package org.openl.rules.repository.git;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.openl.rules.repository.git.TestGitUtils.createNewFile;
 import static org.openl.rules.repository.git.TestGitUtils.writeText;
@@ -18,6 +20,7 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.errors.IllegalTodoFileModification;
 import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.RebaseTodoLine;
+import org.eclipse.jgit.lib.RepositoryState;
 import org.eclipse.jgit.transport.RefSpec;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
@@ -100,6 +103,29 @@ class GitRepositoryForcePullTest {
 
         assertNotEquals("v1", commit);
         assertEquals("v1", repo.listHistory("README.md").getFirst().getVersion());
+    }
+
+    @Test
+    void aPullFailingWithARuntimeExceptionLeavesNoMergeBehind() throws IOException, GitAPIException {
+        // A commit the remote has not, so the pull has to merge.
+        var local = new File(new File(root, "repositories"), "local");
+        try (var git = Git.open(local)) {
+            createNewFile(local, "local.txt", "local");
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage("Local commit").setCommitter("User 1", "user1@email.to").call();
+        }
+        createNewFile(local2.getRepository().getDirectory().getParentFile(), "remote.txt", "remote");
+        local2.add().addFilepattern(".").call();
+        local2.commit().setMessage("Remote commit").call();
+        local2.push().call();
+
+        // A blank author name is refused after the merge is made and before it is committed.
+        var failure = assertThrows(IOException.class, () -> repo.pull(new UserInfo("", "", "")));
+
+        assertInstanceOf(IllegalArgumentException.class, failure.getCause());
+        try (var git = Git.open(local)) {
+            assertEquals(RepositoryState.SAFE, git.getRepository().getRepositoryState());
+        }
     }
 
     @Test

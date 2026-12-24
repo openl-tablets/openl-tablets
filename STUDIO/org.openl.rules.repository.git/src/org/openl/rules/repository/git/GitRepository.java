@@ -1368,7 +1368,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
             applyMergeCommit(mergeResult, getMergeMessage(r), mergeAuthor);
 
-        } catch (GitAPIException | IOException e) {
+        } catch (GitAPIException | IOException | RuntimeException e) {
             reset(commitToRevert);
             throw e;
         } finally {
