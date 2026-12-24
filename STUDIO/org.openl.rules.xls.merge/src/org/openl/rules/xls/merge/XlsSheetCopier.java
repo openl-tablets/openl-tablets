@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
@@ -33,6 +34,8 @@ import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFDrawing;
 import org.apache.poi.xssf.usermodel.XSSFPicture;
+import org.apache.poi.xssf.usermodel.XSSFPictureData;
+import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.xmlbeans.XmlObject;
@@ -637,9 +640,7 @@ final class XlsSheetCopier {
             src.picture = entry.getValue();
             var destPic = pictures2.get(entry.getKey());
             if (destPic != null) {
-                try (var os = destPic.getPictureData().getPackagePart().getOutputStream()) {
-                    os.write(src.picture.getPictureData().getData());
-                }
+                replacePictureData(destPic, src.picture.getPictureData());
             } else {
                 createPicture(src, dest);
             }
@@ -654,22 +655,79 @@ final class XlsSheetCopier {
     }
 
     /**
-     * Delete picture from sheet
-     *
-     * @param picture to delete
+     * Gives the picture the data of another one. A picture that shares its data with other pictures, as copies of
+     * one picture do, gets data of its own, so the others show what they showed.
      */
-    private static void deletePicture(XSSFPicture picture) {
-        var id = Optional.ofNullable(picture.getCTPicture())
+    private static void replacePictureData(XSSFPicture picture, XSSFPictureData data) throws IOException {
+        var media = picture.getPictureData().getPackagePart();
+        var workbook = picture.getSheet().getWorkbook();
+        if (picturesOf(workbook, media) == 1) {
+            try (var os = media.getOutputStream()) {
+                os.write(data.getData());
+            }
+            return;
+        }
+        var id = embedOf(picture);
+        var drawing = picture.getDrawing();
+        var added = workbook.getAllPictures().get(workbook.addPicture(data.getData(), data.getPictureType()));
+        var relation = drawing.addRelation(null, XSSFRelation.IMAGES, added).getRelationship();
+        picture.getCTPicture().getBlipFill().getBlip().setEmbed(relation.getId());
+        if (picturesOf(drawing, id) == 0) {
+            drawing.getPackagePart().removeRelationship(id);
+        }
+    }
+
+    /** The id of the relationship of the drawing that leads to the data of the picture, or {@code null}. */
+    private static @Nullable String embedOf(XSSFPicture picture) {
+        return Optional.ofNullable(picture.getCTPicture())
                 .map(CTPicture::getBlipFill)
                 .map(CTBlipFillProperties::getBlip)
                 .map(CTBlip::getEmbed)
                 .orElse(null);
+    }
+
+    /** How many pictures of the drawing show the data the relationship leads to. */
+    private static long picturesOf(XSSFDrawing drawing, @Nullable String id) {
+        return drawing.getShapes()
+                .stream()
+                .filter(XSSFPicture.class::isInstance)
+                .filter(shape -> id != null && id.equals(embedOf((XSSFPicture) shape)))
+                .count();
+    }
+
+    /** How many pictures of the workbook show the data the part holds. */
+    private static long picturesOf(XSSFWorkbook workbook, PackagePart media) {
+        var pictures = 0L;
+        for (Sheet sheet : workbook) {
+            if (sheet.getDrawingPatriarch() instanceof XSSFDrawing drawing) {
+                pictures += drawing.getRelationParts()
+                        .stream()
+                        .filter(relation -> media.equals(relation.getDocumentPart().getPackagePart()))
+                        .mapToLong(relation -> picturesOf(drawing, relation.getRelationship().getId()))
+                        .sum();
+            }
+        }
+        return pictures;
+    }
+
+    /**
+     * Deletes the picture from its sheet. Its data stays while another picture shows it: copies of one picture share
+     * their data.
+     *
+     * @param picture to delete
+     */
+    private static void deletePicture(XSSFPicture picture) {
+        var id = embedOf(picture);
         var drawing = picture.getDrawing();
-        if (id != null) {
+        // The picture is still counted: it is taken out of the drawing below
+        if (id != null && picturesOf(drawing, id) == 1) {
             var packagePart = drawing.getPackagePart();
+            var media = drawing.getRelationPartById(id).getDocumentPart().getPackagePart();
+            var last = picturesOf(picture.getSheet().getWorkbook(), media) == 1;
             packagePart.removeRelationship(id);
-            packagePart.getPackage()
-                    .deletePartRecursive(drawing.getRelationPartById(id).getDocumentPart().getPackagePart().getPartName());
+            if (last) {
+                packagePart.getPackage().deletePartRecursive(media.getPartName());
+            }
         }
 
         try (var cursor = picture.getCTPicture().newCursor()) {

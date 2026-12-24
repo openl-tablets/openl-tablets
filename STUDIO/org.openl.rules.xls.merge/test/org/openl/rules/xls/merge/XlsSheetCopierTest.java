@@ -13,10 +13,13 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -165,6 +168,106 @@ class XlsSheetCopierTest {
             assertEquals(2, new Cursor(dest, target).getSheetPictures().size());
             assertFalse(XlsSheetsMatcher.hasChanges(src, sheet, dest, target));
         }
+    }
+
+    /** A picture replaced gets data of its own when a picture of another sheet shows the same data. */
+    @Test
+    void replacesAPictureAndKeepsThePictureOfAnotherSheetThatSharesItsData() throws IOException {
+        try (var src = new XSSFWorkbook(); var dest = savedWithSharedPicture(new int[] {3}, new int[] {3})) {
+            var sheet = sheetWithPictures(src, src.addPicture(NEW_PNG, Workbook.PICTURE_TYPE_PNG), 3);
+            var target = dest.getSheetAt(0);
+
+            XlsSheetCopier.copy(src, sheet, dest, target, null);
+
+            try (var saved = saved(dest)) {
+                assertEquals(List.of(List.of(hex(NEW_PNG)), List.of(hex(OLD_PNG))), pictureDataOf(saved));
+            }
+        }
+    }
+
+    /** A picture deleted leaves the data that another picture of its sheet, or of another sheet, still shows. */
+    @Test
+    void deletesAPictureAndKeepsThePicturesThatShareItsData() throws IOException {
+        try (var src = new XSSFWorkbook(); var dest = savedWithSharedPicture(new int[] {1, 5}, new int[] {3})) {
+            var sheet = sheetWithPictures(src, src.addPicture(OLD_PNG, Workbook.PICTURE_TYPE_PNG), 1);
+            var target = dest.getSheetAt(0);
+
+            XlsSheetCopier.copy(src, sheet, dest, target, null);
+
+            try (var saved = saved(dest)) {
+                assertEquals(List.of(List.of(hex(OLD_PNG)), List.of(hex(OLD_PNG))), pictureDataOf(saved));
+            }
+        }
+    }
+
+    /** The data of the last picture that shows it is deleted with the picture. */
+    @Test
+    void deletesTheDataOfAPictureNoOtherPictureShares() throws IOException {
+        try (var src = new XSSFWorkbook(); var dest = savedWithSharedPicture(new int[] {1, 5}, new int[0])) {
+            var sheet = src.createSheet();
+            sheet.createDrawingPatriarch();
+            var target = dest.getSheetAt(0);
+
+            XlsSheetCopier.copy(src, sheet, dest, target, null);
+
+            try (var saved = saved(dest)) {
+                assertEquals(List.of(List.of(), List.of()), pictureDataOf(saved));
+                assertEquals(List.of(), saved.getAllPictures());
+            }
+        }
+    }
+
+    private static final byte[] OLD_PNG = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10};
+    private static final byte[] NEW_PNG = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1};
+
+    /**
+     * A workbook read from a file, as a merge reads it, with two sheets whose pictures, at the rows given, all show
+     * the same data.
+     */
+    private static XSSFWorkbook savedWithSharedPicture(int[] rows, int[] otherRows) throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var picture = workbook.addPicture(OLD_PNG, Workbook.PICTURE_TYPE_PNG);
+            sheetWithPictures(workbook, picture, rows);
+            sheetWithPictures(workbook, picture, otherRows);
+            return saved(workbook);
+        }
+    }
+
+    private static Sheet sheetWithPictures(Workbook workbook, int picture, int... rows) {
+        var sheet = workbook.createSheet();
+        var drawing = sheet.createDrawingPatriarch();
+        for (int row : rows) {
+            var anchor = workbook.getCreationHelper().createClientAnchor();
+            anchor.setRow1(row);
+            anchor.setRow2(row + 1);
+            anchor.setCol1(1);
+            anchor.setCol2(2);
+            drawing.createPicture(anchor, picture);
+        }
+        return sheet;
+    }
+
+    private static XSSFWorkbook saved(XSSFWorkbook workbook) throws IOException {
+        try (var bytes = new ByteArrayOutputStream()) {
+            workbook.write(bytes);
+            return new XSSFWorkbook(new ByteArrayInputStream(bytes.toByteArray()));
+        }
+    }
+
+    /** The data each picture shows, by sheet. */
+    private static List<List<String>> pictureDataOf(XSSFWorkbook workbook) {
+        var data = new ArrayList<List<String>>();
+        for (Sheet sheet : workbook) {
+            data.add(new Cursor(workbook, sheet).getSheetPictures()
+                    .stream()
+                    .map(picture -> hex(picture.getPictureData().getData()))
+                    .toList());
+        }
+        return data;
+    }
+
+    private static String hex(byte[] data) {
+        return HexFormat.of().formatHex(data);
     }
 
     /** A workbook read from a file, as a merge reads it, with a sheet holding one picture. */
