@@ -12,9 +12,9 @@ import { harness, textOf, useToolHarness } from '../testing/harness.js'
 useToolHarness()
 
 /** Answers whether a version of a file of project p1 holds it: the working copy without a version. */
-const answerMeta = (path: string, version: string | undefined, found = true): void => {
+const answerMeta = (path: string, version: string | undefined, found = true, size = 10): void => {
     harness.mockHttp.onGet(`/projects/p1/files/${path}`, { params: expect.objectContaining({ view: 'meta', version }) })
-        .reply(found ? 200 : 404, found ? { path, type: 'file', size: 10 } : { message: 'Not found' })
+        .reply(found ? 200 : 404, found ? { path, type: 'file', size } : { message: 'Not found' })
 }
 
 /** Answers the text of a version of a file of project p1. */
@@ -445,6 +445,26 @@ describe('openl_repository_project_revision_changes of a file', () => {
         expect(text).toBe('notes.txt: revision r1 → revision r2\n'
             + 'Compare in OpenL Studio: http://localhost:8080/compare?projectId=p1&base=r1&revision=r2&file=notes.txt\n\n'
             + '5 lines of the diff.\n\n```diff\n@@ -1,3 +1,3 @@\n one\n-two\n+2\n three\n```')
+    })
+
+    it('reads neither version of a text file when one is over 10 MB, and names the tool that links them', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('data/big.csv', 'r1')
+        answerMeta('data/big.csv', undefined, true, 10 * 1024 * 1024 + 1)
+
+        const text = textOf(await executeTool(
+            'repository_project_revision_changes',
+            { projectId: 'p1', path: 'data/big.csv', base: 'r1' },
+            harness.client
+        ))
+
+        expect(text).toMatch(/^data\/big\.csv: revision r1 → the working copy\nCompare in OpenL Studio: \S+\n\n/)
+        expect(text).toContain(
+            '\n\nA version of the file is over 10 MB, too large to compare here: '
+            + 'download both versions by the links of openl_read_project_file '
+        )
+        const read = harness.mockHttp.history.get.filter((request) => request.params?.view !== 'meta')
+        expect(read.map((request) => request.url)).toEqual(['/projects/p1/history/changes'])
     })
 
     it('says when both versions of a text read the same, and when a file is not text', async () => {

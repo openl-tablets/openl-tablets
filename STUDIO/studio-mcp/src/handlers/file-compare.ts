@@ -49,11 +49,16 @@ interface FileComparisonRequest {
     offset: number
 }
 
-/** One of the two versions compared: a revision, or the working copy, and whether it holds the file. */
+/** One of the two versions compared: a revision, or the working copy, whether it holds the file, and its size there. */
 interface Version {
     revision?: string
     holds: boolean
+    /** The size of the file in bytes, when the version holds it and OpenL Studio tells it. */
+    size?: number
 }
+
+/** The size of a version of a text file up to which its versions are read to be compared line by line. */
+const COMPARED_TEXT_BYTES = 10 * 1024 * 1024
 
 /** The revisions of the versions compared, as the history names them; the working copy has none. */
 interface ComparedRevisions {
@@ -90,10 +95,19 @@ async function versionsOf(client: OpenLClient, request: FileComparisonRequest): 
     }
 }
 
-/** Whether a version holds the file. A revision is a commit, so it is read whichever branch the project is on. */
-async function holds(client: OpenLClient, request: FileComparisonRequest, revision: string | undefined): Promise<boolean> {
-    return client.getProjectFileMeta(request.projectId, request.path, { version: revision })
-        .then(() => true, (error: unknown) => (isNotFoundError(error) ? false : Promise.reject(error)))
+/**
+ * A version of the file: whether it holds the file, and the size of the file there. A revision is a commit, so it is
+ * read whichever branch the project is on.
+ */
+async function versionAt(
+    client: OpenLClient,
+    request: FileComparisonRequest,
+    revision: string | undefined
+): Promise<Version> {
+    return client.getProjectFileMeta(request.projectId, request.path, { version: revision }).then(
+        ({ size }) => ({ revision, holds: true, size }),
+        (error: unknown) => (isNotFoundError(error) ? { revision, holds: false } : Promise.reject(error))
+    )
 }
 
 /** What the later version did to a file one version does not hold, which the Compare window needs to be told. */
@@ -143,12 +157,10 @@ export async function compareProjectFile(
     // A base of another branch is compared from the revision both parted at, as a pull request shows a branch
     const since = common ?? base
     // Both versions are asked about at once: neither answer waits for the other
-    const [firstHolds, secondHolds] = await Promise.all([
-        since !== undefined && holds(client, request, since),
-        holds(client, request, revision),
+    const [first, second] = await Promise.all([
+        since === undefined ? { holds: false } : versionAt(client, request, since),
+        versionAt(client, request, revision),
     ])
-    const first: Version = { revision: since, holds: firstHolds }
-    const second: Version = { revision, holds: secondHolds }
     if (!first.holds && !second.holds) {
         throw new ProtocolError(ProtocolErrorCode.InvalidParams,
             `Neither ${labelOf({ ...first, holds: true })} nor ${labelOf({ ...second, holds: true })} holds '${request.path}'.`)
@@ -908,6 +920,11 @@ async function compareText(
     [first, second]: [Version, Version],
     head: string[]
 ): Promise<string> {
+    // Both versions would be held whole at once, for every call comparing such a file
+    if (Math.max(first.size ?? 0, second.size ?? 0) > COMPARED_TEXT_BYTES) {
+        return under(head, 'A version of the file is over 10 MB, too large to compare here: '
+            + 'download both versions by the links of openl_read_project_file and compare them in a shell.')
+    }
     const [before, after] = await Promise.all([textAt(client, request, first), textAt(client, request, second)])
     if (before === undefined || after === undefined) {
         return under(head, 'The file is not text, so its versions are not compared line by line.')
