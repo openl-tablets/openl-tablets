@@ -93,6 +93,7 @@ Supported range formats are as follows:
 The following rules apply:
 
 -   Infinities in IntRange are represented as `Long.MIN_VALUE` for -∞ and `Long.MAX_VALUE` for +∞.
+-   A number checked against an IntRange is compared as it is, never cut to a whole number first: `2.5` is in `1-3`, `3.5` is not, and `<5` holds `4.5` and does not hold `5.0`. A whole number beyond the Long range is compared as it is too, so it is in `5+` and not in `1-3`. An infinity is only in a range that has no border on its side, such as `5+` for +∞, and `NaN` is in no range. An IntRange used as a DoubleRange keeps its borders, open and closed, as they are written.
 -   Using of ".." and "..." requires spaces between numbers and dots.
 -   Numbers can be enhanced with commas that group the thousands and `K`, `M`, `B` as a postfix, for example, `1,500` is `1500` and `2K` is `2000`. A currency sign, such as `$` in `$1,500`, is not supported. A comma must separate groups of three digits. In a smart or simple rules column that holds arrays, such as `1, 3`, a comma separates the array elements instead. An IntRange border is a whole number, so `1.5K` requires a DoubleRange. Number cells and formulas accept the same `K`, `M`, `B` multipliers.
 -   For negative values, use the '`-`' (minus) sign before the number, for example, `-<number>`.

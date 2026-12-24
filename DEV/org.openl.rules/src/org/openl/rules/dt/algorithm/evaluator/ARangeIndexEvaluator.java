@@ -90,6 +90,10 @@ public abstract class ARangeIndexEvaluator extends AConditionEvaluator {
             vFrom = rangeFrom(range);
             vTo = rangeTo(range);
         }
+        if (vTo == null && vFrom instanceof Long && rangeAdaptor != null && rangeAdaptor.isUnboundedWithoutMax()) {
+            // the domain of such a range is open above
+            vTo = Long.MAX_VALUE;
+        }
         if (!(vFrom instanceof Long from) || !(vTo instanceof Long until)) {
             throw new DomainCanNotBeDefined("Domain cannot be converted to Long", null);
         }

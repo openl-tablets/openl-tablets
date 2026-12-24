@@ -1,13 +1,11 @@
 package org.openl.rules.dt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import org.openl.rules.TestUtils;
-import org.openl.rules.dt.type.IntRangeAdaptor;
 
 /**
  * @author DLiauchuk
@@ -64,12 +62,11 @@ class IntRangeRulesParsingTest {
     }
 
     /**
-     * Test that Long.MAX_VALUE won`t get to range. As during current implementation it can`t be covered. See
-     * {@link IntRangeAdaptor#getMax(org.openl.rules.helpers.IntRange)}
+     * The largest long is in a range that ends with it: the rule takes the income plus one.
      */
     @Test
     void testMaxInt() {
-        assertNull(invoke("testMaxInt", true, Long.MAX_VALUE - 1));
+        assertEquals("rule1", invoke("testMaxInt", true, Long.MAX_VALUE - 1));
     }
 
     @Test

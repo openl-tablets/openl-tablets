@@ -84,6 +84,16 @@ their own, as listed for the developers.
   `Duplicated key in an unique index: <value>`, and the other rows are loaded. Before, a repeated value of up to
   4 characters failed the whole table with `Duplicated key: <value> in rows 0 and 1.`, and a longer one compiled,
   the reference to it finding one of the rows. Give each row a value of its own.
+* **A range of whole numbers compares a number as it is.** A number checked against an `IntRange` is no longer cut
+  to a whole number first. `range.contains(3.5)` is `false` for `1-3` and `range.contains(-0.5)` is `false` for `0-5`,
+  where both were `true`; `NaN` is in no range, where it was in a range that holds 0; an infinity is only in a range
+  with no border on its side, such as `5+`. A `BigInteger` or `BigDecimal` beyond the `Long` range is compared as it
+  is, where it was cut to another number or found in no range: it is in `5+` and not in `1-3`. An `IntRange` used
+  for a decimal number keeps its open borders: in a decision table with a `Double`, `Float` or `BigDecimal` input and
+  in `contains(range, 5.0)`, `<5` and `[1; 5)` no longer hold `5.0`, and `(1; 5]` no longer holds `1.0`, and `5+`
+  holds a number above the `Long` range. A `BigInteger` or `BigDecimal` beyond the `Long` range cast to an `IntRange`
+  gives the range of the nearest `Long` number, as a `Double` does, where it gave the range of another number. To
+  check the whole part of a number, as before, cut it first: `range.contains((long) amount)`.
 
 ## Administrators
 

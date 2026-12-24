@@ -21,6 +21,9 @@ import org.openl.rules.range.RangeParser;
 @XmlRootElement
 public class IntRange extends Range<Long> implements INumberRange {
     private static final int TO_INT_RANGE_CAST_DISTANCE = CastFactory.AFTER_FIRST_WAVE_CASTS_DISTANCE + 8;
+    private static final BigInteger LONG_MIN = BigInteger.valueOf(Long.MIN_VALUE);
+    private static final BigInteger LONG_MAX = BigInteger.valueOf(Long.MAX_VALUE);
+    private static final double TWO_POW_63 = 0x1p63;
 
     @Getter
     protected long min;
@@ -57,20 +60,83 @@ public class IntRange extends Range<Long> implements INumberRange {
         this.type = Type.DEGENERATE;
     }
 
+    /**
+     * Tells whether the whole number is in the range. A number beyond the range of a {@code long} is compared as it
+     * is: it is in a range that has no bound on its side only.
+     */
     public boolean contains(BigInteger value) {
-        if (value == null) {
-            return false;
-        }
-        try {
-            return contains(value.longValueExact());
-        } catch (ArithmeticException e) {
-            return false;
-        }
+        return value != null && containsDecimal(new BigDecimal(value));
     }
 
+    /**
+     * Tells whether the number is in the range.
+     *
+     * <p>A number is compared as it is, never cut to a whole number first: {@code 2.5} is in {@code 1-3}, and
+     * {@code 3.5} is not. A number beyond the range of a {@code long} is not cut either.
+     *
+     * <p>An infinity is in a range that has no bound on its side only. NaN is in no range.
+     */
     @Override
     public boolean contains(Number n) {
-        return n != null && contains(n.longValue());
+        return switch (n) {
+            case null -> false;
+            case BigInteger value -> contains(value);
+            case BigDecimal value -> containsDecimal(value);
+            case Double value -> containsDecimal(value);
+            case Float value -> containsDecimal(value.doubleValue());
+            default -> contains(n.longValue());
+        };
+    }
+
+    private boolean containsDecimal(double value) {
+        if (Double.isNaN(value)) {
+            return false;
+        } else if (Double.isInfinite(value)) {
+            return (value > 0 ? type.right : type.left) == Bound.UNBOUND;
+        }
+        if (type.left != Bound.UNBOUND) {
+            var comparison = compare(value, min);
+            if (comparison < 0 || comparison == 0 && type.left == Bound.OPEN) {
+                return false;
+            }
+        }
+        if (type.right != Bound.UNBOUND) {
+            var comparison = compare(value, max);
+            return comparison < 0 || comparison == 0 && type.right != Bound.OPEN;
+        }
+        return true;
+    }
+
+    /**
+     * Compares a finite number with a whole bound exactly, with no rounding of either of them.
+     */
+    private static int compare(double value, long bound) {
+        if (value >= TWO_POW_63) {
+            return 1;
+        } else if (value < -TWO_POW_63) {
+            return -1;
+        }
+        // The whole part of a number in the range of a long is exact, both as a long and as a double.
+        var whole = (long) value;
+        if (whole != bound) {
+            return Long.compare(whole, bound);
+        }
+        // The fraction is exact as well. Its sign is taken so, that -0.0 is equal to 0.
+        return (int) Math.signum(value - (double) whole);
+    }
+
+    private boolean containsDecimal(BigDecimal value) {
+        if (type.left != Bound.UNBOUND) {
+            var comparison = value.compareTo(BigDecimal.valueOf(min));
+            if (comparison < 0 || comparison == 0 && type.left == Bound.OPEN) {
+                return false;
+            }
+        }
+        if (type.right != Bound.UNBOUND) {
+            var comparison = value.compareTo(BigDecimal.valueOf(max));
+            return comparison < 0 || comparison == 0 && type.right != Bound.OPEN;
+        }
+        return true;
     }
 
     /**
@@ -190,16 +256,24 @@ public class IntRange extends Range<Long> implements INumberRange {
         return TO_INT_RANGE_CAST_DISTANCE;
     }
 
+    /**
+     * Gives the range of one number. A number beyond the range of a {@code long} gives the nearest {@code long}, as
+     * the cast of a {@code double} does.
+     */
     public static IntRange cast(BigInteger x, IntRange y) {
-        return new IntRange(x.longValue());
+        return new IntRange(x.max(LONG_MIN).min(LONG_MAX).longValue());
     }
 
     public static int distance(BigInteger x, IntRange y) {
         return TO_INT_RANGE_CAST_DISTANCE;
     }
 
+    /**
+     * Gives the range of the whole part of a number. A number beyond the range of a {@code long} gives the nearest
+     * {@code long}, as the cast of a {@code double} does.
+     */
     public static IntRange cast(BigDecimal x, IntRange y) {
-        return new IntRange(x.longValue());
+        return cast(x.toBigInteger(), y);
     }
 
     public static int distance(BigDecimal x, IntRange y) {

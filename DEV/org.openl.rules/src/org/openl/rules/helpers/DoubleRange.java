@@ -52,6 +52,12 @@ public class DoubleRange extends Range<Double> implements INumberRange {
         validate();
     }
 
+    private DoubleRange(double lowerBound, double upperBound, Type type) {
+        this.lowerBound = lowerBound;
+        this.upperBound = upperBound;
+        this.type = type;
+    }
+
     public DoubleRange() {
         lowerBound = 0;
         upperBound = 0;
@@ -211,10 +217,19 @@ public class DoubleRange extends Range<Double> implements INumberRange {
         return TO_DOUBLE_RANGE_CAST_DISTANCE;
     }
 
+    /**
+     * Gives the range of decimal numbers with the bounds of a range of whole numbers.
+     *
+     * <p>A bound stays as it is written: an open one stays open, so {@code <5} holds 4.5 and does not hold 5. A side
+     * without a bound has none in the result either, so {@code 5+} holds every number from 5 and the infinity.
+     */
     // The widening to floating point is intended; an explicit cast here is reported as redundant (java:S1905).
     @SuppressWarnings("java:S9395")
     public static DoubleRange autocast(IntRange x, DoubleRange y) {
-        return new DoubleRange(x.getMin(), x.getMax());
+        var type = x.getType();
+        return new DoubleRange(type.left == Bound.UNBOUND ? Double.NEGATIVE_INFINITY : x.getMin(),
+                type.right == Bound.UNBOUND ? Double.POSITIVE_INFINITY : x.getMax(),
+                type);
     }
 
 }

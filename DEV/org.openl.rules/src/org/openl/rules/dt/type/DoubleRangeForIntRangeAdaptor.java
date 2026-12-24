@@ -1,7 +1,14 @@
 package org.openl.rules.dt.type;
 
+import org.openl.rules.helpers.DoubleRange;
 import org.openl.rules.helpers.IntRange;
 
+/**
+ * Reads the bounds of a range of whole numbers for a decimal input.
+ *
+ * <p>The bounds are the ones of the range of decimal numbers the range is cast to, so an index finds the rules the
+ * condition finds: an open bound stays open, and a side without a bound takes the infinity in.
+ */
 public final class DoubleRangeForIntRangeAdaptor implements IRangeAdaptor<IntRange, Double> {
     private static final DoubleRangeForIntRangeAdaptor INSTANCE = new DoubleRangeForIntRangeAdaptor();
 
@@ -12,25 +19,14 @@ public final class DoubleRangeForIntRangeAdaptor implements IRangeAdaptor<IntRan
         return INSTANCE;
     }
 
-    // The widening to floating point is intended; an explicit cast here is reported as redundant (java:S1905).
-    @SuppressWarnings("java:S9395")
     @Override
     public Double getMax(IntRange range) {
-        if (range == null) {
-            return null;
-        }
-
-        double max = range.getMax();
-        // the max moves to the right, so that the upper bound of the range gets into the interval
-        return max + Math.ulp(max);
+        return range == null ? null : DoubleRangeAdaptor.getInstance().getMax(DoubleRange.autocast(range, null));
     }
 
     @Override
     public Double getMin(IntRange range) {
-        if (range == null) {
-            return null;
-        }
-        return (double) range.getMin();
+        return range == null ? null : DoubleRangeAdaptor.getInstance().getMin(DoubleRange.autocast(range, null));
     }
 
     @Override

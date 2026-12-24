@@ -60,6 +60,8 @@ class RelationIndexBoundsTest {
             row = table(sheet, row, "Integer", "intUpTo", "<=", "5", "2147483647");
             row = table(sheet, row, "Integer", "intAbove", ">", "2147483647", "5");
             row = table(sheet, row, "Long", "longUpTo", "<=", "5", "9223372036854775807");
+            row = ranges(sheet, row, "longAboveTheLargest", ">9223372036854775807");
+            row = ranges(sheet, row, "longAboveTheLargestByRows", ">9223372036854775807", "= new IntRange(\"<0\")");
             row = table(sheet, row, "Short", "shortUpTo", "<=", "5", "32767");
             row = table(sheet, row, "Byte", "byteUpTo", "<=", "5", "127");
             for (var type : List.of("Double", "Float")) {
@@ -158,6 +160,19 @@ class RelationIndexBoundsTest {
         assertNull(TestUtils.invoke(rules, "intAbove", 5));
     }
 
+    /** A range of whole numbers above the largest one holds no number, whether an index or the range is asked. */
+    @ParameterizedTest
+    @ValueSource(strings = {"longAboveTheLargest", "longAboveTheLargestByRows"})
+    void aRangeAboveTheLargestValueOfTheTypeHoldsNoValue(String table) {
+        assertNull(TestUtils.invoke(rules, table, 5L));
+        assertNull(TestUtils.invoke(rules, table, Long.MAX_VALUE));
+    }
+
+    @Test
+    void aRangeWrittenAsAFormulaIsStillFoundBesideARangeAboveTheLargestValue() {
+        assertEquals("rule 2", TestUtils.invoke(rules, "longAboveTheLargestByRows", -5L));
+    }
+
     @Test
     void betweenALimitAndTheLargestValueOfTheType() {
         assertEquals("5..2147483647", TestUtils.invoke(rules, "intBetween", 7));
@@ -215,6 +230,24 @@ class RelationIndexBoundsTest {
         row(sheet, row++, "Limit", "Result");
         for (var limit : limits) {
             row(sheet, row++, limitPrefix + limit, limit);
+        }
+        return row + 1;
+    }
+
+    /**
+     * Writes a Rules table that returns the number of the first rule whose range of whole numbers holds the input,
+     * as {@code rule 1}.
+     *
+     * @return the row after the table
+     */
+    private static int ranges(Sheet sheet, int row, String name, String... ranges) {
+        row(sheet, row++, "Rules String " + name + "(Long input)");
+        row(sheet, row++, "C1", "RET1");
+        row(sheet, row++, "input", "result");
+        row(sheet, row++, "IntRange range", "String result");
+        row(sheet, row++, "Range", "Result");
+        for (var i = 0; i < ranges.length; i++) {
+            row(sheet, row++, ranges[i], "rule " + (i + 1));
         }
         return row + 1;
     }

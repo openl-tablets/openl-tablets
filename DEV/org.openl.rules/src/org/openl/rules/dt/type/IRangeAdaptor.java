@@ -40,6 +40,14 @@ public interface IRangeAdaptor<T, C extends Comparable<?>> {
         return false;
     }
 
+    /**
+     * Tells whether a range without a max bound and with a min bound holds every value from the min bound on, so
+     * the values it tells apart end at its min bound.
+     */
+    default boolean isUnboundedWithoutMax() {
+        return false;
+    }
+
     default boolean useOriginalSource() {
         return false;
     }

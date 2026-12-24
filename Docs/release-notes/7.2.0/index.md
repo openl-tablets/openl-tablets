@@ -518,6 +518,11 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   'Calc' is not found". The import now has the error of the Groovy compiler with the file, the line and the cause.
 * Fixed `toMap()` and the copy constructor of a SpreadsheetResult failing with a NullPointerException when the result
   was built by its setters or read back by JAXB, Jackson or Java deserialization.
+* Fixed a range of whole numbers finding a number it does not hold: `contains` of an `IntRange` cut a fraction off
+  first, so `3.5` was in `1-3` and `NaN` in `0-5`, cut a whole number beyond the `Long` range to another number, and
+  an `IntRange` used for a decimal number lost its open borders, so `<5` held `5.0`.
+* Fixed a decision table with an index never finding the largest `Long` number in a range of whole numbers that holds
+  it, such as `7+`.
 
 ### Server Locale and Charset
 
