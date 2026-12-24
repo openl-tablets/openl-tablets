@@ -10,6 +10,9 @@ import org.openl.rules.util.Statistics.Result;
 
 /**
  * Product functions for different types of numbers.
+ *
+ * <p>A product of {@code Long} numbers beyond the {@code Long} range wraps around without an error, as {@code *} of
+ * Java does.
  */
 @Pure
 public final class Product {

@@ -220,6 +220,34 @@ class StringsTest {
         assertEquals("", substr("abcdef", Integer.MAX_VALUE, Integer.MAX_VALUE));
     }
 
+    @Test
+    void testSubstrFromTheEnd() {
+        assertNull(substr(null, -1, 1));
+        assertEquals("", substr("", -1, 1));
+        assertEquals("de", substr("abcdef", -3, 2));
+        assertEquals("ef", substr("abcdef", -2, 2));
+        assertEquals("e", substr("abcdef", -2, 1));
+        assertEquals("f", substr("abcdef", -1, 1));
+        assertEquals("ef", substr("abcdef", -2, 5));
+        assertEquals("ef", substr("abcdef", -2, Integer.MAX_VALUE));
+        assertEquals("abcdef", substr("abcdef", -6, 6));
+        assertEquals("abcdef", substr("abcdef", -6, 7));
+        assertEquals("", substr("abcdef", -2, 0));
+        assertEquals("", substr("abcdef", -2, -1));
+    }
+
+    /** The piece starts before the text: only its characters inside the text are taken. */
+    @Test
+    void testSubstrFromBeforeTheBeginning() {
+        assertEquals("a", substr("abcdef", -8, 3));
+        assertEquals("ab", substr("abcdef", -7, 3));
+        assertEquals("", substr("abcdef", -8, 2));
+        assertEquals("", substr("abcdef", -10, 2));
+        assertEquals("abcdef", substr("abcdef", -10, 20));
+        assertEquals("abcde", substr("abcdef", Integer.MIN_VALUE, Integer.MAX_VALUE));
+        assertEquals("", substr("abcdef", Integer.MIN_VALUE, Integer.MIN_VALUE));
+    }
+
     static Stream<Arguments> testSubstringWithEnd() {
         return Stream.of(
                 arguments(null, -1, 0, null),

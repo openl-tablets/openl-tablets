@@ -103,6 +103,12 @@ their own, as listed for the developers.
   condition `input >= limit` or `input < limit` on a `Double` or `Float` takes an input one such unit below the limit as
   equal to it, as the operators do, also when it finds the rule through an index. Compare with the strict operators,
   such as `====` and `<==`, to tell such numbers apart.
+* **`substr` counts a negative position from the end for any length.** `substr("abcdef", -2, 2)` is `ef`, and
+  `substr("abcdef", -2, 5)` is `ef` too: the substring starts 2 characters before the end and stops at the end of the
+  text. Before, a substring from a negative position that reached the end of the text or went beyond it was read
+  another way and gave an empty text, or the beginning of the text as `substr("abcdef", -6, 7)` gave `a`; only one
+  that stopped before the end, such as `substr("abcdef", -3, 2)`, gave `de`, as it does now. A rule that relied on
+  the empty text must check the position itself. A position of 0 or more works as before.
 
 ## Administrators
 

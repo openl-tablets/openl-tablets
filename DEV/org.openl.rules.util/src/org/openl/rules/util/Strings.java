@@ -256,16 +256,37 @@ public final class Strings {
     /**
      * Gets a substring of the specified length that starts at the given zero-based position.
      *
-     * <p>The substring ends at the end of the String when the length goes beyond it. An empty String is returned when
-     * the position is beyond the end of the String. A null String returns null.
+     * <p>A negative position counts back from the end of the String, so -2 is the position of the last but one
+     * character. The substring is the characters of the String among the {@code length} ones from that position:
+     * the part before the beginning or beyond the end of the String is left out.
+     *
+     * <p>An empty String is returned when the position is beyond the end of the String. A null String returns null.
+     *
+     * <p><code>
+     * substr("abcdef", 2, 2)  = "cd" <br />
+     * substr("abcdef", 2, 10) = "cdef" <br />
+     * substr("abcdef", 7, 1)  = "" <br />
+     * substr("abcdef", -3, 2) = "de" <br />
+     * substr("abcdef", -2, 2) = "ef" <br />
+     * substr("abcdef", -2, 5) = "ef" <br />
+     * substr("abcdef", -8, 3) = "a" <br />
+     * </code>
      *
      * @param str    the String to get the substring from, may be null
-     * @param pos    the zero-based position to start from
+     * @param pos    the zero-based position to start from, negative means count back from the end of the String by
+     *               this many characters
      * @param length the number of characters to take
      * @return the substring, null if null String input
      */
     public static String substr(String str, int pos, int length) {
-        return substring(str, pos, Math.clamp((long) pos + length, Integer.MIN_VALUE, Integer.MAX_VALUE));
+        if (str == null || pos >= 0) {
+            return substring(str, pos, Math.clamp((long) pos + length, Integer.MIN_VALUE, Integer.MAX_VALUE));
+        }
+        // counted from the end, the piece may start before the String and may end at any side of its beginning
+        long start = (long) str.length() + pos;
+        var begin = (int) Math.clamp(start, 0, str.length());
+        var end = (int) Math.clamp(start + length, 0, str.length());
+        return begin < end ? str.substring(begin, end) : "";
     }
 
     /**

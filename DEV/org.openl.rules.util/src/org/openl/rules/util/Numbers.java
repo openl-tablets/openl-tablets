@@ -30,7 +30,7 @@ public final class Numbers {
      * gives {@code "NaN"}. A {@link BigDecimal} whose scale is beyond ±10000 keeps the exponent, as in
      * {@code "1E+10001"}.
      * <p>
-     * Use {@link #toString(Number, NumberPattern)} to round a number or to group its digits.
+     * Use {@link Round} to round a number and {@link #toString(Number, NumberPattern)} to group its digits.
      *
      * @param number any instance of {@link Number}
      * @return string representation of a given number, or {@code null} for {@code null}
@@ -95,7 +95,12 @@ public final class Numbers {
 
     /**
      * Formatting method for numbers. Uses {@code pattern} parameter for defining output format.
-     * Format symbols:
+     *
+     * <p>Digits the pattern does not show are rounded half-even on the binary value of the number, so {@code 1.005}
+     * gives {@code "1.00"} and {@code 0.125} gives {@code "0.12"} by the {@code 0.00} pattern, where {@link Round}
+     * gives 1.01 and 0.13.
+     *
+     * <p>Format symbols:
      * <table>
      *     <thead>
      *          <tr><th>Symbol&nbsp;</th><th>Location&nbsp;</th><th>Symbol&nbsp;</th><th>Meaning&nbsp;</th></tr>

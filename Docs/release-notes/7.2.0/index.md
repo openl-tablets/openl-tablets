@@ -528,6 +528,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the pair. The numbers are now equal in any order.
 * Fixed a decision table with an index and one that checks each rule choosing different rules for a `Double` or `Float`
   input one rounding below the limit of `input >= limit` or `input < limit`.
+* Fixed `substr` with a negative position returning an empty text when the substring reached the end of the text or
+  went beyond it: `substr("abcdef", -2, 2)` was empty while `substr("abcdef", -3, 2)` was `de`. It is `ef` now.
 
 ### Server Locale and Charset
 

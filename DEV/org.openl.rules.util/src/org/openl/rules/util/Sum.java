@@ -10,6 +10,9 @@ import org.openl.rules.util.Statistics.Result;
 
 /**
  * Sum functions for different types of numbers.
+ *
+ * <p>A sum of whole numbers beyond the range of its result type, {@code Integer} or {@code Long}, wraps around
+ * without an error, as {@code +} of Java does.
  */
 @Pure
 public final class Sum {
