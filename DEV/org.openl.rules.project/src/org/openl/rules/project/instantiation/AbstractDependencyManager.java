@@ -475,8 +475,14 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
 
         if (!withWildcard && ret.size() != 1) {
             if (ret.isEmpty()) {
+                // the module being compiled is left out of the matches, so its own name finds nothing
+                var itself = currentDependencyLoader != null && !currentDependencyLoader.isProjectLoader()
+                        && matchesType(currentDependencyLoader, dependency.getType())
+                        && (matchesDependencyName(currentDependencyLoader, pattern, null)
+                                || matchesModuleName(currentDependencyLoader, pattern));
                 throw new DependencyNotFoundException(
-                        DEPENDENCY_NOT_FOUND.formatted(dependency.getNode().getIdentifier()),
+                        (itself ? "Module '%s' depends on itself." : DEPENDENCY_NOT_FOUND)
+                                .formatted(dependency.getNode().getIdentifier()),
                         null,
                         dependency.getNode().getSourceLocation(),
                         dependency.getNode().getModule());

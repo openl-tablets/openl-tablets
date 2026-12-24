@@ -135,6 +135,49 @@ class AbstractDependencyManagerTest {
     }
 
     @Test
+    void tellsOfAModuleThatDependsOnItself(@TempDir Path folder) throws Exception {
+        var module = Files.createDirectories(folder.resolve("rules/Main"));
+        Files.writeString(folder.resolve("rules.xml"), """
+                <project>
+                    <name>Rates</name>
+                    <modules>
+                        <module>
+                            <rules-root path="rules/Main"/>
+                        </module>
+                        <module>
+                            <rules-root path="rules/Other"/>
+                        </module>
+                    </modules>
+                </project>
+                """);
+        Files.writeString(module.resolve("Environment.md"), """
+                ---
+                table: Environment
+                ---
+
+                | dependency | Main    |
+                |------------|---------|
+                | dependency | Missing |
+                """);
+        Files.writeString(Files.createDirectories(folder.resolve("rules/Other")).resolve("Rate.md"), """
+                ---
+                table: Datatype Rate
+                ---
+
+                | String | name |
+                |--------|------|
+                | Double | rate |
+                """);
+        var factory = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>().setProject(folder.toString())
+                .build();
+
+        var messages = factory.getCompiledOpenClass().getAllMessages().stream().map(OpenLMessage::getSummary).toList();
+
+        assertTrue(messages.contains("Module 'Main' depends on itself."), messages::toString);
+        assertTrue(messages.contains("Dependency 'Missing' is not found."), messages::toString);
+    }
+
+    @Test
     void tellsOfAModuleNameThatTwoProjectsHave() {
         var dependencyManager = manager(List.of(project("Rates", "Main"), project("Policy", "Main")));
         var dependency = named("Main");
