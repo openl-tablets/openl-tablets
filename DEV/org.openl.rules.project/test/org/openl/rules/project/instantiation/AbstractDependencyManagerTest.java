@@ -5,9 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -18,22 +22,29 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import org.openl.dependency.AmbiguousDependencyException;
 import org.openl.dependency.CompiledDependency;
+import org.openl.dependency.DependencyNotFoundException;
 import org.openl.dependency.ResolvedDependency;
 import org.openl.message.OpenLMessage;
 import org.openl.message.Severity;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolver;
+import org.openl.syntax.code.IDependency;
+import org.openl.syntax.impl.IdentifierNode;
 
 class AbstractDependencyManagerTest {
 
@@ -91,6 +102,82 @@ class AbstractDependencyManagerTest {
                 .map(l -> l.getProject().getName())
                 .toList();
         assertEquals(Set.of("First", "Added"), Set.copyOf(projects));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Rates            | true  | Rates",
+            "Rates/Main       | true  | Rates/Main",
+            "'Rates  /  Main' | true  | Rates/Main",
+            "Common Rules     | true  | Rates/Common Rules",
+            "Main             | true  | Rates/Main",
+            "M*n              | true  | Rates/Main",
+            "Polic?           | true  | Policy",
+            "Rates/*          | true  | 'Rates/Common Rules,Rates/Main'",
+            "Rates/Main       | false | Rates/Main"
+    })
+    void findsAProjectOrAModuleByItsName(String name, boolean withWildcardSupport, String expected) throws Exception {
+        var dependencyManager = manager(List.of(project("Rates", "Main", "Common Rules"), project("Policy", "Rules")));
+
+        assertEquals(expected, names(dependencyManager.resolveDependency(named(name), withWildcardSupport)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"CommonRules", "Common  Rules", "Rat es", "Rates/ Other", "Main/Rates", ""})
+    void findsNothingByANameNoProjectAndNoModuleHas(String name) {
+        var dependencyManager = manager(List.of(project("Rates", "Main", "Common Rules")));
+        var dependency = named(name);
+
+        assertThrows(DependencyNotFoundException.class, () -> dependencyManager.resolveDependency(dependency, true));
+    }
+
+    @Test
+    void tellsOfAModuleNameThatTwoProjectsHave() {
+        var dependencyManager = manager(List.of(project("Rates", "Main"), project("Policy", "Main")));
+        var dependency = named("Main");
+
+        assertThrows(AmbiguousDependencyException.class, () -> dependencyManager.resolveDependency(dependency, true));
+    }
+
+    @Test
+    void findsTheLoadersAddedAfterALookup() throws Exception {
+        var dependencyManager = manager(List.of(project("Rates", "Main")));
+        var policy = AbstractDependencyManager.buildResolvedDependency("Policy");
+        assertNull(dependencyManager.findDependencyLoader(policy));
+        assertNull(dependencyManager.findDependencyLoader(null));
+
+        var loader = new SimpleDependencyLoader(project("Policy"), null, false, dependencyManager);
+        dependencyManager.addDependencyLoaders(List.of(loader));
+
+        assertSame(loader, dependencyManager.findDependencyLoader(policy));
+        assertEquals("Policy", names(dependencyManager.resolveDependency(named("Policy"), true)));
+    }
+
+    private static SimpleDependencyManager manager(List<ProjectDescriptor> projects) {
+        return new SimpleDependencyManager(projects, Thread.currentThread().getContextClassLoader(), false, Map.of());
+    }
+
+    private static ProjectDescriptor project(String name, String... modules) {
+        var project = new ProjectDescriptor();
+        project.setName(name);
+        project.setModules(Arrays.stream(modules).map(moduleName -> {
+            var module = new Module();
+            module.setName(moduleName);
+            module.setProject(project);
+            return module;
+        }).toList());
+        return project;
+    }
+
+    /** A dependency on a project or a module, as a formula names one. */
+    private static IDependency named(String name) {
+        var dependency = mock(IDependency.class);
+        when(dependency.getNode()).thenReturn(new IdentifierNode("identifier", null, name, null));
+        return dependency;
+    }
+
+    private static String names(Collection<ResolvedDependency> dependencies) {
+        return dependencies.stream().map(ResolvedDependency::toString).sorted().collect(Collectors.joining(","));
     }
 
     @ParameterizedTest
