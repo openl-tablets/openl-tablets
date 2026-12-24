@@ -43,7 +43,11 @@ public class SheetHandler extends DefaultHandler {
     private CellAddress start = CellAddress.A1;
     private CellAddress effectiveStart;
     private CellAddress effectiveEnd;
-    // The place of the cell being read. It is asked for every cell of a sheet, so no object is made for it.
+    // The attributes of the cell being read, as they are written
+    private String cellRef;
+    private @Nullable String cellStyle;
+    private @Nullable String cellType;
+    // The place of the cell being read. It is asked for every value of a sheet, so no object is made for it.
     private int currentRow;
     private int currentColumn;
 
@@ -87,6 +91,7 @@ public class SheetHandler extends DefaultHandler {
         }
 
         if (isTextTag(name)) {
+            readCell();
             vIsOpen = true;
             // Clear contents cache
             value.setLength(0);
@@ -95,25 +100,29 @@ public class SheetHandler extends DefaultHandler {
             isInlineStringOpen = true;
         } else if ("c".equals(name)) {
             // c => cell
-            startCell(attributes);
+            cellRef = attributes.getValue("r");
+            cellStyle = attributes.getValue("s");
+            cellType = attributes.getValue("t");
         } else if ("mergeCell".equals(name)) {
             addMergedCell(attributes);
         }
     }
 
-    private void startCell(Attributes attributes) {
+    /**
+     * Reads the place, the type and the format of the cell its value comes in. Most cells of a sheet hold a style and
+     * no value, so nothing is read for them.
+     */
+    private void readCell() {
         // Set up defaults.
         this.nextDataType = XmlCellType.NUMBER;
         this.formatIndex = -1;
         this.formatString = null;
 
-        readPlace(attributes.getValue("r"));
+        readPlace(cellRef);
 
-        var cellStyleStr = attributes.getValue("s");
-        int styleIndex = cellStyleStr != null ? Integer.parseInt(cellStyleStr) : 0;
+        int styleIndex = cellStyle != null ? Integer.parseInt(cellStyle) : 0;
         indent = stylesTable == null ? null : stylesTable.getIndent(styleIndex);
 
-        var cellType = attributes.getValue("t");
         if ("b".equals(cellType)) {
             nextDataType = XmlCellType.BOOLEAN;
         } else if ("e".equals(cellType)) {
