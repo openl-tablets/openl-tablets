@@ -1,5 +1,6 @@
 package org.openl.rules.lang.xls;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,8 +26,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.FileTime;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -103,6 +108,63 @@ class XlsWorkbookSourceCodeModuleTest {
         workbook.save();
         workbook.saveLook();
         assertTrue(workbook.isSavedSinceRead(), "a write saved before is not forgotten");
+    }
+
+    /**
+     * A save of the look that starts while another thread saves a write waits for that save, and so finds the
+     * workbook saved since it was read and leaves it so.
+     */
+    @Test
+    void a_save_of_the_look_keeps_a_save_another_thread_makes_meanwhile() throws Exception {
+        var workbook = written();
+        var saving = new CountDownLatch(1);
+        var lookWaits = new CountDownLatch(1);
+        var first = new AtomicBoolean(true);
+        workbook.addListener(new XlsWorkbookListener() {
+            @Override
+            public void beforeSave(XlsWorkbookSourceCodeModule saved) {
+                if (first.getAndSet(false)) {
+                    saving.countDown();
+                    try {
+                        assertTrue(lookWaits.await(10, TimeUnit.SECONDS));
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            }
+
+            @Override
+            public void afterSave(XlsWorkbookSourceCodeModule saved) {
+                // Nothing to say.
+            }
+        });
+        var failures = new ArrayList<Throwable>();
+        var save = Thread.ofPlatform().uncaughtExceptionHandler((thread, e) -> failures.add(e)).start(() -> {
+            try {
+                workbook.save();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+        assertTrue(saving.await(10, TimeUnit.SECONDS));
+
+        var look = Thread.ofPlatform().uncaughtExceptionHandler((thread, e) -> failures.add(e)).start(() -> {
+            try {
+                workbook.saveLook();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+        try {
+            assertEquals(Thread.State.BLOCKED, blockedOrTerminated(look), "the save of the look waits");
+        } finally {
+            lookWaits.countDown();
+            save.join(10_000);
+            look.join(10_000);
+        }
+
+        assertEquals(List.of(), failures);
+        assertTrue(workbook.isSavedSinceRead(), "the write saved by the other thread is not forgotten");
     }
 
     /**
@@ -343,6 +405,14 @@ class XlsWorkbookSourceCodeModuleTest {
         var workbook = new XlsWorkbookSourceCodeModule(source);
         assertNotNull(workbook.getWorkbook());
         return workbook;
+    }
+
+    /** The state of a thread once it waits for a monitor or ends, whichever comes first. */
+    private static Thread.State blockedOrTerminated(Thread thread) {
+        return await().atMost(Duration.ofSeconds(10))
+                .pollDelay(Duration.ZERO)
+                .pollInterval(Duration.ofMillis(1))
+                .until(thread::getState, state -> state == Thread.State.BLOCKED || state == Thread.State.TERMINATED);
     }
 
     private static List<Path> filesIn(Path folder) throws IOException {

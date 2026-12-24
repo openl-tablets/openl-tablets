@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -332,6 +333,7 @@ public class XlsWorkbookSourceCodeModule implements IOpenSourceCodeModule {
      *
      * @throws IOException when the file cannot be written
      */
+    @Synchronized("fileAccessLock")
     public void saveLook() throws IOException {
         var saved = savedSinceRead;
         save();
