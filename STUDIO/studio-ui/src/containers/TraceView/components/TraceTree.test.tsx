@@ -1,8 +1,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useTraceStore } from 'store/traceStore'
+import { treeChildKey, useTraceStore } from 'store/traceStore'
 import type { CallNodeView, DebugFrameView, StepValueView } from 'types/trace'
-import TraceTree from 'containers/TraceView/components/TraceTree'
+import TraceTree, { flatten } from 'containers/TraceView/components/TraceTree'
 import { layOut } from 'testing/layOut'
 import { layOutScroller } from 'testing/layOutScroller'
 
@@ -713,5 +713,87 @@ describe('TraceTree drawn a screenful at a time', () => {
 
         await waitFor(() => expect(screen.queryByText('Call0')).not.toBeInTheDocument())
         expect(screen.getByRole('tree')).toHaveStyle({ width: '600px' })
+    })
+})
+
+describe('the rows of the trace tree', () => {
+    const DEPTH = 6000
+
+    const call = (i: number, steps: StepValueView[]): CallNodeView =>
+        ({ uri: 'uR', name: `Call${i}`, instance: i, kind: 'spreadsheet', durationMillis: 0, selfMillis: 0, steps })
+
+    it('lists an executed tree thousands of calls deep without running out of call stack', () => {
+        // A rule that calls itself: every call is made by the one step of the call above, and every step is open.
+        let deepest = call(DEPTH, [step('S1', 'executed')])
+        for (let i = DEPTH - 1; i >= 0; i--) {
+            deepest = call(i, [{ ...step('S1', 'executed'), children: [deepest] }])
+        }
+        const expanded = new Set<string>()
+        let key = 'tree'
+        for (let i = 0; i < DEPTH; i++) {
+            expanded.add(`${key}/S1`)
+            key = `${key}/S1#0`
+        }
+
+        const rows = flatten([], deepest, expanded, {}, {}, true)
+
+        // A call and its step at every level, each a level deeper than the one before.
+        expect(rows).toHaveLength(2 * (DEPTH + 1))
+        expect(rows.slice(0, 4).map(row => [row.type, row.key, row.depth])).toEqual([
+            ['callNode', 'tree', 0],
+            ['callStep', 'tree/S1', 1],
+            ['callNode', 'tree/S1#0', 2],
+            ['callStep', 'tree/S1#0/S1', 3],
+        ])
+        expect(rows.at(-1)).toMatchObject({ type: 'callStep', depth: 2 * DEPTH + 1, nodeInstance: DEPTH })
+    })
+
+    it('lists a live stack thousands of frames deep without running out of call stack', () => {
+        const frames = Array.from({ length: 2 * DEPTH }, (_, i) => frame(i, { steps: [step('S1', 'current')] }))
+
+        const rows = flatten(frames, null, new Set(), {}, {}, true)
+
+        expect(rows).toHaveLength(4 * DEPTH)
+        expect(rows.slice(0, 3).map(row => [row.type, row.key, row.depth])).toEqual([
+            ['frame', 'f0', 0],
+            ['liveStep', 'f0/S1', 1],
+            ['frame', 'f1', 2],
+        ])
+        expect(rows.at(-1)).toMatchObject({ type: 'liveStep', key: `f${2 * DEPTH - 1}/S1`, depth: 4 * DEPTH - 1 })
+    })
+
+    it('lists the calls of a step, what follows them, and then the frame the step drilled into, in that order', () => {
+        const more = { ...step('S1', 'current'), children: [call(1, [step('A', 'executed')])], childrenTotal: 3 }
+        const paged = { ...step('S2', 'executed'), childrenTotal: 2 }
+        const frames = [
+            frame(0, { uri: 'u0', steps: [more, paged] }),
+            frame(1),
+            frame(2, { steps: [step('B', 'executed')] }),
+        ]
+        const loadedKey = treeChildKey('u0', 0, 'S2')
+
+        const rows = flatten(
+            frames,
+            null,
+            new Set(['f0/S1', 'f0/S2']),
+            { [loadedKey]: [call(7, [])] },
+            { [loadedKey]: true },
+            true
+        )
+
+        expect(rows.map(row => [row.type, row.key, row.depth])).toEqual([
+            ['frame', 'f0', 0],
+            ['liveStep', 'f0/S1', 1],
+            ['callNode', 'f0/S1#0', 2],
+            ['callStep', 'f0/S1#0/A', 3],
+            ['more', 'f0/S1/more', 2],
+            ['frame', 'f1', 2],
+            ['frame', 'f2', 4],
+            ['liveStep', 'f2/B', 5],
+            ['liveStep', 'f0/S2', 1],
+            ['callNode', 'f0/S2#0', 2],
+            ['more', 'f0/S2/more', 2],
+            ['loading', 'f0/S2/loading', 2],
+        ])
     })
 })

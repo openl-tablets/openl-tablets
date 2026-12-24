@@ -51,7 +51,7 @@ const hasChildren = (step: StepValueView): boolean =>
  * always present and rebuilds as execution moves. Executed sub-calls (profiling mode) hang off the step
  * that made them and are collapsed by default; expanding one walks its retained structure, never values.
  */
-const flatten = (
+export const flatten = (
     frames: DebugFrameView[],
     tree: CallNodeView | null,
     expanded: Set<string>,
@@ -60,6 +60,15 @@ const flatten = (
     showDetailed: boolean
 ): TreeRow[] => {
     const rows: TreeRow[] = []
+    // What is still to list, the next piece last. A piece lists its own rows and puts what hangs under them ahead of
+    // the rest, so the rows come out top to bottom without one function calling another for every level: a
+    // recursion thousands of tables deep would run out of call stack.
+    const pending: (() => void)[] = []
+    const listNext = (pieces: (() => void)[]): void => {
+        for (let i = pieces.length - 1; i >= 0; i--) {
+            pending.push(pieces[i]!)
+        }
+    }
 
     // `refBase` is the key namespace of the branch the node hangs off, so a step-reference node can point
     // back at the original step row (`${refBase}/${refStep}`) of the frame or table that owns both.
@@ -74,7 +83,7 @@ const flatten = (
         // Off the "Show detailed trace" toggle, a decision table shows only its returned rule, not the
         // per-condition breakdown — matching the legacy trace.
         const steps = displaySteps(node.steps, showDetailed)
-        for (const step of steps) {
+        listNext(steps.map(step => () => {
             const stepKey = `${path}/${step.ref}`
             const open = hasChildren(step)
             rows.push({
@@ -90,29 +99,32 @@ const flatten = (
             if (open && expanded.has(stepKey)) {
                 walkChildren(node.uri, node.instance, step, depth + 2, stepKey, path)
             }
-        }
+        }))
     }
 
     // A live frame carries its sub-calls inline (capped for display); the completed tree fetches them lazily
     // by (uri, instance, step) and pages them, so expanding a hot branch never floods the tree or the response.
     const walkChildren = (nodeUri: string, nodeInstance: number, step: StepValueView,
         depth: number, keyBase: string, refBase: string): void => {
+        const nodes = (children: CallNodeView[]): (() => void)[] =>
+            children.map((child, i) => () => walkNode(child, depth, `${keyBase}#${i}`, refBase))
         if (step.children) {
             // The server already caps inline children and reports the full count in childrenTotal, so the list
             // is rendered as-is and the "+N more" reflects what the server omitted.
-            step.children.forEach((child, i) => walkNode(child, depth, `${keyBase}#${i}`, refBase))
-            const total = step.childrenTotal ?? step.children.length
-            if (total > step.children.length) {
-                rows.push({ type: 'more', key: `${keyBase}/more`, depth, moreCount: total - step.children.length })
-            }
+            const { children } = step
+            const total = step.childrenTotal ?? children.length
+            listNext([...nodes(children), () => {
+                if (total > children.length) {
+                    rows.push({ type: 'more', key: `${keyBase}/more`, depth, moreCount: total - children.length })
+                }
+            }])
             return
         }
         const key = treeChildKey(nodeUri, nodeInstance, step.ref)
         const loaded = treeChildren[key]
-        if (loaded) {
-            loaded.forEach((child, i) => walkNode(child, depth, `${keyBase}#${i}`, refBase))
-            const total = step.childrenTotal ?? loaded.length
-            if (total > loaded.length) {
+        listNext([...nodes(loaded ?? []), () => {
+            const total = step.childrenTotal ?? loaded?.length ?? 0
+            if (loaded && total > loaded.length) {
                 rows.push({
                     type: 'more',
                     key: `${keyBase}/more`,
@@ -123,10 +135,10 @@ const flatten = (
                     step
                 })
             }
-        }
-        if (treeLoading[key]) {
-            rows.push({ type: 'loading', key: `${keyBase}/loading`, depth })
-        }
+            if (treeLoading[key]) {
+                rows.push({ type: 'loading', key: `${keyBase}/loading`, depth })
+            }
+        }])
     }
 
     const walk = (i: number, depth: number): void => {
@@ -135,8 +147,9 @@ const flatten = (
             return
         }
         rows.push({ type: 'frame', key: `f${i}`, depth, frameIndex: i, frame })
+        const deeper = i + 1 < frames.length
         let drilled = false
-        for (const step of frame.steps ?? []) {
+        listNext([...(frame.steps ?? []).map(step => () => {
             const stepKey = `f${i}/${step.ref}`
             const open = hasChildren(step)
             rows.push({
@@ -148,18 +161,20 @@ const flatten = (
                 step,
                 ...(open ? { expandKey: stepKey } : {})
             })
+            // The frame the step drilled into comes after the calls the step made.
+            if (!drilled && step.status === 'current' && deeper) {
+                listNext([() => walk(i + 1, depth + 2)])
+                drilled = true
+            }
             if (open && expanded.has(stepKey)) {
                 walkChildren(frame.uri, frame.instance, step, depth + 2, stepKey, `f${i}`)
             }
-            if (!drilled && step.status === 'current' && i + 1 < frames.length) {
+        }), () => {
+            // A frame without a matched current step still has its child on the stack — keep the path.
+            if (!drilled && deeper) {
                 walk(i + 1, depth + 2)
-                drilled = true
             }
-        }
-        // A frame without a matched current step still has its child on the stack — keep the path.
-        if (!drilled && i + 1 < frames.length) {
-            walk(i + 1, depth + 2)
-        }
+        }])
     }
 
     // The finished trace exposes its whole executed tree (the live stack is empty by then); otherwise the
@@ -168,6 +183,9 @@ const flatten = (
         walkNode(tree, 0, 'tree')
     } else if (frames.length > 0) {
         walk(0, 0)
+    }
+    for (let piece = pending.pop(); piece !== undefined; piece = pending.pop()) {
+        piece()
     }
     return rows
 }
