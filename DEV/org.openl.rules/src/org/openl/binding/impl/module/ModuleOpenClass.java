@@ -6,6 +6,7 @@
 
 package org.openl.binding.impl.module;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -62,6 +63,14 @@ public class ModuleOpenClass extends ComponentOpenClass {
      */
     private Set<CompiledDependency> usingModules = new LinkedHashSet<>();
 
+    /**
+     * This module and all the modules it depends on, directly or through the others, gathered when asked for first.
+     * A module holds all of them through its dependencies anyway.
+     */
+    // The set is not changed once it is here, so the volatile reference alone publishes it safely.
+    @SuppressWarnings("java:S3077")
+    private volatile @Nullable Set<ModuleOpenClass> reachableModules;
+
     // This field is used to refer to correct module name that is used in the system, the name of XlsModuleOpenClass can
     // be different if the module name is not matched to the java naming restrictions.
     @Getter
@@ -92,6 +101,7 @@ public class ModuleOpenClass extends ComponentOpenClass {
     public void setDependencies(Set<CompiledDependency> moduleDependencies) {
         if (moduleDependencies != null) {
             this.usingModules = new LinkedHashSet<>(moduleDependencies);
+            this.reachableModules = null;
         }
     }
 
@@ -148,33 +158,32 @@ public class ModuleOpenClass extends ComponentOpenClass {
         return internalTypes.get(name);
     }
 
-    public boolean isDependencyModule(ModuleOpenClass module,
-                                      IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-        return isDependencyModuleRec(module, this, cache);
+    /** Whether the given module is this one or one it depends on, directly or through other modules. */
+    public boolean isDependencyModule(ModuleOpenClass module) {
+        if (module == this) {
+            return true;
+        }
+        var modules = reachableModules;
+        if (modules == null) {
+            modules = gatherReachableModules();
+            reachableModules = modules;
+        }
+        return modules.contains(module);
     }
 
-    private static boolean isDependencyModuleRec(ModuleOpenClass module,
-                                                 ModuleOpenClass inModule,
-                                                 IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-        var c = cache.computeIfAbsent(inModule, e -> new IdentityHashMap<>());
-        var t = c.get(module);
-        if (t != null) {
-            return t;
-        }
-        if (module != inModule) {
-            t = false;
-            for (CompiledDependency compiledDependency : inModule.getDependencies()) {
-                if (compiledDependency.getCompiledOpenClass()
-                        .getOpenClassWithErrors() instanceof ModuleOpenClass dependencyModule
-                        && isDependencyModuleRec(module, dependencyModule, cache)) {
-                    t = true;
-                    break;
+    private Set<ModuleOpenClass> gatherReachableModules() {
+        Set<ModuleOpenClass> modules = Collections.newSetFromMap(new IdentityHashMap<>());
+        modules.add(this);
+        var left = new ArrayDeque<ModuleOpenClass>();
+        left.add(this);
+        while (!left.isEmpty()) {
+            for (var dependency : left.remove().getDependencies()) {
+                if (dependency.getCompiledOpenClass()
+                        .getOpenClassWithErrors() instanceof ModuleOpenClass module && modules.add(module)) {
+                    left.add(module);
                 }
             }
-        } else {
-            t = true;
         }
-        c.put(module, t);
-        return t;
+        return modules;
     }
 }

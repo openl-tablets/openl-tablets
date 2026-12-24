@@ -15,7 +15,6 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -54,7 +53,6 @@ import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.NumericStringComparator;
-import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.domain.IDomain;
 import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLCompilationException;
@@ -250,7 +248,6 @@ public final class DecisionTableHelper {
                 virtualGrid,
                 isSmartLookupAndResultTitleInFirstRow,
                 module,
-                new IdentityHashMap<>(),
                 bindingContext);
         if (isSmartLookupAndResultTitleInFirstRow) {
             originalTable = cutResultTitleInFirstRow(originalTable);
@@ -327,7 +324,6 @@ public final class DecisionTableHelper {
                                             VirtualGrid grid,
                                             boolean isSmartLookupAndResultTitleInFirstRow,
                                             XlsModuleOpenClass module,
-                                            IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                             IBindingContext bindingContext) throws OpenLCompilationException {
         ILogicalTable uncutOriginalTable = null;
         if (isSmartLookupAndResultTitleInFirstRow) {
@@ -397,12 +393,11 @@ public final class DecisionTableHelper {
                 firstColumnForHCondition,
                 withVerticalTitles,
                 module,
-                cache,
                 bindingContext);
 
         writeUnmatchedColumns(decisionTable, originalTable, dtHeaders, firstColumnHeight, bindingContext);
 
-        writeActions(decisionTable, originalTable, grid, dtHeaders, firstColumnHeight, module, cache, bindingContext);
+        writeActions(decisionTable, originalTable, grid, dtHeaders, firstColumnHeight, module, bindingContext);
 
         writeReturns(tableSyntaxNode,
                 decisionTable,
@@ -413,7 +408,6 @@ public final class DecisionTableHelper {
                 dtHeaders,
                 lookupReturnDtHeader,
                 module,
-                cache,
                 bindingContext);
     }
 
@@ -671,15 +665,14 @@ public final class DecisionTableHelper {
     }
 
     private static String getTypeNameForCode(IOpenClass type,
-                                             XlsModuleOpenClass module,
-                                             IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                                             XlsModuleOpenClass module) {
         var g = type;
         var dim = 0;
         while (g.isArray()) {
             g = g.getComponentClass();
             dim++;
         }
-        if (g instanceof BelongsToModuleOpenClass class1 && !module.isDependencyModule(class1.getModule(), cache)) {
+        if (g instanceof BelongsToModuleOpenClass class1 && !module.isDependencyModule(class1.getModule())) {
             return class1.getExternalRefName() + "[]".repeat(dim);
         }
         if (NullOpenClass.the.equals(g)) {
@@ -698,7 +691,6 @@ public final class DecisionTableHelper {
                                                       String header,
                                                       boolean lookupReturnHeader,
                                                       XlsModuleOpenClass module,
-                                                      IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                                       IBindingContext bindingContext) {
         grid.setCellValue(declaredReturn.getColumn(), 0, header);
         grid.setCellValue(declaredReturn.getColumn(), 1, declaredReturn.getStatement());
@@ -721,8 +713,7 @@ public final class DecisionTableHelper {
                             param,
                             c,
                             parameterNames,
-                            module,
-                            cache);
+                            module);
                     typeOfColumns.add(paramType);
                     c = nextReturnParameterColumn(originalTable,
                             grid,
@@ -771,12 +762,11 @@ public final class DecisionTableHelper {
             IParameterDeclaration param,
             int c,
             List<String> parameterNames,
-            XlsModuleOpenClass module,
-            IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+            XlsModuleOpenClass module) {
         if (param != null) {
             var paramName = declaredReturn.getMatchedDefinition().getParameter(param.getName());
             parameterNames.add(paramName);
-            var value = getParameterDeclarationCode(param.getType(), paramName, module, cache);
+            var value = getParameterDeclarationCode(param.getType(), paramName, module);
             grid.setCellValue(c, 2, value);
             return param.getType();
         }
@@ -787,11 +777,9 @@ public final class DecisionTableHelper {
     private static String getParameterDeclarationCode(
             IOpenClass type,
             String paramName,
-            XlsModuleOpenClass module,
-            IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+            XlsModuleOpenClass module) {
         return getTypeNameForCode(type,
-                module,
-                cache) + (paramName != null ? " " + paramName : "");
+                module) + (paramName != null ? " " + paramName : "");
     }
 
     /**
@@ -872,8 +860,7 @@ public final class DecisionTableHelper {
                                                    String insertStatement,
                                                    Set<String> variableAssignments,
                                                    StringBuilder sb,
-                                                   XlsModuleOpenClass module,
-                                                   IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                                                   XlsModuleOpenClass module) {
         if (fieldsChain == null) {
             return type;
         }
@@ -887,11 +874,11 @@ public final class DecisionTableHelper {
                 Map<IOpenField, String> vm = variables.get(currentVariable);
                 if (vm == null || vm.get(fieldsChain[j]) == null) {
                     varName = generateVariableName(generatedNames);
-                    sb.append(getTypeNameForCode(type, module, cache))
+                    sb.append(getTypeNameForCode(type, module))
                             .append(' ')
                             .append(varName)
                             .append("=new ")
-                            .append(getTypeNameForCode(type, module, cache))
+                            .append(getTypeNameForCode(type, module))
                             .append("();");
                     sb.append("int ").append(varName).append('_').append("=0;");
                     vm = variables.computeIfAbsent(currentVariable, e -> new HashMap<>());
@@ -958,7 +945,6 @@ public final class DecisionTableHelper {
                                                      Set<String> variableAssignments,
                                                      StringBuilder sb,
                                                      XlsModuleOpenClass module,
-                                                     IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                                      IBindingContext bindingContext) {
         var fuzzyReturns = dtHeaders.stream()
                 .filter(FuzzyDTHeader.class::isInstance)
@@ -992,11 +978,9 @@ public final class DecisionTableHelper {
                             statement,
                             variableAssignments,
                             sb,
-                            module,
-                            cache);
+                            module);
                     final var statementInReturn = getTypeNameForCode(fuzzyContext.getFuzzyReturnType(),
-                            module,
-                            cache) + "." + buildStatementByFieldsChain(fuzzyContext.getFuzzyReturnType(), fieldsChain)
+                            module) + "." + buildStatementByFieldsChain(fuzzyContext.getFuzzyReturnType(), fieldsChain)
                             .getKey();
                     var matchedStatements = ambiguousReturnStatementMatching
                             .computeIfAbsent(statementInReturn, k -> new HashSet<>());
@@ -1195,7 +1179,6 @@ public final class DecisionTableHelper {
                                           IOpenClass compoundReturnType,
                                           String header,
                                           XlsModuleOpenClass module,
-                                          IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                           IBindingContext bindingContext) throws OpenLCompilationException {
         validateCompoundReturnType(compoundReturnType);
 
@@ -1212,11 +1195,11 @@ public final class DecisionTableHelper {
         }
 
         var sb = new StringBuilder();
-        sb.append(getTypeNameForCode(compoundReturnType, module, cache))
+        sb.append(getTypeNameForCode(compoundReturnType, module))
                 .append(' ')
                 .append(FUZZY_RET_VARIABLE_NAME)
                 .append(" = new ")
-                .append(getTypeNameForCode(compoundReturnType, module, cache))
+                .append(getTypeNameForCode(compoundReturnType, module))
                 .append("();");
         sb.append("int ").append(FUZZY_RET_VARIABLE_NAME).append('_').append(" = 0;");
 
@@ -1236,7 +1219,6 @@ public final class DecisionTableHelper {
                 variableAssignments,
                 sb,
                 module,
-                cache,
                 bindingContext);
 
         var i = 0;
@@ -1248,12 +1230,11 @@ public final class DecisionTableHelper {
                     compoundColumnParamNames[i],
                     variableAssignments,
                     sb,
-                    module,
-                    cache);
+                    module);
 
             grid.setCellValue(fuzzyDTHeader.getColumn(),
                     2,
-                    getTypeNameForCode(type, module, cache) + " " + compoundColumnParamNames[i]);
+                    getTypeNameForCode(type, module) + " " + compoundColumnParamNames[i]);
 
             if (fuzzyDTHeader.getWidth() > 1) {
                 grid.addMergedRegion(new GridRegion(2,
@@ -1354,7 +1335,6 @@ public final class DecisionTableHelper {
                                      List<DTHeader> dtHeaders,
                                      DeclaredDTHeader lookupReturnDtHeader,
                                      XlsModuleOpenClass module,
-                                     IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                      IBindingContext bindingContext) throws OpenLCompilationException {
         final var isCollect = isCollect(tableSyntaxNode);
 
@@ -1369,7 +1349,6 @@ public final class DecisionTableHelper {
                         retColumnName,
                         true,
                         module,
-                        cache,
                         bindingContext);
             } else {
                 var retColumn = getRetColumn(dtHeaders);
@@ -1399,7 +1378,6 @@ public final class DecisionTableHelper {
                         returnColumns.nextReturnHeader(),
                         false,
                         module,
-                        cache,
                         bindingContext);
             } else if (isSimpleReturn(dtHeader)) {
                 writeSimpleReturn(tableSyntaxNode,
@@ -1423,7 +1401,6 @@ public final class DecisionTableHelper {
                         compoundReturnType,
                         returnColumns.nextReturnHeader(),
                         module,
-                        cache,
                         bindingContext);
                 skipFuzzyReturns = true;
             }
@@ -1516,7 +1493,6 @@ public final class DecisionTableHelper {
                                               String header,
                                               int firstColumnHeight,
                                               XlsModuleOpenClass module,
-                                              IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                               IBindingContext bindingContext) {
         var column = declaredDtHeader.getColumn();
         grid.setCellValue(column, 0, header);
@@ -1535,7 +1511,7 @@ public final class DecisionTableHelper {
                     parameterNames.add(paramName);
                     grid.setCellValue(column,
                             2,
-                            getParameterDeclarationCode(param.getType(), paramName, module, cache));
+                            getParameterDeclarationCode(param.getType(), paramName, module));
                     typeOfColumns.add(param.getType());
                 } else {
                     parameterNames.add(null);
@@ -1651,7 +1627,6 @@ public final class DecisionTableHelper {
                                      List<DTHeader> dtHeaders,
                                      int firstColumnHeight,
                                      XlsModuleOpenClass module,
-                                     IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                      IBindingContext bindingContext) throws OpenLCompilationException {
         var actions = dtHeaders.stream()
                 .filter(DTHeader::isAction)
@@ -1672,7 +1647,6 @@ public final class DecisionTableHelper {
                     header,
                     firstColumnHeight,
                     module,
-                    cache,
                     bindingContext);
             num++;
         }
@@ -1787,7 +1761,6 @@ public final class DecisionTableHelper {
                                         int firstColumnForHCondition,
                                         WithVerticalTitles withVerticalTitles,
                                         XlsModuleOpenClass module,
-                                        IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                         IBindingContext bindingContext) throws OpenLCompilationException {
 
         var conditions = dtHeaders.stream()
@@ -1811,7 +1784,6 @@ public final class DecisionTableHelper {
                 numberOfColumnsUnderTitleCounter,
                 firstColumnHeight,
                 module,
-                cache,
                 bindingContext);
         for (DTHeader condition : conditions) {
             var column = condition.getColumn();
@@ -1842,7 +1814,6 @@ public final class DecisionTableHelper {
                         header,
                         firstColumnHeight,
                         module,
-                        cache,
                         bindingContext);
             } else {
                 writeCondition(context,
@@ -1874,7 +1845,6 @@ public final class DecisionTableHelper {
                                      NumberOfColumnsUnderTitleCounter numberOfColumnsUnderTitleCounter,
                                      int firstColumnHeight,
                                      XlsModuleOpenClass module,
-                                     IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                      IBindingContext bindingContext) {
     }
 
@@ -1956,7 +1926,6 @@ public final class DecisionTableHelper {
         var grid = context.grid();
         var numberOfColumnsUnderTitleCounter = context.numberOfColumnsUnderTitleCounter();
         var module = context.module();
-        var cache = context.cache();
         var minMaxOrder = getMinMaxOrder(context.originalTable(),
                 numberOfColumnsUnderTitleCounter,
                 context.firstColumnHeight(),
@@ -1977,14 +1946,14 @@ public final class DecisionTableHelper {
         grid.setCellValue(column, 1, statement);
         grid.setCellValue(column,
                 2,
-                getTypeNameForCode(type, module, cache) + " " + (minMaxOrder ? "min" : "max"));
+                getTypeNameForCode(type, module) + " " + (minMaxOrder ? "min" : "max"));
         var w1 = numberOfColumnsUnderTitleCounter.getWidth(column, 0);
         if (w1 > 1) {
             grid.addMergedRegion(new GridRegion(2, column, 2, column + w1 - 1));
         }
         grid.setCellValue(column + w1,
                 2,
-                getTypeNameForCode(type, module, cache) + " " + (minMaxOrder ? "max" : "min"));
+                getTypeNameForCode(type, module) + " " + (minMaxOrder ? "max" : "min"));
         var w2 = numberOfColumnsUnderTitleCounter.getWidth(column, 1);
         if (w2 > 1) {
             grid.addMergedRegion(new GridRegion(2, column + w1, 2, column + w1 + w2 - 1));
@@ -2038,7 +2007,6 @@ public final class DecisionTableHelper {
                 context.firstColumnHeight(),
                 numberOfColumnsUnderTitle,
                 context.module(),
-                context.cache(),
                 context.bindingContext());
         grid.setCellValue(column, 1, typeOfValue.getRight());
         grid.setCellValue(column,
@@ -4547,7 +4515,6 @@ public final class DecisionTableHelper {
                                                                                   int firstColumnHeight,
                                                                                   int numberOfColumnsUnderTitle,
                                                                                   XlsModuleOpenClass module,
-                                                                                  IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache,
                                                                                   IBindingContext bindingContext) {
         var column = condition.getColumn();
 
@@ -4571,12 +4538,12 @@ public final class DecisionTableHelper {
 
         var typeGuess = new ConditionColumnTypeGuess(decisionTable, condition, type, bindingContext);
         typeGuess.checkValues(decisionValues, width, skip, numberOfColumnsForCondition);
-        var simpleType = typeGuess.getSimpleType(module, cache);
+        var simpleType = typeGuess.getSimpleType(module);
         if (simpleType != null) {
             return simpleType;
         }
         typeGuess.checkRanges();
-        return typeGuess.getType(module, cache);
+        return typeGuess.getType(module);
     }
 
     /**
@@ -4777,16 +4744,15 @@ public final class DecisionTableHelper {
          * @return the type, or {@code null} when the values have to be checked as ranges
          */
         private Triple<String[], IOpenClass, String> getSimpleType(
-                XlsModuleOpenClass module,
-                IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                XlsModuleOpenClass module) {
             if (canMadeDecisionAboutSingle) {
                 if ((isIntType || isDoubleType || isCharType) && isAllParsableAsSingleFlag
                         || isStringType && isAllParsableAsDomainFlag) {
-                    return simpleTriple(false, module, cache);
+                    return simpleTriple(false, module);
                 }
 
                 if (isStringType && isAllParsableAsDomainArrayFlag) {
-                    return simpleTriple(true, module, cache);
+                    return simpleTriple(true, module);
                 }
             }
             return null;
@@ -4964,8 +4930,7 @@ public final class DecisionTableHelper {
         }
 
         private Triple<String[], IOpenClass, String> getType(
-                XlsModuleOpenClass module,
-                IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                XlsModuleOpenClass module) {
             var rangeType = getRangeType();
             if (rangeType != null) {
                 return rangeType;
@@ -4973,17 +4938,17 @@ public final class DecisionTableHelper {
 
             if (!type.isArray() && isAllParsableAsArrayFlag
                     && (!isAllParsableAsSingleFlag || arraySeparatorFoundFlag)) {
-                return simpleTriple(true, module, cache);
+                return simpleTriple(true, module);
             }
 
             if (isAllParsableAsSingleFlag) {
-                return simpleTriple(false, module, cache);
+                return simpleTriple(false, module);
             }
 
             if (!type.isArray()) {
-                return getNotParsableValuesType(module, cache);
+                return getNotParsableValuesType(module);
             }
-            return simpleTriple(false, module, cache);
+            return simpleTriple(false, module);
         }
 
         /**
@@ -5024,8 +4989,7 @@ public final class DecisionTableHelper {
          * condition.
          */
         private Triple<String[], IOpenClass, String> getNotParsableValuesType(
-                XlsModuleOpenClass module,
-                IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                XlsModuleOpenClass module) {
             if (isDateType) {
                 return rangeTriple(DateRange.class, true);
             } else if (isIntType) {
@@ -5037,7 +5001,7 @@ public final class DecisionTableHelper {
             } else if (isStringType && isSmart(decisionTable.getSyntaxNode()) && !isAllParsableAsDomainFlag) {
                 return rangeTriple(StringRange.class, true);
             }
-            return simpleTriple(true, module, cache);
+            return simpleTriple(true, module);
         }
 
         private static boolean allParsableAs(String[] values,
@@ -5073,9 +5037,8 @@ public final class DecisionTableHelper {
 
         private Triple<String[], IOpenClass, String> simpleTriple(
                 boolean isArray,
-                XlsModuleOpenClass module,
-                IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-            var typeName = getTypeNameForCode(type, module, cache);
+                XlsModuleOpenClass module) {
+            var typeName = getTypeNameForCode(type, module);
             var dimensions = extraDimensions(isArray);
             if (dimensions == 0 || type.isArray() && type.getComponentClass().isArray()) {
                 return Triple.of(new String[]{typeName}, type, condition.getStatement());

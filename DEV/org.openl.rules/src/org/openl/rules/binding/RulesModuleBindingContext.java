@@ -26,7 +26,6 @@ import org.openl.binding.exception.TypesCombinationNotSupportedException;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
 import org.openl.binding.impl.method.MethodSearch;
 import org.openl.binding.impl.module.ModuleBindingContext;
-import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.binding.impl.module.ModuleSpecificType;
 import org.openl.meta.TableMetaInfo;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
@@ -728,22 +727,17 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
     }
 
-    private final IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache = new IdentityHashMap<>();
-
     @Override
     protected boolean isComponentSpecificOpenClass(IOpenClass componentOpenClass) {
-        return isComponentSpecificOpenClass(componentOpenClass, getModule(), cache);
+        return isComponentSpecificOpenClass(componentOpenClass, getModule());
     }
 
     public static boolean isComponentSpecificOpenClass(IOpenClass componentOpenClass,
-                                                       XlsModuleOpenClass xlsModuleOpenClass,
-                                                       IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                                                       XlsModuleOpenClass xlsModuleOpenClass) {
         if (componentOpenClass instanceof CustomSpreadsheetResultOpenClass class2) {
-            return xlsModuleOpenClass
-                    .isDependencyModule(class2.getModule(), cache);
+            return xlsModuleOpenClass.isDependencyModule(class2.getModule());
         } else if (componentOpenClass instanceof SpreadsheetResultOpenClass class1) {
-            return xlsModuleOpenClass
-                    .isDependencyModule(class1.getModule(), cache);
+            return xlsModuleOpenClass.isDependencyModule(class1.getModule());
         }
         return false;
     }

@@ -6,7 +6,6 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Objects;
@@ -185,8 +184,7 @@ public class CastFactory implements ICastFactory {
      */
     private static IOpenClass findModuleSpecificClosestClass(IOpenClass openClass1, IOpenClass openClass2) {
         if (openClass1 instanceof ModuleSpecificType moduleSpecificType1 && openClass2 instanceof ModuleSpecificType moduleSpecificType2) {
-            if (moduleSpecificType1.getModule()
-                    .isDependencyModule(moduleSpecificType2.getModule(), new IdentityHashMap<>())) {
+            if (moduleSpecificType1.getModule().isDependencyModule(moduleSpecificType2.getModule())) {
                 return moduleSpecificType1.getClosestClass(moduleSpecificType2);
             }
             return moduleSpecificType2.getClosestClass(moduleSpecificType1);
