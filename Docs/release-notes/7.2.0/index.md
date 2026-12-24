@@ -109,6 +109,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   tables in 1.3 s instead of 30 s.
 * A project of many modules that depend on each other compiles faster: a chain of 400 modules in 1.4 s instead of
   2.4 s.
+* A project of hundreds of modules compiles faster, one of 1128 modules by a quarter: a module is found by its name,
+  not by a search through all the modules.
 * Data and Test tables of many rows whose columns fill the fields of nested objects or check the steps of a
   Spreadsheet result compile up to a quarter faster.
 * OpenL Rule Services answers faster when a response holds Spreadsheet results of no certain table, as the elements

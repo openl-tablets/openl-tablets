@@ -62,6 +62,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
 
 
     private final AtomicReference<CopyOnWriteArraySet<IDependencyLoader>> dependencyLoaders = new AtomicReference<>();
+    private final AtomicReference<@Nullable LoadersByName> loadersByName = new AtomicReference<>();
     private final LinkedHashSet<DependencyRelation> dependencyRelations = new LinkedHashSet<>();
     private final ThreadLocal<Deque<IDependencyLoader>> compilationStackThreadLocal = ThreadLocal
             .withInitial(ArrayDeque::new);
@@ -112,6 +113,60 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         }
     }
 
+    /**
+     * The dependency loaders by the names a dependency may call them: that of the dependency they load and that of
+     * their module, both without spaces.
+     *
+     * @param count   the number of the loaders. Loaders are only added, so the index is made again when there are more
+     * @param loaders the loaders of each name, in the order they are kept
+     */
+    private record LoadersByName(int count, Map<String, List<IDependencyLoader>> loaders) {
+
+        static LoadersByName of(Collection<IDependencyLoader> all) {
+            var loaders = new HashMap<String, List<IDependencyLoader>>();
+            var count = 0;
+            for (var loader : all) {
+                count++;
+                var name = withoutSpaces(loader.getDependency().getNode().getIdentifier());
+                loaders.computeIfAbsent(name, e -> new ArrayList<>(1)).add(loader);
+                var module = loader.getModule();
+                if (module != null) {
+                    var moduleName = withoutSpaces(module.getName());
+                    if (!moduleName.equals(name)) {
+                        loaders.computeIfAbsent(moduleName, e -> new ArrayList<>(1)).add(loader);
+                    }
+                }
+            }
+            return new LoadersByName(count, loaders);
+        }
+
+        /**
+         * The loaders a name without wildcards may stand for. The spaces around a slash count for nothing in such a
+         * name and other spaces do, so each loader is still to be compared.
+         */
+        List<IDependencyLoader> candidates(String name) {
+            return loaders.getOrDefault(withoutSpaces(name), List.of());
+        }
+
+        private static String withoutSpaces(String name) {
+            var end = name.length();
+            var i = 0;
+            while (i < end && !Character.isWhitespace(name.charAt(i))) {
+                i++;
+            }
+            if (i == end) {
+                return name;
+            }
+            var kept = new StringBuilder(end).append(name, 0, i);
+            for (; i < end; i++) {
+                if (!Character.isWhitespace(name.charAt(i))) {
+                    kept.append(name.charAt(i));
+                }
+            }
+            return kept.toString();
+        }
+    }
+
     protected AbstractDependencyManager(ClassLoader rootClassLoader,
                                         boolean executionMode,
                                         Map<String, Object> externalParameters) {
@@ -143,6 +198,16 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
             }
         }
         return Collections.unmodifiableSet(loaders);
+    }
+
+    private LoadersByName getLoadersByName() {
+        var loaders = getDependencyLoaders();
+        var index = loadersByName.get();
+        if (index == null || index.count() != loaders.size()) {
+            index = LoadersByName.of(loaders);
+            loadersByName.set(index);
+        }
+        return index;
     }
 
     protected abstract Set<IDependencyLoader> initDependencyLoaders();
@@ -206,38 +271,38 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
     }
 
     public IDependencyLoader findDependencyLoader(ResolvedDependency dependency) {
-        return getDependencyLoaders().stream()
-                .filter(e -> Objects.equals(dependency, e.getDependency()))
+        return dependency == null ? null : findLoader(dependency);
+    }
+
+    private @Nullable IDependencyLoader findLoader(ResolvedDependency dependency) {
+        return getLoadersByName().candidates(dependency.getNode().getIdentifier()).stream()
+                .filter(e -> dependency.equals(e.getDependency()))
                 .findFirst()
                 .orElse(null);
     }
 
-    private Collection<IDependencyLoader> findAllProjectDependencyLoaders(ProjectDescriptor project) {
-        var dependencyLoadersForProject = new HashSet<IDependencyLoader>();
+    /** The project and every project it depends on, directly or through other projects. */
+    private Set<ProjectDescriptor> findVisibleProjects(ProjectDescriptor project) {
+        var visible = new HashSet<ProjectDescriptor>();
+        visible.add(project);
         var queue = new ArrayDeque<ProjectDescriptor>();
         queue.add(project);
-        var projectDescriptors = new HashSet<ProjectDescriptor>();
         while (!queue.isEmpty()) {
-            var projectDescriptor = queue.poll();
-            getDependencyLoaders().stream()
-                    .filter(e -> Objects.equals(e.getProject(), projectDescriptor))
-                    .forEach(dependencyLoadersForProject::add);
-            if (projectDescriptor.getDependencies() != null) {
-                for (ProjectDependencyDescriptor pdd : projectDescriptor.getDependencies()) {
-                    if (pdd.getName() == null) {
+            var dependencies = queue.poll().getDependencies();
+            if (dependencies != null) {
+                dependencies.stream()
+                        .map(ProjectDependencyDescriptor::getName)
                         // A <mavenArtifact> dependency with no <name> is a plain Maven artifact (jar),
                         // resolved via the project classpath — not an OpenL project reference.
-                        continue;
-                    }
-                    var dl = this.findDependencyLoader(buildResolvedDependency(pdd.getName()));
-                    if (dl != null && dl.isProjectLoader() && !projectDescriptors.contains(dl.getProject())) {
-                        queue.add(dl.getProject());
-                        projectDescriptors.add(dl.getProject());
-                    }
-                }
+                        .filter(Objects::nonNull)
+                        .map(name -> findDependencyLoader(buildResolvedDependency(name)))
+                        .filter(loader -> loader != null && loader.isProjectLoader())
+                        .map(IDependencyLoader::getProject)
+                        .filter(visible::add)
+                        .forEach(queue::add);
             }
         }
-        return dependencyLoadersForProject;
+        return visible;
     }
 
     /**
@@ -343,6 +408,10 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         return !ownProject && pattern.test(loader.getDependency().getNode().getIdentifier());
     }
 
+    private static boolean matchesType(IDependencyLoader loader, @Nullable DependencyType type) {
+        return type == null || loader.isProjectLoader() == (type == DependencyType.PROJECT);
+    }
+
     private static boolean matchesModuleName(IDependencyLoader loader, Predicate<String> pattern) {
         return !loader.isProjectLoader() && pattern.test(loader.getModule().getName());
     }
@@ -355,24 +424,17 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         var pattern = dependencyPattern(identifier, withWildcardSupport);
         IDependencyLoader currentDependencyLoader = getCompilationStack().isEmpty() ? null
                 : getCompilationStack().getFirst();
-        Collection<IDependencyLoader> visibleDependencyLoaders = currentDependencyLoader != null ? findAllProjectDependencyLoaders(
-                currentDependencyLoader.getProject()) : getDependencyLoaders();
+        // A name with wildcards is tried on every loader, another one on the loaders of that name
+        var candidates = withWildcard ? getDependencyLoaders() : getLoadersByName().candidates(identifier);
+        var visibleProjects = currentDependencyLoader == null || candidates.isEmpty() ? null
+                : findVisibleProjects(currentDependencyLoader.getProject());
 
-        // Filter by dependency type
-        if (DependencyType.PROJECT.equals(dependency.getType())) {
-            visibleDependencyLoaders = visibleDependencyLoaders.stream()
-                    .filter(IDependencyLoader::isProjectLoader)
-                    .collect(Collectors.toSet());
-        } else if (DependencyType.MODULE.equals(dependency.getType())) {
-            visibleDependencyLoaders = visibleDependencyLoaders.stream()
-                    .filter(e -> !e.isProjectLoader())
-                    .collect(Collectors.toSet());
-        }
-
-        var matchedLoaders = visibleDependencyLoaders.stream()
+        var matchedLoaders = candidates.stream()
+                .filter(dl -> matchesType(dl, dependency.getType()))
                 .filter(dl -> !Objects.equals(currentDependencyLoader, dl))
                 .filter(dl -> matchesDependencyName(dl, pattern, currentDependencyLoader)
                         || matchesModuleName(dl, pattern))
+                .filter(dl -> visibleProjects == null || visibleProjects.contains(dl.getProject()))
                 .collect(Collectors.toSet());
 
         if (matchedLoaders.stream().anyMatch(e -> !e.isProjectLoader())) {
@@ -408,7 +470,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
 
     private IDependencyLoader findDependencyLoaderByDependency(
             ResolvedDependency dependency) throws OpenLCompilationException {
-        var dependencyLoader = findDependencyLoader(dependency);
+        var dependencyLoader = findLoader(dependency);
         if (dependencyLoader == null) {
             throw new OpenLCompilationException(
                     DEPENDENCY_NOT_FOUND.formatted(dependency.getNode().getIdentifier()),

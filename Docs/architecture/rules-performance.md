@@ -167,10 +167,13 @@ for their primitives.
 
 ### Dependencies between modules
 
-Every module of a project depends on the other modules of it, each named `Project/Module`, and
-`AbstractDependencyManager.resolveDependency` tries each name on every module it knows: the work grows with the
-square of the number of modules.
+A module of a project depends on other modules, each named `Project/Module`, and a formula may name a project or a
+module too.
 
+- **Modules by their names** — `AbstractDependencyManager` finds a project or a module by an index of the names they
+  may be called by. It tried every name on every module it knew, so the work grew with the square of the number of
+  modules: a quarter of the compilation of a project of 1128 modules. Only a name with a wildcard is still tried on
+  all of them.
 - **Names without wildcards** — a dependency may hold `*` and `?`, and a slash stands for one with spaces around
   it. A name with a wildcard is matched in time of its length times the length of the name tried. A name without
   one, as that of a module is, is compared character by character, in time of its length. The slash alone sent
