@@ -7,6 +7,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -34,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * @author Yury Molchan
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-final class ContainerCloners {
+public final class ContainerCloners {
 
     /**
      * Gives the cloner of a collection or a map.
@@ -58,16 +59,26 @@ final class ContainerCloners {
                 : source -> (Collection<Object>) sameClass.apply(source));
     }
 
-    private static Map<Object, Object> newMap(Map<Object, Object> source) {
-        return source instanceof SortedMap<Object, Object> sorted
-                ? new TreeMap<>(sorted.comparator())
+    /**
+     * Makes an empty modifiable map for the entries of a map. It is sorted as the source is, and keeps the order of
+     * the entries otherwise.
+     */
+    @SuppressWarnings("unchecked")
+    public static Map<Object, Object> newMap(Map<?, ?> source) {
+        return source instanceof SortedMap<?, ?> sorted
+                ? new TreeMap<>((Comparator<Object>) sorted.comparator())
                 : LinkedHashMap.newLinkedHashMap(source.size());
     }
 
-    private static Collection<Object> newCollection(Collection<Object> source) {
+    /**
+     * Makes an empty modifiable collection for the elements of a collection: a set for a set, sorted as the source
+     * is, and a list otherwise. It keeps the order of the elements.
+     */
+    @SuppressWarnings("unchecked")
+    public static Collection<Object> newCollection(Collection<?> source) {
         return switch (source) {
-            case SortedSet<Object> sorted -> new TreeSet<>(sorted.comparator());
-            case Set<Object> set -> LinkedHashSet.newLinkedHashSet(set.size());
+            case SortedSet<?> sorted -> new TreeSet<>((Comparator<Object>) sorted.comparator());
+            case Set<?> set -> LinkedHashSet.newLinkedHashSet(set.size());
             default -> new ArrayList<>(source.size());
         };
     }

@@ -858,10 +858,10 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                 return createBean(toClass, result, namingStrategy);
             }
             if (v instanceof Collection<?> collection) {
-                return convertCollection(collection);
+                return SpreadsheetResult.convertCollection(collection, e -> apply(e, Object.class), toClass);
             }
             if (v instanceof Map<?, ?> map) {
-                return convertMap(map);
+                return SpreadsheetResult.convertMap(map, e -> apply(e, Object.class), toClass);
             }
             if (ClassUtils.isAssignable(fromClass, toClass)) {
                 // Optimization for the trivial case without type conversion
@@ -898,32 +898,6 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                 return SpreadsheetResult.class.isAssignableFrom(fromComponentType);
             }
             return false;
-        }
-
-        private Object convertCollection(Collection<?> collection) {
-            try {
-                Collection<Object> newCollection = collection.getClass().getDeclaredConstructor().newInstance();
-                for (var o : collection) {
-                    newCollection.add(apply(o, Object.class));
-                }
-                return newCollection;
-            } catch (InstantiationException | IllegalAccessException | NoSuchMethodException
-                    | InvocationTargetException e) {
-                return collection;
-            }
-        }
-
-        private Object convertMap(Map<?, ?> map) {
-            try {
-                Map<Object, Object> newCollection = map.getClass().getDeclaredConstructor().newInstance();
-                for (var o : map.entrySet()) {
-                    newCollection.put(apply(o.getKey(), Object.class), apply(o.getValue(), Object.class));
-                }
-                return newCollection;
-            } catch (InstantiationException | IllegalAccessException | NoSuchMethodException
-                    | InvocationTargetException e) {
-                return map;
-            }
         }
 
         private Object convertToArray(Object v, Class<?> componentType) {

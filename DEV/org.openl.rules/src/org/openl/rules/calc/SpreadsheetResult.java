@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.LoggerFactory;
 
 import org.openl.binding.impl.AllowOnlyStrictFieldMatchType;
+import org.openl.rules.cloner.ContainerCloners;
 import org.openl.rules.table.Point;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -568,10 +569,16 @@ public class SpreadsheetResult implements Serializable {
         return key;
     }
 
+    /**
+     * Converts a value that is kept as an {@code Object}, such as an element of a collection or a value of a map. A
+     * collection or a map that cannot make a copy of its class, such as {@code List.of(...)}, is converted to a
+     * modifiable one.
+     */
     private static Object convertSpreadsheetResult(Object v,
                                                    boolean spreadsheetResultsToMap,
                                                    SpreadsheetResultBeanPropertyNamingStrategy spreadsheetResultBeanPropertyNamingStrategy) {
         return convertSpreadsheetResult(v,
+                Object.class,
                 null,
                 null,
                 spreadsheetResultsToMap,
@@ -580,14 +587,19 @@ public class SpreadsheetResult implements Serializable {
 
     public static Object convertSpreadsheetResult(Object v,
                                                   SpreadsheetResultBeanPropertyNamingStrategy spreadsheetResultBeanPropertyNamingStrategy) {
-        return convertSpreadsheetResult(v, null, null, false, spreadsheetResultBeanPropertyNamingStrategy);
+        return convertSpreadsheetResult(v, false, spreadsheetResultBeanPropertyNamingStrategy);
     }
 
     public static Object convertSpreadsheetResult(Object v,
                                                   Class<?> toType,
                                                   IOpenClass toTypeOpenClass,
                                                   SpreadsheetResultBeanPropertyNamingStrategy spreadsheetResultBeanPropertyNamingStrategy) {
-        return convertSpreadsheetResult(v, toType, toTypeOpenClass, false, spreadsheetResultBeanPropertyNamingStrategy);
+        return convertSpreadsheetResult(v,
+                toType,
+                toType,
+                toTypeOpenClass,
+                false,
+                spreadsheetResultBeanPropertyNamingStrategy);
     }
 
     public static @Nullable Object convertBeansToSpreadsheetResults(@Nullable Object v,
@@ -597,10 +609,11 @@ public class SpreadsheetResult implements Serializable {
         }
         if (v instanceof Collection<?> collection) {
             return convertCollection(collection,
-                    e -> convertBeansToSpreadsheetResults(e, mapClassToSprOpenClass));
+                    e -> convertBeansToSpreadsheetResults(e, mapClassToSprOpenClass),
+                    null);
         }
         if (v instanceof Map<?, ?> map) {
-            return convertMap(map, e -> convertBeansToSpreadsheetResults(e, mapClassToSprOpenClass));
+            return convertMap(map, e -> convertBeansToSpreadsheetResults(e, mapClassToSprOpenClass), null);
         }
         if (v.getClass().isArray()) {
             return convertBeanArray(v, mapClassToSprOpenClass);
@@ -638,30 +651,51 @@ public class SpreadsheetResult implements Serializable {
                                                    IOpenClass toTypeOpenClass,
                                                    boolean spreadsheetResultsToMap,
                                                    SpreadsheetResultBeanPropertyNamingStrategy spreadsheetResultBeanPropertyNamingStrategy) {
+        return convertSpreadsheetResult(v,
+                toType,
+                toType,
+                toTypeOpenClass,
+                spreadsheetResultsToMap,
+                spreadsheetResultBeanPropertyNamingStrategy);
+    }
+
+    /**
+     * @param containerType the type a converted collection or map must have, or {@code null} when it is not known
+     */
+    // The conversion takes the value, its three target types and the two settings of the conversion.
+    @SuppressWarnings("java:S107")
+    private static Object convertSpreadsheetResult(Object v,
+                                                   @Nullable Class<?> containerType,
+                                                   Class<?> toType,
+                                                   IOpenClass toTypeOpenClass,
+                                                   boolean spreadsheetResultsToMap,
+                                                   SpreadsheetResultBeanPropertyNamingStrategy namingStrategy) {
         if (v == null) {
             return null;
         }
         if (v instanceof Collection<?> collection) {
             return convertCollection(collection,
-                    e -> convertSpreadsheetResult(e, spreadsheetResultsToMap, spreadsheetResultBeanPropertyNamingStrategy));
+                    e -> convertSpreadsheetResult(e, spreadsheetResultsToMap, namingStrategy),
+                    containerType);
         }
         if (v instanceof Map<?, ?> map) {
             return convertMap(map,
-                    e -> convertSpreadsheetResult(e, spreadsheetResultsToMap, spreadsheetResultBeanPropertyNamingStrategy));
+                    e -> convertSpreadsheetResult(e, spreadsheetResultsToMap, namingStrategy),
+                    containerType);
         }
         if (v.getClass().isArray()) {
             return convertArray(v,
                     toType,
                     toTypeOpenClass,
                     spreadsheetResultsToMap,
-                    spreadsheetResultBeanPropertyNamingStrategy);
+                    namingStrategy);
         }
         if (v instanceof SpreadsheetResult spreadsheetResult) {
             return convertSpreadsheetResultToType(spreadsheetResult,
                     toType,
                     toTypeOpenClass,
                     spreadsheetResultsToMap,
-                    spreadsheetResultBeanPropertyNamingStrategy);
+                    namingStrategy);
         }
         return v;
     }
@@ -799,12 +833,23 @@ public class SpreadsheetResult implements Serializable {
         return spreadsheetResult.toMap(false, null);
     }
 
-    private static Object convertMap(Map<?, ?> v, UnaryOperator<Object> function) {
+    /**
+     * Converts the keys and the values of a map into a new map of its class.
+     *
+     * <p>A map that cannot make one of its class, such as an {@code EnumMap}, is converted into a modifiable map when
+     * the requested type takes it. Otherwise the map is returned as it is.
+     *
+     * @param toType the type the converted map must have, or {@code null} when it is not known
+     */
+    static Object convertMap(Map<?, ?> v, UnaryOperator<Object> function, @Nullable Class<?> toType) {
         Map<Object, Object> newMap;
         try {
             newMap = v.getClass().getDeclaredConstructor().newInstance();
         } catch (InstantiationException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
-            return v;
+            newMap = ContainerCloners.newMap(v);
+            if (toType == null || !toType.isInstance(newMap)) {
+                return v;
+            }
         }
         for (Entry<?, ?> e : v.entrySet()) {
             newMap.put(function.apply(e.getKey()), function.apply(e.getValue()));
@@ -812,12 +857,24 @@ public class SpreadsheetResult implements Serializable {
         return newMap;
     }
 
-    private static Object convertCollection(Collection<?> v, UnaryOperator<Object> function) {
+    /**
+     * Converts the elements of a collection into a new collection of its class.
+     *
+     * <p>A collection that cannot make one of its class, such as {@code List.of(...)} or {@code Arrays.asList(...)},
+     * is converted into a modifiable list or set when the requested type takes it. Otherwise the collection is
+     * returned as it is.
+     *
+     * @param toType the type the converted collection must have, or {@code null} when it is not known
+     */
+    static Object convertCollection(Collection<?> v, UnaryOperator<Object> function, @Nullable Class<?> toType) {
         Collection<Object> newCollection;
         try {
             newCollection = v.getClass().getDeclaredConstructor().newInstance();
         } catch (InstantiationException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
-            return v;
+            newCollection = ContainerCloners.newCollection(v);
+            if (toType == null || !toType.isInstance(newCollection)) {
+                return v;
+            }
         }
         for (Object o : v) {
             newCollection.add(function.apply(o));
