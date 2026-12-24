@@ -113,6 +113,31 @@ class AbstractProjectServiceTest {
     }
 
     @Test
+    void getProjectsReadsTheProjectsOnceForThePageAndItsSummary() {
+        var payroll = rulesProject("Payroll", "design", "Design", Map.of("Category", "Payroll"));
+        var benefits = rulesProject("Benefits", "ro", "ReadOnly", Map.of("Category", "Benefits"));
+        service.projects = List.of(payroll, benefits);
+        service.projects.forEach(project -> {
+            grantRead(project);
+            stubProjectId(project);
+        });
+
+        var response = service.getProjects(ProjectCriteriaQuery.builder()
+                .tagValues(Map.of("Category", Set.of("Payroll")))
+                .include(ProjectInclude.SUMMARY)
+                .build(), Pageable.unpaged());
+
+        assertEquals(1, service.reads);
+        assertEquals(List.of("Payroll"), response.getContent().stream()
+                .map(project -> project.name)
+                .toList());
+        assertEquals(List.of("Benefits", "Payroll"), response.getTagCounts().getFirst().values().stream()
+                .map(FacetCount::id)
+                .sorted()
+                .toList());
+    }
+
+    @Test
     void getProjectsSummaryCountsIgnoreSelectedFacetValues() {
         var payroll = rulesProject("Payroll", "design", "Design", Map.of("Category", "Payroll"));
         var benefits = rulesProject("Benefits", "ro", "ReadOnly", Map.of("Category", "Benefits"));
@@ -310,6 +335,7 @@ class AbstractProjectServiceTest {
     private static final class TestProjectService extends AbstractProjectService<AProject> {
 
         private List<AProject> projects = List.of();
+        private int reads;
 
         private TestProjectService(RepositoryAclService designRepositoryAclService,
                                    ProjectAccessService projectAccessService) {
@@ -318,6 +344,7 @@ class AbstractProjectServiceTest {
 
         @Override
         protected Stream<AProject> getProjects0(ProjectCriteriaQuery query) {
+            reads++;
             return projects.stream();
         }
 

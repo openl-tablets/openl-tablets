@@ -65,10 +65,13 @@ public abstract class AbstractProjectService<T extends AProject> {
     protected final ProjectAccessService projectAccessService;
 
     public ProjectsPageResponse getProjects(ProjectCriteriaQuery query, Pageable page) {
-        var scope = projectScope(query, true);
         var summaryScope = query.includeSummary()
                 ? projectScope(query.withoutFacetFilters(), false)
                 : List.<T>of();
+        // Without a repository filter the page is a part of the summary scope, so the projects are read once.
+        var scope = query.includeSummary() && !query.hasRepositoryFilter()
+                ? summaryScope.stream().filter(buildTagsFilterCriteria(query)).toList()
+                : projectScope(query, true);
 
         // getStatus() is uncached, so resolve each project's status at most once and reuse it for both the
         // summary counts and the status sort instead of recomputing it for every sort comparison.
@@ -354,6 +357,13 @@ public abstract class AbstractProjectService<T extends AProject> {
                 .toList();
     }
 
+    /**
+     * The projects the query is answered from, before any filter.
+     *
+     * <p>Only the repository filter of the query may change what is returned: a query and its copy
+     * {@linkplain ProjectCriteriaQuery#withoutFacetFilters() without the facet filters} get the same projects when
+     * neither names a repository.
+     */
     protected abstract Stream<T> getProjects0(ProjectCriteriaQuery query);
 
     // A hook: the workspace project service overrides it and reads the query to include the descriptor.
