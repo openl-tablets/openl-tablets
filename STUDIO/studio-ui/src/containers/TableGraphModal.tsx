@@ -54,6 +54,25 @@ const loadCytoscape = async () => {
 
 type Cytoscape = Awaited<ReturnType<typeof loadCytoscape>>
 
+/**
+ * Draws the graph once more after every change of style, so no box stays blurred.
+ *
+ * Cytoscape may draw a restyled box from a smaller picture it kept. Since 3.34.5 it loses the redraw with the sharp
+ * one. Remove this once Cytoscape makes that redraw itself.
+ */
+const redrawAfterRestyle = (cy: Core) => {
+    let restyled = false
+    cy.on('style', () => {
+        restyled = true
+    })
+    cy.on('render', () => {
+        if (restyled) {
+            restyled = false
+            cy.forceRender()
+        }
+    })
+}
+
 const GRAPH_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true }
 
 // Upper bound on enumerated cycles, so a densely connected project cannot flood the UI.
@@ -306,6 +325,7 @@ export const TableGraphModal: React.FC = () => {
         }
         const cy = cytoscape({ container: containerRef.current, elements: model.elements, style: buildStyle(maxWeight, token) })
         cyRef.current = cy
+        redrawAfterRestyle(cy)
         // the graph is laid out anew, around the boxes at their sizes: that is where they stand now
         homesRef.current.clear()
         applySizes(cy)

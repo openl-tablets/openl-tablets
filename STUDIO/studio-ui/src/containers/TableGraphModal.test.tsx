@@ -73,6 +73,7 @@ const cyMocks = vi.hoisted(() => {
         getElementById: vi.fn(() => node),
         on: vi.fn(),
         off: vi.fn(),
+        forceRender: vi.fn(),
         destroyed: vi.fn(() => false),
         pan: vi.fn(() => ({ x: 0, y: 0 })),
         panBy: vi.fn(),
@@ -110,6 +111,7 @@ vi.mock('cytoscape', () => {
         vi.fn(() => ({
             on: cyMocks.on,
             off: cyMocks.off,
+            forceRender: cyMocks.forceRender,
             destroyed: cyMocks.destroyed,
             pan: cyMocks.pan,
             panBy: cyMocks.panBy,
@@ -621,6 +623,26 @@ describe('TableGraphModal', () => {
         expect(cyMocks.nodeAddClass).toHaveBeenCalledWith('highlighted')
     })
 
+    it('draws the graph once more after a change of style, so no box stays blurred', async () => {
+        mockApiCall.mockResolvedValueOnce([{ id: 'a', name: 'Alpha' }] as never)
+        render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
+        const emit = (name: string) => cyMocks.on.mock.calls.find(([event]) => event === name)?.[1]()
+
+        emit('render')
+        emit('style')
+        emit('style')
+        expect(cyMocks.forceRender).not.toHaveBeenCalled()
+
+        emit('render')
+        expect(cyMocks.forceRender).toHaveBeenCalledOnce()
+
+        // the extra draw changes no style, so it asks for no other
+        emit('render')
+        expect(cyMocks.forceRender).toHaveBeenCalledOnce()
+    })
+
     it('resizes the selected table by the handles on its sides, and gives it its size and its place back', async () => {
         mockApiCall.mockResolvedValueOnce([
             { id: 'a', name: 'Alpha' },
@@ -630,6 +652,7 @@ describe('TableGraphModal', () => {
         await dispatchOpen({ projectId: 'proj-1' })
         await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
         expect(screen.queryByTestId('table-graph-resize-1:0')).not.toBeInTheDocument()
+        cyMocks.on.mockClear()
 
         await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
 
