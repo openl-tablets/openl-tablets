@@ -518,12 +518,18 @@ public class S3Repository implements Repository, Closeable {
     }
 
     private void onModified() {
-        // Delete previous versions of modification marker file
-        deleteAllVersions(MODIFICATION_FILE);
-
         // Create new version of modification marker file with new id
-        s3.putObject(it -> it.bucket(bucketName).key(MODIFICATION_FILE).applyMutation(encryption::applyTo),
+        var marker = s3.putObject(
+                it -> it.bucket(bucketName).key(MODIFICATION_FILE).applyMutation(encryption::applyTo),
                 RequestBody.empty());
+
+        // Delete previous versions of modification marker file. The new one is written first, so the marker is
+        // never missing, and the version S3 lists as the latest is kept: it is this marker, or the one another
+        // instance has written since. A bucket without versioning gives no version id: the new marker has replaced
+        // the old one.
+        if (marker.versionId() != null) {
+            deleteOldMarkerVersions();
+        }
 
         // Invoke listener if exist
         if (monitor != null) {
@@ -531,7 +537,30 @@ public class S3Repository implements Repository, Closeable {
         }
     }
 
+    /**
+     * Deletes the old versions of the modification marker.
+     *
+     * <p>A failure is only logged. The change is already written and the marker is already bumped, so the versions
+     * that are left are deleted after a later change.
+     */
+    private void deleteOldMarkerVersions() {
+        try {
+            deleteVersions(MODIFICATION_FILE, true);
+        } catch (SdkException e) {
+            log.warn("Failed to delete the old versions of '{}'.", MODIFICATION_FILE, e);
+        }
+    }
+
     private void deleteAllVersions(String name) {
+        deleteVersions(name, false);
+    }
+
+    /**
+     * Deletes the versions and the deletions of the object.
+     *
+     * @param keepLatest whether the version that S3 lists as the latest one is left
+     */
+    private void deleteVersions(String name, boolean keepLatest) {
         var listVersionsRequest = ListObjectVersionsRequest.builder().bucket(bucketName).prefix(name);
         do {
             var response = s3.listObjectVersions(listVersionsRequest.build());
@@ -539,6 +568,7 @@ public class S3Repository implements Repository, Closeable {
             var versions = Stream.concat(
                             response.versions().stream()
                                     .filter(version -> version.key().equals(name))
+                                    .filter(version -> !(keepLatest && Boolean.TRUE.equals(version.isLatest())))
                                     .map(ObjectVersion::versionId),
                             response.deleteMarkers().stream()
                                     .filter(deleteMarker -> deleteMarker.key().equals(name))

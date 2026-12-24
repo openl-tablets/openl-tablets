@@ -1,5 +1,7 @@
 package org.openl.rules.repository.aws;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,6 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,6 +79,65 @@ class S3RepositoryModificationTest {
 
         assertTrue(s3.requests("DELETE").stream().anyMatch(request -> request.path().equals(path("a"))));
         assertTrue(wasWritten(MARKER_PATH));
+    }
+
+    @Test
+    void theMarkerIsWrittenBeforeItsPreviousVersionsAreDeleted() throws Exception {
+        // The version the fake bucket gives every object written is listed beside an older one.
+        s3.listVersions(markerVersion("version-1", true) + markerVersion("version-0", false));
+        try (var repository = open()) {
+            var item = item("a");
+            repository.save(item.getData(), item.getStream());
+        }
+
+        var requests = s3.requests();
+        var written = requests.indexOf(s3.requests("PUT").stream()
+                .filter(request -> request.path().equals(MARKER_PATH))
+                .findFirst()
+                .orElseThrow());
+        var deletion = s3.requests("POST").getFirst();
+        assertTrue(written < requests.indexOf(deletion));
+        assertTrue(deletion.body().contains("<VersionId>version-0</VersionId>"));
+        assertFalse(deletion.body().contains("<VersionId>version-1</VersionId>"));
+    }
+
+    @Test
+    void theMarkerAnotherInstanceHasWrittenSinceIsKept() throws Exception {
+        // Another instance has written version-2 after version-1 of this one.
+        s3.listVersions(markerVersion("version-2", true) + markerVersion("version-1", false));
+        try (var repository = open()) {
+            var item = item("a");
+            repository.save(item.getData(), item.getStream());
+        }
+
+        var deletion = s3.requests("POST").getFirst();
+        assertTrue(deletion.body().contains("<VersionId>version-1</VersionId>"));
+        assertFalse(deletion.body().contains("<VersionId>version-2</VersionId>"));
+    }
+
+    @Test
+    void aSaveSucceedsWhenTheOldMarkerVersionsAreNotDeleted() throws Exception {
+        s3.listVersions(markerVersion("version-1", true) + markerVersion("version-0", false));
+        s3.failDeletionOf("version-0");
+        try (var repository = open()) {
+            var changes = new AtomicInteger();
+            repository.setListener(changes::incrementAndGet);
+            var item = item("a");
+
+            assertDoesNotThrow(() -> repository.save(item.getData(), item.getStream()));
+
+            assertEquals(1, changes.get());
+        }
+
+        assertTrue(wasWritten(path("a")));
+        assertTrue(wasWritten(MARKER_PATH));
+        assertFalse(s3.requests("POST").isEmpty());
+    }
+
+    private static String markerVersion(String versionId, boolean isLatest) {
+        return "<Version><Key>.openl-settings/.modification</Key><VersionId>" + versionId + "</VersionId>"
+                + "<IsLatest>" + isLatest + "</IsLatest><LastModified>2026-01-01T00:00:00.000Z</LastModified>"
+                + "<Size>0</Size></Version>";
     }
 
     private boolean wasWritten(String path) {
