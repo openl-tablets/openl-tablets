@@ -83,9 +83,10 @@ public abstract class Pageable {
         return UNPAGED;
     }
 
+    /** A pagination equals one of its own kind only: no pagination at all is neither a page nor an offset. */
     @Override
     public boolean equals(Object o) {
-        return this == o || o instanceof Pageable pageable && size == pageable.size;
+        return this == o || o instanceof Pageable pageable && getClass() == o.getClass() && size == pageable.size;
     }
 
     @Override
