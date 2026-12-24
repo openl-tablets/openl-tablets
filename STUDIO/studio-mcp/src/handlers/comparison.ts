@@ -46,12 +46,46 @@ export async function withComparison<T>(
     }
 }
 
+/** A table that differs, with the sheet it is on and whether another table of the sheet has its name. */
+export interface DifferingTable {
+    sheet: string
+    table: Types.ComparisonNodeView
+    twin: boolean
+}
+
+/** The tables two workbooks differ in, by sheet, the tables only pushed by rows inserted above them left out. */
+export function changedTablesOf(comparison: Types.ComparisonView): DifferingTable[] {
+    return comparison.sheets.flatMap(differingTablesOf)
+}
+
 /**
  * The OpenL tables of a sheet that differ between the two versions. The cells outside OpenL tables, such as a note
  * beside them, which Studio compares as tables of their own, are no table.
  */
-export function differingTables(sheet: Types.ComparisonNodeView): Types.ComparisonNodeView[] {
-    return (sheet.children ?? []).filter((table) => table.status !== 'equal' && !table.other)
+function differingTablesOf(sheet: Types.ComparisonNodeView): DifferingTable[] {
+    const tables = sheet.children ?? []
+    const named = Map.groupBy(tables, (table) => table.name ?? '')
+    return tables.filter((table) => table.status !== 'equal' && !table.other)
+        .map((table) => ({ sheet: sheet.name ?? '', table, twin: (named.get(table.name ?? '')?.length ?? 0) > 1 }))
+}
+
+/** Where a table stands: in the later version, else in the earlier one, which alone holds a table removed. */
+export function rangeOf(table: Pick<Types.ComparisonNodeView, 'firstRange' | 'secondRange'>): string | undefined {
+    return table.secondRange ?? table.firstRange
+}
+
+/** A table with the range it stands at, as `name [B2:C6]`, which tells apart tables of one name. */
+export function rangedNameOf({ table }: DifferingTable): string {
+    const range = rangeOf(table)
+    return range ? `${table.name ?? ''} [${range}]` : table.name ?? ''
+}
+
+/**
+ * A table as a list of the tables that differ names it: with its range when another table of the sheet has its name, as
+ * the versions of a rule have.
+ */
+export function listedNameOf(changed: DifferingTable): string {
+    return changed.twin ? rangedNameOf(changed) : changed.table.name ?? ''
 }
 
 /**
@@ -84,7 +118,8 @@ export async function changedTables(
     extra: ToolHandlerExtra | undefined
 ): Promise<ChangedTable[]> {
     return withComparison(client, start, (comparison) => comparison.sheets.flatMap((sheet) => {
-        const tables = differingTables(sheet).map((table) => ({ sheet: sheet.name, table: table.name, status: table.status }))
+        const tables = differingTablesOf(sheet)
+            .map((changed) => ({ sheet: sheet.name, table: listedNameOf(changed), status: changed.table.status }))
         const outsideTablesOnly = sheet.status === 'changed'
             && (sheet.children ?? []).some((table) => table.status !== 'equal')
         if (tables.length > 0 || sheet.status === 'equal' || outsideTablesOnly) {

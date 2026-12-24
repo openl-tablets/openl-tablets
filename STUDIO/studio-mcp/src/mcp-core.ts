@@ -62,9 +62,11 @@ error of the table you changed. Change properties with \`openl_set_table_propert
 existing one only when the change adds, removes or renames a rule, step, term or convention, never for a changed \
 value, as the skill \`skill/project-guidance\` tells: the next task starts from it. \`openl_project_status\` with \
 \`changes: true\` names the tables changed in the working copy since the last save, and \
-\`openl_repository_project_revision_changes\` with a \`path\` and no \`revision\` what it changed in that file. A restore with \`openl_restore_project_local_change\` undoes every later \
-edit of the module: preview it first. Edits, and files written, copied, moved, deleted or uploaded, stay in the \
-working copy until \`openl_save_project\` commits them, or are committed at once in a closed project: say so when \
+\`openl_repository_project_revision_changes\` with a \`path\` and no \`revision\` what it changed in that file. To put \
+back one value, read it with \`openl_list_project_local_changes\` (\`historyId\`, \`table\`) and set it with \
+\`openl_edit_table\`; \`openl_restore_project_local_change\` undoes every later edit of the module: tell the user \
+which first. Edits, and files written, copied, moved, deleted or uploaded, stay in the working copy \
+until \`openl_save_project\` commits them, or are committed at once in a closed project: say so when \
 you leave them unsaved. \
 \`openl_deploy_project\` deploys. A project of the \`local\` repository, or edited in place, has no save: its edits \
 are in its files already.

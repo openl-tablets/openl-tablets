@@ -837,10 +837,16 @@ export const listProjectLocalChangesSchema = z.strictObject({
     projectId: projectIdSchema,
     module: nonBlankString.optional().describe('As openl_list_project_modules names it; omit for every module.'),
     historyId: nonBlankString.optional().describe('A version of the module: answer instead the tables a restore to it would change.'),
+    table: nonBlankString.optional().describe('With historyId, a table it lists: the cells changed since, old and current.'),
     ...paginationShape,
+    // The changes of a table fill an answer unless a limit is named, as those of a table of a revision do
+    limit: pageLimit.optional().describe('Items of a page: 50 versions by default; the changes of a table fill an answer.'),
 }).refine((args) => args.historyId === undefined || args.module !== undefined, {
     error: 'historyId is a version of the history of one module: name the module.',
     path: ['historyId'],
+}).refine((args) => args.table === undefined || args.historyId !== undefined, {
+    error: 'table is a table changed since a version: name the historyId of the version.',
+    path: ['table'],
 })
 
 export const restoreProjectLocalChangeSchema = z.strictObject({

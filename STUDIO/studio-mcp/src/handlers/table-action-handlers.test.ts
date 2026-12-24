@@ -417,7 +417,7 @@ describe('raw table-source edits', () => {
             compiles: false,
             errors: ["C7: Expected one of the parameters of the method, but found 'P5'.", "Table '3229' is not found."],
         })
-        expect(dataOf(result).note).toContain('The table does NOT compile after the edit, which WAS applied')
+        expect(dataOf(result).note).toMatch(/^The table does NOT compile after the edit, which WAS applied: .*openl_list_project_local_changes/)
     })
 
     it('names the table type of a lookup of one input when Studio refuses a SmartLookup without a horizontal input', async () => {

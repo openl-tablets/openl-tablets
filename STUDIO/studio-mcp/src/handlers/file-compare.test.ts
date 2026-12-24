@@ -45,10 +45,10 @@ const rates = (rows: Array<[string, string | number]>) => ({
 })
 
 /** The changes of the named tables of a workbook of project p1 against revision r1, read one table at a time. */
-const changesOfTables = async (path: string, tables: string[]): Promise<string> => {
+const changesOfTables = async (path: string, tables: string[], offset = 0): Promise<string> => {
     const texts: string[] = []
     for (const table of tables) {
-        texts.push(textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path, base: 'r1', table }, harness.client)))
+        texts.push(textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path, base: 'r1', table, offset }, harness.client)))
     }
     return texts.join('\n')
 }
@@ -710,6 +710,75 @@ describe('openl_repository_project_revision_changes of a file', () => {
         expect(text).toMatch(/\n- C3: Cat → Hamster\n/)
         expect(text).toMatch(/\n- E4 \(row 0-5, column Gold \/ Cat\): 4 → 5\n/)
         expect(text).toMatch(/\n- B5 \(row 6-10, column Basic \/ Dog\): TRUE \(text\) → true \(boolean\)$/)
+    })
+
+    it('tells a column added under merged cells alone', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('Rates.xlsx', 'r1')
+        answerMeta('Rates.xlsx', undefined)
+        harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [
+            { name: 'Rates', status: 'changed', children: [{ id: '0-0', name: 'Method void run()', status: 'changed' }] },
+        ] })
+        const merged = (width: number) => ({
+            source: ['Method void run()', 'return;'].map((value) => [
+                { value, colspan: width },
+                ...Array.from({ length: width - 1 }, () => ({ covered: true })),
+            ]),
+        })
+        harness.mockHttp.onGet('/compare/c1/tables/0-0').reply(200, {
+            id: '0-0',
+            name: 'Method void run()',
+            status: 'changed',
+            firstRange: 'B2:C3',
+            secondRange: 'B2:D3',
+            first: merged(2),
+            second: merged(3),
+            rows: [0, 1].map((at) => ({ first: at, second: at, status: 'equal' })),
+            columns: [...[0, 1].map((at) => ({ first: at, second: at, status: 'equal' })), { second: 2, status: 'added' }],
+        })
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        expect(await changesOfTables('Rates.xlsx', ['run'])).toContain('- column D added: (merged) | (merged)')
+    })
+
+    it('quotes a text that reads as a number, and pages a removed column of many values by its rows', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('Rates.xlsx', 'r1')
+        answerMeta('Rates.xlsx', undefined)
+        harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [
+            { name: 'Rates', status: 'changed', children: [{ id: '0-0', name: 'Data Rate rates', status: 'changed' }] },
+        ] })
+        const codes = Array.from({ length: 5_000 }, (_, at) => `code${at}`)
+        harness.mockHttp.onGet('/compare/c1/tables/0-0').reply(200, {
+            id: '0-0',
+            name: 'Data Rate rates',
+            status: 'changed',
+            firstRange: 'A1:B5000',
+            secondRange: 'A1:A5000',
+            first: { source: codes.map((code, at) => [{ cell: `A${at + 1}`, value: '1.10' }, { cell: `B${at + 1}`, value: code }]) },
+            second: { source: codes.map((_, at) => [{ cell: `A${at + 1}`, value: at === 1 ? '1.20' : '1.10' }]), changedCells: ['A2'] },
+            rows: codes.map((_, at) => ({ first: at, second: at, status: at === 1 ? 'changed' : 'equal' })),
+            columns: [{ first: 0, second: 0, status: 'changed' }, { first: 1, status: 'removed' }],
+        })
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        // Every page fits an answer, and the pages together tell every value once
+        const pages: string[] = []
+        for (let offset: number | undefined = 0; offset !== undefined;) {
+            const text = await changesOfTables('Rates.xlsx', ['rates'], offset)
+            expect(text.length).toBeLessThanOrEqual(25_000)
+            pages.push(text)
+            const next = /the next page at offset=(\d+)/.exec(text)?.[1]
+            offset = next === undefined ? undefined : Number(next)
+        }
+        const all = pages.join('\n')
+
+        expect(pages.length).toBeGreaterThan(1)
+        expect(all.match(/code\d+/g)).toEqual(codes)
+        expect(all).toMatch(/- old column B removed, rows 1–\d+: code0 \| code1 \|/)
+        expect(all).toContain('- A2: "1.10" → "1.20"')
     })
 
     it('says when only the line ends of a text changed, which a commit still takes', async () => {

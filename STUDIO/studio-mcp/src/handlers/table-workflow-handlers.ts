@@ -11,7 +11,7 @@ import { registerTool, formatResult, textResult, type ToolResponse, TABLE_ID_ALI
 import { cellText, fitLines, formatListOf } from '../markdown-list.js'
 import { formatCount, tableLabel } from '../text.js'
 import { waitForResult } from './wait.js'
-import { finishTableEdit } from './table-edit.js'
+import { finishTableCreation, finishTableEdit } from './table-edit.js'
 import type { OpenLClient } from '../client.js'
 import type * as Types from '../types.js'
 
@@ -241,7 +241,7 @@ export function registerTableWorkflowHandlers(): void {
                 properties: args.properties && Object.entries(args.properties).map(([name, value]) => ({ name, value })),
                 sheetName: args.sheetName,
             })
-            return finishTableEdit(client, { projectId: args.projectId, tableId: copied.id }, undefined, 'copy')
+            return finishTableCreation(client, { projectId: args.projectId, tableId: copied.id }, 'copy')
         },
     })
 }

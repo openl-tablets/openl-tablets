@@ -14,7 +14,7 @@ import { cellText, formatStudioPage } from '../markdown-list.js'
 import { tableLabel } from '../text.js'
 import type * as Types from '../types.js'
 import { titleRowsOf } from './file-compare.js'
-import { finishTableEdit } from './table-edit.js'
+import { finishTableCreation, finishTableEdit } from './table-edit.js'
 
 /**
  * Refuse a whole-table replacement that would remove rows: a table read in slices and written back from one of them
@@ -307,7 +307,7 @@ export function registerTableHandlers(): void {
                 table: { tableType: 'RawSource', name: args.name, source: sourceOf(args) },
             })
 
-            return finishTableEdit(client, { projectId: args.projectId, tableId: createdTable.id }, undefined, 'creation')
+            return finishTableCreation(client, { projectId: args.projectId, tableId: createdTable.id }, 'creation')
         },
     })
 }
