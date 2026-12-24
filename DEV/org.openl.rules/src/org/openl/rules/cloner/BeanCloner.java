@@ -77,15 +77,18 @@ class BeanCloner<T> implements ICloner<T> {
 
     @Override
     public Object getInstance(Object source) {
-        var message = source.getClass().getName() + " bean is non-public or haven't the default constructor.";
         if (constructor == null) {
-            throw new IllegalArgumentException(message);
+            throw new IllegalArgumentException(notCloned(source));
         }
         try {
             return constructor.newInstance();
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
-            throw new IllegalArgumentException(message, e);
+            throw new IllegalArgumentException(notCloned(source), e);
         }
+    }
+
+    private static String notCloned(Object source) {
+        return source.getClass().getName() + " bean is non-public or haven't the default constructor.";
     }
 
     @Override
