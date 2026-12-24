@@ -19,6 +19,8 @@ const LocalizationWorkspace = React.lazy(() =>
         .then(module => ({ default: module.LocalizationWorkspace })))
 const ExecutionWindow = React.lazy(() =>
     import('../containers/execution/ExecutionWindow').then(module => ({ default: module.ExecutionWindow })))
+const ModuleGraphPage = React.lazy(() =>
+    import('../containers/ModuleGraphPage').then(module => ({ default: module.ModuleGraphPage })))
 // The user guides bring a Markdown renderer, code highlighting and diagrams of their own, loaded on the first visit.
 const UserGuides = React.lazy(() => import('../containers/userGuides/UserGuides'))
 import { UserProfile } from 'containers/UserProfile'
@@ -222,6 +224,11 @@ const router = createBrowserRouter([
     {
         path: '/execution-results',
         element: loaded(<ExecutionWindow />),
+        errorElement: <RouteErrorFallback />,
+    },
+    {
+        path: '/projects/:projectId/graph',
+        element: loaded(<ModuleGraphPage />),
         errorElement: <RouteErrorFallback />,
     },
     {

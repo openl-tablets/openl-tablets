@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Empty, Result } from 'antd'
 import { useTranslation } from 'react-i18next'
 import {
     currentExecution,
-    EXECUTION_EDITOR_NAVIGATION,
     EXECUTION_WINDOW_KEY,
     type ExecutionWindowRequest,
+    openInEditor,
 } from 'services/executionWindow'
 import { RunningCard } from 'components/RunningCard'
 import { useStyles } from './ExecutionScreen.styles'
@@ -13,6 +13,9 @@ import { BenchmarkResults } from './BenchmarkResults'
 import { ExecutionScreen, ExecutionWindowContext } from './ExecutionScreen'
 import { RunResults } from './RunResults'
 import { TestsResults } from './TestsResults'
+
+/** What the results open a table with: the editor the window was opened from. */
+const WINDOW_CONTEXT = { openTable: openInEditor }
 
 /**
  * The results window: it shows every Test, Run and Benchmark started in the editor, one after another.
@@ -43,21 +46,6 @@ export const ExecutionWindow: React.FC = () => {
     }, [t])
 
     const close = () => window.close()
-    const openTable = useCallback((href: string): boolean => {
-        if (!window.opener || window.opener.closed) return window.open(href, '_blank') !== null
-        try {
-            window.opener.dispatchEvent(new CustomEvent(EXECUTION_EDITOR_NAVIGATION, { detail: href }))
-        } catch {
-            return false
-        }
-        try {
-            window.opener.focus()
-        } catch {
-            // The editor has the navigation request even if the browser refuses to focus it.
-        }
-        return true
-    }, [])
-    const windowContext = useMemo(() => ({ openTable }), [openTable])
     const content = (() => {
         if (!request) return <Empty className={styles.empty} description={t('noResults')} />
         switch (request.kind) {
@@ -110,5 +98,5 @@ export const ExecutionWindow: React.FC = () => {
         }
     })()
 
-    return <ExecutionWindowContext.Provider value={windowContext}>{content}</ExecutionWindowContext.Provider>
+    return <ExecutionWindowContext.Provider value={WINDOW_CONTEXT}>{content}</ExecutionWindowContext.Provider>
 }

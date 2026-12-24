@@ -1,0 +1,19 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "projects": [
+    {
+      "name": "${COMMON}",
+      "projectId": "${COMMON_ID}",
+      "modules": [
+        {
+          "id": "${COMMON}/Types",
+          "name": "Types",
+          "path": "rules/Types.xlsx"
+        }
+      ]
+    }
+  ]
+}
+

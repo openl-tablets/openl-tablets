@@ -588,10 +588,10 @@ Report: `coverage/lcov.info`. A line is uncovered when `DA:<line>,0`.
       workbook names: a read carries no font name or size.
     - **The logo is part of the palette.** `components/Logo.tsx` draws the cube from `colorPrimary`, `brand` and
       `colorTextLightSolid`, so it turns with the theme and the appearance; it carries no colour of its own.
-    - **A canvas needs a real colour.** Cytoscape paints the table dependency graph on a `<canvas>`, which cannot
-      read a custom property, so the graph takes its colours from the Ant Design token through
-      `containers/tableGraphTheme.ts` (`kindColor`, `kindRules`, `graphPalette`) and lists `token` among the
-      dependencies of the effect that builds the instance, so it is rebuilt when the appearance changes.
+    - **A canvas needs a real colour.** Cytoscape paints the table and the module dependency graph on a `<canvas>`,
+      which cannot read a custom property. Each graph therefore takes its colours from the Ant Design token through
+      `containers/tableGraphTheme.ts` (`kindColor`, `kindRules`, `graphPalette`). It lists `token` among the
+      dependencies of the effect that builds the instance, so a change of the appearance builds the instance again.
     - **A shell-less screen wears the shared card.** The login page, the `403`/`404`/`500` pages and the e-mail
       verification screen stand in `components/SplashCard.tsx`, styled by `styles/splashCard.styles.ts`, rather than
       repeating a card of their own; the three error pages are one `pages/ErrorPage.tsx`.

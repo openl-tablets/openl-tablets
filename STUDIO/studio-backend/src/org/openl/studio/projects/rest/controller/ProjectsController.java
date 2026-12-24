@@ -98,6 +98,7 @@ import org.openl.studio.projects.model.ProjectViewModel;
 import org.openl.studio.projects.model.ProjectsPageResponse;
 import org.openl.studio.projects.model.PropertyDefinitionView;
 import org.openl.studio.projects.model.ValueLevel;
+import org.openl.studio.projects.model.modules.ModuleGraphView;
 import org.openl.studio.projects.model.tables.AppendTableView;
 import org.openl.studio.projects.model.tables.CopyTableRequest;
 import org.openl.studio.projects.model.tables.CreateNewTableRequest;
@@ -138,6 +139,8 @@ import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.WorkspaceProjectService.WrittenTable;
 import org.openl.studio.projects.service.graph.GraphDirection;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
+import org.openl.studio.projects.service.modules.ModuleGraphService;
+import org.openl.studio.projects.service.project.compile.ProjectHandle;
 import org.openl.studio.projects.service.tables.StaleTableIds;
 import org.openl.studio.projects.service.tables.TableInputService;
 import org.openl.studio.projects.service.tables.TableModules;
@@ -184,6 +187,7 @@ public class ProjectsController {
     private final ProjectObjectMapperService objectMapperService;
     private final ProjectsMergeConflictsSessionHolder conflictsSessionHolder;
     private final ProjectTablesGraphService graphService;
+    private final ModuleGraphService moduleGraphService;
     private final RepositoryConfigService repositoryConfigService;
     private final ProjectMigrationService migrationService;
     private final ProjectRevisionService projectRevisionService;
@@ -782,7 +786,7 @@ public class ProjectsController {
     @Operation(summary = "project.table.graph.summary", description = "project.table.graph.desc")
     public List<TableNodeView> getTableGraph(@ProjectId @PathVariable("projectId") RulesProject project,
                                              @PathVariable("tableId") @Parameter(description = "project.table.id.desc") String tableId,
-                                             @RequestParam(value = "direction", defaultValue = "BOTH") @Parameter(description = "project.table.graph.direction.desc") GraphDirection direction,
+                                             @RequestParam(value = "direction", defaultValue = "both") @Parameter(description = "project.table.graph.direction.desc") GraphDirection direction,
                                              @RequestParam(value = "depth", required = false) @Min(1) @Parameter(description = "project.table.graph.depth.desc") Integer depth) {
         var model = projectService.openProject(project).awaitCompiled();
         var table = StaleTableIds.tableOf(model, tableId);
@@ -790,6 +794,18 @@ public class ProjectsController {
             throw new NotFoundException("table.message");
         }
         return graphService.buildTableGraph(model, table.getId(), direction, depth);
+    }
+
+    @GetMapping("/{projectId}/modules/graph")
+    @Operation(summary = "project.modules.graph.summary", description = "project.modules.graph.desc")
+    public ModuleGraphView getModulesGraph(@ProjectId @PathVariable("projectId") RulesProject project,
+                                           @RequestParam(value = "module", required = false) @Parameter(description = "project.modules.graph.module.desc") @Nullable String module,
+                                           @RequestParam(value = "direction", defaultValue = "both") @Parameter(description = "project.modules.graph.direction.desc") GraphDirection direction,
+                                           @RequestParam(value = "depth", required = false) @Min(1) @Parameter(description = "project.modules.graph.depth.desc") @Nullable Integer depth) {
+        var model = ProjectHandle.openCompiled(() -> projectService.openProject(project));
+        var moduleName = StringUtils.trimToNull(module);
+        return moduleName == null ? moduleGraphService.buildProjectGraph(model)
+                : moduleGraphService.buildModuleGraph(model, moduleName, direction, depth);
     }
 
     @Operation(summary = "project.table.update.summary", description = "project.table.update.desc")

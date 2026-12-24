@@ -63,10 +63,10 @@ All paths are under `STUDIO/studio-mcp/src`.
    the `Authorization` header of the request. A 2025 client gets a sessionful transport per `Mcp-Session-Id`, with a
    client of its own, which takes the `Authorization` header of each request of the session, as a client renews an
    expiring access token. The client also knows the address of OpenL Studio the caller opened, for
-   `openl_get_server_info`, the file transfer links and the links of the Compare window (`compare-links.ts`), from
-   `OpenL-Public-Url`. A link to the Compare window names the project, the revisions and the file, and the window
-   starts the comparison in the user's browser: a comparison Studio holds for the credential of the server is not
-   the one of the browser.
+   `openl_get_server_info`, the file transfer links, the links of the Compare window (`compare-links.ts`) and of the
+   module dependency graph (`graph-links.ts`), from `OpenL-Public-Url`. A link to the Compare window names the
+   project, the revisions and the file. The window starts the comparison in the user's browser. A comparison that
+   Studio holds for the credential of the server is not available to the browser.
 4. The server registers every tool; an unknown one answers with the `InvalidParams` error `Tool <name> not found` of
    the SDK. Each tool is registered with a schema that publishes its JSON Schema and passes the arguments on. The
    published schema leaves out the dialect, the bounds of a safe integer Zod puts on every integer and the length of 1

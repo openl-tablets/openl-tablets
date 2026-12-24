@@ -77,6 +77,7 @@ import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
+import org.openl.studio.projects.service.modules.ModuleGraphService;
 import org.openl.studio.projects.service.project.compile.ProjectHandle;
 import org.openl.studio.projects.service.tables.StaleTableIds;
 import org.openl.studio.projects.service.tables.TableInputService;
@@ -129,6 +130,7 @@ class ProjectsControllerTestsSummaryTest {
                 objectMapperService,
                 mock(ProjectsMergeConflictsSessionHolder.class),
                 mock(ProjectTablesGraphService.class),
+                mock(ModuleGraphService.class),
                 mock(RepositoryConfigService.class),
                 mock(ProjectMigrationService.class),
                 mock(ProjectRevisionService.class),

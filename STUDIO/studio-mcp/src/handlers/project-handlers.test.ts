@@ -263,6 +263,140 @@ describe('project lists and details', () => {
     })
 })
 
+describe('module dependencies', () => {
+    // As Studio answers: an empty list is left out
+    const module = (id: string, rest: object = {}) => {
+        const name = id.split('/')[1]
+        return { id, name, path: `rules/${name}.xlsx`, ...rest }
+    }
+    const graph = {
+        projects: [
+            {
+                name: 'Quotes',
+                projectId: 'q1',
+                dependencies: [{ name: 'Rates' }, { name: 'Common', autoIncluded: true }, { name: 'Lost', notOpened: true }],
+                modules: [
+                    module('Quotes/Main', {
+                        dependencies: ['Quotes/Helper', 'Rates/Zone'],
+                        dependents: ['Quotes/Helper'],
+                        references: [
+                            { text: 'Rates/Z*', modules: ['Rates/Zone'], file: 'rules/Main.xlsx', sheet: 'Env', cell: 'C5' },
+                            { text: 'Helper', modules: ['Quotes/Helper'], file: 'rules/Main.xlsx', sheet: 'Env', cell: 'C6' },
+                            { text: 'Nowhere', problem: 'notFound', file: 'rules/Main.xlsx', sheet: 'Env', cell: 'C7' },
+                            { text: 'Same', problem: 'ambiguous', file: 'rules/main.md' },
+                        ],
+                    }),
+                    module('Quotes/Helper', { dependents: ['Quotes/Main'] }),
+                ],
+            },
+            { name: 'Rates', projectId: 'r1', dependents: ['Quotes'], modules: [module('Rates/Zone', { notCompiled: true })] },
+        ],
+        moduleCycles: [['Quotes/Helper', 'Quotes/Main']],
+    }
+
+    it('answers the cycles, the projects and each module with the cells its dependencies are written in', async () => {
+        harness.mockHttp.onGet('/projects/p1/modules/graph').reply(200, graph)
+
+        const text = textOf(await executeTool('get_module_dependencies', { projectId: 'p1' }, harness.client))
+
+        expect(text).toBe([
+            '2 projects, 3 modules, 1 cycle, 3 unresolved.',
+            `Open in OpenL Studio: ${harness.client.publicUrl}projects/p1/graph`,
+            'Module cycle: Quotes/Helper, Quotes/Main',
+            'Project Quotes (q1) depends on: Rates, Common (auto-included), Lost (NOT OPEN)',
+            'Quotes/Main (rules/Main.xlsx) uses: Rates/Zone by "Rates/Z*" [rules/Main.xlsx Env!C5], '
+            + 'Quotes/Helper [rules/Main.xlsx Env!C6], "Nowhere" NOT FOUND [rules/Main.xlsx Env!C7], '
+            + '"Same" AMBIGUOUS [rules/main.md]; used by: Quotes/Helper',
+            'Quotes/Helper (rules/Helper.xlsx) used by: Quotes/Main',
+            'Project Rates (r1) used by: Quotes',
+            'Rates/Zone (rules/Zone.xlsx) NOT COMPILED, its dependencies are not known',
+        ].join('\n'))
+    })
+
+    it('counts a name that a module writes in two cells once, and tells both cells', async () => {
+        const nowhere = (cell: string) => ({ text: 'Nowhere', problem: 'notFound', file: 'Main.xlsx', sheet: 'Env', cell })
+        const main = module('Quotes/Main', { references: [nowhere('C5'), nowhere('C6')] })
+        harness.mockHttp.onGet('/projects/p1/modules/graph').reply(200, { projects: [{ name: 'Quotes', modules: [main] }] })
+
+        const text = textOf(await executeTool('get_module_dependencies', { projectId: 'p1' }, harness.client))
+
+        expect(text).toContain('1 project, 1 module, 1 unresolved.')
+        expect(text).toContain('"Nowhere" NOT FOUND [Main.xlsx Env!C5], "Nowhere" NOT FOUND [Main.xlsx Env!C6]')
+    })
+
+    it('cuts a long list of names, so that one module does not take the whole answer', async () => {
+        const dependents = Array.from({ length: 52 }, (_, index) => `Quotes/M${index}`)
+        const types = module('Common/Types', { dependents })
+        harness.mockHttp.onGet('/projects/p1/modules/graph').reply(200, { projects: [{ name: 'Common', modules: [types] }] })
+
+        const text = textOf(await executeTool('get_module_dependencies', { projectId: 'p1' }, harness.client))
+
+        expect(text).toMatch(/Quotes\/M49, … 2 more$/)
+        expect(text).not.toContain('Quotes/M50')
+    })
+
+    it('leaves the modules out at the level of projects', async () => {
+        harness.mockHttp.onGet('/projects/p1/modules/graph').reply(200, { ...graph, projectCycles: [['Quotes', 'Rates']] })
+
+        const text = textOf(await executeTool('get_module_dependencies', { projectId: 'p1', level: 'projects' }, harness.client))
+
+        expect(text).toBe([
+            '2 projects, 1 cycle, 1 unresolved.',
+            `Open in OpenL Studio: ${harness.client.publicUrl}projects/p1/graph?level=projects`,
+            'Project cycle: Quotes, Rates',
+            'Project Quotes (q1) depends on: Rates, Common (auto-included), Lost (NOT OPEN)',
+            'Project Rates (r1) used by: Quotes',
+        ].join('\n'))
+    })
+
+    it('reads the direct neighborhood of a module unless a depth is asked', async () => {
+        harness.mockHttp.onGet('/projects/p1/modules/graph').reply(200, graph)
+
+        const both = textOf(await executeTool('get_module_dependencies', { projectId: 'p1', module: 'Main' }, harness.client))
+        const below = textOf(await executeTool('get_module_dependencies', {
+            projectId: 'p1',
+            module: 'Main',
+            direction: 'dependencies'
+        }, harness.client))
+        await executeTool('get_module_dependencies', {
+            projectId: 'p1',
+            module: 'Rates/Zone',
+            direction: 'dependents',
+            depth: 3
+        }, harness.client)
+
+        expect(harness.mockHttp.history.get.map(({ params }) => params)).toEqual([
+            { module: 'Main', depth: 1 },
+            { module: 'Main', direction: 'dependencies', depth: 1 },
+            { module: 'Rates/Zone', direction: 'dependents', depth: 3 },
+        ])
+        expect(both.split('\n').slice(0, 2)).toEqual([
+            '2 projects, 3 modules, 1 cycle, 3 unresolved. "used by" names only what is listed here.',
+            `Open in OpenL Studio: ${harness.client.publicUrl}projects/p1/graph?module=Main`,
+        ])
+        expect(below.split('\n')[0]).toBe('2 projects, 3 modules, 1 cycle, 3 unresolved.')
+    })
+
+    it.each([
+        [{ level: 'projects', module: 'Main' }, 'module cannot be combined with level projects'],
+        [{ depth: 2 }, 'direction and depth require module'],
+        [{ direction: 'both' }, 'direction and depth require module'],
+    ])('refuses %j', async (args, message) => {
+        await expect(executeTool('get_module_dependencies', { projectId: 'p1', ...args }, harness.client)).rejects.toThrow(message)
+    })
+
+    it('cuts a graph over the size of an answer by whole lines, and says how to read the others', async () => {
+        const modules = Array.from({ length: 900 }, (_, index) => module(`Quotes/Module${index}`, { dependents: ['Quotes/Main'] }))
+        harness.mockHttp.onGet('/projects/p1/modules/graph')
+            .reply(200, { projects: [{ ...graph.projects[0], modules }] })
+
+        const text = textOf(await executeTool('get_module_dependencies', { projectId: 'p1' }, harness.client))
+
+        expect(text.length).toBeLessThanOrEqual(25_000)
+        expect(text).toMatch(/\n… \d+ more lines: narrow the graph by module, or read level projects\.$/)
+    })
+})
+
 describe('project localization', () => {
     it('checks the localization files and names each problem by its file, its places in it and the key', async () => {
         harness.mockHttp.onGet(`${projectPath}/localization/problems`).reply(200, [

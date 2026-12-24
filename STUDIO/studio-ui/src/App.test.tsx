@@ -129,10 +129,12 @@ describe('App profile completion', () => {
     it('routes a table link from the results window through the editor router', () => {
         render(<App />)
 
-        window.dispatchEvent(new CustomEvent(EXECUTION_EDITOR_NAVIGATION, {
+        const passed = window.dispatchEvent(new CustomEvent(EXECUTION_EDITOR_NAVIGATION, {
+            cancelable: true,
             detail: '/webstudio/projects/p1/modules/Rules?table=t1',
         }))
 
+        expect(passed).toBe(false)
         expect(navigate).toHaveBeenCalledWith('/projects/p1/modules/Rules?table=t1')
     })
 })

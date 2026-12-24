@@ -230,7 +230,7 @@ Paths are under `/rest`.
 | Project ACL, `/acls/projects`, `/acls/projects/{project-id}` and its `subjects` | Path | `id` of each project | `AProjectConverter` |
 | Deploy, `POST /deployments`; redeploy, `POST /deployments/{id}` | Body `projectId` | — | `ProjectIdConverter` |
 | WebSocket | Destinations `/user/topic/projects/{id}/...`: tests, tables' tests, run, trace and benchmarks, merge status, status, branch status, changed | `projectId` of the status messages, also on `/user/topic/workspace/projects/status` | Keyed by the id of the request that subscribed |
-| Studio UI | Routes `/projects/:projectId`, `/projects/:projectId/modules/:moduleName`, `/trace/:projectId`, `/compare?projectId=` | — | Takes `id` from the answers |
+| Studio UI | Routes `/projects/:projectId`, `/projects/:projectId/modules/:moduleName`, `/projects/:projectId/graph`, `/trace/:projectId`, `/compare?projectId=` | — | Takes `id` from the answers |
 | Browser storage | localStorage `openl.execution.window` and `openl.projects.tree.selected` hold ids | — | — |
 | Server memory | The run, test and benchmark registries, the debug, compilation, merge and merge-conflict sessions, per client; the WebSocket notification debouncer, per user and project | — | Keyed by `ProjectId` |
 

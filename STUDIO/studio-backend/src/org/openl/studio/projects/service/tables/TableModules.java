@@ -172,9 +172,21 @@ public final class TableModules {
      */
     public static TableModules ofWorkspaceAddressed(ProjectModel model) {
         var studio = model.getStudio();
-        Function<Module, ProjectAddress> addressing = studio == null ? module -> null
-                : addressing(studio);
-        return located(model, addressing);
+        if (studio == null) {
+            return ofWorkspace(model);
+        }
+        var addresses = addressing(studio);
+        return located(model, module -> module.getProject() == null ? null : addresses.apply(module.getProject()));
+    }
+
+    /**
+     * The identifier the Projects API opens a project by, for the projects the workspace has compiled.
+     *
+     * @param model the compiled project
+     * @return tells the identifier of a project, {@code null} for one the API cannot open
+     */
+    public static Function<ProjectDescriptor, @Nullable String> projectIds(ProjectModel model) {
+        return addressing(model.getStudio()).andThen(ProjectAddress::id);
     }
 
     /** The modules the workspace has compiled, addressed as the caller asked for. */
@@ -233,24 +245,18 @@ public final class TableModules {
     }
 
     /**
-     * How the project of a module is addressed, resolved once per project rather than once per module.
+     * How a project is addressed, resolved once per project.
      *
      * <p>A project is looked up by the repository it sits in, which the studio knows by the project's name.
      */
-    private static Function<Module, ProjectAddress> addressing(WebStudio studio) {
+    private static Function<ProjectDescriptor, ProjectAddress> addressing(WebStudio studio) {
         var repositoryOfProject = new HashMap<String, String>();
         studio.getProjects()
                 .forEach((repositoryId, descriptors) -> descriptors
                         .forEach(descriptor -> repositoryOfProject.putIfAbsent(descriptor.getName(), repositoryId)));
         var addressOfProject = new HashMap<String, ProjectAddress>();
-        return module -> {
-            var descriptor = module.getProject();
-            if (descriptor == null) {
-                return null;
-            }
-            return addressOfProject.computeIfAbsent(descriptor.getName(),
-                    name -> address(studio, repositoryOfProject.get(name), descriptor));
-        };
+        return descriptor -> addressOfProject.computeIfAbsent(descriptor.getName(),
+                name -> address(studio, repositoryOfProject.get(name), descriptor));
     }
 
     private static ProjectAddress address(WebStudio studio,

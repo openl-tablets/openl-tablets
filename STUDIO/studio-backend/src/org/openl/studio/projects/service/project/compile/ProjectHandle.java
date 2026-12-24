@@ -3,6 +3,7 @@ package org.openl.studio.projects.service.project.compile;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.ConflictException;
@@ -46,6 +47,9 @@ public interface ProjectHandle {
      * is the project status that says the rest was never built — a reader who ended the wait is not answered
      * with an error for every read afterwards.
      *
+     * <p>A request that opens another module of the project ends the wait too, and the project can then be half
+     * compiled. A reader that needs the whole project uses {@link #openCompiled(Supplier)}.
+     *
      * <p>A compilation that another project of the session replaced does not count as finished: nothing of this project
      * is left to read.
      *
@@ -60,6 +64,28 @@ public interface ProjectHandle {
             studio.awaitInTurn(() -> awaitEnd(end));
         }
         return project();
+    }
+
+    /**
+     * Opens the project and waits until nothing of it is being compiled.
+     *
+     * <p>A request that opens another module of the project ends the compilation that {@link #awaitCompiled()} waits for,
+     * and starts one of its own. That one is waited for too, so the project is not read half compiled. A compilation the
+     * reader stopped is not started again.
+     *
+     * @param open opens the project, and answers its current compilation. It names no module, because two requests
+     *             that name different modules restart the compilation of each other
+     */
+    static ProjectModel openCompiled(Supplier<ProjectHandle> open) {
+        var handle = open.get();
+        CompilationJob awaited;
+        do {
+            awaited = handle.compilation();
+            handle.awaitCompiled();
+            // The end of a compilation does not tell whether another one took its place
+            handle = open.get();
+        } while (handle.compilation() != awaited);
+        return handle.project();
     }
 
     private static void awaitEnd(CompletableFuture<?> end) {

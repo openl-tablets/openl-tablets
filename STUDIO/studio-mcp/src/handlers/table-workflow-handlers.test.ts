@@ -220,7 +220,7 @@ describe('table workflow handlers', () => {
         await executeTool('get_table_dependencies', {
             projectId: 'p1',
             tableId: 'TAB0000000000001',
-            direction: 'DEPENDENTS',
+            direction: 'dependents',
             depth: 3
         }, harness.client)
         await executeTool('get_table_dependencies', { projectId: 'p1', tableId: 'TAB0000000000001' }, harness.client)
@@ -228,7 +228,7 @@ describe('table workflow handlers', () => {
         // The fields every read asks for are left out: toEqual takes an undefined field for a missing one
         expect(harness.mockHttp.history.get.map(({ url, params }) => ({ url, params: { ...params, fields: undefined } }))).toEqual([
             { url: '/projects/p1/tables/graph', params: { module: 'Main', layer: 'datatype' } },
-            { url: '/projects/p1/tables/TAB0000000000001/graph', params: { direction: 'DEPENDENTS', depth: 3 } },
+            { url: '/projects/p1/tables/TAB0000000000001/graph', params: { direction: 'dependents', depth: 3 } },
             // A neighborhood without direction leaves it to Studio, and reads one level without depth
             { url: '/projects/p1/tables/TAB0000000000001/graph', params: { depth: 1 } },
         ])

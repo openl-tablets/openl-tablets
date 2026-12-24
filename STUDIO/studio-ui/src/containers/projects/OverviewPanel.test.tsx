@@ -176,6 +176,23 @@ describe('OverviewPanel', () => {
         expect(screen.getByRole('link', { name: 'Common Datatypes' })).toHaveAttribute('href', '/projects/dep-id-1')
     })
 
+    it('opens the dependency graph of a compiled project, and offers none for one that is closed or has no modules', async () => {
+        const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+        const dependencies = [{ name: 'Common Datatypes', id: 'dep-id-1', branch: 'main' }]
+        const descriptor = { modules: [{ name: 'Main', path: 'rules/Main.xlsx' }] }
+        const nothingMatched = { modules: [{ path: 'rules/**/*.xlsx', modules: [] }] }
+        const { unmount } = await renderPanel({ ...base, dependencies, descriptor })
+        fireEvent.click(screen.getByTestId('dependency-graph'))
+        expect(opened).toHaveBeenCalledExactlyOnceWith('/projects/p1/graph?level=projects', 'graph_win', expect.any(String))
+        unmount()
+
+        for (const project of [{ descriptor, status: ProjectStatus.Closed }, { descriptor: nothingMatched }, {}]) {
+            const { unmount: close } = await renderPanel({ ...base, dependencies, ...project })
+            expect(screen.queryByTestId('dependency-graph')).toBeNull()
+            close()
+        }
+    })
+
     it('shows a declared dependency the workspace does not have, and marks it as missing', async () => {
         await renderPanel({
             ...base,

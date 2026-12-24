@@ -10,6 +10,8 @@ import { isWorkbook, namesOfSet } from '../utils.js'
 import { fitLines, formatListOf, formatStudioPage, type Column } from '../markdown-list.js'
 import { formatCount, tableLabel } from '../text.js'
 import { isNotFoundError, isRequestTimeout } from '../http.js'
+import { moduleGraphLink } from '../graph-links.js'
+import { moduleGraphText } from './module-graph-text.js'
 import { registerTool, formatResult, textResult, type ToolHandlerExtra, type ToolResponse } from './common.js'
 import { changedTablesIfCompared } from './comparison.js'
 import { refreshFromDisk, untilCompiled } from './freshness.js'
@@ -735,6 +737,24 @@ export function registerProjectHandlers(): void {
                     { header: 'path', value: (module) => module.path },
                 ],
             }))
+        },
+    })
+
+    registerTool({
+        name: 'get_module_dependencies',
+        compiled: true,
+        title: 'Get Module Dependencies',
+        description:
+            'Get how the modules a project is compiled with, those of the projects it depends on included, use each other, each dependency with the file and cell of its Environment table; or, by level projects, the projects alone. Names cycles and dependencies not found, never the projects that use this one. Links to the graph in OpenL Studio for the user. For calls between tables use openl_get_table_dependencies.',
+        schema: schemas.getModuleDependenciesSchema,
+        annotations: {
+            readOnlyHint: true,
+            idempotentHint: true,
+            openWorldHint: true,
+        },
+        handler: async (args, client): Promise<ToolResponse> => {
+            const graph = await client.getModuleDependencies(args.projectId, args)
+            return textResult(moduleGraphText(graph, { ...args, link: moduleGraphLink(client, args) }))
         },
     })
 

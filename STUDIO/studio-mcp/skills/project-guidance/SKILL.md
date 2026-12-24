@@ -61,6 +61,7 @@ Leave out what one or two tool calls answer, as the next agent asks them anyway 
 - the tables of a kind, such as the datatypes, aliases and Test tables, and how many there are — `openl_list_tables`;
 - the signature of a rule and the fields of a datatype — `openl_get_table`;
 - who calls a table and what it calls — `openl_get_table_dependencies`;
+- which modules and projects the project uses, and by which cells — `openl_get_module_dependencies`;
 - the dependencies and the projects that use this one — `openl_get_project`;
 - the test results — `openl_run_project_tests`.
 
