@@ -21,13 +21,13 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.6.0",
-    "@stylistic/eslint-plugin": "^6.1.0",
+    "@stylistic/eslint-plugin": "^6.1.1",
     "@types/node": "^26.6.12",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
-    "rolldown": "^1.5.1",
+    "rolldown": "^1.6.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
