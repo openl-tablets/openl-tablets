@@ -88,6 +88,8 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     private String[] columnNamesForResultModel;
     /** The places of the fields among the rows and the columns; worked out again on first use after a change. */
     private final AtomicReference<@Nullable Map<String, Point>> fieldsCoordinates = new AtomicReference<>();
+    /** Whether rows or columns of other tables were added to the ones the type was created with. */
+    private boolean cellsChanged;
     @Getter
     private final XlsModuleOpenClass module;
     private final AtomicReference<Class<?>> beanClass = new AtomicReference<>();
@@ -183,8 +185,6 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         this.simpleRefByRow = columnsForResultModelCount == 1;
         this.simpleRefByColumn = rowsForResultModelCount == 1;
 
-        this.fieldsCoordinates.set(SpreadsheetResult
-                .buildFieldsCoordinates2(this.columnNames, this.rowNames, this.columnNamesForResultModel, this.rowNamesForResultModel));
         this.module = module;
         this.spreadsheet = spreadsheet;
         this.descriptions = descriptions;
@@ -415,6 +415,9 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         var sameOrder = nRowNames.equals(Arrays.asList(rowNames)) && nColumnNames.equals(Arrays.asList(columnNames));
         if (sameOrder) {
             // the tables added their rows and columns in their order, only their result model names may differ
+            if (!cellsChanged) {
+                fieldsCoordinates(); // The places follow the names the type was created with
+            }
             rowNamesForResultModel = nRowNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
             columnNamesForResultModel = nColumnNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
         } else {
@@ -435,13 +438,19 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         columnNames = nColumnNames.toArray(StringUtils.EMPTY_STRING_ARRAY);
         // A type built of many tables changes once for each: its places are worked out when they are read
         fieldsCoordinates.set(null);
+        cellsChanged = true;
     }
 
     private Map<String, Point> fieldsCoordinates() {
         var coordinates = fieldsCoordinates.get();
         if (coordinates == null) {
-            coordinates = Collections.unmodifiableMap(SpreadsheetResult
-                    .buildFieldsCoordinates(columnNames, rowNames, simpleRefByColumn, simpleRefByRow));
+            coordinates = cellsChanged
+                    ? Collections.unmodifiableMap(SpreadsheetResult
+                            .buildFieldsCoordinates(columnNames, rowNames, simpleRefByColumn, simpleRefByRow))
+                    : SpreadsheetResult.buildFieldsCoordinates2(columnNames,
+                            rowNames,
+                            columnNamesForResultModel,
+                            rowNamesForResultModel);
             fieldsCoordinates.set(coordinates);
         }
         return coordinates;
