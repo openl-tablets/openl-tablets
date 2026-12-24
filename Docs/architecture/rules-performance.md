@@ -220,6 +220,10 @@ are no class, so what a failed lookup costs counts: every library of the applica
 
 - **No class has a space in its name** — `TypeResolver` does not look up the name of a combined type of Spreadsheet
   results, such as `SpreadsheetResultA & SpreadsheetResultB`, as a class.
+- **A missing Groovy source is remembered** — `JaxrsBeanSkippingResourceLoader` keeps the names no source was found
+  for, so the next module of the project that asks for the same name searches nothing. The names are forgotten when a
+  library or a class loader is added and when a module is reset, so a source another program has written meanwhile is
+  found by the next compilation.
 
 ### Combined types of Spreadsheet results
 

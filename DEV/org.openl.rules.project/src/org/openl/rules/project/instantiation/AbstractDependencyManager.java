@@ -808,6 +808,8 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
             externalJarsClassloaders.remove(projectDescriptor);
             projectDescriptor.releaseClassPath();
         }
+        // A class loader that is kept finds a Groovy source written since the last compilation
+        externalJarsClassloaders.values().forEach(OpenLClassLoader::forgetAbsentSources);
     }
 
     /**
