@@ -195,6 +195,10 @@ each other make as many combined types as there are tables, each with the steps 
 - **A merged step names its two parts** — `CastingCustomSpreadsheetResultField` keeps the two steps it is merged
   of. The types of the steps and the types declaring them are gathered when they are asked for. A copy of all the
   steps merged so far at every merge made the merging of *n* steps cost *n²*.
+- **A merged step remembers the types of its parts** — it keeps them once each is known for good, and a step merged
+  with it takes them from there. The walk through all the parts, repeated for every merged step, was half of the
+  compilation of a project of many modules with common step names. A step in the middle of a recursive compilation
+  has a temporary type, so nothing merged from it is remembered.
 - **The types of a module are listed once** — a step read from a generic `SpreadsheetResult` is looked for in the
   result types of all the Spreadsheet tables of the module. `ModuleOpenClass.getTypes` keeps the set of the types
   until a type is added, where it gathered a new set for each step.
