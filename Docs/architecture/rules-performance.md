@@ -204,6 +204,15 @@ the body of the table.
   `Double` or `String`. Listing them gathered the properties of the class and of all its super types into a new
   map for every such parameter of every rule, in every module that takes the rule from a dependency.
 
+### Checks against a vocabulary
+
+A value of a Data or Test table, and a literal given to a parameter, is checked against the values of the vocabulary of
+its type by the text the value is written as.
+
+- **A text is found by its hash** — `OpenClassUtils.belongsToEnum` asks the domain for the text first. A text that
+  is not found so is compared with the values one by one, as they may be of another type or arrays. The list of them
+  is never copied.
+
 ### Types looked up as classes
 
 The type of a name is looked up in the module first, and then as a Java class of the project. Most names of a formula

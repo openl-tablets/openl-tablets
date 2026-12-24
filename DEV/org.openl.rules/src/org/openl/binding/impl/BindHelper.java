@@ -224,7 +224,6 @@ public final class BindHelper {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private static void validateForArrayDomain(IBoundNode node,
                                                IOpenClass parameterType,
                                                IBindingContext bindingContext) {
@@ -232,18 +231,17 @@ public final class BindHelper {
         if (!(domain instanceof EnumDomain<?> enumDomain)) {
             return;
         }
-        var allObjects = ((EnumDomain<Object>) enumDomain).getAllObjects();
-        validateNodeAgainstArrayDomain(node, allObjects, parameterType, bindingContext);
+        validateNodeAgainstArrayDomain(node, enumDomain, parameterType, bindingContext);
     }
 
     private static void validateNodeAgainstArrayDomain(IBoundNode node,
-                                                       Object[] allObjects,
+                                                       EnumDomain<?> domain,
                                                        IOpenClass parameterType,
                                                        IBindingContext bindingContext) {
         if (node instanceof LiteralBoundNode literalBoundNode) {
             if (literalBoundNode.getValue() != null) {
                 validateKeyAgainstArrayDomain(literalBoundNode.getValue().toString(),
-                        allObjects, parameterType, node, bindingContext);
+                        domain, parameterType, node, bindingContext);
             }
             return;
         }
@@ -252,16 +250,16 @@ public final class BindHelper {
             return;
         }
         for (IBoundNode child : children) {
-            validateNodeAgainstArrayDomain(child, allObjects, parameterType, bindingContext);
+            validateNodeAgainstArrayDomain(child, domain, parameterType, bindingContext);
         }
     }
 
     private static void validateKeyAgainstArrayDomain(String key,
-                                                      Object[] allObjects,
+                                                      EnumDomain<?> domain,
                                                       IOpenClass parameterType,
                                                       IBoundNode node,
                                                       IBindingContext bindingContext) {
-        if (!OpenClassUtils.belongsToEnum(allObjects, key)) {
+        if (!OpenClassUtils.belongsToEnum(domain, key)) {
             processError(
                     "Object '%s' is outside of valid domain '%s'. Valid values: %s".formatted(
                             key,
