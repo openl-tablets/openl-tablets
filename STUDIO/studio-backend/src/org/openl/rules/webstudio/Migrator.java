@@ -80,25 +80,25 @@ public final class Migrator {
         String stringFromVersion = fromVersion == null ? "5.23.1" : fromVersion;
 
         // add subsequent migrations in order of priority
-        if (stringFromVersion.compareTo("5.24.0") < 0) {
+        if (isBefore(stringFromVersion, "5.24.0")) {
             migrateTo524(settings, props);
         }
-        if (stringFromVersion.compareTo("5.26.0") < 0) {
+        if (isBefore(stringFromVersion, "5.26.0")) {
             migrateTo5260(settings, props);
         }
-        if (stringFromVersion.compareTo("5.26.1") < 0) {
+        if (isBefore(stringFromVersion, "5.26.1")) {
             migrateTo5261(settings, props);
         }
-        if (stringFromVersion.compareTo("6.0.0") < 0) {
+        if (isBefore(stringFromVersion, "6.0.0")) {
             migrateTo600(settings, props);
         }
-        if (stringFromVersion.compareTo("6.3.1") < 0) {
+        if (isBefore(stringFromVersion, "6.3.1")) {
             migrateTo640(settings, props);
         }
-        if (stringFromVersion.compareTo("7.0.0") < 0) {
+        if (isBefore(stringFromVersion, "7.0.0")) {
             migrateTo700(props);
         }
-        if (stringFromVersion.compareTo("7.1.0") < 0) {
+        if (isBefore(stringFromVersion, "7.1.0")) {
             migrateTo710(settings, props);
         }
         // A single-user installation upgraded from before EPBDS-16213 keeps its workspace under the former
@@ -728,8 +728,31 @@ public final class Migrator {
      * @param fromVersion        the version the settings were written by, as {@link #migrate()} returned it
      */
     public static void migrateAfterContentInitialized(ApplicationContext applicationContext, String fromVersion) {
-        if (fromVersion.compareTo("6.0.0") < 0) {
+        if (isBefore(fromVersion, "6.0.0")) {
             ProjectTagsMigrator.migrate(applicationContext);
         }
+    }
+
+    /**
+     * Whether the version is older than the release. The numbers of the versions are compared, so {@code 7.10.0}
+     * is newer than {@code 7.2.0}, and what follows them, such as {@code -SNAPSHOT}, is left out.
+     *
+     * <p>A version that starts with no number, as a build that was given none has, is older than no release: its
+     * settings are not migrated.
+     *
+     * @param version the version the settings were written by
+     * @param release the release a migration brings the settings to
+     */
+    static boolean isBefore(String version, String release) {
+        var numbers = numbersOf(version);
+        return numbers.length > 0 && Arrays.compare(numbers, numbersOf(release)) < 0;
+    }
+
+    /** The numbers a version starts with: {@code 7, 2, 0} of {@code 7.2.0-SNAPSHOT}. */
+    private static int[] numbersOf(String version) {
+        return Arrays.stream(version.split("[.-]"))
+                .takeWhile(part -> part.matches("\\d{1,9}"))
+                .mapToInt(Integer::parseInt)
+                .toArray();
     }
 }
