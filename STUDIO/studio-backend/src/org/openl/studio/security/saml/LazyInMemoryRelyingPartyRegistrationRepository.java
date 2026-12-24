@@ -13,6 +13,9 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.security.x509.X509Support;
@@ -36,12 +39,40 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(30);
 
 
-    private InMemoryRelyingPartyRegistrationRepository relyingPartyRegistrationRepository;
+    private final AtomicReference<InMemoryRelyingPartyRegistrationRepository> relyingPartyRegistrationRepository =
+            new AtomicReference<>();
     private final PropertyResolver propertyResolver;
+    private final Lock initLock = new ReentrantLock();
 
     public LazyInMemoryRelyingPartyRegistrationRepository(PropertyResolver propertyResolver) {
         this.propertyResolver = propertyResolver;
         init();
+    }
+
+    /**
+     * Sets the sign-in up when it is not set up yet.
+     *
+     * <p>The requests that come while one of them reads the metadata of the identity provider wait for it and take
+     * what it got. None of them reads the metadata itself, so an identity provider that does not answer is asked by
+     * one request at a time.
+     */
+    private void initIfAbsent() {
+        if (relyingPartyRegistrationRepository.get() != null) {
+            return;
+        }
+        if (!initLock.tryLock()) {
+            // Another request sets the sign-in up: this one waits for it and takes what it got
+            initLock.lock();
+            initLock.unlock();
+            return;
+        }
+        try {
+            if (relyingPartyRegistrationRepository.get() == null) {
+                init();
+            }
+        } finally {
+            initLock.unlock();
+        }
     }
 
     private void init() {
@@ -68,7 +99,7 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
             var registration = registrationBuilder
                     .assertingPartyMetadata(this::assertingPartyMetadata)
                     .build();
-            relyingPartyRegistrationRepository = new InMemoryRelyingPartyRegistrationRepository(registration);
+            relyingPartyRegistrationRepository.set(new InMemoryRelyingPartyRegistrationRepository(registration));
         } catch (Exception e) {
             log.error("The SAML sign-in cannot be set up: the key pair of the service provider or the metadata of the"
                     + " identity provider cannot be read.", e);
@@ -126,10 +157,9 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
      */
     @Override
     public RelyingPartyRegistration findByRegistrationId(String id) {
-        if (relyingPartyRegistrationRepository == null) {
-            init();
-        }
-        return relyingPartyRegistrationRepository != null ? relyingPartyRegistrationRepository.findByRegistrationId(id) : null;
+        initIfAbsent();
+        var repository = relyingPartyRegistrationRepository.get();
+        return repository != null ? repository.findByRegistrationId(id) : null;
     }
 
     /**
@@ -140,11 +170,8 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
      */
     @Override
     public Iterator<RelyingPartyRegistration> iterator() {
-        if (relyingPartyRegistrationRepository == null) {
-            init();
-        }
-        return relyingPartyRegistrationRepository != null
-                ? relyingPartyRegistrationRepository.iterator()
-                : Collections.emptyIterator();
+        initIfAbsent();
+        var repository = relyingPartyRegistrationRepository.get();
+        return repository != null ? repository.iterator() : Collections.emptyIterator();
     }
 }
