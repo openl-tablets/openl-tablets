@@ -48,7 +48,7 @@ public record MergeConflictDetails(
         return toAutoResolve.entrySet()
                 .stream()
                 .map(entry -> {
-                    var sheets = entry.getValue().getSheetDiffResult();
+                    var sheets = entry.getValue().sheetDiffResult();
                     return new MergedWorkbook(entry.getKey(),
                             List.copyOf(sheets.getDiffSheets(DiffStatus.OUR)),
                             List.copyOf(sheets.getDiffSheets(DiffStatus.THEIR)),

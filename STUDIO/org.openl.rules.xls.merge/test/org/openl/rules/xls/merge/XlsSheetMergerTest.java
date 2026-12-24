@@ -726,7 +726,7 @@ class XlsSheetMergerTest {
     @Test
     void mergedSheet_isListedAsMerged() throws IOException {
         var diff = FIXTURE.diff(XSSFWorkbook::new, sheet -> set(sheet, 3, 1, 10), sheet -> set(sheet, 9, 1, 31));
-        var sheets = diff.getSheetDiffResult();
+        var sheets = diff.sheetDiffResult();
         assertEquals(List.of(RULES), List.copyOf(sheets.getDiffSheets(DiffStatus.MERGED)));
         assertTrue(sheets.getDiffSheets(DiffStatus.CONFLICT).isEmpty());
         assertTrue(diff.hasChangesToMerge());

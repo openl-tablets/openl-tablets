@@ -137,7 +137,7 @@ class XlsNumberFormatMergeTest {
             set(other(sheet), 0, 0, "theirs");
         });
 
-        assertEquals(Set.of(OTHER), Set.copyOf(diff.getSheetDiffResult().getDiffSheets(DiffStatus.THEIR)));
+        assertEquals(Set.of(OTHER), Set.copyOf(diff.sheetDiffResult().getDiffSheets(DiffStatus.THEIR)));
     }
 
     @Test

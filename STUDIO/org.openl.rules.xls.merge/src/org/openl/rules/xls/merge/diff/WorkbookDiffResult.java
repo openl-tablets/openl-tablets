@@ -1,19 +1,13 @@
 package org.openl.rules.xls.merge.diff;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 /**
  * Difference result of the same workbook
  *
+ * @param sheetDiffResult   the differences of the sheets
+ * @param paletteDiffResult the differences of the colour palette
  * @author Vladyslav Pikus
  */
-@Getter
-@RequiredArgsConstructor
-public class WorkbookDiffResult {
-
-    private final SheetDiffResult sheetDiffResult;
-    private final HSSFPaletteDiffResult paletteDiffResult;
+public record WorkbookDiffResult(SheetDiffResult sheetDiffResult, HSSFPaletteDiffResult paletteDiffResult) {
 
     public boolean hasConflicts() {
         return sheetDiffResult.hasConflicts() || paletteDiffResult.hasConflicts();

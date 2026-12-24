@@ -832,7 +832,7 @@ class XlsTableMergerTest {
         var diff = FIXTURE.diff(XSSFWorkbook::new,
                 sheet -> set(sheet, 10, 1, 31),
                 sheet -> insertRow(sheet, 4, "UK", 4));
-        assertEquals(List.of(RULES), List.copyOf(diff.getSheetDiffResult().getDiffSheets(DiffStatus.MERGED)));
+        assertEquals(List.of(RULES), List.copyOf(diff.sheetDiffResult().getDiffSheets(DiffStatus.MERGED)));
     }
 
     /**

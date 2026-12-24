@@ -72,7 +72,7 @@ final class MergeFixture {
     void assertConflict(Consumer<Sheet> our, Consumer<Sheet> their) throws IOException {
         var diff = diff(XSSFWorkbook::new, our, their);
         assertTrue(diff.hasConflicts());
-        assertEquals(List.of(RULES), List.copyOf(diff.getSheetDiffResult().getDiffSheets(DiffStatus.CONFLICT)));
+        assertEquals(List.of(RULES), List.copyOf(diff.sheetDiffResult().getDiffSheets(DiffStatus.CONFLICT)));
     }
 
     /**

@@ -1733,7 +1733,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             var diffResult = entry.getValue();
             output.reset();
             sb.append("\n\t").append(conflictedFile);
-            var sheetDiffResult = diffResult.getSheetDiffResult();
+            var sheetDiffResult = diffResult.sheetDiffResult();
             var ourConflictedFile = parseHistory0(conflictedFile, ourCommit, new ReadHistoryVisitor());
             for (String sheetName : sheetDiffResult.getDiffSheets(DiffStatus.OUR)) {
                 appendSheetMergeLog.accept(sheetName, ourBranch);

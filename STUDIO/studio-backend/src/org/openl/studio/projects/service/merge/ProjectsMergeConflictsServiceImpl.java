@@ -990,7 +990,7 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
                 var file = messagePath(entry.getKey(), designRepository, rulesLocation);
                 messageBuilder.append("\n\t").append(file);
                 var diffResult = entry.getValue();
-                var sheetDiffResult = diffResult.getSheetDiffResult();
+                var sheetDiffResult = diffResult.sheetDiffResult();
                 appendSheets(messageBuilder, sheetDiffResult.getDiffSheets(DiffStatus.OUR), yourBranch);
                 appendSheets(messageBuilder, sheetDiffResult.getDiffSheets(DiffStatus.THEIR), theirBranch);
                 appendSheets(messageBuilder,

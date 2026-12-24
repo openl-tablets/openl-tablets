@@ -100,7 +100,7 @@ public final class XlsWorkbookMerger implements Closeable {
         var sheets = new ArrayList<SheetConflicts>();
         var diff = diff(Conflicts.survey(), sheets);
         sheets.sort(Comparator.comparingInt(sheet -> sheetOrder(sheet.name())));
-        return new WorkbookConflicts(List.copyOf(sheets), diff.getPaletteDiffResult().hasConflicts());
+        return new WorkbookConflicts(List.copyOf(sheets), diff.paletteDiffResult().hasConflicts());
     }
 
     /**
@@ -129,7 +129,7 @@ public final class XlsWorkbookMerger implements Closeable {
         var conflicts = Conflicts.resolution(decisions, byCells);
         var diff = diff(conflicts, null);
         conflicts.requireResolved();
-        conflicts.requireReadable(ourWorkbook.unwrap(), sheetsOf(diff.getSheetDiffResult())::contains);
+        conflicts.requireReadable(ourWorkbook.unwrap(), sheetsOf(diff.sheetDiffResult())::contains);
         return diff;
     }
 
@@ -513,8 +513,8 @@ public final class XlsWorkbookMerger implements Closeable {
             IOUtils.copyAndClose(our, output);
             return;
         }
-        var sheetDiffResult = diffResult.getSheetDiffResult();
-        var paletteDifResult = diffResult.getPaletteDiffResult();
+        var sheetDiffResult = diffResult.sheetDiffResult();
+        var paletteDifResult = diffResult.paletteDiffResult();
         var takesBase = sheetDiffResult.takesBase();
         if (takesBase && base == null) {
             throw new IllegalArgumentException("The base workbook is needed to take a sheet or a table from it.");
