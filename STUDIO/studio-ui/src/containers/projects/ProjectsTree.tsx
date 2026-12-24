@@ -272,9 +272,9 @@ export const ProjectsTree = ({
             setReadsBack(count => count + 1)
         }
     }, [])
-    const readInto = useCallback((project: Project) => {
+    const readInto = useCallback((project: Project, fresh: boolean) => {
         inFlight.current.add(project.id)
-        return readContents(project, project.id === currentProjectId ? currentFileChanges : undefined)
+        return readContents(project, project.id === currentProjectId ? currentFileChanges : undefined, fresh)
             .then(read => setReadFiles(previous => ({ ...previous, [project.id]: read })))
             .finally(() => {
                 inFlight.current.delete(project.id)
@@ -284,7 +284,7 @@ export const ProjectsTree = ({
     const reread = useCallback((ids: string[]) => {
         (projects ?? [])
             .filter(project => ids.includes(project.id) && !inFlight.current.has(project.id))
-            .forEach(project => void readInto(project))
+            .forEach(project => void readInto(project, true))
     }, [projects, readInto])
 
     // Reads again the files of the projects whose files are read. A read on its way may have begun before the change,
@@ -434,12 +434,15 @@ export const ProjectsTree = ({
         }
     }, [grouped, projects, restored, selected])
 
-    /** Reads the files of a project the first time its row is opened; a read already on its way is not repeated. */
+    /**
+     * Reads the files of a project the first time its row is opened; a read already on its way is not repeated. What
+     * the page of the project has just read answers it, so opening the row of the project shown asks nothing again.
+     */
     const loadContents = useCallback(async (project: Project) => {
         if (contents[project.id] || inFlight.current.has(project.id)) {
             return
         }
-        await readInto(project)
+        await readInto(project, false)
     }, [contents, readInto])
 
     // The tree opens on what the screen shows — a project, or a file or folder of it — once each time that changes;

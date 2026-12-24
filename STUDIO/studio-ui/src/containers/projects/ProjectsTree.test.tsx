@@ -13,6 +13,9 @@ import { listingQueryOf } from './projectListing'
 import { mavenProjectOf } from '../../services/mavenDependencies'
 import { hasSearchScope, searchFor, searchScope } from '../../testing/search'
 import { useSettingsStore } from '../../store'
+import { queryClient } from '../../services/queryClient'
+import { readProject, readProjectFiles } from '../../services/keptReads'
+import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 
 vi.mock('../../services/repositories', () => ({ getProject: vi.fn(), getProjectFiles: vi.fn() }))
 
@@ -287,6 +290,8 @@ const folderColour = (projectId: string, folder: string): string | undefined =>
 describe('ProjectsTree', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+        // What one test read must not answer the next one.
+        queryClient.clear()
         stubStorage()
         appearance.current = 'light'
         appearance.compact = false
@@ -618,6 +623,40 @@ describe('ProjectsTree', () => {
         await userEvent.click(screen.getByTestId('caret-grp/prj:p1'))
         await userEvent.click(screen.getByTestId('caret-grp/prj:p1'))
         expect(getProjectFiles).toHaveBeenCalledTimes(1)
+    })
+
+    it('opens the row of the project the page has just read without asking for its files again', async () => {
+        localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
+        // The page of the project reads it with its descriptor, once it is compiled, and its files.
+        vi.mocked(getProject)
+            .mockResolvedValue({ id: 'p1', name: 'Alpha', compileStatus: { compileState: 'ok' } } as never)
+        await readProject('p1', ['status', 'descriptor'], LOCAL_LOAD_API_OPTIONS)
+        await readProjectFiles('p1')
+        const { rerender } = await renderTree({ currentProjectId: 'p1', reloadToken: 1 })
+
+        await userEvent.click(screen.getByTestId('caret-grp/prj:p1'))
+        await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+
+        expect(screen.getByTestId('tree-file-p1-rules.xml')).toBeInTheDocument()
+        expect(getProjectFiles).toHaveBeenCalledTimes(1)
+        expect(getProject).toHaveBeenCalledTimes(1)
+
+        // Once the page reads its project again after a change, the server is asked.
+        rerender(
+            <ProjectsTree
+                currentProjectId="p1"
+                filters={picks()}
+                onClearFilters={vi.fn()}
+                onOpenGroup={vi.fn()}
+                onOpenProject={vi.fn()}
+                reloadToken={2}
+                repositories={repositories}
+            />
+        )
+        await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+
+        expect(getProjectFiles).toHaveBeenCalledTimes(2)
+        expect(getProject).toHaveBeenCalledTimes(2)
     })
 
     it('leaves the hidden files of a project out until Show Hidden Files is on, reading nothing again', async () => {

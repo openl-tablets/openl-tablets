@@ -3,7 +3,7 @@ import { type ReactNode } from 'react'
 import { errorMessage } from '../../utils/errorMessage'
 import { projectSignature } from '../../services/projectIndex'
 import type { Project } from '../../types/projects'
-import { getProject, getProjectFiles } from '../../services/repositories'
+import { readProject, readProjectFiles } from '../../services/keptReads'
 import { mavenArtifactOf } from '../../services/projectId'
 import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { ProjectStatus } from '../../constants/project'
@@ -81,20 +81,29 @@ export interface FileRows {
  *
  * <p>The changes the screen already knows — those of the project it shows — are taken as they are rather than read
  * again. A `rules.xml` that cannot be read leaves the folders of the engine's defaults.
+ *
+ * <p>The reads are the ones the page of the project makes, so the two share a request made at the same moment, and a
+ * row opened for the first time takes what the page has just read. With {@code fresh} the server is asked anyway: the
+ * files are read again after a change.
  */
 export const readContents = async (
     project: Project,
-    knownChanges: ReadonlyMap<string, ProjectFileChangeType> | undefined
+    knownChanges: ReadonlyMap<string, ProjectFileChangeType> | undefined,
+    fresh: boolean
 ): Promise<ProjectContents> => {
     // Only a project being edited has changes to mark; they come with its status.
     const readsChanges = project.status === ProjectStatus.Editing && !knownChanges
     const [files, detail] = await Promise.all([
-        getProjectFiles(project.id).then(
+        readProjectFiles(project.id, { fresh }).then(
             read => read.filter(node => node.type === 'file'),
             (e: unknown) => errorMessage(e)
         ),
-        getProject(project.id, { includes: readsChanges ? ['status', 'descriptor'] : ['descriptor'] }, LOCAL_LOAD_API_OPTIONS)
-            .catch(() => undefined),
+        readProject(
+            project.id,
+            readsChanges ? ['status', 'descriptor'] : ['descriptor'],
+            LOCAL_LOAD_API_OPTIONS,
+            { fresh }
+        ).catch(() => undefined),
     ])
     const structure = structureOf(detail?.descriptor)
     if (typeof files === 'string') {
