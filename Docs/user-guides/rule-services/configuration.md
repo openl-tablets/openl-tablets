@@ -65,6 +65,7 @@ The following sections describe how to configure these components:
 -   [Service Exposing Methods](#service-exposing-methods)
 -   [Configuring System Settings](#configuring-system-settings)
 -   [CORS Filter Support](#cors-filter-support)
+-   [JWT Authentication](#jwt-authentication)
 -   [Logging Requests to OpenL Rule Services and Their Responds in a Storage](#logging-requests-to-openl-rule-services-and-their-responds-in-a-storage)
 
     **Note:** There is a specific rule of parsing parameter names in methods. The algorithm checks the case of the second letter in a word and sets the first letter case the same as for the second letter. For example, parameters for `MyMethod (String fParam, String Sparam)` in REST requests are defined as `FParam` and `sparam`.
@@ -762,6 +763,57 @@ cors.allowed.headers = Content-Type,Accept,api_key,Authorization
 cors.exposed.headers =
 cors.preflight.maxage = 7200
 ```
+
+#### JWT Authentication
+
+OpenL Rule Services can require a JSON Web Token (JWT) for every request. It is off by default. To turn it on, set the
+following properties in the `application.properties` file:
+
+```properties
+ruleservice.authentication.enabled = true
+ruleservice.authentication.iss = https://accounts.example.com
+ruleservice.authentication.jwks = https://accounts.example.com/oauth2/v3/certs
+ruleservice.authentication.aud = https://openl-tablets.org
+```
+
+| Property                             | Description                                                                                                                                                                             |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ruleservice.authentication.enabled` | Turns the authentication on. The default value is `false`.                                                                                                                              |
+| `ruleservice.authentication.iss`     | The issuer a token must come from, as its `iss` claim names it. Required: the application does not start without it.                                                                    |
+| `ruleservice.authentication.jwks`    | The URL of the JSON Web Key Set that holds the public keys of the issuer. Required. An `https:` URL is read again as the issuer changes its keys; any other URL is read once, at start. |
+| `ruleservice.authentication.aud`     | A comma-separated list of audiences. The `aud` claim of a token must name one of them. The default value is `https://openl-tablets.org`.                                                |
+
+A client sends the token in the `Authorization: Bearer <token>` header. A token is accepted when all of the following
+is true:
+
+- its signature is verified by a key of the key set;
+- it has the `exp` claim and is not expired, with 30 seconds allowed for a difference of the clocks;
+- its `iss` claim is the configured issuer;
+- its `aud` claim names a configured audience.
+
+A request without an accepted token is answered with `401 Unauthorized`.
+
+Only the following is served without a token:
+
+- **Health checks** — every path under `/admin/healthcheck/`, such as `/admin/healthcheck/startup` and
+  `/admin/healthcheck/readiness`, for the probes of an orchestrator or a load balancer.
+- **Information on the application** — every path under `/admin/info/`: `sys.json`, `openl.json` and `build.json`.
+- **Default configuration** — every path under `/admin/config/`, such as `/admin/config/application.properties`.
+- **OpenAPI document of a service** — `<service URL>/openapi.json` and `<service URL>/openapi.yaml`.
+- **Static pages** — the files of the welcome page and of the API viewer, without any data of the services.
+- **CORS pre-flight requests** — see [CORS Filter Support](#cors-filter-support).
+
+An address with a `.` or `..` segment, a `;` parameter, a backslash, or an encoded dot, slash or backslash (`%2E`,
+`%2F`, `%5C`) always needs a token, whatever path it leads to.
+
+Every other path under `/admin/` needs a token like a call of a rule: the list of services at `/admin/services`, the
+errors and the manifest of a service, `/admin/ui/info`, `/admin/swagger-ui.json` and the embedded deployer at
+`/admin/deploy`.
+
+> [!Note]
+> The welcome page and the API viewer at `/swagger-ui.html` read the list of services from `/admin/ui/info` and
+> `/admin/swagger-ui.json` without a token, so they list no services while the authentication is on. Read the list
+> from `/admin/services` with a token instead.
 
 #### Logging Requests to OpenL Rule Services and Their Responds in a Storage
 

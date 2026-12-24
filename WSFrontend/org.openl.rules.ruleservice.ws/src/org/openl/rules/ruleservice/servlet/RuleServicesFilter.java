@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.FileNameMap;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +51,19 @@ public class RuleServicesFilter implements Filter {
 
     private static final Pattern ALLOWED_PATH = Pattern.compile("/[a-zA-Z0-9_-]++([./][a-zA-Z0-9_-]++)*+");
     private static final String WELCOME_PAGE = "/index.html";
+    /**
+     * The administration paths served without authorization: the health checks, the information on the application
+     * and its default configuration, which an orchestrator, a load balancer or a monitoring tool asks. Every other
+     * path under {@code /admin/}, such as the list of services or a deployment, is authorized like a call of a rule.
+     */
+    private static final List<String> OPEN_ADMIN_PATHS = List.of("/admin/healthcheck/",
+            "/admin/info/",
+            "/admin/config/");
+    /**
+     * What a request address must not have to be served without authorization: a {@code .} or {@code ..} segment, a
+     * {@code ;} parameter, a backslash, or an encoded dot, slash or backslash.
+     */
+    private static final Pattern RESHAPED = Pattern.compile("(^|/)\\.{1,2}(/|$)|[;\\\\]|%(2[eEfF]|5[cC])");
     /** The most paths kept as having no static resource; more start the set over, whatever paths are asked. */
     static final int MAX_ABSENT_STATIC_PATHS = 10_000;
 
@@ -156,7 +170,7 @@ public class RuleServicesFilter implements Filter {
         }
 
         // Security
-        if (authorizationCheckers.length > 0 && !skipAuthorization(path) && !isAuthorized(request)) {
+        if (authorizationCheckers.length > 0 && !skipAuthorization(request, path) && !isAuthorized(request)) {
             accessDeniedHandler.handle(request, response);
             return;
         }
@@ -229,11 +243,30 @@ public class RuleServicesFilter implements Filter {
         return false;
     }
 
-    private boolean skipAuthorization(String path) {
-        // Skip authorization for informational and healthcheck urls
-        return path.startsWith("/admin/healthcheck/")
-                || path.startsWith("/admin/info/")
-                || path.startsWith("/admin/config/");
+    /**
+     * Tells whether the request is served without authorization. Only the paths of {@link #OPEN_ADMIN_PATHS} are.
+     * <p>
+     * A request whose address is {@linkplain #isReshaped(HttpServletRequest) reshaped} is never served without
+     * authorization, whatever path it resolves to.
+     *
+     * @param path the path of the request inside the application, as the servlet container resolved it
+     */
+    static boolean skipAuthorization(HttpServletRequest request, String path) {
+        return !isReshaped(request) && OPEN_ADMIN_PATHS.stream().anyMatch(path::startsWith);
+    }
+
+    /**
+     * Tells whether the address of the request, as the client sent it, can be read as two different paths.
+     * <p>
+     * The servlet container resolves {@code .} and {@code ..} segments, drops {@code ;} parameters and decodes the
+     * address before it gives the path, while a REST endpoint is found by the address as it was sent. An address
+     * with such a segment, a {@code ;} parameter, a backslash, or an encoded dot, slash or backslash can so look
+     * like an open path and reach a protected one.
+     * <p>
+     * A decision to serve a request without authorization must not be taken by the path of such a request.
+     */
+    public static boolean isReshaped(HttpServletRequest request) {
+        return RESHAPED.matcher(request.getRequestURI()).find();
     }
 
     /**

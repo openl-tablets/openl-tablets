@@ -95,6 +95,13 @@ their own, as listed for the developers.
   its repository. Before, the permission to write, create or delete one file of the project was enough. A user who
   has only such a permission gets `403 Forbidden` now. Before the upgrade, give the role on the project to these users
   and CI accounts.
+- **Administration paths of OpenL Rule Services with JWT authentication on** — when
+  `ruleservice.authentication.enabled` is `true`, a request to a path under `/admin/` needs a token, like a call of a
+  rule. Before, every path under `/admin/` was served without one, the list of services and the embedded deployer
+  included. The paths under `/admin/healthcheck/`, `/admin/info/` and `/admin/config/` stay open, so probes need no
+  change. A script that reads `/admin/services` or deploys through `/admin/deploy` gets `401 Unauthorized` until it
+  sends the `Authorization: Bearer <token>` header, and the welcome page and the page `/swagger-ui.html` list no
+  services.
 - **Demo package** — the Demo answers only to the computer it runs on. `start`, `start.cmd` and `start.ps1` make
   Jetty listen on `127.0.0.1`, where it listened on every network interface. The Demo needs no sign-in, so whoever
   reached port 8080 worked in OpenL Studio as an administrator and deployed to OpenL Rule Services. Another

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 class RuleServicesFilterTest {
 
@@ -49,6 +50,69 @@ class RuleServicesFilterTest {
 
         assertNull(filter.openStaticResource("/service/method"));
         assertEquals(Set.of("/service/method"), filter.absentStaticPaths);
+    }
+
+    @Test
+    void onlyTheProbesOfAdministrationSkipAuthorization() {
+        assertTrue(skipsAuthorization("/admin/healthcheck/readiness"));
+        assertTrue(skipsAuthorization("/admin/healthcheck/startup"));
+        assertTrue(skipsAuthorization("/admin/info/sys.json"));
+        assertTrue(skipsAuthorization("/admin/info/openl.json"));
+        assertTrue(skipsAuthorization("/admin/info/build.json"));
+        assertTrue(skipsAuthorization("/admin/config/application.properties"));
+        // Behind a context path and a servlet path
+        assertTrue(skipsAuthorization("/ws/admin/info/sys.json", "/admin/info/sys.json"));
+
+        assertFalse(skipsAuthorization("/admin/services"));
+        assertFalse(skipsAuthorization("/admin/services/deployment/project/errors/"));
+        assertFalse(skipsAuthorization("/admin/ui/info"));
+        assertFalse(skipsAuthorization("/admin/swagger-ui.json"));
+        assertFalse(skipsAuthorization("/admin/deploy"));
+        assertFalse(skipsAuthorization("/admin/deploy/deployment.zip"));
+        assertFalse(skipsAuthorization("/admin/info/../deploy/deployment"));
+        assertFalse(skipsAuthorization("/admin/info"));
+        assertFalse(skipsAuthorization("/service/admin/info/method"));
+        assertFalse(skipsAuthorization("/index.html"));
+    }
+
+    @Test
+    void anAddressResolvedToAProbeOfAdministrationNeedsAuthorization() {
+        // The address as the client sent it, and the open path a servlet container resolves it to
+        assertFalse(skipsAuthorization("/admin/deploy/../info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy/./../info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy;/../info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy/%2e%2e/info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy/%2E%2e/info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy/..;/info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy/..;a=b/info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/services/;/../info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy%2f..%2finfo/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy/..%5c/info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/deploy\\..\\info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/info/sys.json;x=y", "/admin/info/sys.json"));
+        assertFalse(skipsAuthorization("/ws/admin/deploy/../info/x", "/admin/info/x"));
+        assertFalse(skipsAuthorization("/admin/info/x/..", "/admin/info/"));
+    }
+
+    @Test
+    void anAddressWithDotsInsideANameIsNotReshaped() {
+        assertFalse(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/admin/info/sys.json")));
+        assertFalse(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/REST/a..b/.hidden/c.../x")));
+        assertFalse(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/REST/Auto%20Rating//x")));
+
+        assertTrue(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/REST/service/..")));
+        assertTrue(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/REST/./service")));
+        assertTrue(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/REST/service;v=1/x")));
+        assertTrue(RuleServicesFilter.isReshaped(new MockHttpServletRequest("GET", "/REST/a%5Cb")));
+    }
+
+    private static boolean skipsAuthorization(String path) {
+        return skipsAuthorization(path, path);
+    }
+
+    /** Asks the filter about a request sent to the address and resolved to the path by the servlet container. */
+    private static boolean skipsAuthorization(String requestUri, String path) {
+        return RuleServicesFilter.skipAuthorization(new MockHttpServletRequest("GET", requestUri), path);
     }
 
     @Test

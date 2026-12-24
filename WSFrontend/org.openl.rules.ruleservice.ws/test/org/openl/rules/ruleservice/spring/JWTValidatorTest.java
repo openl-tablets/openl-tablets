@@ -36,13 +36,35 @@ class JWTValidatorTest {
         assertTrue(validator.authorize(request("/REST/Auto Rating/Main Project/openapi.json")));
         assertTrue(validator.authorize(request("/REST/slash/openapi.json")));
         assertTrue(validator.authorize(request("/REST/slash//openapi.yaml")));
-        assertTrue(validator.authorize(request("/admin/services")));
+        // The administration needs a token as well: the filter opens the probes before the validator is asked
+        assertFalse(validator.authorize(request("/admin/services")));
+        assertFalse(validator.authorize(request("/admin/ui/info")));
+        assertFalse(validator.authorize(request("/admin/deploy/deployment")));
+        assertFalse(validator.authorize(request("/admin/healthcheck/readiness")));
         // A rule with a path parameter whose value ends like the schema file
         assertFalse(validator.authorize(request("/REST/service/getRate/xopenapi.json")));
         assertFalse(validator.authorize(request("/REST/service/getRate/x-openapi.yaml")));
         assertFalse(validator.authorize(request("/REST/service/getRate/openapi.json")));
         assertFalse(validator.authorize(request("/REST/service/getRate/a/openapi.yaml")));
         assertFalse(validator.authorize(request("/REST/unknown/openapi.json")));
+    }
+
+    @Test
+    void anAddressResolvedToTheOpenApiSchemaNeedsAToken(@TempDir Path tempDir) throws Exception {
+        var jwks = Files.writeString(tempDir.resolve("jwks.json"), "{\"keys\":[]}");
+        var env = new MockEnvironment().withProperty("ruleservice.authentication.iss", "issuer")
+                .withProperty("ruleservice.authentication.aud", "audience")
+                .withProperty("ruleservice.authentication.jwks", jwks.toUri().toString());
+        var validator = new JWTValidator(env, servicesAt("REST/service"));
+        var schema = "/REST/service/openapi.json";
+
+        assertTrue(validator.authorize(request(schema, schema)));
+        // The address as the client sent it calls a rule, though a servlet container resolves it to the schema
+        assertFalse(validator.authorize(request("/REST/service/getRate/../openapi.json", schema)));
+        assertFalse(validator.authorize(request("/REST/service/getRate;/../openapi.json", schema)));
+        assertFalse(validator.authorize(request("/REST/service/getRate/%2e%2e/openapi.json", schema)));
+        assertFalse(validator.authorize(request("/REST/service/getRate/..;/openapi.json", schema)));
+        assertFalse(validator.authorize(request("/REST/service/openapi.json;x=y", schema)));
     }
 
     @Test
@@ -75,7 +97,12 @@ class JWTValidatorTest {
     }
 
     private static MockHttpServletRequest request(String pathInfo) {
-        var request = new MockHttpServletRequest("GET", pathInfo);
+        return request(pathInfo, pathInfo);
+    }
+
+    /** A request sent to the address and resolved to the path by the servlet container. */
+    private static MockHttpServletRequest request(String requestUri, String pathInfo) {
+        var request = new MockHttpServletRequest("GET", requestUri);
         request.setPathInfo(pathInfo);
         return request;
     }

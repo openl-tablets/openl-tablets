@@ -25,12 +25,15 @@ import org.springframework.stereotype.Component;
 
 import org.openl.rules.ruleservice.api.AuthorizationChecker;
 import org.openl.rules.ruleservice.management.ServiceManager;
+import org.openl.rules.ruleservice.servlet.RuleServicesFilter;
 import org.openl.spring.config.ConditionalOnEnable;
 import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
 /**
  * Check JWT with JWK and validate following claims: exp, iss, aud.
+ * <p>
+ * Every request needs a token, a request to {@code /admin/} included. Only the OpenAPI schema of a service is open.
  *
  * @author Yury Molchan
  */
@@ -88,10 +91,12 @@ public class JWTValidator implements AuthorizationChecker {
     @Override
     public boolean authorize(HttpServletRequest httpRequest) {
         var pathInfo = httpRequest.getPathInfo();
-        // Swagger and admin actions should be available without authorization.
-        // Admin actions such as downloading or deploying via UI should be removed.
-        // A request to the root of the application has no path: it is neither of them.
-        if (pathInfo != null && (pathInfo.startsWith("/admin/") || isOpenApiSchema(pathInfo))) {
+        // The OpenAPI schema of a service is available without authorization. The administration paths are not:
+        // RuleServicesFilter serves the ones a probe asks before it comes here.
+        // A request to the root of the application has no path: it is no schema.
+        // A reshaped address, such as one with a ".." segment, is none either: its path can differ from the endpoint
+        // that answers it.
+        if (pathInfo != null && !RuleServicesFilter.isReshaped(httpRequest) && isOpenApiSchema(pathInfo)) {
             return true;
         }
 
