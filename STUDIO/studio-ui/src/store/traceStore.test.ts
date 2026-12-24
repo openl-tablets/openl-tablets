@@ -808,6 +808,23 @@ describe('traceStore actions', () => {
         expect(resume).toHaveBeenCalledTimes(1)
     })
 
+    it('does not replay while a start is still loading', async () => {
+        let attached!: (stack: any) => void
+        getStack.mockReturnValue(new Promise(resolve => {
+            attached = resolve
+        }))
+        getVariables.mockResolvedValue({ parameters: [], steps: [], errors: [] })
+
+        const starting = useTraceStore.getState().start()
+        await useTraceStore.getState().replayNode('uB', 'B')
+        attached(suspended())
+        await starting
+
+        // The replay would end the session being started.
+        expect(cancelTrace).not.toHaveBeenCalled()
+        expect(getStack).toHaveBeenCalledTimes(1)
+    })
+
     it('registers watch cells and fetches their series', async () => {
         setWatches.mockResolvedValue(undefined)
         getWatch.mockResolvedValue({ series: [] } as any)

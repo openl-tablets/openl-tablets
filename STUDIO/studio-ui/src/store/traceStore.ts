@@ -855,7 +855,9 @@ export const useTraceStore = create<DebugState>((set, get) => {
         },
 
         replayNode: async (uri, label) => {
-            if (!get().projectId || replaying || runningTo) return
+            // A replay ends the session first: one clicked while a start or a step loads would end the session on
+            // its way.
+            if (!get().projectId || replaying || runningTo || get().loading) return
             replaying = true
             // The executed tree has structure only, so to inspect a returned branch we re-run to it: restart
             // from the top, then run to that table, where it becomes the live frame again with its values.
