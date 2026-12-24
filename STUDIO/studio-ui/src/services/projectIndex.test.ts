@@ -102,6 +102,28 @@ describe('the projects snapshot', () => {
         expect(getProjects).toHaveBeenCalledTimes(2)
     })
 
+    it('reads again once, not for as long as changes keep landing during the reads', async () => {
+        // A change lands during each of the first three reads.
+        let reads = 0
+        vi.mocked(getProjects).mockImplementation(async () => {
+            const names = ['Alpha', 'Beta', 'Gamma', 'Delta'].slice(0, ++reads)
+            if (reads <= 3) {
+                window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT))
+            }
+            return page(...names) as never
+        })
+
+        // The caller is answered with what the second read brought, rather than kept waiting.
+        expect((await getProjectIndex()).projects.map(project => project.name)).toEqual(['Alpha', 'Beta'])
+        expect(getProjects).toHaveBeenCalledTimes(2)
+
+        // That answer shows no change since: it is not trusted, so the next caller reads again.
+        expect(isProjectIndexStale()).toBe(true)
+        expect((await getProjectIndex()).projects).toHaveLength(4)
+        expect(getProjects).toHaveBeenCalledTimes(4)
+        expect(isProjectIndexStale()).toBe(false)
+    })
+
     it('keeps the snapshot it already read when the coalesced re-read fails', async () => {
         let answerFirst: (page: unknown) => void = () => undefined
         vi.mocked(getProjects).mockReturnValueOnce(new Promise(resolve => {

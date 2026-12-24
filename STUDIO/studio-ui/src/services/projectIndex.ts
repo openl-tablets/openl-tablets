@@ -37,8 +37,12 @@ let changes = 0
  *
  * A follow-up that fails does not take a good snapshot down with it: the callers get what the first read brought, and
  * it shows no change since, so the next read tries again.
+ *
+ * It reads once more only once. A change that lands during the follow-up too is not waited out, or a busy workspace
+ * would keep the callers waiting for as long as changes land: they get what the follow-up brought, which shows no
+ * change since either.
  */
-const readIndex = async (): Promise<KeptIndex> => {
+const readIndex = async (again = true): Promise<KeptIndex> => {
     const shows = changes
     const page = await getProjects(
         // Deleted projects come along so the status facet can show them without another read. The
@@ -56,7 +60,7 @@ const readIndex = async (): Promise<KeptIndex> => {
         projectIndexHealth: page.projectIndexHealth ?? {},
         shows,
     }
-    return shows === changes ? index : readIndex().catch(() => index)
+    return shows === changes || !again ? index : readIndex(false).catch(() => index)
 }
 
 /**
@@ -80,7 +84,7 @@ const withRepository = (project: Project, repositories: Record<string, Repositor
 export const getProjectIndex = (): Promise<ProjectIndex> =>
     queryClient.query({
         queryKey: PROJECT_INDEX_KEY,
-        queryFn: readIndex,
+        queryFn: () => readIndex(),
         staleTime: () => (isProjectIndexStale() ? 0 : READ_TRUST_MS),
     })
 

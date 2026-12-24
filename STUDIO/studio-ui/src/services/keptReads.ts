@@ -57,11 +57,26 @@ let changes = 0
 
 const trusted = (takenAt: number): boolean => Date.now() - takenAt <= READ_TRUST_MS
 
-/** Reads, and reads once more when a change to the workspace overtook the read on its way. */
-const readThroughChanges = async <T>(read: () => Promise<T>): Promise<T> => {
+/**
+ * Reads, and reads once more when a change to the workspace overtook the read on its way.
+ *
+ * A change that overtakes the second read too is not waited out, or a busy workspace would keep the callers waiting
+ * for as long as changes land. They get what the second read brought, and the read kept under the key is marked out of
+ * date once it is kept, so the next caller reads again.
+ */
+const readThroughChanges = async <T>(queryKey: QueryKey, read: () => Promise<T>): Promise<T> => {
     const before = changes
-    const value = await read()
-    return before === changes ? value : readThroughChanges(read)
+    const first = await read()
+    if (before === changes) {
+        return first
+    }
+    const again = changes
+    const second = await read()
+    if (again !== changes) {
+        // The answer is kept only after it is returned, and keeping it would clear the mark.
+        setTimeout(() => void queryClient.invalidateQueries({ queryKey, exact: true, refetchType: 'none' }))
+    }
+    return second
 }
 
 /**
@@ -72,7 +87,7 @@ const readThroughChanges = async <T>(read: () => Promise<T>): Promise<T> => {
  * fails is not kept, so the next caller asks again.
  */
 const keptQuery = <T>(queryKey: QueryKey, read: () => Promise<T>) =>
-    queryOptions({ queryKey, queryFn: () => readThroughChanges(read) })
+    queryOptions({ queryKey, queryFn: () => readThroughChanges(queryKey, read) })
 
 /**
  * Answers from the read kept for the query, or reads and keeps it. With {@code fresh} the server is asked anyway,

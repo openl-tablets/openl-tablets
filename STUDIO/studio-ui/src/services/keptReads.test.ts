@@ -272,6 +272,28 @@ describe('the reads kept for the next screen', () => {
         expect(getTagTypes).toHaveBeenCalledTimes(2)
     })
 
+    it('reads again once, not for as long as changes keep overtaking the reads', async () => {
+        // A change overtakes each of the first two reads.
+        let reads = 0
+        vi.mocked(getTagTypes).mockImplementation(async () => {
+            const read = ++reads
+            if (read <= 2) {
+                forgetWorkspaceReads()
+            }
+            return [{ name: `Read ${read}` }] as never
+        })
+
+        // The caller is answered with what the second read brought, rather than kept waiting.
+        await expect(readTagTypes()).resolves.toEqual([{ name: 'Read 2' }])
+        expect(getTagTypes).toHaveBeenCalledTimes(2)
+
+        // That answer is out of date already: once it is kept, the next caller reads again.
+        await new Promise(resolve => setTimeout(resolve))
+        await expect(readTagTypes()).resolves.toEqual([{ name: 'Read 3' }])
+        await expect(readTagTypes()).resolves.toEqual([{ name: 'Read 3' }])
+        expect(getTagTypes).toHaveBeenCalledTimes(3)
+    })
+
     it('keeps the later of two project reads, whichever answers last', async () => {
         let answerEarlier: (project: never) => void = () => undefined
         vi.mocked(getProject).mockReturnValueOnce(new Promise(resolve => {
