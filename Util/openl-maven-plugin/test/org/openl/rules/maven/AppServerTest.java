@@ -17,8 +17,14 @@ import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -27,10 +33,15 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import org.openl.rules.repository.api.FileData;
+import org.openl.rules.repository.zip.ZipRepositoryFactory;
 
 /**
  * Covers how {@link AppServer} reads the readiness of the verified application: only the {@code READY} answer
  * passes, and an application that does not answer fails the check in time instead of blocking the build.
+ * Covers also the repository settings the application is given the deployment by.
  *
  * @author Yury Molchan
  */
@@ -139,6 +150,66 @@ class AppServerTest {
             release.await();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        }
+    }
+
+    @Test
+    void servesADeploymentWhosePathHoldsAComma(@TempDir Path folder) throws Exception {
+        var deployment = Files.createDirectories(folder.resolve("rules, v2")).resolve("pricing-1.0-deployment.zip");
+        archive(deployment, "rules.xml");
+
+        assertEquals(List.of("pricing-1.0-deployment/rules.xml"), served(deployment));
+    }
+
+    @Test
+    void servesTheDeploymentNotAnArchiveOfItsNameInTheWorkingFolder(@TempDir Path folder) throws Exception {
+        var name = "pricing-" + UUID.randomUUID() + ".zip";
+        var deployment = folder.resolve(name);
+        archive(deployment, "rules.xml");
+        var stale = Path.of(name);
+        archive(stale, "stale.xml");
+        try {
+            assertEquals(deployment.toAbsolutePath().toString(),
+                    AppServer.repositorySettings(deployment.toString()).get("production-repository.archives"));
+            assertEquals(List.of(name.replace(".zip", "/rules.xml")), served(deployment));
+        } finally {
+            Files.delete(stale);
+        }
+    }
+
+    @Test
+    void refusesADeploymentWithACommaInItsPathAndAnArchiveOfItsNameInTheWorkingFolder(@TempDir Path folder)
+            throws Exception {
+        var name = "pricing-" + UUID.randomUUID() + ".zip";
+        var deployment = Files.createDirectories(folder.resolve("rules, v2")).resolve(name);
+        archive(deployment, "rules.xml");
+        var stale = Path.of(name);
+        archive(stale, "stale.xml");
+        var path = deployment.toString();
+        try {
+            var error = assertThrows(IllegalStateException.class, () -> AppServer.repositorySettings(path));
+
+            assertEquals("Cannot verify '%s': the working folder holds '%s' too.".formatted(deployment, name),
+                    error.getMessage());
+        } finally {
+            Files.delete(stale);
+        }
+    }
+
+    private static void archive(Path file, String entry) throws IOException {
+        try (var zip = new ZipOutputStream(Files.newOutputStream(file))) {
+            zip.putNextEntry(new ZipEntry(entry));
+            zip.write("<project/>".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+    }
+
+    /** The files of the repository the verified application is given the deployment by. */
+    private static List<String> served(Path deployment) throws Exception {
+        var settings = AppServer.repositorySettings(deployment.toString());
+        var repository = new ZipRepositoryFactory().create(key -> settings.get("production-repository." + key));
+        try (repository) {
+            return repository.list("").stream().map(FileData::getName).toList();
         }
     }
 }

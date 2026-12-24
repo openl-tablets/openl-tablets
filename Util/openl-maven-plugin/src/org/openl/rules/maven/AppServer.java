@@ -7,10 +7,12 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.Map;
 
 import org.eclipse.jetty.ee10.webapp.MetaInfConfiguration;
 import org.eclipse.jetty.ee10.webapp.WebAppContext;
@@ -25,6 +27,37 @@ public final class AppServer {
 
     private AppServer() {
         // Utility class
+    }
+
+    /**
+     * The settings of the production repository that serves one deployment.
+     *
+     * <p>The deployment is given by its absolute path. A list of archives is split at commas, so a path that holds
+     * one is never given in it: the folder of the deployment is the root of the repository then, and the deployment
+     * is named by its file name.
+     *
+     * @throws IllegalStateException if the path holds a comma and the working folder holds a file of the name of the
+     *                               deployment, which the repository would serve instead
+     */
+    static Map<String, String> repositorySettings(String pathDeployment) throws IOException {
+        var deployment = Path.of(pathDeployment).toAbsolutePath();
+        if (!deployment.toString().contains(",")) {
+            return Map.of("production-repository.factory",
+                    "repo-zip",
+                    "production-repository.archives",
+                    deployment.toString());
+        }
+        var name = deployment.getFileName();
+        if (Files.exists(name) && !Files.isSameFile(name, deployment)) {
+            throw new IllegalStateException(
+                    "Cannot verify '%s': the working folder holds '%s' too.".formatted(deployment, name));
+        }
+        return Map.of("production-repository.factory",
+                "repo-zip",
+                "production-repository.uri",
+                deployment.getParent().toString(),
+                "production-repository.archives",
+                name.toString());
     }
 
     /**
@@ -48,8 +81,7 @@ public final class AppServer {
 
         webAppContext.setInitParameter("openl.config.location", ""); // to be not affected by external configurations
         webAppContext.setInitParameter("user.home", workDir); // to be not affected by external configurations
-        webAppContext.setInitParameter("production-repository.factory", "repo-zip");
-        webAppContext.setInitParameter("production-repository.archives", pathDeployment);
+        repositorySettings(pathDeployment).forEach(webAppContext::setInitParameter);
 
         webAppContext.setAttribute(MetaInfConfiguration.WEBINF_JAR_PATTERN, ".*ruleservice.ws[^/]*\\.jar$"); // For scanning annotations of the RuleService WS
 
