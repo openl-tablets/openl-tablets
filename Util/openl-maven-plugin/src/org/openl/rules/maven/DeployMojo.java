@@ -2,12 +2,18 @@ package org.openl.rules.maven;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.stream.Collectors;
+import javax.inject.Inject;
 
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
+import org.apache.maven.settings.Server;
 import org.apache.maven.settings.Settings;
+import org.apache.maven.settings.building.SettingsProblem;
+import org.apache.maven.settings.crypto.DefaultSettingsDecryptionRequest;
+import org.apache.maven.settings.crypto.SettingsDecrypter;
 
 import org.openl.rules.ruleservice.deployer.RulesDeployerService;
 import org.openl.util.StringUtils;
@@ -18,6 +24,10 @@ import org.openl.util.StringUtils;
 @Mojo(name = "deploy", defaultPhase = LifecyclePhase.DEPLOY, requiresDependencyResolution = ResolutionScope.COMPILE)
 public class DeployMojo extends BaseOpenLMojo {
 
+    /**
+     * The id of the {@code <server>} of {@code settings.xml} whose user name and password sign in to the repository.
+     * A password encrypted with {@code mvn --encrypt-password} is decrypted.
+     */
     @Parameter(property = "openl.deployServer", required = true)
     private String deployServer;
 
@@ -39,6 +49,9 @@ public class DeployMojo extends BaseOpenLMojo {
     @Parameter(defaultValue = "${settings}", readonly = true)
     private Settings settings;
 
+    @Inject
+    private SettingsDecrypter settingsDecrypter;
+
     @Override
     void execute(String sourcePath, boolean hasDependencies) throws Exception {
         if (StringUtils.isEmpty(deployServer)) {
@@ -50,11 +63,12 @@ public class DeployMojo extends BaseOpenLMojo {
 
         var zipFile = findZipFile(outputDirectory, finalName);
 
-        var server = settings.getServer(deployServer);
-        if (server == null) {
+        var configured = settings.getServer(deployServer);
+        if (configured == null) {
             throw new IllegalStateException(
                     "The server configuration with name %s does not exist".formatted(deployServer));
         }
+        var server = decrypted(configured, settingsDecrypter);
 
         var properties = new HashMap<String, String>();
         if ("jdbc".equals(deployType)) {
@@ -68,6 +82,26 @@ public class DeployMojo extends BaseOpenLMojo {
         try (var deployerService = new RulesDeployerService(properties::get)) {
             deployerService.deploy(zipFile.toPath(), false);
         }
+    }
+
+    /**
+     * The server with its password as the repository takes it: a password {@code settings.xml} holds encrypted is
+     * decrypted, any other one is kept.
+     *
+     * @throws IllegalStateException when the password cannot be decrypted, naming why
+     */
+    static Server decrypted(Server server, SettingsDecrypter decrypter) {
+        var result = decrypter.decrypt(new DefaultSettingsDecryptionRequest(server));
+        var failures = result.getProblems()
+                .stream()
+                .filter(problem -> problem.getSeverity() != SettingsProblem.Severity.WARNING)
+                .map(SettingsProblem::getMessage)
+                .collect(Collectors.joining("; "));
+        if (!failures.isEmpty()) {
+            throw new IllegalStateException(
+                    "Failed to decrypt the password of the server %s: %s".formatted(server.getId(), failures));
+        }
+        return result.getServer();
     }
 
     /**
