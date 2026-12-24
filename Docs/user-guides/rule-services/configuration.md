@@ -815,6 +815,23 @@ errors and the manifest of a service, `/admin/ui/info`, `/admin/swagger-ui.json`
 > `/admin/swagger-ui.json` without a token, so they list no services while the authentication is on. Read the list
 > from `/admin/services` with a token instead.
 
+A refused token writes one line to the application log at the `WARN` level, by the
+`org.openl.rules.ruleservice.spring.JWTValidator` logger:
+
+```
+JWT is refused: error codes=[1], JWT ID=6f1c2a9e
+```
+
+- **Error codes** — the reasons, as the `org.jose4j.jwt.consumer.ErrorCodes` class of the jose4j library numbers them:
+  `1` is an expired token, `8` a wrong audience, `9` a signature that is not valid, `12` a wrong issuer, `17` a text
+  that is no token.
+- **JWT ID** — the `jti` claim of the token, or `null` when the token has none or cannot be read.
+
+The line has no other claim of the token and no stack trace, so no personal data of a caller gets to the log. The
+full message of the library, which includes all claims of the token, and the stack trace are written at the `DEBUG`
+level of the same logger. A request without the `Authorization` header or without a `Bearer` token writes a `WARN`
+line as well.
+
 #### Logging Requests to OpenL Rule Services and Their Responds in a Storage
 
 The system provides an ability to store all requests to OpenL Rule Services and their responds in a storage. The setting is defined in the `application.properties` file. The following topics describe logging setup:

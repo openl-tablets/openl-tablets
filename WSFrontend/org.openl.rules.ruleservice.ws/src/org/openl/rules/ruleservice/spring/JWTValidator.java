@@ -12,12 +12,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.jose4j.jwa.AlgorithmConstraints;
 import org.jose4j.jwk.HttpsJwks;
 import org.jose4j.jwk.JsonWebKeySet;
+import org.jose4j.jwt.MalformedClaimException;
+import org.jose4j.jwt.consumer.ErrorCodeValidator;
+import org.jose4j.jwt.consumer.InvalidJwtException;
 import org.jose4j.jwt.consumer.JwtConsumer;
 import org.jose4j.jwt.consumer.JwtConsumerBuilder;
 import org.jose4j.keys.resolvers.HttpsJwksVerificationKeyResolver;
 import org.jose4j.keys.resolvers.JwksVerificationKeyResolver;
 import org.jose4j.keys.resolvers.VerificationKeyResolver;
 import org.jose4j.lang.JoseException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -45,6 +49,8 @@ public class JWTValidator implements AuthorizationChecker {
     private static final String BEARER = "Bearer ";
     private static final String REST_PUBLISHER = "RESTFUL";
     private static final Pattern TRAILING_SLASHES = Pattern.compile("/+$");
+    private static final Pattern CONTROL_CHARACTERS = Pattern.compile("\\p{Cntrl}");
+    private static final int MAX_JWT_ID_LENGTH = 64;
 
 
     private final JwtConsumer jwtConsumer;
@@ -114,12 +120,42 @@ public class JWTValidator implements AuthorizationChecker {
             //  Validate the JWT and process it to the Claims
             var jwtClaims = jwtConsumer.processToClaims(credentials.substring(BEARER.length()));
             log.info("Authorized for JWT ID={}", jwtClaims.getJwtId());
+        } catch (InvalidJwtException e) {
+            // The message of the exception carries the claims of the token, which can be personal data
+            log.warn(refusal(e));
+            log.debug("JWT is refused.", e);
+            return false;
         } catch (Exception e) {
             log.warn("Unexpected exception", e);
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * Describes a refused token for the log by the error codes of jose4j and by the id of the token, when it has
+     * one. The description has no claims of the token and no text of the exception.
+     */
+    static String refusal(InvalidJwtException e) {
+        var codes = e.getErrorDetails().stream().map(ErrorCodeValidator.Error::getErrorCode).toList();
+        return "JWT is refused: error codes=%s, JWT ID=%s".formatted(codes, jwtId(e));
+    }
+
+    /** The id of a refused token, shortened and without control characters, as its text is not trusted. */
+    private static @Nullable String jwtId(InvalidJwtException e) {
+        try {
+            // A token that cannot be read has no context or no claims
+            var claims = e.getJwtContext() == null ? null : e.getJwtContext().getJwtClaims();
+            var id = claims == null ? null : claims.getJwtId();
+            if (id == null) {
+                return null;
+            }
+            var shortened = id.substring(0, Math.min(id.length(), MAX_JWT_ID_LENGTH));
+            return CONTROL_CHARACTERS.matcher(shortened).replaceAll("_");
+        } catch (MalformedClaimException malformed) {
+            return null;
+        }
     }
 
     /**
