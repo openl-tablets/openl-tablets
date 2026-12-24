@@ -454,8 +454,8 @@ public class ProjectTablesGraphService {
      * @return reachable table ids, including the root
      */
     public Set<String> reachableTableIds(ProjectModel model, String rootTableId, GraphDirection direction) {
-        var nodes = collectNodes(model, false, false, model.getTableSyntaxNodeProjects(),
-                TableModules.ofWorkspace(model));
+        // Only the ids and the links are read, so the project and the module of every table are not looked up
+        var nodes = collectNodes(model, false, false, Map.of(), TableModules.none());
         return GraphLinks.of(nodes, RawNode::dependencies).reachable(rootTableId, direction, null);
     }
 
