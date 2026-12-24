@@ -38,8 +38,15 @@ public class CollectRequestMessageInInterceptor extends AbstractPhaseInterceptor
         return contentType != null && (contentType.startsWith("image/") || contentType.equals("application/octet-stream"));
     }
 
+    /**
+     * Collects the request of a message. A message seen for the first time starts a new record: what an earlier
+     * request left on the thread never gets into this one.
+     */
     @Override
     public void handleMessage(Message message) {
+        if (!message.containsKey(ID_KEY)) {
+            StoreLogDataHolder.remove();
+        }
         processMessage(message);
     }
 

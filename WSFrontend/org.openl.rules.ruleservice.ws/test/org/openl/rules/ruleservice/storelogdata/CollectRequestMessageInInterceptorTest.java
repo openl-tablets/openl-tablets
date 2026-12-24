@@ -123,6 +123,34 @@ class CollectRequestMessageInInterceptorTest {
     }
 
     @Test
+    void startsANewRecordForANewRequest() {
+        var left = StoreLogDataHolder.get();
+        left.fault();
+        left.getCustomValues().put("left", "by the previous request");
+        var message = message("application/json");
+        message.setContent(InputStream.class, stream(BODY));
+
+        interceptor.handleMessage(message);
+
+        var logged = StoreLogDataHolder.get();
+        assertFalse(logged.isFault(), "a fault of the previous request does not mark this one");
+        assertTrue(logged.getCustomValues().isEmpty());
+        assertEquals(BODY, logged.getRequestMessage().getPayload().toString());
+    }
+
+    @Test
+    void keepsTheRecordOfAMessageAlreadyLogged() {
+        var message = message("application/json");
+        message.setContent(InputStream.class, stream(BODY));
+        interceptor.handleMessage(message);
+        var logged = StoreLogDataHolder.get();
+
+        interceptor.handleMessage(message);
+
+        assertSame(logged, StoreLogDataHolder.get());
+    }
+
+    @Test
     void logsAFaultyRequest() {
         var message = message("application/json");
         message.setContent(InputStream.class, stream(BODY));
