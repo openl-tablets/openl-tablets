@@ -229,6 +229,8 @@ function toCollectionPage<T>(page: Types.PageResponse<T>): Types.CollectionPage<
 export class OpenLClient {
     /** The address of OpenL Studio its users open, ending with a slash. */
     readonly publicUrl: string
+    /** The address the calls to the REST API of OpenL Studio are sent to, ending with `/rest`. */
+    readonly baseUrl: string
     private readonly http: HttpClient
     private repositoriesCache: Types.Repository[] | null = null
     /** The `Authorization` header the calls carry: the one of the latest request to the MCP server. */
@@ -245,6 +247,7 @@ export class OpenLClient {
    */
     constructor(config: Types.OpenLConfig) {
         const baseUrl = normalizeOpenLBaseUrl(config.baseUrl)
+        this.baseUrl = baseUrl
         // The base the client calls ends with /rest: its parent is the address of Studio.
         this.publicUrl = config.publicUrl ?? new URL('.', baseUrl).href
         this.authorization = config.authorization

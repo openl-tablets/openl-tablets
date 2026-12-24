@@ -5,7 +5,8 @@
  *
  * The table of contents of OpenL Studio lists the documents with their titles and sizes: `openl_list_guides` returns
  * that metadata only, and `openl_get_guides` reads the bodies it is asked for, verbatim. Every call reads OpenL Studio,
- * so the documents are always those of the running Studio.
+ * so the documents are always those of the running Studio. Only the size of the part of migration notes the index
+ * lists is remembered, for the notes of that size at that address.
  *
  * A document has a stable id made of its path without the number prefixes of its folders and file, so renumbering the
  * chapters does not change the ids.
@@ -191,6 +192,27 @@ async function readBody(client: OpenLClient, entry: GuideEntry): Promise<string 
 }
 
 /**
+ * The sizes of the parts for Rules Authors read so far, none for notes without the part, by the address the notes
+ * are read from, their path and their size: the index reads the notes of a release once, not on every call. The
+ * address is the one the client calls OpenL Studio by, not the one its users open, which a request can name
+ * differently for the same OpenL Studio.
+ */
+const RULES_AUTHORS_SIZES = new Map<string, number | undefined>()
+
+/**
+ * The size in bytes of what the guide tools give for migration notes; none for notes that ask nothing of Rules
+ * Authors.
+ */
+async function rulesAuthorsSize(client: OpenLClient, notes: GuideEntry): Promise<number | undefined> {
+    const key = `${client.baseUrl}\n${notes.path}\n${notes.size}`
+    if (!RULES_AUTHORS_SIZES.has(key)) {
+        const body = await readBody(client, notes)
+        RULES_AUTHORS_SIZES.set(key, body === undefined ? undefined : Buffer.byteLength(body))
+    }
+    return RULES_AUTHORS_SIZES.get(key)
+}
+
+/**
  * The metadata of the documents (never bodies), optionally filtered. A search finds a skill by its description too,
  * which the index does not show: the server instructions do. Migration notes are read to size their part for
  * Rules Authors, and the notes that ask nothing of Rules Authors are left out.
@@ -208,8 +230,8 @@ export async function listGuides(client: OpenLClient, filter: ListGuidesFilter =
             if (g.type !== 'migration') {
                 return [g]
             }
-            const body = await readBody(client, g)
-            return body === undefined ? [] : [{ ...g, size: Buffer.byteLength(body) }]
+            const size = await rulesAuthorsSize(client, g)
+            return size === undefined ? [] : [{ ...g, size }]
         })
     )
     return sized.flat()
@@ -268,7 +290,7 @@ export async function findKnownGuideIds(client: OpenLClient, text: string): Prom
         // notes that cannot be read are left out alone, so the other references stay
         const readable = await Promise.all(
             referenced.map(async (g) =>
-                g.type !== 'migration' || (await readBody(client, g).catch(() => undefined)) !== undefined)
+                g.type !== 'migration' || (await rulesAuthorsSize(client, g).catch(() => undefined)) !== undefined)
         )
         return referenced.filter((_, index) => readable[index]).map((g) => g.id)
     } catch {

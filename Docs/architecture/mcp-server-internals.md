@@ -89,8 +89,10 @@ Tool names are bare inside the registry (`get_table`); the `openl_` prefix is ad
   ends when the client closes it. Most clients never do, so opening a session closes the others no request has used
   for 30 minutes, the HTTP session timeout of Studio. A session with a request in progress, its stream of server
   messages included, is in use.
-- **Per process** — the tool registry, which all callers share. Table ids need no state of the server: Studio keeps
-  a table's id when the table moves and serves an id from before a rename ([Stable Table Ids](table-ids.md)).
+- **Per process** — the tool registry, which all callers share, and the sizes of the migration notes the index of
+  the guides lists, by the address the server calls Studio by, not the public one a request names. Table ids need
+  no state of the server: Studio keeps a table's id when the table moves and serves an id from before a rename
+  ([Stable Table Ids](table-ids.md)).
 - **In OpenL Studio** — the compiled project, test and run results, the debug session and merge conflicts live in
   the client scope of Studio ([Client Sessions](client-sessions.md)), kept per credential: per personal access
   token, per sign-in of the identity provider, or per user. In single-user mode they are kept for the one user, so
@@ -144,8 +146,9 @@ Tool names are bare inside the registry (`get_table`); the `openl_` prefix is ad
 - **Migration notes** — a guide tool gives the `## Rules Authors` section of the notes, up to the next section of its
   level, under the title `OpenL Tablets <version> Migration Notes`, so an agent migrating a project reads only what
   concerns its rules. The index reads every listed note to give the size of that section, and leaves out a release
-  whose notes have none, so `openl_get_guides` takes its id for unknown. The index lists the releases oldest first,
-  the order a project is migrated in, while the table of contents shows them newest first.
+  whose notes have none, so `openl_get_guides` takes its id for unknown. It reads the notes of a release once and
+  remembers that size, until the table of contents tells another size of the notes. The index lists the releases
+  oldest first, the order a project is migrated in, while the table of contents shows them newest first.
 - **Paths** — `path` is the address of a document relative to the address of OpenL Studio. Bodies come as Studio
   serves them, so their links and images are relative to that address too. A file of a skill has its resource URI
   for a path, and a relative link of it names the id under the one of the skill.

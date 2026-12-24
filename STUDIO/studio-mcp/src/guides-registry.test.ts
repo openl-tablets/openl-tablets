@@ -25,9 +25,11 @@ const NOTES_700 =
 
 let client: OpenLClient
 let mockHttp: MockHttp
+let studios = 0
 
 beforeEach(() => {
-    client = new OpenLClient({ baseUrl: 'http://localhost:8080/studio' })
+    // An OpenL Studio of its own for every test: the sizes of the migration notes are remembered by its address
+    client = new OpenLClient({ baseUrl: `http://localhost:8080/studio${studios++}` })
     mockHttp = new MockHttp(client)
     mockUserGuides(mockHttp)
 })
@@ -103,6 +105,28 @@ describe('listGuides', () => {
             '../docs/toc.json',
             '../docs/migration-notes/6.4.0/migration.md',
         ])
+    })
+
+    it('reads the migration notes of a release once, and sizes them from that read afterwards', async () => {
+        const listed = await listGuides(client, { type: 'migration' })
+        const read = mockHttp.history.get.length
+
+        expect(await listGuides(client, { type: 'migration' })).toEqual(listed)
+        expect(await findKnownGuideIds(client, `Read ${GUIDE_IDS.migration65} and ${GUIDE_IDS.migration700}.`))
+            .toEqual([GUIDE_IDS.migration700])
+        // The table of contents alone, twice: it tells the notes that changed by their size
+        expect(mockHttp.history.get.slice(read).map((request) => request.url))
+            .toEqual(['../docs/toc.json', '../docs/toc.json'])
+    })
+
+    it('sizes the migration notes once for an OpenL Studio, whatever public address a request names', async () => {
+        const listed = await listGuides(client, { type: 'migration' })
+        const other = new OpenLClient({ baseUrl: client.baseUrl, publicUrl: 'https://studio.example.com/' })
+        const otherHttp = new MockHttp(other)
+        mockUserGuides(otherHttp)
+
+        expect(await listGuides(other, { type: 'migration' })).toEqual(listed)
+        expect(otherHttp.history.get.map((request) => request.url)).toEqual(['../docs/toc.json'])
     })
 
     it('filters by type and by a case-insensitive search over id and title', async () => {
