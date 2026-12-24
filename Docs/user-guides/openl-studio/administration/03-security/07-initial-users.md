@@ -7,6 +7,11 @@ The **Initial Users** section is displayed for all modes except **Single-User**.
 | **Administrators** | Comma-separated list of usernames that are granted administrator privileges in OpenL Studio. These users always have administrator access, which cannot be revoked from the administration UI. |
 | **Default Group**  | Group automatically assigned to every user in the system, including users with no explicit group assignments. Select **None** to disable automatic default access.                                       |
 
+In the **Multi-User** mode, a user name listed in **Administrators** that has no account yet gets one at its first
+sign-in attempt, with the user name as the password. Create the account with a password of your choice before
+adding the name to the list, or sign in and change the password right after adding it: until then, anyone who knows
+the name can sign in as an administrator. The same applies when the account of a listed administrator is deleted.
+
 The Default Group acts as a permission baseline automatically applied to every user, including users with no explicit group or role assignments. All users inherit its permissions regardless of their individual access configuration.
 
 To configure the Default Group, proceed as follows:
