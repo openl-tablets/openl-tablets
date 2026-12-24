@@ -73,8 +73,8 @@ export const DeployModal: React.FC = () => {
     const [isNewDeployment, setIsNewDeployment] = useState<boolean>(false)
     const [isDeploying, setIsDeploying] = useState<boolean>(false)
     const selected = deploymentRepositories?.find(repository => repository.id === selectedRepository)
-    // A repository that keeps no comment, such as a Local one, is not asked for one.
-    const keepsComments = supportsComments(selected)
+    // A comment is asked for once a repository is chosen, unless that one keeps none, such as a Local one.
+    const keepsComments = !!selected && supportsComments(selected)
     // A dependency that names Maven coordinates can be deployed from the Maven repository instead.
     const choosesDependencySource = !!detail?.dependencies?.some(dependency => dependency.mavenArtifact)
     // A dependency asked for in several versions is deployed in the one the project is compiled with
@@ -82,13 +82,14 @@ export const DeployModal: React.FC = () => {
 
     /**
      * Reads the deployment repositories each time the dialog opens, so it lists one added since and a failed read is
-     * tried again. A failed read was reported by apiCall over the dialog, which goes on without repositories; no error
-     * page takes the place of the screen under it. An answer that comes once the dialog is closed is dropped.
+     * tried again. A failed read was reported by apiCall over the dialog, which goes on with the repositories it read
+     * before, or with none; no error page takes the place of the screen under it. An answer that comes once the dialog
+     * is closed is dropped.
      */
     const fetchDeploymentRepositories = async (isCurrent: () => boolean) => {
         const response: unknown = await apiCall('/production-repos', undefined, { suppressErrorPages: true })
         if (isCurrent()) {
-            setDeploymentRepositories(Array.isArray(response) ? response : [])
+            setDeploymentRepositories(previous => (Array.isArray(response) ? response : previous ?? []))
         }
     }
 
