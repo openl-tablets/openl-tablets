@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
-import { errorMessage } from '../../utils/errorMessage'
-import { EmptyError } from '../../services/apiCall'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Input, Select, Skeleton, Space, Switch, Tag } from 'antd'
 import { EditToolbar } from './EditToolbar'
@@ -162,12 +161,7 @@ export const DeployConfigPanel = ({ projectId, canWrite, onSaved, reloadToken }:
             setEditing(false)
             onSaved?.()
         } catch (e) {
-            if (!(e instanceof EmptyError)) {
-                notification.error({
-                    title: t('browser.deploy_config.save_failed'),
-                    description: errorMessage(e),
-                })
-            }
+            notifyLoadFailure(t('browser.deploy_config.save_failed'), e, notification)
         } finally {
             setSaving(false)
         }

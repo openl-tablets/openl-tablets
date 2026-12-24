@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { App } from 'antd'
-import { errorMessage } from '../../utils/errorMessage'
-import { EmptyError } from '../../services/apiCall'
+import { notifyLoadFailure } from '../../services/apiCall'
 
 /**
  * Runs the action of a dialog that changes the files of a project.
@@ -37,9 +36,7 @@ export const useFileAction = (onClose: () => void) => {
             done()
             onClose()
         } catch (error) {
-            if (!(error instanceof EmptyError)) {
-                notification.error({ title: failed, description: errorMessage(error) })
-            }
+            notifyLoadFailure(failed, error, notification)
             onFailed?.(error)
         } finally {
             setBusy(false)

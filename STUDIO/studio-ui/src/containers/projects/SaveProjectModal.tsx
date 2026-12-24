@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { errorMessage } from '../../utils/errorMessage'
 import { useTranslation } from 'react-i18next'
 import { App, Collapse, Flex, Modal, Typography } from 'antd'
 import { SaveOutlined } from '@ant-design/icons'
 import { isApiHttpError } from '../../services'
-import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../../services/apiCall'
 import { readExistingConflicts } from '../../services/compare'
 import { getProject, saveProject } from '../../services/repositories'
 import { useCommitInfoGuard, useRepositoryConfig } from '../../hooks'
@@ -128,12 +127,7 @@ export const SaveProjectModal = ({ open, project, onClose, onSaved }: SaveProjec
                 onClose()
                 return
             }
-            if (!(e instanceof EmptyError)) {
-                notification.error({
-                    title: t('browser.save_failed'),
-                    description: errorMessage(e),
-                })
-            }
+            notifyLoadFailure(t('browser.save_failed'), e, notification)
         } finally {
             setSubmitting(false)
         }
