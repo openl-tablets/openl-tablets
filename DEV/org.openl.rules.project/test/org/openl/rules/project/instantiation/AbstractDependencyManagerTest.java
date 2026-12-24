@@ -27,6 +27,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SplittableRandom;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
@@ -214,6 +216,29 @@ class AbstractDependencyManagerTest {
         var pattern = AbstractDependencyManager.dependencyPattern(identifier, withWildcardSupport);
 
         assertEquals(expected, pattern.test(name));
+    }
+
+    /** Short names over few characters, so that the ends of a pattern and of a name match and overlap in every way. */
+    @Test
+    void dependencyPatternMatchesAsARegularExpressionDoes() {
+        var random = new SplittableRandom(17);
+        for (var i = 0; i < 20_000; i++) {
+            var identifier = text(random, "ab*?/");
+            var expected = Pattern.compile(identifier.replace("*", ".*").replace("?", ".").replace("/", "\\s*/\\s*"));
+            var pattern = AbstractDependencyManager.dependencyPattern(identifier, true);
+            for (var name : List.of(text(random, "ab"), text(random, "ab /"), "")) {
+                assertEquals(expected.matcher(name).matches(),
+                        pattern.test(name),
+                        () -> "'%s' is tried on '%s'".formatted(identifier, name));
+            }
+        }
+    }
+
+    private static String text(SplittableRandom random, String characters) {
+        return random.ints(random.nextInt(6), 0, characters.length())
+                .mapToObj(characters::charAt)
+                .map(String::valueOf)
+                .collect(Collectors.joining());
     }
 
     @Test

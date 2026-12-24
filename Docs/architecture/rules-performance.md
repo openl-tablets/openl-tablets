@@ -183,9 +183,10 @@ module too.
   modules: a quarter of the compilation of a project of 1128 modules. Only a name with a wildcard is still tried on
   all of them.
 - **Names without wildcards** — a dependency may hold `*` and `?`, and a slash stands for one with spaces around
-  it. A name with a wildcard is matched in time of its length times the length of the name tried. A name without
-  one, as that of a module is, is compared character by character, in time of its length. The slash alone sent
-  every module name the long way, a twentieth of the time of a compilation of thirty modules.
+  it. A name with a wildcard is matched in time of its length times the length of the name tried, after the plain
+  characters at its two ends are compared: they tell most names from it. A name without one, as that of a module is,
+  is compared character by character, in time of its length. The slash alone sent every module name the long way, a
+  twentieth of the time of a compilation of thirty modules.
 - **The modules a module depends on are gathered once** — converting a Spreadsheet result type to the type of another
   module asks whether the one module depends on the other. `ModuleOpenClass.isDependencyModule` keeps the set of all
   the modules it reaches, made when asked for first. A walk through the dependencies with a new map for each
