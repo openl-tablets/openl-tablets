@@ -147,6 +147,40 @@ class DeploymentManagerTest {
         assertEquals("Rules", unreadable.getProjectName());
     }
 
+    @Test
+    void refusesAProjectNotFoundAtItsPathAsTheUnreadableProject() throws Exception {
+        var manager = manager(new LinkedHashMap<>());
+        var design = mock(Repository.class);
+        when(design.supports()).thenReturn(new FeaturesBuilder(design).setFolders(true).build());
+        var designRepository = mock(DesignTimeRepository.class);
+        when(designRepository.getRulesLocation()).thenReturn("rules/");
+        when(designRepository.getRepository("design")).thenReturn(design);
+        manager.setDesignRepository(designRepository);
+
+        var failure = assertThrows(DeploymentException.class, () -> manager.deploy(rulesDeployment()));
+
+        var unreadable = ExceptionUtils.throwableOfType(failure, UnreadableProjectException.class);
+        assertNotNull(unreadable, "refused, not failed with a NullPointerException");
+        assertEquals("Rules", unreadable.getProjectName());
+    }
+
+    @Test
+    void refusesAProjectWhoseArchiveOfTheVersionIsNotFoundAsTheUnreadableProject() throws Exception {
+        var manager = manager(new LinkedHashMap<>());
+        var design = mock(Repository.class);
+        when(design.supports()).thenReturn(new FeaturesBuilder(design).setFolders(false).build());
+        var designRepository = mock(DesignTimeRepository.class);
+        when(designRepository.getRulesLocation()).thenReturn("rules/");
+        when(designRepository.getRepository("design")).thenReturn(design);
+        manager.setDesignRepository(designRepository);
+
+        var failure = assertThrows(DeploymentException.class, () -> manager.deploy(rulesDeployment()));
+
+        var unreadable = ExceptionUtils.throwableOfType(failure, UnreadableProjectException.class);
+        assertNotNull(unreadable, "refused, not failed with a NullPointerException");
+        assertEquals("Rules", unreadable.getProjectName());
+    }
+
     /** The deployment of the project {@code Rules} of the design repository. */
     private static DeploymentRequest rulesDeployment() {
         var user = mock(CommonUser.class);

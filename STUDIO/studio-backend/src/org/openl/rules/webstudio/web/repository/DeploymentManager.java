@@ -2,6 +2,7 @@ package org.openl.rules.webstudio.web.repository;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -163,6 +164,10 @@ public class DeploymentManager implements InitializingBean {
                 // Refused as a deployment to a repository of folders refuses it, not as a failure of the server.
                 throw new UnreadableProjectException(projectName, e);
             }
+            if (designProject == null) {
+                throw new UnreadableProjectException(projectName,
+                        new FileNotFoundException("No project is found in '%s'.".formatted(projectPath)));
+            }
             manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(designProject.getFileData()));
             var designProjectName = designProject.getName();
             var versionRepo = RepositoryUtils.getRepositoryForVersion(designRepository,
@@ -177,6 +182,11 @@ public class DeploymentManager implements InitializingBean {
             var historyData = designRepo.checkHistory(rulesPath + projectName, version);
             manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(historyData));
             var srcPrj = designRepo.readHistory(rulesPath + projectName, version);
+            if (srcPrj == null) {
+                throw new UnreadableProjectException(projectName,
+                        new FileNotFoundException("File '%s' for version %s is not found."
+                                .formatted(rulesPath + projectName, version)));
+            }
             includeManifestIntoArchiveAndSave(deployRepo,
                     dest,
                     srcPrj.getStream(),
