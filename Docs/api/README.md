@@ -44,7 +44,9 @@ OpenL Studio publishes a REST API under `{context-path}/rest`, and OpenL Rule Se
 - **Other user modes** — a request carries the credentials that the mode accepts: the browser session, HTTP Basic in
   `ad` and `multi`, an OAuth2 bearer token in `oauth2`, or a
   [personal access token](personal-access-token-api.md) in every mode except `single`.
-- **Public paths** — `/rest/openapi.json`, `/rest/settings`, and `/rest/public/**` need no credentials.
+- **Public paths** — `/rest/openapi.json`, `/rest/settings`, `/rest/public/info/openl.json` and
+  `/rest/public/info/build.json` need no credentials. The other paths under `/rest/public/` need them:
+  `/rest/public/info/sys.json` and `/rest/public/info/http.json` answer `401 Unauthorized` without them.
 
 ### Projects
 

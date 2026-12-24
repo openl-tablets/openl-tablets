@@ -597,7 +597,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the paged history search of a repository accepting a path outside the repository, and its merge check accepting
   an invalid branch name.
 * Fixed a `${random.int(5,5)}` property with an empty range failing with an unclear message instead of `Illegal range`.
-* Fixed the public `/rest/public/info/http.json` endpoint giving back the session cookie and the `Authorization` and
+* Fixed the `/rest/public/info/http.json` endpoint giving back the session cookie and the `Authorization` and
   `Proxy-Authorization` credentials of the request, which let a script read the HttpOnly session cookie; their values
   show as `***` now.
 * Fixed the status of a project not updated live on a branch whose name has `!`, `'`, `(` or `)`.

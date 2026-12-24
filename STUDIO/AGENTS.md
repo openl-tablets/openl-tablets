@@ -66,6 +66,9 @@ From Spring Boot it takes only the condition annotations of `spring-boot-autocon
   no security filters at all. A page is never listed: the application page answers a page of a guide too, so
   `RequestMatchers.userGuideFiles()` admits an address below `/docs` only when its last part ends with an extension,
   the rule by which `UserGuidesServlet` never answers it with the page.
+  Of `/rest/public` it lists only what is read before the sign-in, the OpenL and the build information
+  (`SysInfoController.OPENL_INFO_PATH`, `BUILD_INFO_PATH`): the system and the HTTP information beside them tell about
+  the machine and the request, so they need a signed-in user, and so does a new address there until it is listed.
 - **The audit log records who did what.** An action worth accounting for records an `AuditEvent` — a new kind of
   action is a constant of `AuditAction`, with its category and its wire code — in the transaction of the change it
   records, so the two are saved together. A service publishes the event through the `ApplicationEventPublisher` it is

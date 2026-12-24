@@ -30,6 +30,16 @@ import org.openl.info.SysInfo;
 public class SysInfoController {
 
     /**
+     * The address of the OpenL information. It is answered to everyone, before the sign-in as well.
+     */
+    public static final String OPENL_INFO_PATH = "/public/info/openl.json";
+
+    /**
+     * The address of the build information. It is answered to everyone, before the sign-in as well.
+     */
+    public static final String BUILD_INFO_PATH = "/public/info/build.json";
+
+    /**
      * The text that stands for a value the HTTP information hides.
      */
     private static final String MASK = "***";
@@ -46,13 +56,13 @@ public class SysInfoController {
     }
 
     @Operation(summary = "info.get-openl-info.summary", description = "info.get-openl-info.desc")
-    @GetMapping("/public/info/openl.json")
+    @GetMapping(OPENL_INFO_PATH)
     public Map<String, String> getOpenLInfo() {
         return OpenLVersion.get();
     }
 
     @Operation(summary = "info.get-build-info.summary", description = "info.get-build-info.desc")
-    @GetMapping("/public/info/build.json")
+    @GetMapping(BUILD_INFO_PATH)
     public Map<Object, Object> getBuildInfo() {
         return OpenLVersion.getBuildInfo();
     }
@@ -94,8 +104,8 @@ public class SysInfoController {
         context.put("VirtualServerName", servletContext.getVirtualServerName());
         info.put("ServletContext", context);
 
-        // The requested session id, the cookie values and the credentials are left out on purpose: this endpoint is
-        // public, so a script on the page could read through it the HttpOnly session cookie and the authorization.
+        // The requested session id, the cookie values and the credentials are left out on purpose: a script on the
+        // page of a signed-in user could read through this endpoint the HttpOnly session cookie and the authorization.
         info.put("RequestedSessionIdValid", request.isRequestedSessionIdValid());
         info.put("RequestedSessionIdFromCookie", request.isRequestedSessionIdFromCookie());
         info.put("RequestedSessionIdFromURL", request.isRequestedSessionIdFromURL());

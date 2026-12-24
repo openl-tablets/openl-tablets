@@ -12,3 +12,6 @@ leaked session.
 the OpenL AI plugin reads `openl.version` from it without signing in to pick its MCP server and to warn about an
 incompatible OpenL Studio. Wildcards stand for every value but the shape of `openl.version`, so the step checks
 the set of fields and the major.minor.patch form of the version, not the running version itself.
+
+`040` and `050` are the other side of the whitelist: the system and the HTTP information live under `/rest/public`
+too, but tell about the machine and the request, so they answer `401` until someone signs in.

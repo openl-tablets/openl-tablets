@@ -13,6 +13,7 @@ import org.springframework.security.web.FilterChainProxy;
 import org.springframework.security.web.SecurityFilterChain;
 
 import org.openl.rules.webstudio.web.servlet.StudioDispatcherServlet;
+import org.openl.studio.common.SysInfoController;
 import org.openl.studio.transfer.TransferServlet;
 
 @Configuration
@@ -45,7 +46,9 @@ public class SecurityConfig {
                                 "/assets/**",
                                 "/licenses/**",
                                 "/.well-known/**",
-                                StudioDispatcherServlet.REST_PATH + "/public/**",
+                                // What is read before the sign-in. The system and the HTTP information are not.
+                                StudioDispatcherServlet.REST_PATH + SysInfoController.OPENL_INFO_PATH,
+                                StudioDispatcherServlet.REST_PATH + SysInfoController.BUILD_INFO_PATH,
                                 StudioDispatcherServlet.REST_PATH + "/settings",
                                 StudioDispatcherServlet.REST_PATH + "/api-docs",
                                 StudioDispatcherServlet.REST_PATH + "/openapi.json",
