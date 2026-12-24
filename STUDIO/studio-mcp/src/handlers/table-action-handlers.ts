@@ -156,9 +156,14 @@ async function coveredCells(
         }
         return (row, column, value) => {
             const first = firstOf.get(`${row},${column}`)
-            return first !== undefined && (value === null || JSON.stringify(value) === JSON.stringify(held.get(first)))
+            return first !== undefined && (value === null || textOfValue(value) === textOfValue(held.get(first)))
         }
     }
+}
+
+/** The text a value shows, by which Studio takes a number and its text as one; undefined for a value not known. */
+function textOfValue(value: CellValue | undefined): string | undefined {
+    return value === undefined ? undefined : String(value ?? '')
 }
 
 /** The most cells a refused edit names the values of. */

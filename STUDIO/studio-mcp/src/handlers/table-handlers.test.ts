@@ -400,7 +400,7 @@ describe('openl_get_table find', () => {
             ...cells(['State', 'Silver', 'Gold'], ['TX', 1, 2], ['NY', 3, 4]),
         ], 1, { State: 'NY' }, [2, 4]],
         ['a smart lookup whose title of the result stands beside cells of spaces', cells(['SmartLookup Double Rate(String state, String plan)'],
-            ['Rate', '  ', null], ['State', 'Silver', 'Gold'], ['TX', 1, 2], ['NY', 3, 4]), 1, { State: 'NY' }, [2, 4]],
+            ['Rate', ' \u00a0', '\u0007'], ['State', 'Silver', 'Gold'], ['TX', 1, 2], ['NY', 3, 4]), 1, { State: 'NY' }, [2, 4]],
         ['a spreadsheet declared by Calc', cells(['Calc SpreadsheetResult x()'], ['Step', 'Value'], ['A', 1], ['B', 2]), 1, { Step: 'B' }, [3]],
         ['a column match', cells(['ColumnMatch <MATCH> String x(Integer n)'], ['names', 'operation', 'values'], ['Name', 'Operation', 'Value'],
             ['Return Values', null, 'No'], ['n', 'match', 2]), 2, { Name: 'n' }, [2, 4]],
