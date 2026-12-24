@@ -1,10 +1,8 @@
 package org.openl.rules.calc;
 
-import java.util.IdentityHashMap;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.exception.FieldNotFoundException;
@@ -12,7 +10,6 @@ import org.openl.binding.impl.CastToWiderType;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.component.ComponentBindingContext;
 import org.openl.binding.impl.component.ComponentOpenClass;
-import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.calc.element.SpreadsheetCellField;
@@ -179,15 +176,8 @@ public class SpreadsheetContext extends ComponentBindingContext {
         }
     }
 
-    /** Which modules depend on which, made when first needed: most contexts never ask. */
-    private @Nullable IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache;
-
     @Override
     protected boolean isComponentSpecificOpenClass(IOpenClass componentOpenClass) {
-        if (cache == null) {
-            cache = new IdentityHashMap<>();
-        }
-        return RulesModuleBindingContext
-                .isComponentSpecificOpenClass(componentOpenClass, xlsModuleOpenClass, cache);
+        return RulesModuleBindingContext.isComponentSpecificOpenClass(componentOpenClass, xlsModuleOpenClass);
     }
 }

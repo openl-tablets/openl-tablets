@@ -12,7 +12,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -207,7 +206,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     @Override
     public @Nullable IOpenClass getClosestClass(ModuleSpecificType openClass) {
         if (openClass instanceof CustomSpreadsheetResultOpenClass csroc) {
-            if (getModule().isDependencyModule(csroc.getModule(), new IdentityHashMap<>())) {
+            if (getModule().isDependencyModule(csroc.getModule())) {
                 return getModule().buildOrGetCombinedSpreadsheetResult(this, csroc);
             }
             return AnySpreadsheetResultOpenClass.INSTANCE;
@@ -255,7 +254,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     public boolean isAssignableFrom(IOpenClass ioc) {
         return ioc instanceof CustomSpreadsheetResultOpenClass custom
                 && !(ioc instanceof CombinedSpreadsheetResultOpenClass)
-                && getModule().isDependencyModule(custom.getModule(), new IdentityHashMap<>())
+                && getModule().isDependencyModule(custom.getModule())
                 && getName().equals(custom.getName());
     }
 
@@ -986,10 +985,9 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                         List<IOpenField>[][] used = new List[rowNames.length][columnNames.length];
                         var fieldsMap = new HashMap<String, List<IOpenField>>();
                         List<Pair<Point, IOpenField>> fields = getListOfFields();
-                        var cache = new IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>>();
                         var beanFields = new ArrayList<FieldDescription>();
-                        addFieldsToJavaClassBuilder(beanFields, fields, used, names, true, fieldsMap, cache);
-                        addFieldsToJavaClassBuilder(beanFields, fields, used, names, false, fieldsMap, cache);
+                        addFieldsToJavaClassBuilder(beanFields, fields, used, names, true, fieldsMap);
+                        addFieldsToJavaClassBuilder(beanFields, fields, used, names, false, fieldsMap);
 
                         final var className = getBeanClassName();
                         var bc = generateBytecode(className, beanFields);
@@ -1042,14 +1040,12 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
             Comparator.nullsLast(Comparator.comparingInt(Point::getRow).thenComparingInt(Point::getColumn)));
 
     public boolean isExternalCustomSpreadsheetResultOpenClass(
-            CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass,
-            IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-        return !getModule().isDependencyModule(customSpreadsheetResultOpenClass.getModule(), cache);
+            CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass) {
+        return !getModule().isDependencyModule(customSpreadsheetResultOpenClass.getModule());
     }
 
-    public boolean isExternalSpreadsheetResultOpenClass(SpreadsheetResultOpenClass spreadsheetResultOpenClass,
-                                                        IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-        return !getModule().isDependencyModule(spreadsheetResultOpenClass.getModule(), cache);
+    public boolean isExternalSpreadsheetResultOpenClass(SpreadsheetResultOpenClass spreadsheetResultOpenClass) {
+        return !getModule().isDependencyModule(spreadsheetResultOpenClass.getModule());
     }
 
     private void addFieldsToJavaClassBuilder(List<FieldDescription> beanFields,
@@ -1057,8 +1053,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                                              List<IOpenField>[][] used,
                                              BeanNames usedNames,
                                              boolean addFieldNameWithCollisions,
-                                             Map<String, List<IOpenField>> beanFieldsMap,
-                                             IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                                             Map<String, List<IOpenField>> beanFieldsMap) {
         for (Pair<Point, IOpenField> pair : fields.stream().filter(e -> e.getLeft() != null).toList()) {
             var point = pair.getLeft();
             var row = point.getRow();
@@ -1072,8 +1067,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                             used,
                             usedNames,
                             addFieldNameWithCollisions,
-                            beanFieldsMap,
-                            cache);
+                            beanFieldsMap);
                 } else {
                     addUsedField(used[row][column], pair.getRight());
                 }
@@ -1092,8 +1086,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                               List<IOpenField>[][] used,
                               BeanNames usedNames,
                               boolean addFieldNameWithCollisions,
-                              Map<String, List<IOpenField>> beanFieldsMap,
-                              IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+                              Map<String, List<IOpenField>> beanFieldsMap) {
         var point = pair.getLeft();
         var namedField = toNamedField(pair);
         var field = namedField.field();
@@ -1108,7 +1101,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         }
         if (t instanceof CustomSpreadsheetResultOpenClass || t instanceof SpreadsheetResultOpenClass
                 || t instanceof AnySpreadsheetResultOpenClass) {
-            typeName = getSpreadsheetResultBeanClassName(t, cache) + "[]".repeat(dim);
+            typeName = getSpreadsheetResultBeanClassName(t) + "[]".repeat(dim);
         } else if (JavaOpenClass.VOID.equals(t) || JavaOpenClass.CLS_VOID.equals(t) || NullOpenClass.the
                 .equals(t) || JavaOpenClass.getOpenClass(VOID.class).equals(t)) {
             return; // IGNORE VOID FIELDS
@@ -1197,15 +1190,13 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
      * external module is added to the class loader of this module.
      */
     private String getSpreadsheetResultBeanClassName(
-            IOpenClass t,
-            IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+            IOpenClass t) {
         String fieldClsName;
         XlsModuleOpenClass additionalClassGenerationClassloaderModule = null;
         switch (t) {
             case CustomSpreadsheetResultOpenClass csroc -> {
                 var externalCustomSpreadsheetResultOpenClass = isExternalCustomSpreadsheetResultOpenClass(
-                        csroc,
-                        cache);
+                        csroc);
                 if (externalCustomSpreadsheetResultOpenClass) {
                     additionalClassGenerationClassloaderModule = csroc.getModule();
                 }
@@ -1214,8 +1205,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
             }
             case SpreadsheetResultOpenClass spreadsheetResultOpenClass -> {
                 final var externalSpreadsheetResultOpenClass = isExternalSpreadsheetResultOpenClass(
-                        spreadsheetResultOpenClass,
-                        cache);
+                        spreadsheetResultOpenClass);
                 XlsModuleOpenClass m = externalSpreadsheetResultOpenClass ? spreadsheetResultOpenClass
                         .getModule() : getModule();
                 if (externalSpreadsheetResultOpenClass) {

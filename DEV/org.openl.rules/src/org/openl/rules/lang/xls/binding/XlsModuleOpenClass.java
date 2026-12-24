@@ -12,7 +12,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -309,11 +308,11 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
 
     public IOpenClass toModuleType(IOpenClass type) {
         if (type instanceof SpreadsheetResultOpenClass spreadsheetResultType) {
-            if (isDependencyModule(spreadsheetResultType.getModule(), new IdentityHashMap<>())) {
+            if (isDependencyModule(spreadsheetResultType.getModule())) {
                 return getSpreadsheetResultOpenClassWithResolvedFieldTypes();
             }
         } else if (type instanceof ModuleSpecificType specificType
-                && isDependencyModule(specificType.getModule(), new IdentityHashMap<>())) {
+                && isDependencyModule(specificType.getModule())) {
             if (type instanceof CombinedSpreadsheetResultOpenClass class1) {
                 return class1.convertToModuleType(this, false);
             }

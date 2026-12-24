@@ -175,6 +175,10 @@ square of the number of modules.
   it. A name with a wildcard is matched in time of its length times the length of the name tried. A name without
   one, as that of a module is, is compared character by character, in time of its length. The slash alone sent
   every module name the long way, a twentieth of the time of a compilation of thirty modules.
+- **The modules a module depends on are gathered once** — converting a Spreadsheet result type to the type of another
+  module asks whether the one module depends on the other. `ModuleOpenClass.isDependencyModule` keeps the set of all
+  the modules it reaches, made when asked for first. A walk through the dependencies with a new map for each
+  question was a sixth of the memory a compilation of a project of 69 modules allocated.
 - **A name asked once** — a name of a formula that is no variable and no type, as `Math` of `Math.max`, may be a
   project or a module, and the dependency manager answers "not found" with two exceptions. `DependencyBindingContext`
   keeps the answer for each name while its module is bound.
