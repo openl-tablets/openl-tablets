@@ -3,7 +3,6 @@ package org.openl.studio.projects.service.tables.graph;
 import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,6 +34,8 @@ import org.openl.studio.projects.model.tables.ExecutableNodeView;
 import org.openl.studio.projects.model.tables.SummaryTableView;
 import org.openl.studio.projects.model.tables.TableGraphNodeKind;
 import org.openl.studio.projects.model.tables.TableNodeView;
+import org.openl.studio.projects.service.graph.GraphDirection;
+import org.openl.studio.projects.service.graph.GraphLinks;
 import org.openl.studio.projects.service.tables.OpenLTableUtils;
 import org.openl.studio.projects.service.tables.TableModules;
 import org.openl.studio.projects.service.tables.read.SummaryTableReader;
@@ -135,16 +136,16 @@ public class ProjectTablesGraphService {
         if (nodes.isEmpty()) {
             return List.of();
         }
-        linkDependents(nodes);
+        var links = GraphLinks.of(nodes, RawNode::dependencies);
 
         var included = rootTableId != null
-                ? reachable(nodes, rootTableId, direction, maxDepth)
+                ? links.reachable(rootTableId, direction, maxDepth)
                 : nodes.keySet();
 
         return included.stream()
                 .map(nodes::get)
                 .filter(Objects::nonNull)
-                .map(node -> toView(node, direction, included))
+                .map(node -> toView(node, links, direction, included))
                 .sorted(BY_NAME)
                 .toList();
     }
@@ -455,75 +456,10 @@ public class ProjectTablesGraphService {
     public Set<String> reachableTableIds(ProjectModel model, String rootTableId, GraphDirection direction) {
         var nodes = collectNodes(model, false, false, model.getTableSyntaxNodeProjects(),
                 TableModules.ofWorkspace(model));
-        if (nodes.isEmpty()) {
-            return Set.of();
-        }
-        linkDependents(nodes);
-        return reachable(nodes, rootTableId, direction, null);
+        return GraphLinks.of(nodes, RawNode::dependencies).reachable(rootTableId, direction, null);
     }
 
-    private void linkDependents(Map<String, RawNode> nodes) {
-        nodes.values().forEach(node -> node.dependencies().forEach(dependencyId -> {
-            var dependency = nodes.get(dependencyId);
-            if (dependency != null) {
-                dependency.dependents().add(node.id());
-            }
-        }));
-    }
-
-    /**
-     * Returns the root and the tables reachable from it. In both directions these are the tables the root depends on
-     * and the tables that depend on the root, never the other callers of a table the root calls.
-     */
-    private Set<String> reachable(Map<String, RawNode> nodes,
-                                  String rootTableId,
-                                  GraphDirection direction,
-                                  @Nullable Integer maxDepth) {
-        if (direction == GraphDirection.BOTH) {
-            var both = reachable(nodes, rootTableId, GraphDirection.DEPENDENCIES, maxDepth);
-            both.addAll(reachable(nodes, rootTableId, GraphDirection.DEPENDENTS, maxDepth));
-            return both;
-        }
-        var visited = new LinkedHashSet<String>();
-        if (!nodes.containsKey(rootTableId)) {
-            return visited;
-        }
-        visited.add(rootTableId);
-        var frontier = new ArrayDeque<String>();
-        frontier.add(rootTableId);
-        for (var depth = 0; !frontier.isEmpty() && (maxDepth == null || depth < maxDepth); depth++) {
-            expandFrontier(nodes, frontier, visited, direction);
-        }
-        return visited;
-    }
-
-    private void expandFrontier(Map<String, RawNode> nodes,
-                                Deque<String> frontier,
-                                Set<String> visited,
-                                GraphDirection direction) {
-        for (var size = frontier.size(); size > 0; size--) {
-            var node = nodes.get(frontier.poll());
-            if (node != null) {
-                neighbours(node, direction).stream()
-                        .filter(nodes::containsKey)
-                        .filter(visited::add)
-                        .forEach(frontier::add);
-            }
-        }
-    }
-
-    private Set<String> neighbours(RawNode node, GraphDirection direction) {
-        var neighbours = new LinkedHashSet<String>();
-        if (direction.includesDependencies()) {
-            neighbours.addAll(node.dependencies());
-        }
-        if (direction.includesDependents()) {
-            neighbours.addAll(node.dependents());
-        }
-        return neighbours;
-    }
-
-    private TableNodeView toView(RawNode node, GraphDirection direction, Set<String> included) {
+    private TableNodeView toView(RawNode node, GraphLinks links, GraphDirection direction, Set<String> included) {
         TableNodeView.Builder<?> builder = node.dataModel() != null
                 ? datatypeBuilder(node.dataModel(), included)
                 : ExecutableNodeView.builder();
@@ -537,10 +473,10 @@ public class ProjectTablesGraphService {
                 .project(node.project())
                 .module(node.module());
         if (direction.includesDependencies()) {
-            builder.dependencies(retain(node.dependencies(), included));
+            builder.dependencies(links.dependenciesOf(node.id(), included));
         }
         if (direction.includesDependents()) {
-            builder.dependents(retain(node.dependents(), included));
+            builder.dependents(links.dependentsOf(node.id(), included));
         }
         return builder.build();
     }
@@ -561,23 +497,16 @@ public class ProjectTablesGraphService {
                 .vocabulary(dataModel.vocabulary());
     }
 
-    private static Set<String> retain(Set<String> ids, Set<String> included) {
-        return ids.stream()
-                .filter(included::contains)
-                .sorted()
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-    }
-
     private record RawNode(String id, String name, String kind, @Nullable SummaryTableView summary,
                            String project, @Nullable String module,
-                           Set<String> dependencies, Set<String> dependents, @Nullable DataModel dataModel) {
+                           Set<String> dependencies, @Nullable DataModel dataModel) {
         private RawNode(String id, String name, String kind, String project, @Nullable String module) {
             this(id, name, kind, null, project, module, null);
         }
 
         private RawNode(String id, String name, String kind, @Nullable SummaryTableView summary,
                         String project, @Nullable String module, @Nullable DataModel dataModel) {
-            this(id, name, kind, summary, project, module, new LinkedHashSet<>(), new LinkedHashSet<>(), dataModel);
+            this(id, name, kind, summary, project, module, new LinkedHashSet<>(), dataModel);
         }
     }
 
