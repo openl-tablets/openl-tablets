@@ -1,12 +1,16 @@
 package org.openl.rules.util.dates;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.Locale;
 import java.util.SplittableRandom;
 import java.util.TimeZone;
 
@@ -56,6 +60,24 @@ class DateIntervalDaysTest {
             }
         }
         assertTrue(plain > 3800, "plain: " + plain);
+    }
+
+    @Test
+    void anIntervalOfCalendarsOfAnotherSystemIsThatOfTheirMoments() {
+        var japanese = Locale.forLanguageTag("ja-JP-u-ca-japanese");
+        var start = Calendar.getInstance(TimeZone.getTimeZone("UTC"), japanese);
+        start.setTimeInMillis(YEAR_2000);
+        var end = Calendar.getInstance(TimeZone.getTimeZone("UTC"), japanese);
+        end.setTimeInMillis(YEAR_2000 + 400 * 24 * HOUR);
+        assertFalse(start instanceof GregorianCalendar);
+
+        var interval = DateInterval.between(start, end);
+
+        assertEquals(400.0, interval.toDays());
+        assertEquals(13.0, interval.toMonths(DateInterval.Scale.INT));
+        assertEquals(1.0, interval.toYears(DateInterval.Scale.INT));
+        assertEquals(-400.0, DateInterval.between(end, start).toDays());
+        assertNull(DateInterval.between((Calendar) null, end).toDays());
     }
 
     @Test

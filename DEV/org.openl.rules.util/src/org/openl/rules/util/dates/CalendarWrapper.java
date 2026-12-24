@@ -37,11 +37,20 @@ final class CalendarWrapper {
         this.day = calendar.get(Calendar.DAY_OF_MONTH);
     }
 
+    /**
+     * Wraps a calendar. A calendar of another system, such as the Japanese one, is read as the same moment of the
+     * Gregorian calendar in its time zone.
+     */
     CalendarWrapper(Calendar calendar) {
-        this.calendar = (GregorianCalendar) calendar;
-        this.year = calendar.get(Calendar.YEAR);
-        this.month = calendar.get(Calendar.MONTH) + 1;
-        this.day = calendar.get(Calendar.DAY_OF_MONTH);
+        if (calendar instanceof GregorianCalendar gregorian) {
+            this.calendar = gregorian;
+        } else {
+            this.calendar = new GregorianCalendar(calendar.getTimeZone());
+            this.calendar.setTimeInMillis(calendar.getTimeInMillis());
+        }
+        this.year = this.calendar.get(Calendar.YEAR);
+        this.month = this.calendar.get(Calendar.MONTH) + 1;
+        this.day = this.calendar.get(Calendar.DAY_OF_MONTH);
     }
 
     private long getTimeInMillis() {
