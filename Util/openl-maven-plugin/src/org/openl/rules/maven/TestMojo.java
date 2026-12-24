@@ -214,6 +214,8 @@ public final class TestMojo extends TestsSkippingMojo {
         }
     }
 
+    // OpenClassUtil releases the class loader and also clears the OpenL caches bound to it.
+    @SuppressWarnings("java:S2093")
     private Summary executeModuleByModule(String testSourcePath,
                                           String mainSourcePath,
                                           boolean hasDependencies) throws MalformedURLException, ProjectResolvingException {
@@ -235,42 +237,44 @@ public final class TestMojo extends TestsSkippingMojo {
 
         var urls = toURLs(classpath);
         var classLoader = new URLClassLoader(urls, SimpleProjectEngineFactory.class.getClassLoader());
-        var builder = engineFactory(testSourcePath, hasDependencies, classLoader, false, externalParameters);
-        if (mainSourcePath != null) {
-            builder.setProjectDependencies(mainSourcePath);
-        }
-        SimpleProjectEngineFactory<?> factory = builder.build();
-
-        var queueToReset = new ArrayDeque<ResolvedDependency>();
-        for (Module module : modules) {
-            ResolvedDependency dependency = AbstractDependencyManager.buildResolvedDependency(module);
-            try {
-                info("");
-                info("Searching tests in module '", module.getName(), "'...");
-                CompiledOpenClass compiledOpenClass;
-                try {
-                    var compiledDependency = factory.getDependencyManager().loadDependency(dependency);
-                    compiledOpenClass = compiledDependency.getCompiledOpenClass();
-                } catch (OpenLCompilationException e) {
-                    compiledOpenClass = failedModule(module.getName(), e, classLoader);
-                }
-                var summary = executeTests(compiledOpenClass);
-                runTests += summary.runTests();
-                failedTests += summary.failedTests();
-                errors += summary.errors();
-                summaryFailures.addAll(summary.summaryFailures());
-                summaryErrors.addAll(summary.summaryErrors());
-                hasCompilationErrors |= summary.hasCompilationErrors();
-            } finally {
-                queueToReset.add(dependency);
-                while (queueToReset.size() > maxModulesInMemory) {
-                    queueToReset.poll();
-                }
-                factory.getDependencyManager().resetOthers(queueToReset.toArray(new ResolvedDependency[0]));
+        try {
+            var builder = engineFactory(testSourcePath, hasDependencies, classLoader, false, externalParameters);
+            if (mainSourcePath != null) {
+                builder.setProjectDependencies(mainSourcePath);
             }
-        }
+            SimpleProjectEngineFactory<?> factory = builder.build();
 
-        OpenClassUtil.releaseClassLoader(classLoader);
+            var queueToReset = new ArrayDeque<ResolvedDependency>();
+            for (Module module : modules) {
+                ResolvedDependency dependency = AbstractDependencyManager.buildResolvedDependency(module);
+                try {
+                    info("");
+                    info("Searching tests in module '", module.getName(), "'...");
+                    CompiledOpenClass compiledOpenClass;
+                    try {
+                        var compiledDependency = factory.getDependencyManager().loadDependency(dependency);
+                        compiledOpenClass = compiledDependency.getCompiledOpenClass();
+                    } catch (OpenLCompilationException e) {
+                        compiledOpenClass = failedModule(module.getName(), e, classLoader);
+                    }
+                    var summary = executeTests(compiledOpenClass);
+                    runTests += summary.runTests();
+                    failedTests += summary.failedTests();
+                    errors += summary.errors();
+                    summaryFailures.addAll(summary.summaryFailures());
+                    summaryErrors.addAll(summary.summaryErrors());
+                    hasCompilationErrors |= summary.hasCompilationErrors();
+                } finally {
+                    queueToReset.add(dependency);
+                    while (queueToReset.size() > maxModulesInMemory) {
+                        queueToReset.poll();
+                    }
+                    factory.getDependencyManager().resetOthers(queueToReset.toArray(new ResolvedDependency[0]));
+                }
+            }
+        } finally {
+            OpenClassUtil.releaseClassLoader(classLoader);
+        }
 
         return new Summary(runTests, failedTests, errors, summaryFailures, summaryErrors, hasCompilationErrors);
     }
