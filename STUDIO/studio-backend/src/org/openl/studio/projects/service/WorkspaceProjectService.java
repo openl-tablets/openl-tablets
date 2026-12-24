@@ -1413,7 +1413,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         var repoId = project.getRepository().getId();
 
         try {
-            ProjectHistoryService.deleteHistory(getUserWorkspace(), businessName);
+            ProjectHistoryService.deleteHistory(getUserWorkspace(), project);
             if (project.isOpened()) {
                 project.close();
             }

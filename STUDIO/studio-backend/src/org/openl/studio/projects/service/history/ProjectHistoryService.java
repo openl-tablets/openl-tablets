@@ -333,6 +333,26 @@ public class ProjectHistoryService {
         }
     }
 
+    /**
+     * Deletes the edit history the given workspace keeps for a project, where the project writes it.
+     *
+     * <p>A project edited in place keeps its history apart from the copies in the workspace. The history of a copy
+     * that has the name of such a project is left as it is.
+     *
+     * @param workspace workspace of the user the history belongs to
+     * @param project   project whose history is deleted
+     */
+    public static void deleteHistory(UserWorkspace workspace, RulesProject project) throws IOException {
+        if (!project.isInPlace()) {
+            deleteHistory(workspace, project.getBusinessName());
+            return;
+        }
+        var history = historyOf(project);
+        if (Files.exists(history)) {
+            FileUtils.delete(history);
+        }
+    }
+
     public static void save(String storagePath, File source) {
         Objects.requireNonNull(source);
         File currentVersion = getCurrentVersion(storagePath);

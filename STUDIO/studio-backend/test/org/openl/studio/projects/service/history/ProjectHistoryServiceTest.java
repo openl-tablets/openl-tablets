@@ -432,6 +432,39 @@ class ProjectHistoryServiceTest {
     }
 
     @Test
+    void deletesTheHistoryOfAProjectEditedInPlaceAndNotThatOfACopyOfItsName() throws Exception {
+        when(repository.getId()).thenReturn("design");
+        when(project.isInPlace()).thenReturn(true);
+        when(project.getFolderPath()).thenReturn("rating/bank");
+        when(project.getBusinessName()).thenReturn("TestProject");
+        var history = Files.createDirectories(workspace.resolve(
+                ".history/.in-place/design/rating/bank/rules/Bank Rating.xlsx"));
+        Files.createFile(history.resolve("1000_current"));
+        var copyHistory = Files.createDirectories(historyFolder(workspace));
+        Files.createFile(copyHistory.resolve("2000_current"));
+
+        ProjectHistoryService.deleteHistory(userWorkspace(), project);
+
+        assertFalse(Files.exists(workspace.resolve(".history/.in-place/design/rating/bank")));
+        assertTrue(Files.exists(copyHistory.resolve("2000_current")), "the copy in the workspace keeps its history");
+
+        ProjectHistoryService.deleteHistory(userWorkspace(), project);
+
+        assertTrue(Files.exists(copyHistory.resolve("2000_current")), "a project without a history changes nothing");
+    }
+
+    @Test
+    void deletesTheHistoryOfACopyInTheWorkspaceByItsName() throws Exception {
+        when(project.getBusinessName()).thenReturn("TestProject");
+        var history = Files.createDirectories(historyFolder(workspace));
+        Files.createFile(history.resolve("1000_current"));
+
+        ProjectHistoryService.deleteHistory(userWorkspace(), project);
+
+        assertFalse(Files.exists(workspace.resolve(FolderHelper.HISTORY_FOLDER).resolve("TestProject")));
+    }
+
+    @Test
     void deletingTheHistoryOfAProjectWithoutOneChangesNothing() throws Exception {
         ProjectHistoryService.deleteHistory(userWorkspace(), "TestProject");
 
