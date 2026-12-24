@@ -130,7 +130,7 @@ interface Loading {
  * none of them here is reported, so they are loaded. A branch thousands of calls deep, as a runaway recursion leaves,
  * is walked without running out of call stack.
  */
-const flattenSimple = (
+export const flattenSimple = (
     root: CallNodeView,
     children: Record<string, CallNodeView[]>,
     { state, released }: Loading,
@@ -346,8 +346,8 @@ const visitErrorPath = (walk: ErrorWalk, node: CallNodeView, path: string, repor
  * it arrives. `onFailed` is told when `root` itself failed, so the step of a loaded call can show it. The deepest
  * failed row, where the run broke, is kept in `deepest`, so the tree can bring it into sight.
  */
-const collectErrorPath = (root: CallNodeView, open: Set<string>, reveal: Record<string, number>, deepest: Deepest,
-    rootPath = 'tree', onFailed: () => void = () => undefined): void => {
+export const collectErrorPath = (root: CallNodeView, open: Set<string>, reveal: Record<string, number>,
+    deepest: Deepest, rootPath = 'tree', onFailed: () => void = () => undefined): void => {
     walkDepthFirst(later => visitErrorPath({ open, reveal, deepest, later }, root, rootPath, onFailed))
 }
 

@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { layOutScroller } from 'testing/layOutScroller'
-import SimpleTraceTree from './SimpleTraceTree'
+import type { CallNodeView } from 'types/trace'
+import SimpleTraceTree, { collectErrorPath, flattenSimple } from './SimpleTraceTree'
 
 // A single mutable store snapshot the selector-based useTraceStore reads from.
 const { store } = vi.hoisted(() => ({
@@ -122,12 +123,17 @@ describe('SimpleTraceTree', () => {
                 children: [deepest],
             }], { name: 'R = ERROR' })
         }
-        setStore({ simpleTree: deepest, simpleChildren: {}, status: 'error' })
-        render(<SimpleTraceTree />)
+        const open = new Set(['tree'])
+        const failed: { path?: string, depth: number } = { depth: -1 }
 
-        expect(screen.getAllByText('R = ERROR')).toHaveLength(2001)
-        // Thousands of rows take a while to draw under jsdom when the whole suite shares the machine.
-    }, 30_000)
+        // The rows are listed rather than drawn: drawing thousands of them under jsdom took most of a minute.
+        collectErrorPath(deepest as CallNodeView, open, {}, failed)
+        const { rows } = flattenSimple(deepest as CallNodeView, {}, { state: {}, released: false }, open, {}, true)
+
+        expect(rows.filter(row => row.type === 'node')).toHaveLength(2001)
+        expect(rows.filter(row => row.type === 'step')).toHaveLength(2001)
+        expect(rows.at(-1)).toMatchObject({ type: 'step', key: failed.path })
+    })
 
     it('opens the whole path to the error on a failed run, so the failing node shows at once', () => {
         // On a failed run every node and step on the path to the error reads "= ERROR"; the tree opens that
