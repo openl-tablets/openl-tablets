@@ -214,9 +214,20 @@ class MethodInvokerTest {
     }
 
     @Test
-    void onlyAStaticMethodOfTwoParametersGetsACallOfTwo() throws Exception {
+    void aStaticMethodOfOneParameterTakesItWithoutAnArray() throws Exception {
+        var invoker = invoker(Fixture.class, "widen", long.class);
+
+        warmUpPair(invoker, 5L, null);
+        assertTrue(invoker.isPairDirect());
+        assertEquals(5L, invoker.invokeStatic(5L, null));
+        // The second argument is not looked at, also when reflection widens the first one
+        assertEquals(5L, invoker.invokeStatic(5, "ignored"));
+        assertThrows(IllegalArgumentException.class, () -> invoker.invokeStatic(null, null));
+    }
+
+    @Test
+    void onlyAStaticMethodOfOneOrTwoParametersGetsACallWithoutAnArray() throws Exception {
         assertNull(DirectCalls.ofPair(Fixture.class.getMethod("greet", String.class)));
-        assertNull(DirectCalls.ofPair(Fixture.class.getMethod("widen", long.class)));
         assertNull(DirectCalls.ofPair(Fixture.class.getMethod("pair", Object.class, Object.class)));
     }
 

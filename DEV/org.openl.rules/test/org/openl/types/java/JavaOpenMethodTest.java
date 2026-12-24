@@ -23,8 +23,11 @@ class JavaOpenMethodTest {
         var concat = method("concat", String.class, String.class);
 
         assertTrue(concat.isStaticOfTwo());
+        assertTrue(concat.isStaticOfOneOrTwo());
         assertFalse(method("one", String.class).isStaticOfTwo());
+        assertTrue(method("one", String.class).isStaticOfOneOrTwo());
         assertFalse(method("instance", String.class, String.class).isStaticOfTwo());
+        assertFalse(method("instance", String.class, String.class).isStaticOfOneOrTwo());
         // a hot method is called directly, and gives the same
         for (var i = 0; i < MethodInvoker.HOT_CALLS * 2; i++) {
             assertEquals("ab", concat.invokeStatic("a", "b"));
