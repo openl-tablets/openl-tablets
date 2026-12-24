@@ -15,6 +15,7 @@ import org.openl.rules.model.scaffolding.SpreadsheetModel;
 import org.openl.rules.model.scaffolding.data.DataModel;
 import org.openl.rules.model.scaffolding.environment.EnvironmentModel;
 import org.openl.rules.openapi.OpenAPIModelConverter;
+import org.openl.rules.openapi.RefusedReferenceException;
 import org.openl.rules.openapi.impl.GroovyScriptFile;
 import org.openl.rules.openapi.impl.OpenAPIJavaClassGenerator;
 import org.openl.rules.openapi.impl.OpenAPIScaffoldingConverter;
@@ -29,6 +30,7 @@ import org.openl.rules.webstudio.service.OpenAPIHelper;
 import org.openl.rules.webstudio.util.NameChecker;
 import org.openl.rules.webstudio.web.repository.project.ProjectFile;
 import org.openl.rules.workspace.uw.UserWorkspace;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.RestRuntimeException;
 import org.openl.util.CollectionUtils;
 import org.openl.util.FileTypeHelper;
@@ -219,6 +221,9 @@ class OpenAPIProjectCreator extends AProjectCreator {
                                          OpenAPIModelConverter converter) throws ProjectException {
         try {
             return converter.extractProjectModel(uploadedOpenAPIFile.getTempFile().getAbsolutePath());
+        } catch (RefusedReferenceException e) {
+            // Answered with the reason: it names the reference and the setting that allows its host.
+            throw new ConflictException("projects.openapi.import-refused.message", e.getMessage());
         } catch (Exception e) {
             projectBuilder.cancel();
             throw new ProjectException("Cannot import the OpenAPI file. Possible broken OpenAPI file.", e);

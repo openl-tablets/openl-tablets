@@ -8,6 +8,8 @@ import java.beans.Introspector;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -15,6 +17,7 @@ import java.util.TimeZone;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.CompiledOpenClass;
 import org.openl.OpenClassUtil;
@@ -71,9 +74,26 @@ final class OpenApiProjectValidatorTest {
         assertEquals(summaries(validate(new OpenApiProjectValidator(), "EPBDS-10489")), reused);
     }
 
+    @Test
+    void reportsAReferenceToAHostThatIsNotAllowed(@TempDir Path workspace) throws Exception {
+        var project = Files.createDirectories(workspace.resolve("EPBDS-12711"));
+        Files.copy(Path.of(DIR, "EPBDS-12711", "rules.xml"), project.resolve("rules.xml"));
+        Files.copy(Path.of(DIR, "EPBDS-12711", "Main.xlsx"), project.resolve("Main.xlsx"));
+        Files.writeString(project.resolve("openapi.json"), """
+                {"openapi": "3.0.1", "info": {"title": "t", "version": "1"}, "paths": {"/a": {"post": {
+                "requestBody": {"content": {"application/json": {"schema": {"$ref": "http://127.0.0.1:9/A.json"}}}},
+                "responses": {"200": {"description": "ok"}}}}}}""");
+
+        var messages = summaries(validate(new OpenApiProjectValidator(), project.toString()));
+
+        assertEquals(List.of("OpenAPI Reconciliation: The reference 'http://127.0.0.1:9/A.json' in 'openapi.json' is "
+                + "refused: the host '127.0.0.1' is not allowed. To allow it, add the host to the "
+                + "'openapi.ref.allowed.hosts' setting."), messages);
+    }
+
     private static CompiledOpenClass validate(OpenApiProjectValidator validator, String project) throws Exception {
         var engineFactory = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>()
-                .setProject(DIR + project)
+                .setProject(Path.of(project).isAbsolute() ? project : DIR + project)
                 .build();
         return validator.validate(engineFactory.getProjectDescriptor(), engineFactory.getRulesInstantiationStrategy());
     }

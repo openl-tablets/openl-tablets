@@ -40,3 +40,11 @@ HTTP Request → REST Endpoint (JAX-RS via CXF)
 - **Thread safety**: Rule execution must be thread-safe.
 - **Hot deployment**: Rules deploy atomically with zero downtime. Old versions cleaned up.
 - **Data logging**: Asynchronous. Never log PII. Configurable retention.
+- **OpenAPI file of a project**: Never give the swagger parser a file with plain `ParseOptions`. Take the options
+  from `OpenApiReferenceGuard.parseOptions(location, projectFolder)` (`ws.common`, used by OpenL Studio and the
+  OpenAPI parser of `Util/` too): it refuses a `$ref` to a remote host outside `openapi.ref.allowed.hosts` and to a
+  local file outside the project with a `RefusedReferenceException` before the parser reads anything. It reads a
+  path the way the parser does: OpenAPI 3.0 as it is written, up to the first `#/`, and the file must exist;
+  OpenAPI 3.1 as an address, with no percent-encoded character. A file in an archive refers to no other file, and an
+  archive at a remote address is never read. Every `$ref` key is checked, inside an example too, and `mapping` only
+  under `discriminator`.

@@ -9,6 +9,13 @@ modules are always generated even if there are no rules or models in the project
 How the uploaded OpenAPI file is stored in the project is described in
 [Creating a Project from OpenAPI file](../repository-editor.md#creating-a-project-from-openapi-file).
 
+An uploaded OpenAPI file is read by itself: a `$ref` in it leads inside the document, or to a remote address whose host
+the administrator allows, as described in
+[References of OpenAPI Files](../../installation-guide/configuration.md#references-of-openapi-files). When tables are
+generated again from the file of a project, a `$ref` may also lead to another file of that project. That file must
+exist: a `$ref` to a file that is not in the project is refused. A `$ref` key inside an example or a default value
+is checked as well.
+
 The following topics are included:
 
 -   [Generation Features](#generation-features)

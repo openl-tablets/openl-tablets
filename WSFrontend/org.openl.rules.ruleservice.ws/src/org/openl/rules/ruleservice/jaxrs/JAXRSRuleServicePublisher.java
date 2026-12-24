@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 
+import org.openl.rules.openapi.OpenApiReferenceGuard;
 import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.core.RuleServiceDeployException;
@@ -63,6 +64,12 @@ public class JAXRSRuleServicePublisher implements RuleServicePublisher {
     private final List<Feature> features;
 
     private final Environment environment;
+
+    /** Tells the reader of the OpenAPI file of a project which remote hosts a {@code $ref} may lead to. */
+    @Autowired
+    void allowOpenApiReferenceHosts(@Value("${" + OpenApiReferenceGuard.ALLOWED_HOSTS_PROPERTY + ":}") String hosts) {
+        OpenApiReferenceGuard.setAllowedHosts(hosts);
+    }
 
     @Override
     public void deploy(final OpenLService service) throws RuleServiceDeployException {

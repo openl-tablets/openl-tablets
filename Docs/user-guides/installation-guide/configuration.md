@@ -419,7 +419,9 @@ driver-specific parameter such as `sslmode` for PostgreSQL, in the driver, or in
 | KMS key ID                  | `.sse-kms-key-id`        |
 
 OpenL reads every file at the version it listed, so the identity that accesses the bucket needs the
-`s3:GetObjectVersion` permission in addition to `s3:GetObject`.
+`s3:GetObjectVersion` permission in addition to `s3:GetObject`. With `s3:DeleteObjectVersion`, OpenL also deletes
+the old versions of its change marker `.openl-settings/.modification`; without it, a change is still saved, and the
+old versions stay in the bucket.
 
 ##### Server-Side Encryption
 
@@ -594,6 +596,48 @@ A browser tells the protection where a request comes from only when OpenL Studio
 `localhost`. Over plain HTTP, the protection compares the `Origin` of the request with the address the request was
 made to, so a reverse proxy in front of OpenL Studio must pass the public host on in the `Host` or the
 `X-Forwarded-Host` header. Otherwise the requests of OpenL Studio's own pages are rejected as cross-site.
+
+### References of OpenAPI Files
+
+An OpenAPI file may refer to another file with `$ref`. OpenL Studio follows such a reference when it reads the file: on
+the import of an OpenAPI file, on the generation of tables from the file of a project, and on the reconciliation of a
+project with its file.
+
+- **A reference to a remote address** — `http://` or `https://` — is followed only when its host is listed in
+  `openapi.ref.allowed.hosts`. No host is listed by default, so no request leaves the server.
+- **A reference to a file of the project** is followed. The files it leads to are checked the same way.
+- **A reference to a file that is not in the project** is refused. In an OpenAPI 3.0 file the path is read as it is
+  written and must lead to an existing file, so a reference to a missing file is refused too. In an OpenAPI 3.1
+  file a path with a percent-encoded character, such as `%2e`, is refused.
+- **A reference to a local file outside the project** — an absolute path, a `file:` address, a path that leaves the
+  project folder with `..` — is never followed, whatever the setting holds. An imported file belongs to no project
+  yet, so it refers to no other file.
+- **A reference to another file from a file in an archive** is refused: a file in an archive refers to no other
+  file.
+- **A reference inside the document**, such as `#/components/schemas/Policy`, is not limited.
+
+Every `$ref` key with a text value is read as a reference. A `$ref` key inside an example or a default value is
+checked as well. So are the values of the `mapping` of a `discriminator`.
+
+A file with a reference that is not followed is refused as a whole, with a message that names the reference:
+
+```
+The reference 'https://schemas.example.com/common.yaml#/Policy' in 'openapi.json' is refused: the host 'schemas.example.com' is not allowed. To allow it, add the host to the 'openapi.ref.allowed.hosts' setting.
+The reference '../common/types.yaml' in 'openapi.json' is refused: it leads outside the project.
+The reference 'types.yaml#/Policy' in 'openapi.json' is refused: it leads to no file of the project.
+```
+
+- **`openapi.ref.allowed.hosts`** — comma-separated hosts a `$ref` may lead to: names or IPv4 addresses, no scheme,
+  no port.
+
+```properties
+openapi.ref.allowed.hosts = schemas.example.com, 10.0.0.15
+```
+
+The host is compared as written, without regard to case: a subdomain is another host and is listed by itself, and no
+wildcard is read. List only the hosts you trust: a file of a listed host is read with everything it refers to, and a
+request to the host follows where the host redirects it. OpenL Rule Services read the same setting for the OpenAPI
+file of a deployed project.
 
 ### Password Hashing
 

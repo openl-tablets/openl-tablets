@@ -55,6 +55,7 @@ import org.openl.rules.workspace.WorkspaceUserImpl;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.studio.common.exception.BadRequestException;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.util.StringUtils;
 
 class OpenAPIProjectCreatorTest {
@@ -173,6 +174,36 @@ class OpenAPIProjectCreatorTest {
             }
 
             assertEquals("Error creating the project, uploaded file has invalid structure.", reason.getMessage());
+        } finally {
+            projectCreator.destroy();
+        }
+    }
+
+    @Test
+    void namesTheReferenceAnUploadedFileIsRefusedFor() throws Exception {
+        var projectFile = new ProjectFile("openapi.json", new ByteArrayInputStream("""
+                {"openapi": "3.0.1", "info": {"title": "t", "version": "1"}, "paths": {"/a": {"post": {
+                "requestBody": {"content": {"application/json": {"schema": {"$ref": "../other/openapi.json"}}}},
+                "responses": {"200": {"description": "ok"}}}}}}""".getBytes(StandardCharsets.UTF_8)));
+        var projectCreator = new OpenAPIProjectCreator(tempRepo,
+                projectFile,
+                "refused",
+                "refused",
+                userWorkspaceMock,
+                DEFAULT_COMMENT,
+                MOCK_MODEL_PATH,
+                MOCK_ALGORITHM_PATH,
+                MOCK_MODEL_NAME,
+                MOCK_ALGORITHM_NAME,
+                Map.of());
+        try {
+            var refused = assertThrows(ConflictException.class, projectCreator::createRulesProject);
+
+            // Answered as it is, not as a general failure to create a project.
+            assertEquals("openl.error.409.projects.openapi.import-refused.message", refused.getErrorCode());
+            var reason = (String) refused.getArgs()[0];
+            assertTrue(reason.startsWith("The reference '../other/openapi.json' in '"), reason);
+            assertTrue(reason.endsWith("' is refused: it leads outside the project."), reason);
         } finally {
             projectCreator.destroy();
         }

@@ -73,6 +73,8 @@ import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.openapi.OpenAPIConfiguration;
+import org.openl.rules.openapi.OpenApiReferenceGuard;
+import org.openl.rules.openapi.RefusedReferenceException;
 import org.openl.rules.openapi.SubtypeReferences;
 import org.openl.rules.project.instantiation.RulesInstantiationException;
 import org.openl.rules.project.instantiation.RulesInstantiationStrategy;
@@ -151,11 +153,16 @@ public class OpenApiProjectValidator {
             if (projectResource.getFile().endsWith(".yaml") || projectResource.getFile().endsWith(".yml")) {
                 context.setYaml(true);
             }
-            var openApiParser = new OpenAPIParser();
-            var options = new ParseOptions();
-            options.setResolve(true);
-            var openAPI = openApiParser.readLocation(projectResource.getUrl().toString(), null, options)
-                    .getOpenAPI();
+            var location = projectResource.getUrl().toString();
+            ParseOptions options;
+            try {
+                options = OpenApiReferenceGuard.parseOptions(location, projectDescriptor.getProjectFolder());
+            } catch (RefusedReferenceException e) {
+                validatedCompiledOpenClass.addMessage(
+                        OpenLMessagesUtils.newErrorMessage(OPEN_API_VALIDATION_MSG_PREFIX + e.getMessage()));
+                return null;
+            }
+            var openAPI = new OpenAPIParser().readLocation(location, null, options).getOpenAPI();
             if (openAPI == null) {
                 validatedCompiledOpenClass.addMessage(OpenLMessagesUtils.newErrorMessage(
                         (OPEN_API_VALIDATION_MSG_PREFIX + "Failed to read file '%s'.").formatted(openApiFile)));

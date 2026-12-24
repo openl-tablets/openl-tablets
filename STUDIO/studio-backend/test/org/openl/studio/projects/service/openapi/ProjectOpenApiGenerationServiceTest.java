@@ -258,6 +258,23 @@ class ProjectOpenApiGenerationServiceTest {
     }
 
     @Test
+    void refusesASpecificationThatRefersToAHostThatIsNotAllowed(@TempDir Path workspace) throws Exception {
+        var project = checkedOut(projectReading(), workspace);
+        Files.writeString(project.getLocalFolder().resolve("openapi.json"), """
+                {"openapi": "3.0.1", "info": {"title": "t", "version": "1"}, "paths": {"/a": {"post": {
+                "requestBody": {"content": {"application/json": {"schema": {"$ref": "http://127.0.0.1:9/A.json"}}}},
+                "responses": {"200": {"description": "ok"}}}}}}""");
+
+        var refused = assertThrows(ConflictException.class, () -> service.generateTables(project, APART));
+
+        // The answer names the reference and the setting that allows its host, not only the file.
+        assertEquals("openl.error.409.projects.openapi.reference-refused.message", refused.getErrorCode());
+        assertEquals("The reference 'http://127.0.0.1:9/A.json' in 'openapi.json' is refused: the host '127.0.0.1' is "
+                + "not allowed. To allow it, add the host to the 'openapi.ref.allowed.hosts' setting.",
+                refused.getArgs()[1]);
+    }
+
+    @Test
     void recordsNothingWhenTheWriteIsRefused(@TempDir Path workspace) throws Exception {
         var project = checkedOut(projectReading(), workspace);
         var studio = studioOf();

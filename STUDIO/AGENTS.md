@@ -124,7 +124,11 @@ From Spring Boot it takes only the condition annotations of `spring-boot-autocon
 **Supporting modules**:
 - **org.openl.rules.workspace** — Workspace management
 - **org.openl.rules.jackson** / **org.openl.rules.jackson.configuration** — JSON serialization
-- **org.openl.rules.project.openapi** / **org.openl.rules.project.validation.openapi** — OpenAPI generation and validation
+- **org.openl.rules.project.openapi** / **org.openl.rules.project.validation.openapi** — OpenAPI generation and
+  validation. An OpenAPI file is given to the swagger parser only with the options of
+  `OpenApiReferenceGuard.parseOptions` (`../WSFrontend/org.openl.rules.ruleservice.ws.common`), which refuses a
+  `$ref` to a remote host outside `openapi.ref.allowed.hosts`, to a local file outside the project and, in an
+  OpenAPI 3.0 file, to a missing file of the project
 - **org.openl.rules.xls.merge** — Excel merge, comparison of two versions of a workbook, and comparison of the two
   versions of a conflict with their base
 - **`../WSFrontend/org.openl.rules.ruleservice.annotation`**, **`.common`**, **`.ws.common`** — modules of OpenL Rule

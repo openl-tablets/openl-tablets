@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import org.openl.rules.model.scaffolding.ProjectModel;
 import org.openl.rules.model.scaffolding.environment.EnvironmentModel;
+import org.openl.rules.openapi.RefusedReferenceException;
 import org.openl.rules.openapi.impl.OpenAPIGeneratedClasses;
 import org.openl.rules.openapi.impl.OpenAPIJavaClassGenerator;
 import org.openl.rules.openapi.impl.OpenAPIScaffoldingConverter;
@@ -286,7 +287,9 @@ public class ProjectOpenApiGenerationService {
             throw new ConflictException("projects.openapi.specification-missing.message", path);
         }
         try {
-            return new OpenAPIScaffoldingConverter().extractProjectModel(file.toString());
+            return new OpenAPIScaffoldingConverter().extractProjectModel(file.toString(), folder);
+        } catch (RefusedReferenceException e) {
+            throw new ConflictException("projects.openapi.reference-refused.message", path, e.getMessage());
         } catch (Exception e) {
             // The cause says why the file cannot be read, for a caller that logs the conflict.
             throw new ConflictException("projects.openapi.specification-unreadable.message", path).causedBy(e);

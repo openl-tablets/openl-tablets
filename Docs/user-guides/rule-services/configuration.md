@@ -65,6 +65,7 @@ The following sections describe how to configure these components:
 -   [Service Exposing Methods](#service-exposing-methods)
 -   [Configuring System Settings](#configuring-system-settings)
 -   [CORS Filter Support](#cors-filter-support)
+-   [References of the OpenAPI File of a Project](#references-of-the-openapi-file-of-a-project)
 -   [JWT Authentication](#jwt-authentication)
 -   [Logging Requests to OpenL Rule Services and Their Responds in a Storage](#logging-requests-to-openl-rule-services-and-their-responds-in-a-storage)
 
@@ -763,6 +764,49 @@ cors.allowed.headers = Content-Type,Accept,api_key,Authorization
 cors.exposed.headers =
 cors.preflight.maxage = 7200
 ```
+
+#### References of the OpenAPI File of a Project
+
+A project may hold an OpenAPI file, `openapi.json`, `openapi.yaml`, `openapi.yml` or the file `rules.xml` names. OpenL
+Rule Services read it when the project is deployed, and follow the references the file makes with `$ref`:
+
+- **A reference to a remote address** — `http://` or `https://` — is followed only when its host is listed in the
+  `openapi.ref.allowed.hosts` property. No host is listed by default, so no request leaves the server.
+- **A reference to a file of the project** is followed. The files it leads to are checked the same way.
+- **A reference to a file that is not in the project** is refused. In an OpenAPI 3.0 file the path is read as it is
+  written and must lead to an existing file, so a reference to a missing file is refused too. In an OpenAPI 3.1
+  file a path with a percent-encoded character, such as `%2e`, is refused.
+- **A reference to a local file outside the project** — an absolute path, a `file:` address, a path that leaves the
+  project folder with `..` — is never followed, whatever the property holds.
+- **A reference to another file from a file in an archive** is refused: a file in an archive refers to no other
+  file. This applies to a project deployed as an archive, from the class path for example. Put the schemas into the
+  OpenAPI file itself, or deploy the project unpacked.
+- **A reference inside the document**, such as `#/components/schemas/Policy`, is not limited.
+
+Every `$ref` key with a text value is read as a reference. A `$ref` key inside an example or a default value is
+checked as well. So are the values of the `mapping` of a `discriminator`.
+
+A project whose OpenAPI file holds a reference that is not followed is not deployed. Its service is listed as failed
+with a message that names the reference:
+
+```
+The reference 'https://schemas.example.com/common.yaml#/Policy' in 'openapi.json' is refused: the host 'schemas.example.com' is not allowed. To allow it, add the host to the 'openapi.ref.allowed.hosts' setting.
+The reference '../common/types.yaml' in 'openapi.json' is refused: it leads outside the project.
+The reference 'types.yaml#/Policy' in 'openapi.json' is refused: it leads to no file of the project.
+The reference 'types.yaml#/Policy' in 'openapi.json' is refused: a file in an archive refers to no other file.
+```
+
+- **`openapi.ref.allowed.hosts`** — comma-separated hosts a `$ref` may lead to: names or IPv4 addresses, no scheme,
+  no port.
+
+```properties
+openapi.ref.allowed.hosts = schemas.example.com, 10.0.0.15
+```
+
+The host is compared as written, without regard to case: a subdomain is another host and is listed by itself, and no
+wildcard is read. List only the hosts you trust: a file of a listed host is read with everything it refers to, and a
+request to the host follows where the host redirects it. OpenL Studio reads the same property for the OpenAPI files it
+imports, generates tables from and reconciles projects with.
 
 #### JWT Authentication
 

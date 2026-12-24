@@ -1405,6 +1405,13 @@ How a project created from an OpenAPI file stores it is described in
 
 The **OpenAPI** section of the **Overview** tab of the project page shows the specification of the project. A project that declares no specification shows the note **The project declares no OpenAPI specification**. A specification that is stored in the project root under the default name `openapi.yaml`, `openapi.yml` or `openapi.json` is found automatically and used for reconciliation even if `rules.xml` does not declare it.
 
+A `$ref` of the specification may lead to another file of the project. A `$ref` to a remote address is followed only
+when the administrator allows its host, and a `$ref` to a local file outside the project is never followed, as
+described in [References of OpenAPI Files](../installation-guide/configuration.md#references-of-openapi-files). A
+specification with a reference that is not followed is not read: the import and the generation of tables are refused,
+and the reconciliation reports the error **OpenAPI Reconciliation: The reference '…' in 'openapi.json' is refused…**,
+which names the reference.
+
 After an explicit OpenAPI import or generation operation stores its settings in `rules.xml`, the OpenAPI section shows
 the OpenAPI file name, mode, and module names.
 

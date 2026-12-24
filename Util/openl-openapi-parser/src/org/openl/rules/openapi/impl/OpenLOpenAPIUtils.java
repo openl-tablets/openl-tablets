@@ -3,6 +3,7 @@ package org.openl.rules.openapi.impl;
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.DEFAULT_RUNTIME_CONTEXT;
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.SCHEMAS_LINK;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -34,7 +35,6 @@ import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.parser.OpenAPIV3Parser;
-import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.util.InlineModelResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.Pair;
@@ -44,6 +44,7 @@ import org.openl.rules.model.scaffolding.InputParameter;
 import org.openl.rules.model.scaffolding.ParameterModel;
 import org.openl.rules.model.scaffolding.TypeInfo;
 import org.openl.rules.openapi.OpenAPIRefResolver;
+import org.openl.rules.openapi.OpenApiReferenceGuard;
 import org.openl.rules.openapi.SubtypeReferences;
 import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
@@ -75,11 +76,14 @@ final class OpenLOpenAPIUtils {
      *
      * <p>A file whose inline schemas cannot be moved is read as it is, as the parser reads it.
      *
+     * @param projectFolder the folder of the project the file belongs to, or {@code null} for a file that stands
+     *                      alone
      * @return the OpenAPI, or {@code null} if the file cannot be read
+     * @throws org.openl.rules.openapi.RefusedReferenceException if the file refers to a remote host that is not
+     *                                                           allowed or to no file of the project
      */
-    static @Nullable OpenAPI read(String location) {
-        var options = new ParseOptions();
-        options.setResolve(true);
+    static @Nullable OpenAPI read(String location, @Nullable Path projectFolder) {
+        var options = OpenApiReferenceGuard.parseOptions(location, projectFolder);
         var openAPI = new OpenAPIV3Parser().read(location, null, options);
         if (openAPI != null) {
             SubtypeReferences.toDeclaredTypes(openAPI);

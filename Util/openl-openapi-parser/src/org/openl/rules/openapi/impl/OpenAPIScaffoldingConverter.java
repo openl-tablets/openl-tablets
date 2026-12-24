@@ -7,6 +7,7 @@ import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.getSchemas;
 import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.normalizeName;
 import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.resolve;
 
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,7 +66,12 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     @Override
     public ProjectModel extractProjectModel(String pathTo) {
-        var openAPI = OpenLOpenAPIUtils.read(pathTo);
+        return extractProjectModel(pathTo, null);
+    }
+
+    @Override
+    public ProjectModel extractProjectModel(String pathTo, @Nullable Path projectFolder) {
+        var openAPI = OpenLOpenAPIUtils.read(pathTo, projectFolder);
         if (openAPI == null) {
             throw new IllegalStateException("Error creating the project, uploaded file has invalid structure.");
         }

@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -23,6 +25,7 @@ import org.openl.rules.model.scaffolding.StepModel;
 import org.openl.rules.model.scaffolding.TypeInfo;
 import org.openl.rules.model.scaffolding.data.DataModel;
 import org.openl.rules.openapi.OpenAPIModelConverter;
+import org.openl.rules.openapi.RefusedReferenceException;
 import org.openl.rules.openapi.impl.OpenAPIScaffoldingConverter;
 
 class OpenAPIConverterTest {
@@ -63,7 +66,8 @@ class OpenAPIConverterTest {
 
     @Test
     void testFolderWithJsonFiles() throws IOException {
-        var projectModel = converter.extractProjectModel("test.converter/external_links/Driver.json");
+        var folder = Path.of("test-resources/test.converter/external_links");
+        var projectModel = converter.extractProjectModel(folder.resolve("Driver.json").toString(), folder);
         assertNotNull(projectModel.getName());
         assertEquals("Example, Multiple Files", projectModel.getName());
 
@@ -81,6 +85,16 @@ class OpenAPIConverterTest {
         var dsType = dsParam.getType();
         validateTypeInfo("SomeValue", dsType.getSimpleName(), "SomeValue", dsType.getJavaName());
         assertEquals(TypeInfo.Type.DATATYPE, dsType.getType());
+    }
+
+    @Test
+    void fileThatStandsAloneRefersToNoOtherFile() {
+        var file = Path.of("test-resources/test.converter/external_links/Driver.json").toString();
+
+        var refused = assertThrows(RefusedReferenceException.class, () -> converter.extractProjectModel(file));
+
+        assertEquals("The reference 'Address.json' in 'Driver.json' is refused: it leads outside the project.",
+                refused.getMessage());
     }
 
     @Test

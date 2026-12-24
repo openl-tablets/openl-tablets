@@ -153,6 +153,27 @@ their own, as listed for the developers.
   is created or changed. Before, such a file of an archive that declares more than 2 GB in total was written in
   full, so a small upload could fill the disk. An archive made by an archiver records the true sizes and is
   accepted as before, whatever its size. Pack again an archive that is refused.
+- **References of an OpenAPI file** — OpenL Studio and OpenL Rule Services no longer follow every `$ref` of the
+  OpenAPI file of a project. A `$ref` to a remote address, `http://` or `https://`, is followed only when its host is
+  listed in the new `openapi.ref.allowed.hosts` property, which is empty by default. A `$ref` to a local file outside
+  the project, such as an absolute path, a `file:` address or a path that leaves the project folder with `..`, is
+  never followed. A `$ref` to a file that is not in the project is refused too, a dangling one in an OpenAPI 3.0
+  file included: correct or remove a reference to a missing file. A file in an archive refers to no other file, so
+  a project deployed as an archive, from the class path for example, keeps its schemas in the OpenAPI file itself
+  or is deployed unpacked. A `$ref` key inside an example or a default value is checked as well. A `$ref` inside
+  the document or to an existing file of the project works as before. Before, the server requested any address and
+  read any local file the author of the OpenAPI file named. A file with a reference that is not followed is refused
+  with a message such as
+  `The reference 'https://schemas.example.com/common.yaml#/Policy' in 'openapi.json' is refused: the host 'schemas.example.com' is not allowed. To allow it, add the host to the 'openapi.ref.allowed.hosts' setting.`,
+  `The reference '../common/types.yaml' in 'openapi.json' is refused: it leads outside the project.`,
+  `The reference 'types.yaml#/Policy' in 'openapi.json' is refused: it leads to no file of the project.`
+  or `The reference 'types.yaml#/Policy' in 'openapi.json' is refused: a file in an archive refers to no other file.`
+  In OpenL Studio the import of such a file and the generation of tables from it are refused, and the reconciliation
+  of the project reports the message as an error. In OpenL Rule Services the project is not deployed and its service is
+  listed as failed. For the projects that refer to a remote address, list the hosts you trust in both products
+  before the upgrade, `openapi.ref.allowed.hosts = schemas.example.com`, and for a build with `openl-maven-plugin`
+  pass the same as a system property, `-Dopenapi.ref.allowed.hosts=schemas.example.com`. Copy a file from outside
+  the project into the project and refer to it there.
 - **Demo package** — the Demo answers only to the computer it runs on. `start`, `start.cmd` and `start.ps1` make
   Jetty listen on `127.0.0.1`, where it listened on every network interface. The Demo needs no sign-in, so whoever
   reached port 8080 worked in OpenL Studio as an administrator and deployed to OpenL Rule Services. Another
