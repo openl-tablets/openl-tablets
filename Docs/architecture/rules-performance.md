@@ -107,8 +107,9 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   more tokens than it needs to choose.
 - **One parser for all texts** — a new parser and its lexer allocate eight kilobytes of tables before they read a
   character. `Parser` keeps the parser of the last text and gives it to the next one, so the tables are made once.
-  Two threads never share it: a thread that finds the parser taken makes its own. A parser that read a text of more
-  than 4096 characters is not kept, as it holds the buffers of that text.
+  Every module has a `Parser` of its own that lives as long as the module, so the one kept is shared by all of
+  them. Two threads never share it: a thread that finds the parser taken makes its own. A parser that read a text of
+  more than 4096 characters is not kept, as it holds the buffers of that text.
 
 ### Reading of tables
 
@@ -192,8 +193,8 @@ step that the tables share under one name is merged from the step of each table.
 each other make as many combined types as there are tables, each with the steps of all the tables under it.
 
 - **A merged step names its two parts** — `CastingCustomSpreadsheetResultField` keeps the two steps it is merged
-  of and nothing else. The types of the steps and the types declaring them are gathered when they are asked for.
-  A copy of all the steps merged so far at every merge made the merging of *n* steps cost *n²*.
+  of. The types of the steps and the types declaring them are gathered when they are asked for. A copy of all the
+  steps merged so far at every merge made the merging of *n* steps cost *n²*.
 - **The types of a module are listed once** — a step read from a generic `SpreadsheetResult` is looked for in the
   result types of all the Spreadsheet tables of the module. `ModuleOpenClass.getTypes` keeps the set of the types
   until a type is added, where it gathered a new set for each step.
