@@ -299,6 +299,10 @@ After a module is bound, the validators of `RulesCompileContext` check it.
   kept syntax node holds the source of its table, and with it the workbook.
 - **Generated classes** — the bytecode of a generated class is kept only for the `generate` goal of the OpenL
   Maven Plugin.
+- **Small types and steps** — a module that merges the results of many Spreadsheet tables keeps hundreds of thousands of
+  steps and tens of thousands of array types. So all array types share the map with their own field `length`, make
+  their Java name when asked for it, and a step makes the array of the types declaring it only for a caller. A type
+  holds its maps in `volatile` fields, not in an `AtomicReference` for each of them.
 - **Answers asked once** — what a call would look up again is read when the module compiles: the cell of a
   Spreadsheet step, the types that can hold a value of a vocabulary (`XlsModuleOpenClass.getVocabularyTypes()`),
   the parameter annotations of a service method.

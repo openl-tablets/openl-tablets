@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.exception.DuplicatedMethodException;
@@ -35,10 +35,13 @@ import org.openl.types.StaticOpenClass;
 /**
  * @author snshor
  */
+// The volatile fields hold maps and types replaced whole, so the reference alone publishes them. A large module keeps
+// tens of thousands of types, and an AtomicReference for each of these fields took as much memory as the type itself.
+@SuppressWarnings("java:S3077")
 @Slf4j
 public abstract class AOpenClass implements IOpenClass {
 
-    private final AtomicReference<StaticOpenClass> staticOpenClass = new AtomicReference<>();
+    private volatile @Nullable StaticOpenClass staticOpenClass;
 
 
     protected static final Map<MethodKey, IOpenMethod> STUB = Map.of();
@@ -47,7 +50,7 @@ public abstract class AOpenClass implements IOpenClass {
     private IOpenField indexField;
 
     protected IMetaInfo xlsMetaInfo;
-    private final AtomicReference<LowerCaseFieldMaps> lowerCaseFieldMaps = new AtomicReference<>();
+    private volatile @Nullable LowerCaseFieldMaps lowerCaseFieldMaps;
 
     /** The fields by lower-cased name: those whose name is unique apart from those sharing a name. */
     private record LowerCaseFieldMaps(Map<String, IOpenField> unique, Map<String, List<IOpenField>> nonUnique) {
@@ -71,7 +74,7 @@ public abstract class AOpenClass implements IOpenClass {
     }
 
     protected void addFieldToLowerCaseMap(IOpenField f) {
-        var maps = lowerCaseFieldMaps.get();
+        var maps = lowerCaseFieldMaps;
         if (maps == null) {
             return;
         }
@@ -242,14 +245,14 @@ public abstract class AOpenClass implements IOpenClass {
 
     /** Forgets the fields by lower-cased name, so that they are collected again after fields are removed. */
     protected void forgetLowerCaseFieldMaps() {
-        lowerCaseFieldMaps.set(null);
+        lowerCaseFieldMaps = null;
     }
 
     private LowerCaseFieldMaps lowerCaseFieldMaps() {
-        var maps = lowerCaseFieldMaps.get();
+        var maps = lowerCaseFieldMaps;
         if (maps == null) {
             synchronized (this) {
-                maps = lowerCaseFieldMaps.get();
+                maps = lowerCaseFieldMaps;
                 if (maps == null) {
                     var uniqueLCaseFieldMap = new HashMap<String, IOpenField>();
                     var nonUniqueLCaseFieldMap = new HashMap<String, List<IOpenField>>();
@@ -257,24 +260,24 @@ public abstract class AOpenClass implements IOpenClass {
                         addFieldToLowerCaseMaps(field, uniqueLCaseFieldMap, nonUniqueLCaseFieldMap);
                     }
                     maps = new LowerCaseFieldMaps(uniqueLCaseFieldMap, nonUniqueLCaseFieldMap);
-                    lowerCaseFieldMaps.set(maps);
+                    lowerCaseFieldMaps = maps;
                 }
             }
         }
         return maps;
     }
 
-    private final AtomicReference<Map<MethodKey, IOpenMethod>> methodMap = new AtomicReference<>();
-    private final AtomicReference<Map<MethodKey, IOpenMethod>> constructorMap = new AtomicReference<>();
+    private volatile @Nullable Map<MethodKey, IOpenMethod> methodMap;
+    private volatile @Nullable Map<MethodKey, IOpenMethod> constructorMap;
 
     private Map<MethodKey, IOpenMethod> methodMap() {
-        var methods = methodMap.get();
+        var methods = methodMap;
         if (methods == null) {
             synchronized (this) {
-                methods = methodMap.get();
+                methods = methodMap;
                 if (methods == null) {
                     methods = initMethodMap();
-                    methodMap.set(methods);
+                    methodMap = methods;
                 }
             }
         }
@@ -282,13 +285,13 @@ public abstract class AOpenClass implements IOpenClass {
     }
 
     private Map<MethodKey, IOpenMethod> constructorMap() {
-        var constructors = constructorMap.get();
+        var constructors = constructorMap;
         if (constructors == null) {
             synchronized (this) {
-                constructors = constructorMap.get();
+                constructors = constructorMap;
                 if (constructors == null) {
                     constructors = initConstructorMap();
-                    constructorMap.set(constructors);
+                    constructorMap = constructors;
                 }
             }
         }
@@ -304,17 +307,17 @@ public abstract class AOpenClass implements IOpenClass {
     }
 
     private IOpenMethod putMethod(IOpenMethod method) {
-        var methods = methodMap.get();
+        var methods = methodMap;
         if (methods == null || methods == STUB) {
             synchronized (this) {
-                methods = methodMap.get();
+                methods = methodMap;
                 if (methods == null) {
                     methods = initMethodMap();
                 }
                 if (methods == STUB) {
                     methods = HashMap.newHashMap(4);
                 }
-                methodMap.set(methods);
+                methodMap = methods;
             }
         }
         var key = new MethodKey(method);
@@ -322,7 +325,7 @@ public abstract class AOpenClass implements IOpenClass {
     }
 
     protected void removeMethod(IOpenMethod method) {
-        var methods = methodMap.get();
+        var methods = methodMap;
         if (methods != null) {
             var key = new MethodKey(method);
             methods.remove(key);
@@ -343,7 +346,7 @@ public abstract class AOpenClass implements IOpenClass {
         allMethodsCacheInvalidated = true;
         allMethodNamesMapInvalidated = true;
         allConstructorNamesMapInvalidated = true;
-        constructorMap.set(null);
+        constructorMap = null;
     }
 
     private Collection<IOpenMethod> allMethodsCache;
@@ -493,13 +496,13 @@ public abstract class AOpenClass implements IOpenClass {
 
     @Override
     public IOpenClass toStaticClass() {
-        var staticClass = staticOpenClass.get();
+        var staticClass = staticOpenClass;
         if (staticClass == null) {
             synchronized (this) {
-                staticClass = staticOpenClass.get();
+                staticClass = staticOpenClass;
                 if (staticClass == null) {
                     staticClass = new StaticOpenClass(this);
-                    staticOpenClass.set(staticClass);
+                    staticOpenClass = staticClass;
                 }
             }
         }
