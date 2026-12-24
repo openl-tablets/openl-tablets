@@ -45,6 +45,17 @@ class JWTValidatorTest {
         assertFalse(validator.authorize(request("/REST/unknown/openapi.json")));
     }
 
+    @Test
+    void aRequestWithoutAPathNeedsAToken(@TempDir Path tempDir) throws Exception {
+        var jwks = Files.writeString(tempDir.resolve("jwks.json"), "{\"keys\":[]}");
+        var env = new MockEnvironment().withProperty("ruleservice.authentication.iss", "issuer")
+                .withProperty("ruleservice.authentication.aud", "audience")
+                .withProperty("ruleservice.authentication.jwks", jwks.toUri().toString());
+        var validator = new JWTValidator(env, servicesAt("REST/service"));
+
+        assertFalse(validator.authorize(new MockHttpServletRequest("POST", "/")));
+    }
+
     @SuppressWarnings("unchecked")
     private static ObjectProvider<ServiceManager> servicesAt(String... urls) {
         var services = Arrays.stream(urls).map(url -> {

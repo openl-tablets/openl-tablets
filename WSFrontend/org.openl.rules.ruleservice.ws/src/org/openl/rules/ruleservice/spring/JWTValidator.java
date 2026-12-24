@@ -90,10 +90,8 @@ public class JWTValidator implements AuthorizationChecker {
         var pathInfo = httpRequest.getPathInfo();
         // Swagger and admin actions should be available without authorization.
         // Admin actions such as downloading or deploying via UI should be removed.
-        if (pathInfo.startsWith("/admin/")) {
-            return true;
-        }
-        if (isOpenApiSchema(pathInfo)) {
+        // A request to the root of the application has no path: it is neither of them.
+        if (pathInfo != null && (pathInfo.startsWith("/admin/") || isOpenApiSchema(pathInfo))) {
             return true;
         }
 
