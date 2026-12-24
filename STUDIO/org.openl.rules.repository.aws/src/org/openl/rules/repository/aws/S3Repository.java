@@ -109,7 +109,8 @@ public class S3Repository implements Repository, Closeable {
             builder.credentialsProvider(
                     StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey)));
         } else {
-            builder.credentialsProvider(DefaultCredentialsProvider.create());
+            // The client closes the credentials it is given, so each repository builds its own.
+            builder.credentialsProvider(DefaultCredentialsProvider.builder().build());
         }
         s3 = builder.build();
 
