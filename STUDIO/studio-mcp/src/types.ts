@@ -1165,7 +1165,7 @@ export interface CollectionPage<T> {
  * `org.openl.studio.projects.model.project.status.CompileState` enum, which
  * is serialized as lowercase via `@JsonProperty` on each constant.
  */
-export type CompileState = 'idle' | 'compiling' | 'ok' | 'warnings' | 'errors'
+export type CompileState = 'idle' | 'compiling' | 'ok' | 'warnings' | 'errors' | 'cancelled'
 
 /** Source-location discriminator. Backend has `TableMessageSource`, `ModuleMessageSource` and `LocalizationFileMessageSource` variants; intentionally typed loosely to avoid coupling. */
 type MessageSource = Record<string, unknown>

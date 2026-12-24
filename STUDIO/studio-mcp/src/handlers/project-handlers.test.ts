@@ -622,6 +622,24 @@ describe('project status', () => {
         expect(text).toMatch(/\n\nFiles of the project were changed outside Studio, .*Read the tables again/)
     })
 
+    it('compiles a project whose compilation was stopped again, and answers its result', async () => {
+        harness.mockHttp
+            .onGet(projectPath)
+            .replyOnce(200, withStatus(compiled('cancelled')))
+            .onGet(projectPath)
+            .replyOnce(200, withStatus(compiled('ok', [], 3)))
+        harness.mockHttp.onGet(projectPath, { params: STATUS_SUMMARY_QUERY })
+            .reply(200, withStatus({ compileState: 'ok' }))
+        harness.mockHttp.onGet(`${projectPath}/modules`).reply(200, [{ name: 'Main Rules', path: 'rules/Main.xlsx' }])
+        harness.mockHttp.onPost(`${projectPath}/modules/Main%20Rules/compile`).reply(202)
+
+        const text = textOf(await executeTool('project_status', { projectId }, harness.client))
+
+        expect(harness.mockHttp.history.post).toHaveLength(1)
+        expect(text)
+            .toBe('Compile state: ok; 0 errors, 0 warnings; 3 test tables; 1 of 1 module compiled.\nBranch: main.')
+    })
+
     it('waits for a compilation already running, such as the one after an edit, and answers its result', async () => {
         harness.mockHttp
             .onGet(projectPath)

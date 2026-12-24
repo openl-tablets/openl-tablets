@@ -308,6 +308,9 @@ const STATUS_NOTES: Partial<Record<Types.CompileState, string>> = {
  *
  * A compilation that outlasts `timeoutMs` is reported as it is: `compiling`.
  *
+ * A project whose compilation was stopped (`cancelled`) is compiled again from its files, as a read of its tables
+ * would not go on with it.
+ *
  * A project whose files another program changed since Studio compiled them is compiled again from those files, waiting
  * for the compilation up to `timeoutMs` as for an idle project: the status that is answered tells `refreshed`.
  */
@@ -325,6 +328,11 @@ async function readProjectStatus(
     }
     if (status.changedOnDisk && await refreshFromDisk(client, projectId, options.signal, options.timeoutMs)) {
         return { ...(await client.getProjectStatus(projectId)), refreshed: true }
+    }
+    if (status.compileState === 'cancelled') {
+        // A read does not take up a compilation that was stopped: the project is compiled again from its files.
+        await refreshFromDisk(client, projectId, options.signal, options.timeoutMs)
+        return client.getProjectStatus(projectId)
     }
     if (status.compileState === 'idle') {
         try {
