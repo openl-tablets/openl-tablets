@@ -31,21 +31,26 @@ public class SAXTableStyles implements TableStyles {
 
     @Override
     public ICellStyle getStyle(int row, int column) {
-        var rowIndex = row - region.getTop();
-        var colIndex = column - region.getLeft();
-        if (rowIndex < cellIndexes.length && colIndex < cellIndexes[rowIndex].length) {
-            var index = cellIndexes[rowIndex][colIndex];
-            // For XSSF workbook is not needed
-            return new XlsCellStyle(stylesTable.getStyleAt(index), null);
-        }
-        return null;
+        var index = styleIndex(row, column);
+        // For XSSF workbook is not needed
+        return index < 0 ? null : new XlsCellStyle(stylesTable.getStyleAt(index), null);
     }
 
     @Override
     public ICellFont getFont(int row, int column) {
-        var index = cellIndexes[row - region.getTop()][column - region.getLeft()];
+        var index = styleIndex(row, column);
         // For XSSF workbook is not needed
-        return new XlsCellFont(stylesTable.getStyleAt(index).getFont(), null);
+        return index < 0 ? null : new XlsCellFont(stylesTable.getStyleAt(index).getFont(), null);
+    }
+
+    /** The index of the style of a cell, or -1 for a cell outside the region. */
+    private int styleIndex(int row, int column) {
+        var rowIndex = row - region.getTop();
+        var colIndex = column - region.getLeft();
+        var inside = rowIndex >= 0 && rowIndex < cellIndexes.length
+                && colIndex >= 0
+                && colIndex < cellIndexes[rowIndex].length;
+        return inside ? cellIndexes[rowIndex][colIndex] : -1;
     }
 
     @Override
