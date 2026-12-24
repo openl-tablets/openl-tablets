@@ -806,6 +806,24 @@ describe('NewProjectModal', () => {
         expect(getProjects).toHaveBeenCalledTimes(1)
     })
 
+    it('tells a failed read of the copy sources, and offers the projects it was handed', async () => {
+        vi.mocked(getProjects).mockRejectedValue(new Error('Projects are unavailable'))
+        renderWizard({
+            projects: [{ id: 'listed', name: 'Listed', repository: 'design', capabilities: { canCopy: true } }],
+        })
+
+        await toConfig('copy')
+
+        const { error } = await popups()
+        await waitFor(() => expect(error).toHaveBeenCalledWith({
+            title: 'browser.module.project_list_failed',
+            description: 'Projects are unavailable',
+        }))
+        expect(error).toHaveBeenCalledTimes(1)
+        expect(getProjects).toHaveBeenCalledWith(expect.anything(), { throwError: true, suppressErrorPages: true })
+        expect(screen.getByTestId('opt-listed')).toBeTruthy()
+    })
+
     it('offers only projects with copy capability as copy sources', async () => {
         const projects = [
             { id: 'copyable', name: 'Copyable', repository: 'design', capabilities: { canCopy: true } },

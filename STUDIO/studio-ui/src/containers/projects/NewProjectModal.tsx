@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { errorMessage } from '../../utils/errorMessage'
-import { notifyLoadFailure } from '../../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../../services/apiCall'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Input, Modal, Segmented, Select, Typography, Upload, type UploadFile } from 'antd'
 import {
@@ -68,7 +68,7 @@ const loadProjectSources = async (query: { includes?: ProjectInclude[] } = {}): 
             page,
             size: PROJECT_SOURCE_PAGE_SIZE,
             sort: 'name',
-        })
+        }, LOCAL_LOAD_API_OPTIONS)
         projects.push(...response.content)
         const total = response.total
         if (response.content.length < PROJECT_SOURCE_PAGE_SIZE || total !== undefined && projects.length >= total) {
@@ -177,7 +177,8 @@ export const NewProjectModal = ({
     }, [notification, open, mode, t])
 
     // The sources are read once a dialog asks for them: a new list of projects handed meanwhile, as each refresh of the
-    // page brings, is only what is offered should the read fail.
+    // page brings, is only what is offered should the read fail. A failed read is told, since that list may hold a
+    // part of the projects only.
     const initialProjectsRef = useRef(initialProjects)
     initialProjectsRef.current = initialProjects
     useEffect(() => {
@@ -187,9 +188,14 @@ export const NewProjectModal = ({
         let cancelled = false
         loadProjectSources({ includes: ['deleted'] })
             .then(loaded => { if (!cancelled) setCopyProjects(loaded) })
-            .catch(() => { if (!cancelled) setCopyProjects(initialProjectsRef.current) })
+            .catch((e: unknown) => {
+                if (!cancelled) {
+                    setCopyProjects(initialProjectsRef.current)
+                    notifyLoadFailure(t('browser.module.project_list_failed'), e, notification)
+                }
+            })
         return () => { cancelled = true }
-    }, [copyProjects, mode, open])
+    }, [copyProjects, mode, notification, open, t])
 
     // Name suggested by the current selection: the template name, the source name with a "(Copy)" suffix,
     // or the name derived from the uploaded archive. Empty when nothing is selected yet.
