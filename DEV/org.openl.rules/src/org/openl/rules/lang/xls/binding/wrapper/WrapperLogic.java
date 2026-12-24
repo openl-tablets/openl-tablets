@@ -1,5 +1,7 @@
 package org.openl.rules.lang.xls.binding.wrapper;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResult;
@@ -107,17 +109,14 @@ public final class WrapperLogic {
     public static IOpenMethod wrapOpenMethod(IOpenMethod openMethod,
                                              final XlsModuleOpenClass xlsModuleOpenClass,
                                              boolean externalMethodCall) {
+        var wrapper = openMethod instanceof IRulesMethodWrapper of ? of : null;
         openMethod = unwrapOpenMethod(openMethod);
 
         if (openMethod instanceof TestSuiteMethod) {
             return openMethod;
         }
 
-        // The methods a module is born with are added before it takes the model of its project
-        var model = xlsModuleOpenClass.getPropertyModel();
-        var injector = new ContextPropertiesInjector(openMethod.getSignature(),
-                xlsModuleOpenClass.getRulesModuleBindingContext(),
-                ContextAttributes.types(model == null ? PropertyModel.builtIn() : model));
+        var injector = contextPropertiesInjector(wrapper, openMethod, xlsModuleOpenClass);
 
         return switch (openMethod) {
             case MatchingOpenMethodDispatcher dispatcher ->
@@ -137,6 +136,22 @@ public final class WrapperLogic {
                     new TableMethodWrapper(xlsModuleOpenClass, method, injector, externalMethodCall);
             default -> openMethod;
         };
+    }
+
+    /**
+     * The injector for a method in a module. A method that comes in a wrapper from another module gives the context
+     * the values found there.
+     */
+    private static ContextPropertiesInjector contextPropertiesInjector(@Nullable IRulesMethodWrapper wrapper,
+                                                                       IOpenMethod openMethod,
+                                                                       XlsModuleOpenClass xlsModuleOpenClass) {
+        // The methods a module is born with are added before it takes the model of its project
+        var model = xlsModuleOpenClass.getPropertyModel();
+        var attributes = ContextAttributes.types(model == null ? PropertyModel.builtIn() : model);
+        var casts = xlsModuleOpenClass.getRulesModuleBindingContext();
+        return wrapper == null
+                ? new ContextPropertiesInjector(openMethod.getSignature(), casts, attributes)
+                : wrapper.getContextPropertiesInjector().in(casts, attributes);
     }
 
     private static Object invokeExternalMethod(IRulesMethodWrapper wrapper,

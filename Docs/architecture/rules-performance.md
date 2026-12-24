@@ -182,6 +182,10 @@ module too.
   may be called by. It tried every name on every module it knew, so the work grew with the square of the number of
   modules: a quarter of the compilation of a project of 1128 modules. Only a name with a wildcard is still tried on
   all of them.
+- **Context values of a rule** — a rule taken from another module puts the values of its arguments into the runtime
+  context there too. Its `ContextPropertiesInjector` passes on the list of these values, and the module looks up only
+  its own conversions of them. A rule without such values has one injector in all modules. The fields of its arguments
+  were searched in every module.
 - **Names without wildcards** — a dependency may hold `*` and `?`, and a slash stands for one with spaces around
   it. A name with a wildcard is matched in time of its length times the length of the name tried, after the plain
   characters at its two ends are compared: they tell most names from it. A name without one, as that of a module is,
