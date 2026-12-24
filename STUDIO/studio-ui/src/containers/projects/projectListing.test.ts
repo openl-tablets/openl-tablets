@@ -209,6 +209,20 @@ describe('countFacets', () => {
         ])
     })
 
+    it('keeps what the projects tell of their repository, which names one the user may not list', () => {
+        const granted = { ...alpha, repository: 'shared', repositoryInfo: { name: 'Shared', type: 'repo-git' } }
+
+        const counts = countFacets([granted, beta], id => id, 'en')
+
+        expect(counts.repositoryCounts.find(count => count.id === 'shared')).toEqual({
+            id: 'shared',
+            name: 'shared',
+            count: 1,
+            info: { name: 'Shared', type: 'repo-git' },
+        })
+        expect(counts.repositoryCounts.find(count => count.id === beta.repository)).not.toHaveProperty('info')
+    })
+
     it('lists the tag types in the order of the configured ones, then the others by name', () => {
         const counts = countFacets(all, id => id, 'en', ['lob', 'Region'])
 

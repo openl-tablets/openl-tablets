@@ -117,6 +117,45 @@ describe('ProjectsFilterRail', () => {
         vi.restoreAllMocks()
     })
 
+    it('offers a repository the user may not list, named and typed by the projects granted in it', () => {
+        render(
+            <ProjectsFilterRail
+                branchCounts={[]}
+                branches={new Set()}
+                onClearFilters={vi.fn()}
+                onPick={vi.fn()}
+                repos={new Set()}
+                repositories={repositories}
+                statusCounts={statusCounts}
+                statuses={new Set()}
+                tagCounts={[]}
+                tags={new Set()}
+                repositoryCounts={[
+                    { id: 'design', name: 'Design', count: 4 },
+                    { id: 'shared', name: 'shared', count: 2, info: { name: 'Shared', type: 'repo-jdbc' } },
+                    { id: 'bare', name: 'bare', count: 1 },
+                    { id: '__local__', name: 'Local', count: 1 },
+                ]}
+            />
+        )
+
+        const values = within(screen.getByTestId('filter-group-repository')).getAllByRole('checkbox')
+            .map(box => box.dataset['testid'])
+        expect(values).toEqual([
+            'filter-all-repository',
+            'filter-repo-design',
+            'filter-repo-shared',
+            'filter-repo-bare',
+            'filter-repo-__local__',
+        ])
+        // The row of a value: the label around the label of its check box.
+        const rowOf = (id: string) => screen.getByTestId(`filter-repo-${id}`).closest('label')!.parentElement!
+        const shared = rowOf('shared')
+        expect(shared).toHaveTextContent('Shared')
+        expect(within(shared).getByTestId('repo-badge-database')).toBeInTheDocument()
+        expect(rowOf('bare')).toHaveTextContent('bare')
+    })
+
     it('picks every value of a group from the check box of its head', async () => {
         const onPick = vi.fn()
         renderRail(tagCounts, { onPick })

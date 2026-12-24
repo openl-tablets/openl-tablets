@@ -34,7 +34,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { IconAction } from '../../components/IconAction'
 import { ProjectStatus } from '../../constants/project'
 import { STATUS_META } from '../../constants/projectStatusMeta'
-import type { FacetCount, ProjectStatusSummary, TagFacetSummary } from '../../types/projects'
+import type { ProjectStatusSummary, TagFacetSummary } from '../../types/projects'
 import type { Repository } from '../../types/repositories'
 import { useSharedStyles } from './sharedStyles'
 import { RepoBadge } from './RepoBadge'
@@ -54,6 +54,7 @@ import {
     statusCount,
     type BranchFacetCount,
     type FilterParam,
+    type RepositoryFacetCount,
 } from './projectListing'
 import { ClearFiltersButton } from './ClearFiltersButton'
 import { useStoredSetting } from '../../hooks/useStoredSetting'
@@ -71,7 +72,7 @@ const STATUS_ORDER: ProjectStatus[] = [
 interface ProjectsFilterRailProps {
     repositories: Repository[]
     statusCounts: ProjectStatusSummary | undefined
-    repositoryCounts: FacetCount[] | undefined
+    repositoryCounts: RepositoryFacetCount[] | undefined
     tagCounts: TagFacetSummary[] | undefined
     branchCounts: BranchFacetCount[] | undefined
     statuses: Set<string>
@@ -171,6 +172,13 @@ export const ProjectsFilterRail = ({
     }, [repositoryCounts])
 
     const hasLocal = repoCounts.has(LOCAL_REPO_KEY)
+    // A repository the user may not list still holds the projects granted one by one: it is offered by what those
+    // projects tell of it, or the list could not be narrowed to them.
+    const unlistedRepositories = useMemo(
+        () => (repositoryCounts ?? []).filter(counted =>
+            counted.id !== LOCAL_REPO_KEY && !repositories.some(repo => repo.id === counted.id)),
+        [repositories, repositoryCounts]
+    )
     const hasFilters = isFiltered({ statuses, repositories: repos, tags, branches })
 
     // The groups in the order asked for; a stored arrangement rearranges them from here, and a tag type
@@ -186,6 +194,11 @@ export const ProjectsFilterRail = ({
                     value: repo.id,
                     label: <RepoBadge name={repo.name} type={repo.type} />,
                     count: repoCounts.get(repo.id) ?? 0,
+                })),
+                ...unlistedRepositories.map(({ id, name, count, info }) => ({
+                    value: id,
+                    label: <RepoBadge name={info?.name ?? name} type={info?.type} />,
+                    count,
                 })),
                 ...(hasLocal ? [{
                     value: LOCAL_REPO_KEY,

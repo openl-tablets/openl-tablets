@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { type NavigateOptions, NavigationType, useNavigate, useNavigationType, useSearchParams } from 'react-router'
-import type { FacetCount, Project, ProjectStatusSummary, TagFacetSummary } from '../../types/projects'
+import type { Project, ProjectStatusSummary, TagFacetSummary } from '../../types/projects'
 import {
     type BranchFacetCount,
     countBranches,
@@ -8,6 +8,7 @@ import {
     FILTER_PARAMS,
     type FilterParam,
     type ListingQuery,
+    type RepositoryFacetCount,
     listingScope,
     pickedIn,
     type ProjectSort,
@@ -22,7 +23,7 @@ import { loadProjectFilters, saveProjectFilters } from './filterStorage'
 /** The facet counts of the rail, counted in the browser from the projects it already holds. */
 interface ProjectFacets {
     statusCounts: ProjectStatusSummary
-    repositoryCounts: FacetCount[]
+    repositoryCounts: RepositoryFacetCount[]
     tagCounts: TagFacetSummary[]
     branchCounts: BranchFacetCount[]
 }

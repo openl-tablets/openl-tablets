@@ -1,5 +1,6 @@
 import { ProjectStatus } from '../../constants/project'
 import type { FacetCount, Project, ProjectStatusSummary, TagFacetSummary } from '../../types/projects'
+import type { RepositoryInfo } from '../../types/repositories'
 import { cached } from '../../utils/cached'
 import { inTagTypeThenNameOrder } from '../tags/tagOrder'
 
@@ -271,6 +272,11 @@ export interface BranchFacetCount extends FacetCount {
     isProtected: boolean
 }
 
+/** A repository facet value with what its projects tell of the repository, which names one the user may not list. */
+export interface RepositoryFacetCount extends FacetCount {
+    info?: RepositoryInfo
+}
+
 /**
  * The status, repository and tag counts of the rail, counted over the scope and ignoring the picked facets — the
  * same way the API counts, so a multi-select rail does not collapse as values are ticked.
@@ -285,7 +291,7 @@ export const countFacets = (
     tagTypes: readonly string[] = []
 ): {
     statusCounts: ProjectStatusSummary
-    repositoryCounts: FacetCount[]
+    repositoryCounts: RepositoryFacetCount[]
     tagCounts: TagFacetSummary[]
 } => {
     const statusCounts: ProjectStatusSummary = {
@@ -297,6 +303,7 @@ export const countFacets = (
         deleted: 0,
     }
     const repositories = new Map<string, number>()
+    const repositoryInfos = new Map<string, RepositoryInfo>()
     const tags = new Map<string, Map<string, number>>()
     for (const project of scope) {
         const field = STATUS_FIELD[project.status]
@@ -305,6 +312,9 @@ export const countFacets = (
         }
         const repositoryId = repositoryFacetOf(project)
         repositories.set(repositoryId, (repositories.get(repositoryId) ?? 0) + 1)
+        if (project.repositoryInfo && repositoryId !== LOCAL_REPO_KEY) {
+            repositoryInfos.set(repositoryId, project.repositoryInfo)
+        }
         for (const [type, value] of Object.entries(project.tags ?? {})) {
             if (!type || !value) {
                 continue
@@ -316,7 +326,10 @@ export const countFacets = (
     }
     const byName = nameOrder(locale)
     const repositoryCounts = [...repositories.entries()]
-        .map(([id, count]) => ({ id, name: id === LOCAL_REPO_KEY ? 'Local' : repositoryName(id), count }))
+        .map(([id, count]): RepositoryFacetCount => {
+            const info = repositoryInfos.get(id)
+            return { id, name: id === LOCAL_REPO_KEY ? 'Local' : repositoryName(id), count, ...(info && { info }) }
+        })
         .sort(byName)
     const tagCounts = inTagTypeThenNameOrder(tagTypes, [...tags.entries()], ([type]) => type)
         .map(([type, values]) => ({
