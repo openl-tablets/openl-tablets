@@ -150,6 +150,8 @@ public class TableBuilder {
                 && !GridRegionUtils.isValidRegion(region, sheet.getSpreadsheetConstants())) {
             throw new CreateTableException("Could not find appropriate region for writing");
         }
+        width = GridRegionUtils.width(region);
+        height = GridRegionUtils.height(region);
         currentRow = 0;
         style2style.clear();
     }

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.lang.xls.XlsWorkbookSourceCodeModule;
+import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridTable;
 import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.rules.table.xls.XlsCellStyle;
@@ -87,6 +88,25 @@ class TableBuilderStyleTest {
         var style = workbook.getCellStyleAt(workbook.getNumCellStyles() - 1);
         assertArrayEquals(PALE_BLUE, new XlsCellStyle(style, workbook).getFillForegroundColor());
         assertArrayEquals(ORANGE, PoiExcelHelper.getFontColor(workbook.getFontAt(style.getFontIndex()), workbook));
+    }
+
+    /** A builder that wrote a table found for a size writes the next one in the size of its region. */
+    @Test
+    void aTableWrittenIntoARegionTakesTheSizeOfTheRegion(@TempDir Path folder)
+            throws IOException, CreateTableException {
+        var grid = gridOf(emptyWorkbook(folder));
+        var builder = new TableBuilder(grid);
+        builder.beginTable(1, 1);
+        builder.writeHeader("First", null);
+        builder.endTable();
+
+        builder.beginTable(new GridRegion(4, 1, 5, 3));
+        builder.writeHeader("Second", null);
+        builder.endTable();
+
+        assertEquals(new GridRegion(4, 1, 4, 3), grid.getCell(1, 4).getAbsoluteRegion(), "the header spans the table");
+        var sheet = grid.getSheetSource().getSheet();
+        assertEquals(3, sheet.getRow(5).getPhysicalNumberOfCells(), "the row left unwritten is filled");
     }
 
     @Test
