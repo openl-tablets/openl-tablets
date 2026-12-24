@@ -105,7 +105,7 @@ public class StringNodeBinder extends ANodeBinder {
             i++;
         } // end while
 
-        return new LiteralBoundNode(node, buf.toString(), JavaOpenClass.STRING);
+        return new LiteralBoundNode(node, buf.toString().intern(), JavaOpenClass.STRING);
     }
 
 }

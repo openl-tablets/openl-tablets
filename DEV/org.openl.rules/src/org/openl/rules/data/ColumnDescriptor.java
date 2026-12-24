@@ -449,7 +449,7 @@ public class ColumnDescriptor {
                 this.path = path;
             } else {
                 var sep = path.lastIndexOf('.');
-                this.path = sep > 0 ? path.substring(0, sep) : path;
+                this.path = sep > 0 ? path.substring(0, sep).intern() : path;
             }
         }
 

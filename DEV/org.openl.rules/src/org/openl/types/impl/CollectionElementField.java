@@ -153,7 +153,7 @@ public class CollectionElementField extends AOpenField {
     }
 
     private static String getName(String name, String index) {
-        return name + "[" + index + "]";
+        return (name + "[" + index + "]").intern();
     }
 
     private void setIntoTarget(Object target, Object v, IRuntimeEnv env) {

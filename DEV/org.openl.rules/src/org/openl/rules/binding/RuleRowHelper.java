@@ -35,6 +35,7 @@ import org.openl.rules.helpers.INumberRange;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.lang.xls.types.meta.BaseMetaInfoReader;
+import org.openl.rules.table.CellTexts;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGrid;
 import org.openl.rules.table.ILogicalTable;
@@ -51,7 +52,6 @@ import org.openl.util.ClassUtils;
 import org.openl.util.DomainUtils;
 import org.openl.util.NumberUtils;
 import org.openl.util.OpenClassUtils;
-import org.openl.util.StringPool;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RuleRowHelper {
@@ -95,9 +95,7 @@ public final class RuleRowHelper {
 
             for (String token : tokens) {
 
-                String str = StringPool.intern(token);
-
-                Object res = loadSingleParam(paramType, cell, openlAdaptor, str);
+                Object res = loadSingleParam(paramType, cell, openlAdaptor, token);
 
                 if (res == null) {
                     res = paramType.nullObject();
@@ -142,8 +140,6 @@ public final class RuleRowHelper {
         return arrayValues;
     }
 
-    // Acknowledged debt (DEV/AGENTS.md): interning short cell values needs a review of its memory cost.
-    @SuppressWarnings("java:S1135")
     public static Object loadSingleParam(IOpenClass paramType,
                                          ILogicalTable table,
                                          OpenlToolAdaptor openlAdapter) {
@@ -157,19 +153,8 @@ public final class RuleRowHelper {
             theValueCell = theCell.getTopLeftCellFromRegion();
         }
 
-        if (String.class == paramType.getInstanceClass()) {
-            // if param type is of type String, load as String
-            var src = theValueCell.getStringValue();
-            if (src != null) {
-                src = src.length() <= 4 ? src.intern() : src;
-            }
-            return loadSingleParam(paramType, table, openlAdapter, src);
-        }
-
         // A native value, such as a number or a date, is read from the cell when the text is loaded.
         var src = theValueCell.getStringValue();
-        // TODO review our using of intern()
-        // @see http://java-performance.info/string-intern-in-java-6-7-8/
         return loadSingleParam(paramType, table, openlAdapter, src);
     }
 
@@ -426,14 +411,13 @@ public final class RuleRowHelper {
             var theValueCell = cell.getSource().getCell(0, 0);
             if (constantOpenField != null) {
                 result = loadConstantValue(openlAdaptor, constantOpenField, theValueCell, paramType);
-            } else if (String.class == paramType.getInstanceClass()) {
-                result = String2DataConvertorFactory.parse(expectedType, source, bindingContext);
             } else {
-                if (theValueCell.hasNativeType()) {
+                if (String.class != expectedType && theValueCell.hasNativeType()) {
                     result = loadNativeValue(paramType, cell, openlAdaptor, theValueCell);
                 }
                 if (result == null) {
-                    result = String2DataConvertorFactory.parse(expectedType, source, bindingContext);
+                    // A type such as Object takes the text as it is, too
+                    result = CellTexts.share(String2DataConvertorFactory.parse(expectedType, source, bindingContext));
                 }
             }
         } catch (Exception | LinkageError e) {

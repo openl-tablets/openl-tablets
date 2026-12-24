@@ -12,6 +12,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.lang.xls.load.CellLoader;
+import org.openl.rules.table.CellTexts;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.ICellComment;
@@ -20,7 +21,6 @@ import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.ui.ICellFont;
 import org.openl.rules.table.ui.ICellStyle;
 import org.openl.rules.table.ui.TextRun;
-import org.openl.util.StringPool;
 
 public class XlsCell implements ICell {
 
@@ -146,9 +146,7 @@ public class XlsCell implements ICell {
     }
 
     private Object extractCellValue() {
-        var value = PoiExcelHelper.getCellValue(getCell());
-        // A text is interned: the cells of a workbook repeat the same texts many times
-        return value instanceof String text ? StringPool.intern(text) : value;
+        return CellTexts.share(PoiExcelHelper.getCellValue(getCell()));
     }
 
     @Override

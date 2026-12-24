@@ -123,7 +123,8 @@ public class SpreadsheetResult implements Serializable {
     private static void putRowFieldsCoordinates(Map<String, Point> fieldsCoordinates, String[] rowNames, int column) {
         for (var row = 0; row < rowNames.length; row++) {
             if (rowNames[row] != null) {
-                fieldsCoordinates.put(ASpreadsheetField.createFieldName(null, rowNames[row]), Point.get(column, row));
+                fieldsCoordinates.put(ASpreadsheetField.createFieldName(null, rowNames[row]).intern(),
+                        Point.get(column, row));
             }
         }
     }
@@ -133,7 +134,7 @@ public class SpreadsheetResult implements Serializable {
                                                    int row) {
         for (var column = 0; column < columnNames.length; column++) {
             if (columnNames[column] != null) {
-                fieldsCoordinates.put(ASpreadsheetField.createFieldName(columnNames[column], null),
+                fieldsCoordinates.put(ASpreadsheetField.createFieldName(columnNames[column], null).intern(),
                         Point.get(column, row));
             }
         }
@@ -181,7 +182,7 @@ public class SpreadsheetResult implements Serializable {
         for (var row = 0; row < rowNames.length; row++) {
             for (var column = 0; column < columnNames.length; column++) {
                 if (columnNames[column] != null && rowNames[row] != null) {
-                    fieldsCoordinates.put(ASpreadsheetField.createFieldName(columnNames[column], rowNames[row]),
+                    fieldsCoordinates.put(ASpreadsheetField.createFieldName(columnNames[column], rowNames[row]).intern(),
                             Point.get(column, row));
                 }
             }

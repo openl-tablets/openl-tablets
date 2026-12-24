@@ -6,7 +6,6 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 
 import lombok.Getter;
 
-import org.openl.util.StringPool;
 
 @XmlRootElement
 public final class NumericComparableString implements Comparable<NumericComparableString> {
@@ -88,6 +87,6 @@ public final class NumericComparableString implements Comparable<NumericComparab
                 result = value.substring(0, i + 1) + new BigInteger(value.substring(i + 1)).add(BigInteger.ONE);
             }
         }
-        return StringPool.intern(result);
+        return result.intern();
     }
 }
