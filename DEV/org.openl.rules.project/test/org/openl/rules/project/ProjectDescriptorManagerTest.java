@@ -60,6 +60,16 @@ class ProjectDescriptorManagerTest {
     }
 
     @Test
+    void moduleDeclaredWithADotFolderIsTheModuleOfThatPath() {
+        var manager = new ProjectDescriptorManager();
+        var descriptor = new ProjectDescriptor();
+        descriptor.setModules(new ArrayList<>(List.of(module("./New Module.xlsx"), module("./lib/*.xlsx"))));
+
+        assertTrue(manager.isAlreadyRegistered(descriptor, module("New Module.xlsx")));
+        assertTrue(manager.isCoveredByWildcardModule(descriptor, module("lib/Other.xlsx")));
+    }
+
+    @Test
     void registerModuleUnderRulesKeepsModulesImplicit() {
         var manager = new ProjectDescriptorManager();
         var descriptor = new ProjectDescriptor();

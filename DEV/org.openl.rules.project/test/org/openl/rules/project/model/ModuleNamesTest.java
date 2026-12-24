@@ -52,7 +52,7 @@ class ModuleNamesTest {
     void readsNoFolderOfADotOrATrailingSlash() throws IOException {
         files("calc.xlsx", "FL/calc.xlsx", "rules/FL/Rates/rate.md", "rules/NY/Rates/rate.md");
 
-        assertEquals(List.of("calc=./calc.xlsx",
+        assertEquals(List.of("calc=calc.xlsx",
                         "calc (FL)=FL/calc.xlsx",
                         "Rates (FL)=rules/FL/Rates/",
                         "Rates (NY)=rules/NY/Rates/"),

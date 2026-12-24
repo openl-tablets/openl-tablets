@@ -161,9 +161,54 @@ class ProjectDescriptorTest {
 
         var modules = descriptor.expand().getModules();
 
-        assertEquals(List.of("./rules/Main.xlsx", "rules/Rates.xlsx"),
+        assertEquals(List.of("rules/Main.xlsx", "rules/Rates.xlsx"),
                 modules.stream().map(Module::getRulesRootPath).toList());
         assertEquals(List.of("Main", "Rates"), modules.stream().map(Module::getName).toList());
+    }
+
+    @Test
+    void wildcardDeclaredWithADotFolderFindsItsWorkbooks(@TempDir Path projectFolder) throws Exception {
+        Files.createDirectories(projectFolder.resolve("rules"));
+        Files.write(projectFolder.resolve("rules/Main.xlsx"), new byte[0]);
+        Files.write(projectFolder.resolve("rules/Rates.xlsx"), new byte[0]);
+        Files.writeString(projectFolder.resolve(ProjectDescriptor.FILE_NAME), """
+                <project>
+                    <modules>
+                        <module>
+                            <name>Algorithm</name>
+                            <rules-root path=".\\rules\\Main.xlsx"/>
+                        </module>
+                        <module>
+                            <rules-root path="./rules/*.xlsx"/>
+                        </module>
+                    </modules>
+                </project>
+                """);
+
+        var descriptor = ProjectDescriptor.load(projectFolder);
+
+        assertEquals(List.of("rules/Main.xlsx", "rules/*.xlsx"),
+                descriptor.getModules().stream().map(Module::getRulesRootPath).toList());
+        var modules = descriptor.expand().getModules();
+        assertEquals(List.of("rules/Main.xlsx", "rules/Rates.xlsx"),
+                modules.stream().map(Module::getRulesRootPath).toList());
+        assertEquals(List.of("Algorithm", "Rates"), modules.stream().map(Module::getName).toList());
+    }
+
+    @Test
+    void aPathOfTheProjectFolderAloneIsKept() {
+        var module = new Module();
+
+        module.setRulesRootPath("./");
+        assertEquals("./", module.getRulesRootPath());
+        module.setRulesRootPath("././Main.xlsx");
+        assertEquals("Main.xlsx", module.getRulesRootPath());
+        module.setRulesRootPath(".//rules/Main.xlsx");
+        assertEquals("rules/Main.xlsx", module.getRulesRootPath());
+        module.setRulesRootPath(".//");
+        assertEquals("./", module.getRulesRootPath());
+        module.setRulesRootPath(null);
+        assertNull(module.getRulesRootPath());
     }
 
     @Test

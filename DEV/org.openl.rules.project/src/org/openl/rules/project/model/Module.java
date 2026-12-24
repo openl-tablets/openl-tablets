@@ -5,6 +5,7 @@ import static org.openl.rules.project.model.WebstudioConfiguration.WEBSTUDIO_CON
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -30,6 +31,9 @@ import org.openl.util.formatters.FileNameFormatter;
 @Getter
 @Setter
 public class Module {
+    /** The leading steps into the current folder, such as {@code ./}, {@code ././} or {@code .//}. */
+    private static final Pattern CURRENT_FOLDER = Pattern.compile("^(?:\\./++)++");
+
     @XmlJavaTypeAdapter(CollapsedStringAdapter2.class)
     private String name;
     @XmlElement(name = "rules-root")
@@ -46,6 +50,25 @@ public class Module {
     private String wildcardRulesRootPath;
     @XmlElement(name = "method-filter")
     private MethodFilter methodFilter;
+
+    /**
+     * Sets the path of the module, or the pattern of the paths of its modules.
+     *
+     * <p>A leading {@code ./} is left out, so {@code ./rules/Main.xlsx} is the same path as {@code rules/Main.xlsx}
+     * and {@code ./rules/*.xlsx} the same pattern as {@code rules/*.xlsx}. It is left out with every slash that
+     * repeats it, as in {@code .//rules/Main.xlsx}. A path of the project folder alone is {@code ./}.
+     */
+    public void setRulesRootPath(@Nullable String rulesRootPath) {
+        this.rulesRootPath = withoutCurrentFolder(rulesRootPath);
+    }
+
+    private static @Nullable String withoutCurrentFolder(@Nullable String path) {
+        if (path == null) {
+            return null;
+        }
+        var rest = CURRENT_FOLDER.matcher(path).replaceFirst("");
+        return rest.isEmpty() && !path.isEmpty() ? "./" : rest;
+    }
 
     @SuppressWarnings("unused")
     private void beforeMarshal(Marshaller marshaller) {
@@ -145,12 +168,15 @@ public class Module {
         String path;
     }
 
-    /** Reads the path as written, with a backslash read as {@code /}: one spelling for every consumer. */
+    /**
+     * Reads the path as written, with a backslash read as {@code /} and without a leading {@code ./}: one spelling
+     * for every consumer.
+     */
     static class RulesRootPathAdapter extends XmlAdapter<RulesRootPathXml, String> {
         @Override
         public String unmarshal(RulesRootPathXml v) {
             var path = v == null ? null : StringUtils.trimToNull(v.path);
-            return path == null ? null : FileNameFormatter.normalizePath(path);
+            return path == null ? null : withoutCurrentFolder(FileNameFormatter.normalizePath(path));
         }
 
         @Override

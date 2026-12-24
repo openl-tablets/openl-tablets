@@ -29,8 +29,9 @@
             </webstudioConfiguration>
         </module>
         <!-- Explicit module with a single file. Paths are relative to the project root and use '/';
-             a backslash is read as '/'. A workbook a pattern also matches is read once, by this module
-             and under its name, so the name must differ from the one the pattern gives the workbook -->
+             a backslash is read as '/', and a leading './' is left out. A workbook a pattern also matches is read
+             once, by this module and under its name, so the name must differ from the one the pattern gives the
+             workbook -->
         <module>
             <name>Main Algorithm</name>
             <rules-root path="rules/SharedRules.xlsx"/>
