@@ -4,10 +4,10 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -320,9 +320,13 @@ public class ProjectJacksonObjectMapperFactoryBean {
                 e -> clsToRootName.put(e.getInstanceClass(), getRootName(objectMapper, e.getInstanceClass())),
                 e -> clsToRootName.put(e.getBeanClass(), getRootName(objectMapper, e.getBeanClass())));
 
+        // Counted once, not once for every class
+        var classesOfRootName = clsToRootName.values()
+                .stream()
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
         var conflictedRootNames = new HashMap<Class<?>, String>();
         for (var entry : clsToRootName.entrySet()) {
-            if (clsToRootName.values().stream().filter(e -> Objects.equals(e, entry.getValue())).count() > 1) {
+            if (classesOfRootName.get(entry.getValue()) > 1) {
                 conflictedRootNames.put(entry.getKey(), entry.getKey().getName());
             }
         }
