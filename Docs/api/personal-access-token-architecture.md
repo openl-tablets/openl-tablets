@@ -106,7 +106,11 @@ sequenceDiagram
 - **No self-service by token** — `@NotPatAuth` on the controller refuses a PAT, so a leaked token cannot create a
   longer-lived token.
 - **No administrator by token** — `@AdminPrivilege` and the administrator branch of `@OwnerOrAdminPrivilege` refuse a PAT,
-  so a leaked token of an administrator cannot configure the server.
+  so a leaked token of an administrator cannot configure the server. `@ProjectManagementPermission` and
+  `@RepositoryManagementPermission` refuse a PAT of an administrator as well, so it cannot give access rights. They
+  ask the administrator authority first: the access rights answer every permission to an administrator, so a token
+  of one cannot pass by the Manager role. A PAT of a user who is no administrator manages the access rights of the
+  projects and repositories that user is a Manager of.
 
 ## Database
 

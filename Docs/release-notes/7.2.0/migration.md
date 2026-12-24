@@ -125,6 +125,12 @@ their own, as listed for the developers.
   The other services are deployed as before. Before, the service was published at that address, and one under
   `admin/healthcheck/`, `admin/info/` or `admin/config/` was called without a token while JWT authentication was on.
   Set another `url` in the project.
+- **Access rights with a personal access token of an administrator** — a request with a personal access token of an
+  administrator no longer reads or changes the access rights of a project or of a repository
+  (`/rest/acls/projects/{project-id}` and `/rest/acls/repositories/{repo-id}`): it gets `403 Forbidden`, like the other
+  requests that need the administrator privilege. Before, such a token gave and took away roles. A script that grants
+  access with a token of an administrator stops working. Use a token of a user who is no administrator and has the
+  **Manager** role on the project or on its repository, or sign in with the credentials of the administrator.
 - **Demo package** — the Demo answers only to the computer it runs on. `start`, `start.cmd` and `start.ps1` make
   Jetty listen on `127.0.0.1`, where it listened on every network interface. The Demo needs no sign-in, so whoever
   reached port 8080 worked in OpenL Studio as an administrator and deployed to OpenL Rule Services. Another

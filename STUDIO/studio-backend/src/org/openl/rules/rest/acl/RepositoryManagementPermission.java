@@ -8,17 +8,23 @@ import java.lang.annotation.Target;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
- * Annotation to indicate that a method can manage a repository.
+ * Marks a method that manages the access rights of a repository.
  * <p>
- * This annotation uses Spring Security's @PreAuthorize to check if the user has
- * the ADMIN authority or if the user has ADMINISTRATION permission on the specified ACL repository.
+ * An administrator is allowed, and so is a user who holds the ADMINISTRATION permission on the repository.
  * <p>
- * The annotation can be applied to methods.
+ * A personal access token of an administrator is refused, as {@link org.openl.studio.security.AdminPrivilege}
+ * refuses it. A token of a user who is no administrator is allowed by the permission of that user.
+ *
  * @see PreAuthorize
  * @see org.openl.rules.rest.acl.service.AclRepositoriesHelper
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
-@PreAuthorize("hasAuthority(T(org.openl.rules.security.Privileges).ADMIN.getAuthority()) or @aclRepositoriesHelper.hasPermission(#aclRepoId, T(org.springframework.security.acls.domain.BasePermission).ADMINISTRATION)")
+@PreAuthorize("""
+        hasAuthority(T(org.openl.rules.security.Privileges).ADMIN.getAuthority())
+            ? @authz.isNotPat(authentication)
+            : @aclRepositoriesHelper.hasPermission(#aclRepoId, \
+                T(org.springframework.security.acls.domain.BasePermission).ADMINISTRATION)
+        """)
 public @interface RepositoryManagementPermission {
 }

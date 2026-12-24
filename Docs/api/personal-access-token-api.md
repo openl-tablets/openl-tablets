@@ -14,6 +14,9 @@ The design of the feature is in [Personal Access Token Architecture](personal-ac
 - **What a token can do** — a request with a PAT acts as its owner, with the permissions the owner has, except for the
   endpoints that need the administrator privilege. These answer `403 Forbidden`, even when the owner is an
   administrator.
+- **Access rights** — a token of an administrator cannot read or change the access rights of a project or of a
+  repository (`/acls/projects/{project-id}`, `/acls/repositories/{repo-id}`): the request answers `403 Forbidden`. A
+  token of a user who is no administrator and holds the **Manager** role on that project or repository can.
 
 ## Token Format and Use
 
