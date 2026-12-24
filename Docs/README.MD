@@ -9,6 +9,8 @@ Studio.
 - [What Is OpenL Tablets](what-is-openl-tablets.md) and [Features](features.md) — what the product does.
 - [User Guides](user-guides/index.md) — installation, the demo package, OpenL Studio, OpenL Rule Services, and the
   reference guide of the language and the table types.
+- [Downloads](downloads.md) — the demo package of the latest release, the previous releases, the Docker images, the
+  Maven artifacts, and the source code.
 - [Supported Platforms](supported-platforms.md) — Java, application servers, databases, and browsers.
 - [Release Notes](release-notes/README.md) and [Migration Notes](migration-notes.md) — what changed in each release.
 

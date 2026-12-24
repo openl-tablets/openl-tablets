@@ -8,6 +8,7 @@ description: Open source business rules engine — write rules in Excel, manage 
 Write business rules in Excel. Manage and test them in a browser-based IDE. Deploy as REST services with auto-generated OpenAPI documentation — no boilerplate required.
 
 [Get Started &rarr;](user-guides/installation-guide/){: .btn} &nbsp;
+[Download &rarr;](downloads.md){: .btn} &nbsp;
 [View on GitHub &rarr;](https://github.com/openl-tablets/openl-tablets){: .btn}
 
 ---
@@ -32,6 +33,7 @@ Write business rules in Excel. Manage and test them in a browser-based IDE. Depl
 - **[What is OpenL Tablets?](what-is-openl-tablets.md)** — Platform overview, components, and when to use it
 - **[Tutorials](user-guides/getting-started/tutorials.md)** — Step-by-step walkthroughs from decision tables to
   advanced rule types
+- **[Downloads](downloads.md)** — The demo package, previous releases, Docker images, and Maven artifacts
 - **[Videocasts](user-guides/getting-started/videocasts.md)** — Video demonstrations of key features
 
 ### Reference

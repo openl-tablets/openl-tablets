@@ -7,6 +7,8 @@ main:
     url: /features
   - title: "User Guides"
     url: /user-guides
+  - title: "Downloads"
+    url: /downloads
   - title: "Release Notes"
     url: /release-notes
   - title: "Migration Notes"
