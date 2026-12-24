@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -66,6 +66,27 @@ describe('TagTableNameCell', () => {
 
         expect(onChange).not.toHaveBeenCalled()
         expect(screen.getByText('Rating')).toBeInTheDocument()
+    })
+
+    it('closes the field on Escape with the name as it was, and sends nothing', async () => {
+        const onChange = vi.fn().mockResolvedValue(true)
+        render(<TagTableNameCell name="Rating" onChange={onChange} />)
+
+        await userEvent.click(screen.getByText('Rating'))
+        const field = await screen.findByRole('textbox')
+        await userEvent.clear(field)
+        await userEvent.type(field, 'Coverage{Escape}')
+        // Some browsers tell a field taken off the page that it lost the focus.
+        fireEvent.blur(field)
+
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+        expect(screen.getByText('Rating')).toBeInTheDocument()
+        expect(onChange).not.toHaveBeenCalled()
+
+        // The next edit is sent as before.
+        await userEvent.click(screen.getByText('Rating'))
+        await userEvent.type(await screen.findByRole('textbox'), '2{Enter}')
+        await waitFor(() => expect(onChange).toHaveBeenCalledExactlyOnceWith('Rating2'))
     })
 
     it('shows the name the tag type was given elsewhere', () => {

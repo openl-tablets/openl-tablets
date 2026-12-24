@@ -21,6 +21,12 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
         setEditing(!editing)
     }
 
+    // Escape closed the field: leaving it, as its closing may be told, must not send what was typed.
+    const escaped = useRef(false)
+    useEffect(() => {
+        escaped.current = false
+    })
+
     useEffect(() => {
         if (editing) {
             inputRef.current!.focus()
@@ -30,6 +36,9 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
     // A name left as it was, or left blank, is not sent. The server refuses a name that starts or ends with a space,
     // so the spaces typed around it are dropped.
     const handleChangeName = async (typed: string) => {
+        if (escaped.current) {
+            return
+        }
         toggleEdit()
         const nextName = typed.trim()
         if (nextName === '' || nextName === name) {
@@ -42,6 +51,15 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
         }
     }
 
+    /** Escape closes the field on the name as it was, and sends nothing. */
+    const closeOnEscape = (e: React.KeyboardEvent) => {
+        if (e.key === 'Escape') {
+            escaped.current = true
+            setValue(name)
+            setEditing(false)
+        }
+    }
+
     const onChangeName = (e: React.ChangeEvent<HTMLInputElement>) => {
         setValue(e.target.value)
     }
@@ -51,6 +69,7 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
             ref={inputRef}
             onBlur={() => void handleChangeName(value)}
             onChange={onChangeName}
+            onKeyDown={closeOnEscape}
             onPressEnter={() => void handleChangeName(value)}
             value={value}
         />

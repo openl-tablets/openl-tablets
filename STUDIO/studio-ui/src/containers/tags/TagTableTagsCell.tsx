@@ -31,6 +31,12 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
     const inputRef = useRef<InputRef>(null)
     const editInputRef = useRef<InputRef>(null)
 
+    // Escape closed a field: leaving it, as its closing may be told, must not send what was typed.
+    const escaped = useRef(false)
+    useEffect(() => {
+        escaped.current = false
+    })
+
     useEffect(() => {
         if (inputVisible) {
             inputRef.current?.focus()
@@ -58,6 +64,9 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
 
     // The server refuses a name that starts or ends with a space, so the spaces typed around a value are dropped.
     const handleInputConfirm = () => {
+        if (escaped.current) {
+            return
+        }
         const name = inputValue.trim()
         if (name) {
             createTag(name, tagTypeId)
@@ -72,6 +81,9 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
 
     // A value left as it was, or left blank, is not sent.
     const handleEditInputConfirm = () => {
+        if (escaped.current) {
+            return
+        }
         const edited = tags.find(tag => tag.id === editedTagId)
         const name = editInputValue.trim()
         if (edited && name !== '' && name !== edited.name) {
@@ -79,6 +91,20 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
         }
         setEditedTagId(null)
         setEditInputValue('')
+    }
+
+    /**
+     * Escape closes the field a value is typed in, and sends nothing: a new value is not added, a renamed one
+     * stays.
+     */
+    const closeOnEscape = (e: React.KeyboardEvent) => {
+        if (e.key === 'Escape') {
+            escaped.current = true
+            setInputVisible(false)
+            setInputValue('')
+            setEditedTagId(null)
+            setEditInputValue('')
+        }
     }
 
     const tagInputStyle: React.CSSProperties = {
@@ -104,6 +130,7 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
                             ref={editInputRef}
                             onBlur={handleEditInputConfirm}
                             onChange={handleEditInputChange}
+                            onKeyDown={closeOnEscape}
                             onPressEnter={handleEditInputConfirm}
                             size="small"
                             style={tagInputStyle}
@@ -150,6 +177,7 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
                     ref={inputRef}
                     onBlur={handleInputConfirm}
                     onChange={handleInputChange}
+                    onKeyDown={closeOnEscape}
                     onPressEnter={handleInputConfirm}
                     size="small"
                     style={tagInputStyle}

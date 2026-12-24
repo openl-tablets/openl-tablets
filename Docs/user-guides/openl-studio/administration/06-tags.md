@@ -23,7 +23,7 @@ To create project tags, proceed as follows:
 
     *Selecting tags*
 
-2.  To edit a tag type name, click the tag type name cell in the table, modify the value, and press **Enter** or click outside the field.
+2.  To edit a tag type name, click the tag type name cell in the table, modify the value, and press **Enter** or click outside the field. To leave the name as it was, press **Esc**.
 
 3.  To configure a tag type, use the following checkboxes in the tag type row:
 
@@ -38,13 +38,13 @@ To create project tags, proceed as follows:
 
     The tags of a project are shown in this order on its **Overview** tab, and the **Filters** view and **Group projects** list the tag types in it too. Tag types that were never moved, a new one among them, follow the arranged ones in alphabetical order.
 
-6.  To add a tag value, in the **Tags** column of the tag type row, click **+ Add Tag**, enter the tag name, and press **Enter** or click outside the field.
+6.  To add a tag value, in the **Tags** column of the tag type row, click **+ Add Tag**, enter the tag name, and press **Enter** or click outside the field. To add nothing, press **Esc**.
 
     ![](../images/add-tag-values.png "Adding tag values")
 
     *Adding tag values*
 
-7.  To edit a tag value, double-click the tag, or move the focus to it and press **Enter**, modify the value, and press **Enter** or click outside the field.
+7.  To edit a tag value, double-click the tag, or move the focus to it and press **Enter**, modify the value, and press **Enter** or click outside the field. To leave the value as it was, press **Esc**.
 
 8.  To delete a tag value, click the delete icon next to the tag name.
 

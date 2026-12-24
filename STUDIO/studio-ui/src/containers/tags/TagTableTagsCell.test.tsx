@@ -61,6 +61,28 @@ describe('TagTableTagsCell', () => {
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     })
 
+    it('closes a field on Escape and sends nothing: no value is added, a renamed one stays', async () => {
+        const props = actions()
+        render(<TagTableTagsCell {...props} tags={[tag(1, 'A')]} tagTypeId={7} />)
+
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        await userEvent.type(screen.getByRole('textbox'), 'Auto{Escape}')
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+        fireEvent.doubleClick(screen.getByText('A'))
+        await userEvent.type(await screen.findByRole('textbox'), '2{Escape}')
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+        expect(screen.getByText('A')).toBeInTheDocument()
+
+        expect(props.createTag).not.toHaveBeenCalled()
+        expect(props.updateTag).not.toHaveBeenCalled()
+
+        // A field opened again starts empty, and what is typed in it is sent as before.
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        await userEvent.type(screen.getByRole('textbox'), 'Home{Enter}')
+        expect(props.createTag).toHaveBeenCalledExactlyOnceWith('Home', 7)
+    })
+
     it('adds and renames a value from the keyboard', async () => {
         const props = actions()
         render(<TagTableTagsCell {...props} tags={[tag(1, 'A')]} tagTypeId={7} />)
