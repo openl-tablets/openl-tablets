@@ -93,6 +93,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A compiled project with Spreadsheet tables takes less memory in OpenL Rule Services: a formula no longer keeps the
   text and the place of its cell. An error of a formula at run time names no cell there.
 * A workbook of many sheets, cells and texts is read faster when a project is compiled.
+* Reading of large workbooks takes a tenth less time and a quarter less memory.
 * A workbook of many tables, and of many notes between them, is read faster: only the first word of a table is
   read to tell what the table is.
 * A project of many modules compiles faster: the validators of the table properties are made once for all

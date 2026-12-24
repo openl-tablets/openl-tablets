@@ -2,6 +2,7 @@ package org.openl.excel.parser.sax;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -44,6 +45,15 @@ class StyleHandlerTest {
 
         assertEquals(164, table.getFormat(2).getFormatIndex());
         assertEquals(164, table.getFormat(-1).getFormatIndex());
+    }
+
+    @Test
+    void theFormatOfAStyleIsMadeOnce() throws Exception {
+        var table = read("<xf numFmtId=\"164\"/><xf numFmtId=\"14\"/>");
+
+        assertSame(table.getFormat(1), table.getFormat(1));
+        assertEquals(14, table.getFormat(1).getFormatIndex());
+        assertSame(table.getFormat(0), table.getFormat(7));
     }
 
     @Test

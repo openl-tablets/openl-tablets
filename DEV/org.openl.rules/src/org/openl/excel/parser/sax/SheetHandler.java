@@ -47,7 +47,9 @@ public class SheetHandler extends DefaultHandler {
     private CellAddress start = CellAddress.A1;
     private CellAddress effectiveStart;
     private CellAddress effectiveEnd;
-    private CellAddress current;
+    // The place of the cell being read. It is asked for every cell of a sheet, so no object is made for it.
+    private int currentRow;
+    private int currentColumn;
 
     // Set when V start element is seen
     private boolean vIsOpen;
@@ -106,8 +108,7 @@ public class SheetHandler extends DefaultHandler {
         this.formatIndex = -1;
         this.formatString = null;
 
-        var cellRef = attributes.getValue("r");
-        current = new CellAddress(cellRef);
+        readPlace(attributes.getValue("r"));
 
         var cellStyleStr = attributes.getValue("s");
         int styleIndex = cellStyleStr != null ? Integer.parseInt(cellStyleStr) : 0;
@@ -131,6 +132,34 @@ public class SheetHandler extends DefaultHandler {
                 formatIndex = numberFormat.getFormatIndex();
                 formatString = numberFormat.getFormatString();
             }
+        }
+    }
+
+    /** Reads the place of a cell from its reference, such as {@code AB12}. */
+    private void readPlace(String cellRef) {
+        var length = cellRef.length();
+        var column = 0;
+        var i = 0;
+        while (i < length && cellRef.charAt(i) >= 'A' && cellRef.charAt(i) <= 'Z') {
+            column = column * 26 + cellRef.charAt(i) - 'A' + 1;
+            i++;
+        }
+        var row = 0;
+        // Nine digits never overflow
+        if (i > 0 && length - i <= 9) {
+            while (i < length && cellRef.charAt(i) >= '0' && cellRef.charAt(i) <= '9') {
+                row = row * 10 + cellRef.charAt(i) - '0';
+                i++;
+            }
+        }
+        if (i == length && row > 0) {
+            currentRow = row - 1;
+            currentColumn = column - 1;
+        } else {
+            // Not as Excel writes it: POI tells what it stands for, or fails
+            var address = new CellAddress(cellRef);
+            currentRow = address.getRow();
+            currentColumn = address.getColumn();
         }
     }
 
@@ -186,8 +215,8 @@ public class SheetHandler extends DefaultHandler {
                 case NUMBER -> parseNumber();
             };
 
-            var row = current.getRow() - start.getRow();
-            var col = current.getColumn() - start.getColumn();
+            var row = currentRow - start.getRow();
+            var col = currentColumn - start.getColumn();
 
             // An empty cell is empty already: it must not stretch the grid
             if (parsedValue != null) {
