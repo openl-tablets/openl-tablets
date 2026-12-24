@@ -19,8 +19,11 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
@@ -31,6 +34,7 @@ import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.table.IOpenLTable;
+import org.openl.rules.testmethod.TestSuite;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.rules.ui.ProjectModel;
@@ -121,6 +125,25 @@ class ProjectsRunControllerTest {
 
         assertEquals(HttpStatus.ACCEPTED, answer.getStatusCode());
         assertNull(answer.getBody(), "a client that asked for a workbook is told by the status alone");
+    }
+
+    @Test
+    void getResult_workbookOfAnEndedRun() throws Exception {
+        var results = mock(TestUnitsResults.class);
+        when(results.getTestUnits()).thenReturn(List.of());
+        var suite = mock(TestSuite.class);
+        when(results.getTestSuite()).thenReturn(suite);
+        when(results.getTestDataColumnDisplayNames()).thenReturn(new String[0]);
+        registry.setTask(projectId, CompletableFuture.completedFuture(results), FORMAT);
+
+        var answer = controller.getResult(project, true, false, false, XLSX);
+
+        assertEquals(HttpStatus.OK, answer.getStatusCode());
+        assertEquals(XLSX, answer.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE));
+        try (var content = ((Resource) answer.getBody()).getInputStream(); var workbook = new XSSFWorkbook(content)) {
+            var header = workbook.getSheet("Result 1").rowIterator().next();
+            assertEquals("ID", header.cellIterator().next().getStringCellValue());
+        }
     }
 
     @Test

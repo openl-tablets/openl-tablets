@@ -1,6 +1,5 @@
 package org.openl.studio.projects.rest.controller;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -40,7 +39,6 @@ import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.model.ResultNotReadyView;
-import org.openl.studio.common.utils.WebTool;
 import org.openl.studio.projects.messaging.SocketRunExecutionProgressListenerFactory;
 import org.openl.studio.projects.model.run.RunExecutionResult;
 import org.openl.studio.projects.model.run.RunExecutionResultMapper;
@@ -199,12 +197,9 @@ public class ProjectsRunController {
             var mapper = new RunExecutionResultMapper(format.objectMapper(), schemaGenerator, format.namingStrategy());
             return ResponseEntity.ok(mapper.mapResult(results, spreadsheet));
         } else if (APPLICATION_XLSX_MEDIATYPE.equalsIgnoreCase(acceptMediaType)) {
-            var output = new ByteArrayOutputStream();
-            new RulesResultExport().export(output, Integer.MAX_VALUE, skipEmptyParameters, flattenParameters, results);
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, WebTool.getContentDispositionValue("run-result.xlsx"))
-                    .header(HttpHeaders.CONTENT_TYPE, APPLICATION_XLSX_MEDIATYPE)
-                    .body(output.toByteArray());
+            return WorkbookDownload.of("run-result.xlsx", APPLICATION_XLSX_MEDIATYPE,
+                    output -> new RulesResultExport().export(output, Integer.MAX_VALUE, skipEmptyParameters,
+                            flattenParameters, results));
         }
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();
     }

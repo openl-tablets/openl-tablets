@@ -1,6 +1,5 @@
 package org.openl.studio.projects.rest.controller;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.lang.ref.Reference;
 import java.util.LinkedHashMap;
@@ -81,7 +80,6 @@ import org.openl.studio.common.model.GenericView;
 import org.openl.studio.common.model.PageResponse;
 import org.openl.studio.common.model.ResultNotReadyView;
 import org.openl.studio.common.projection.FieldProjectionSupport;
-import org.openl.studio.common.utils.WebTool;
 import org.openl.studio.common.web.EntityVersions;
 import org.openl.studio.projects.messaging.SocketProjectAllTestsExecutionProgressListenerFactory;
 import org.openl.studio.projects.model.BranchScope;
@@ -1076,13 +1074,9 @@ public class ProjectsController {
                 return ResponseEntity.accepted().build();
             }
             // A case that gave back to free memory a value the workbook writes runs again while its row is written.
-            var output = new ByteArrayOutputStream();
             var tables = tablesOf(project, completed.get().result(), tableId).toArray(new TestUnitsResults[0]);
-            new TestResultExport().export(output, page.getPageSize(), tables);
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, WebTool.getContentDispositionValue("test-results.xlsx"))
-                    .header(HttpHeaders.CONTENT_TYPE, APPLICATION_XLSX_MEDIATYPE)
-                    .body(output.toByteArray());
+            return WorkbookDownload.of("test-results.xlsx", APPLICATION_XLSX_MEDIATYPE,
+                    output -> new TestResultExport().export(output, page.getPageSize(), tables));
         }
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();
     }

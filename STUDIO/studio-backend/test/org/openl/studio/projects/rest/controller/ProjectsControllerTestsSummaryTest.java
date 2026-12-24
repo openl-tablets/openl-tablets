@@ -10,7 +10,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.lang.ref.Reference;
 import java.lang.ref.SoftReference;
@@ -35,6 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -312,7 +312,7 @@ class ProjectsControllerTestsSummaryTest {
 
     /** The cells of the first results sheet of the workbook answered, as they read. */
     private static List<String> writtenResults(ResponseEntity<?> answer) throws IOException {
-        try (var workbook = new XSSFWorkbook(new ByteArrayInputStream((byte[]) answer.getBody()))) {
+        try (var content = ((Resource) answer.getBody()).getInputStream(); var workbook = new XSSFWorkbook(content)) {
             var formatter = new DataFormatter();
             return StreamSupport.stream(workbook.getSheet("Result 1").spliterator(), false)
                     .flatMap(row -> StreamSupport.stream(row.spliterator(), false))
