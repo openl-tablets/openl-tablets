@@ -196,6 +196,10 @@ the body of the table.
   compilation of a project of such tables, for three rows of a few cells. A grid the engine fills for itself holds
   no workbook.
 
+- **Titles compared with fields word by word** — `OpenLFuzzyUtils` compares every title of a table with the names of all
+  the fields it may stand for. A text that is split into words already is not split again, a `Token` keeps its words,
+  and a name that shares at most one word with the title needs no search for the best pairs of words.
+
 ### Context properties of rule parameters
 
 - **A parameter of a JDK type is not searched for context properties** — each rule is wrapped with the fields of
