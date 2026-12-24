@@ -92,7 +92,7 @@ function networkError(error: unknown, request: HttpRequest): HttpError {
 }
 
 /** True for a request that ran out of its time. */
-export function isRequestTimeout(error: unknown): boolean {
+export function isRequestTimeout(error: unknown): error is HttpError {
     return isHttpError(error) && error.kind === 'timeout'
 }
 

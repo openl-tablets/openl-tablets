@@ -76,9 +76,10 @@ All paths are under `STUDIO/studio-mcp/src`.
    an `items` is left out, such an `additionalProperties` is `true`; a client mapping the schemas onto a narrower
    dialect, such as the function declarations of Gemini, takes them unchanged. `executeTool` validates the arguments against the
    strict schema of the tool, nested keys included, with the hints of the tool, and the handler runs.
-5. `OpenLClient` calls `/rest` of the address in `OpenL-Base-Url`, with a fixed timeout of 30 seconds per call. The
-   `Authorization` header of the request, which Studio has checked at `/mcp`, goes to Studio as it is. The client keeps
-   no cookie: Studio keeps the state of a client for its credential.
+5. `OpenLClient` calls `/rest` of the address in `OpenL-Base-Url`, with a fixed timeout of 30 seconds per call, two
+   minutes for one that commits to a repository. The `Authorization` header of the request, which Studio has checked
+   at `/mcp`, goes to Studio as it is. The client keeps no cookie: Studio keeps the state of a client for its
+   credential.
 
 Tool names are bare inside the registry (`get_table`); the `openl_` prefix is added and stripped on the wire only.
 
@@ -203,4 +204,6 @@ Tool names are bare inside the registry (`get_table`); the `openl_` prefix is ad
 - **`Host`** is not validated.
 - **A text write** travels in the MCP request, whose whole body — JSON escaping included — is limited to 5 MB, so
   a text well under that size may already need an upload link; a binary file always goes by one.
-- **The REST timeout** of 30 seconds cannot be changed.
+- **The REST timeout** of 30 seconds, and of two minutes for a request that commits to a repository — a save, a new
+  project or branch, a deployment — cannot be changed. OpenL Studio goes on with a commit that outlasts it, so its
+  timeout names the tool that shows whether the commit was made.

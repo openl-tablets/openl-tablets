@@ -517,6 +517,45 @@ describe('OpenLClient', () => {
         })
     })
 
+    describe('writes to a repository', () => {
+        it.each<[string, (client: OpenLClient) => Promise<unknown>, string]>([
+            ['a save', (c) => c.saveProject('design-project1', 'Add premium rule'), 'openl_project_status'],
+            ['a new project', (c) => c.createEmptyProject('design', 'Offer-CW'), 'openl_list_projects'],
+            [
+                'a copy of a project',
+                (c) => c.copyProject('design', 'Offer-CW', 'design-project1'),
+                'openl_list_projects',
+            ],
+            ['a new branch', (c) => c.createBranch('design-project1', 'feature'), 'openl_list_project_branches'],
+            [
+                'a deployment',
+                (c) => c.deployProject({ projectId: 'p1', deploymentName: 'd', productionRepositoryId: 'prod' }),
+                'openl_list_deployments',
+            ],
+            ['a deployment made again', (c) => c.redeployProject('d1', { projectId: 'p1' }), 'openl_list_deployments'],
+        ])('waits two minutes for %s, and tells that Studio may still complete it and what shows it', async (
+            _,
+            write,
+            check
+        ) => {
+            mockHttp.onGet('/projects/design-project1').reply(200, projectView('EDITING'))
+            const written = /\/projects\/|\/deployments/
+            mockHttp.onPost(written).timeout()
+            mockHttp.onPut(written).timeout()
+            mockHttp.onPatch(written).timeout()
+
+            await expect(write(client)).rejects.toThrow('timeout of 120000ms exceeded. OpenL Studio may still complete '
+                + `the request: check with ${check} before repeating the call.`)
+        })
+
+        it('passes a refusal of a write on as Studio answered it', async () => {
+            mockHttp.onPost('/deployments').reply(409, { message: 'Already deployed' })
+
+            await expect(client.deployProject({ projectId: 'p1', deploymentName: 'd', productionRepositoryId: 'prod' }))
+                .rejects.toMatchObject({ response: { status: 409 } })
+        })
+    })
+
     describe('project files', () => {
         it('returns file bytes with their lower-cased content type and forwards version/branch', async () => {
             mockHttp.onGet('/projects/p1/files/rules/Model.xlsx').reply(200, 'hello-bytes', {

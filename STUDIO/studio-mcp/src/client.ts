@@ -3,13 +3,19 @@
  */
 
 import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
-import { buildUrl, HttpClient, type HttpResponse } from './http.js'
+import { buildUrl, HttpClient, HttpError, isRequestTimeout, type HttpResponse } from './http.js'
 import type * as Types from './types.js'
 import { authorizationHeaders, callerHeaders, logUnauthorized } from './auth.js'
 import { trimChar } from './text.js'
 
 /** Milliseconds a request to OpenL Studio may take unless it names its own timeout. */
 const REQUEST_TIMEOUT_MS = 30_000
+
+/**
+ * Milliseconds a request that commits to a repository may take: a save, a new project or branch, a deployment. A
+ * push to a remote repository outlasts the general timeout, and OpenL Studio goes on with it after the client gave up.
+ */
+const WRITE_TIMEOUT_MS = 120_000
 
 /**
  * The query of the status of a project in short: the project with its status, kept to the compile state and the
@@ -504,10 +510,11 @@ export class OpenLClient {
         if (options?.branch) form.append('branch', options.branch)
 
         // A form goes as multipart with its boundary, whatever the JSON default of the client.
-        return (await this.http.put<Types.CreateProjectResult>(
+        return this.written(this.http.put<Types.CreateProjectResult>(
             `${repositoryPath(repositoryId)}/projects/${segment(projectName)}`,
-            form
-        )).data
+            form,
+            { timeout: WRITE_TIMEOUT_MS }
+        ), 'openl_list_projects')
     }
 
     /**
@@ -520,14 +527,35 @@ export class OpenLClient {
         sourceProject: string,
         options?: { comment?: string, branch?: string }
     ): Promise<Types.CreateProjectResult> {
-        return (await this.http.post<Types.CreateProjectResult>(
+        return this.written(this.http.post<Types.CreateProjectResult>(
             `${repositoryPath(targetRepositoryId)}/projects/${segment(targetProjectName)}/from-project`,
             {
                 sourceProject,
                 ...(options?.comment ? { comment: options.comment } : {}),
                 ...(options?.branch ? { branch: options.branch } : {}),
-            }
-        )).data
+            },
+            { timeout: WRITE_TIMEOUT_MS }
+        ), 'openl_list_projects')
+    }
+
+    /**
+   * The answer of a request that commits to a repository. One that outlasts its timeout tells that OpenL Studio may
+   * still complete it, and the tool that shows whether it did: a repeated call would otherwise write a second time or
+   * be refused for what the first one made.
+   */
+    private async written<T>(write: Promise<HttpResponse<T>>, check: string): Promise<T> {
+        try {
+            return (await write).data
+        } catch (error) {
+            throw isRequestTimeout(error)
+                ? new HttpError(
+                    `${error.message}. OpenL Studio may still complete the request: `
+                    + `check with ${check} before repeating the call.`,
+                    error.config,
+                    'timeout'
+                )
+                : error
+        }
     }
 
     // =============================================================================
@@ -814,11 +842,11 @@ export class OpenLClient {
         }
         // Studio writes the comment the repository configures in place of an empty one
         const message = project.repositoryInfo?.features?.comments === false ? undefined : comment?.trim() || undefined
-        await this.http.patch(projectPath(projectId), {
+        await this.written(this.http.patch(projectPath(projectId), {
             save: true,
             comment: message,
             status: options?.closeAfterSave ? 'CLOSED' : undefined,
-        })
+        }, { timeout: WRITE_TIMEOUT_MS }), 'openl_project_status')
         return options?.closeAfterSave ? { saved: true, closed: true } : { saved: true }
     }
 
@@ -1013,10 +1041,11 @@ export class OpenLClient {
             branch: branchName,
             revision,
         }
-        await this.http.post(
+        await this.written(this.http.post(
             `${projectPath(projectId)}/branches`,
-            request
-        )
+            request,
+            { timeout: WRITE_TIMEOUT_MS }
+        ), 'openl_list_project_branches')
     }
 
     /** List project-holding branches or every repository branch, including base/protected flags. */
@@ -1482,7 +1511,10 @@ export class OpenLClient {
    * @param request - Deployment request with project ID, deployment name, and target repository
    */
     async deployProject(request: Types.DeployProjectRequest): Promise<void> {
-        await this.http.post('/deployments', request)
+        await this.written(
+            this.http.post('/deployments', request, { timeout: WRITE_TIMEOUT_MS }),
+            'openl_list_deployments'
+        )
     }
 
     /**
@@ -1495,7 +1527,10 @@ export class OpenLClient {
         deploymentId: string,
         request: Types.RedeployProjectRequest
     ): Promise<void> {
-        await this.http.post(`/deployments/${segment(deploymentId)}`, request)
+        await this.written(
+            this.http.post(`/deployments/${segment(deploymentId)}`, request, { timeout: WRITE_TIMEOUT_MS }),
+            'openl_list_deployments'
+        )
     }
 
     /** Get one named module's local edit history from an opened project. */

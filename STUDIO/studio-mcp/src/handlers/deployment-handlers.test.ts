@@ -104,6 +104,17 @@ describe('deployment tools', () => {
         expect(dataOf(result)).toEqual({ redeployed: 'deploy 001' })
     })
 
+    it('openl_deploy_project tells a deployment that outlasts its wait as one Studio may still complete', async () => {
+        harness.mockHttp.onPost('/deployments/d1').timeout()
+
+        const deployed = executeTool('deploy_project', { deploymentId: 'd1', projectId: 'p1' }, harness.client)
+
+        await expect(deployed).rejects.toThrow(
+            'OpenL Studio API error: timeout of 120000ms exceeded. OpenL Studio may still complete the request: '
+            + 'check with openl_list_deployments before repeating the call.'
+        )
+    })
+
     it('openl_deploy_project takes the dependency projects from the Maven repository when asked', async () => {
         harness.mockHttp.onPost('/deployments/d1').reply(204)
 
