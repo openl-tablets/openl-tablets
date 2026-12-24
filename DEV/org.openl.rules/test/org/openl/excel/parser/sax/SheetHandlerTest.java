@@ -50,6 +50,21 @@ class SheetHandlerTest {
         assertThrows(IllegalArgumentException.class, () -> cell(reference, "5"));
     }
 
+    /** Most cells of a sheet hold a style only: their place is not even read. */
+    @Test
+    void aCellWithoutAValueIsPassedOver() {
+        openSheet();
+        for (var reference : List.of("A1", "$B$3")) {
+            startCell(reference, new AttributesImpl());
+            handler.endElement("", "", "c");
+        }
+        cell("C4", "5");
+        handler.endDocument();
+
+        assertEquals(new CellAddress("C4"), handler.getStart());
+        assertArrayEquals(new Object[][]{{5}}, handler.getCells());
+    }
+
     @Test
     void readsASharedStringByItsIndex() {
         openSheet();
@@ -109,11 +124,15 @@ class SheetHandlerTest {
     }
 
     private void cell(String reference, String value, AttributesImpl attributes) {
-        attributes.addAttribute("", "r", "r", "CDATA", reference);
-        handler.startElement("", "", "c", attributes);
+        startCell(reference, attributes);
         handler.startElement("", "", "v", new AttributesImpl());
         handler.characters(value.toCharArray(), 0, value.length());
         handler.endElement("", "", "v");
         handler.endElement("", "", "c");
+    }
+
+    private void startCell(String reference, AttributesImpl attributes) {
+        attributes.addAttribute("", "r", "r", "CDATA", reference);
+        handler.startElement("", "", "c", attributes);
     }
 }
