@@ -235,7 +235,9 @@ final class OpenLOpenAPIUtils {
             for (Map.Entry<PathItem.HttpMethod, Operation> methodOperationEntry : operationsMap.entrySet()) {
                 final var operation = methodOperationEntry.getValue();
                 final var httpMethod = methodOperationEntry.getKey();
-                Schema<?> mediaTypeSchema = getUsedSchemaInResponse(openAPIRefResolver, operation);
+                Schema<?> mediaTypeSchema = isGenerated(path, httpMethod)
+                        ? getUsedSchemaInResponse(openAPIRefResolver, operation)
+                        : null;
                 if (mediaTypeSchema != null) {
                     var refs = visitSchema(openAPIRefResolver, mediaTypeSchema, false);
                     allSchemaRefResponses.computeIfAbsent(Pair.of(path, httpMethod), k -> new HashSet<>())
@@ -243,6 +245,19 @@ final class OpenLOpenAPIUtils {
                 }
             }
         }
+    }
+
+    /**
+     * Tells whether a table is generated for the operation.
+     * <p>
+     * A {@code TRACE} operation is skipped with a warning: a JAX-RS service cannot declare it.
+     */
+    private static boolean isGenerated(String path, PathItem.HttpMethod httpMethod) {
+        if (httpMethod == PathItem.HttpMethod.TRACE) {
+            log.warn("The TRACE operation of the path '{}' is skipped: it is not supported.", path);
+            return false;
+        }
+        return true;
     }
 
     /**

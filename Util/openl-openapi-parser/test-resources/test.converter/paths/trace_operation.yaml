@@ -1,0 +1,32 @@
+openapi: 3.0.1
+info:
+  title: TraceOperation
+  version: 1.0.0
+paths:
+  /api/echo:
+    get:
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: integer
+                format: int32
+    trace:
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/loop:
+    trace:
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string

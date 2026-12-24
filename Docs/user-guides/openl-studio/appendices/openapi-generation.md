@@ -39,6 +39,8 @@ The OpenAPI specification allows describing multiple operations for one path, su
 
 *Example of the path with multiple operations*
 
+A TRACE operation is skipped, and no table is generated for it.
+
 The OpenAPI format supports multiple HTTP codes, such as 200, 400, and 500, and different response media types, such as application/JSON, application/XML, and text/plain, and they all can be described for one path.
 
 Just as for operations, only one HTTP code and media type can be used for spreadsheet generation. The algorithm selects API responses based on the HTTP codes definition as follows:

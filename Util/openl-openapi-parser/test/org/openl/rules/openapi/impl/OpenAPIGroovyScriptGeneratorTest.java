@@ -97,6 +97,23 @@ class OpenAPIGroovyScriptGeneratorTest {
     }
 
     @Test
+    void testTraceOperationIsSkipped() throws Exception {
+        var projectModel = converter.extractProjectModel("test.converter/paths/trace_operation.yaml");
+
+        var spreadsheets = projectModel.getSpreadsheetResultModels();
+        assertEquals(1, spreadsheets.size());
+        assertEquals("apiecho", spreadsheets.getFirst().getName());
+
+        var generated = new OpenAPIJavaClassGenerator(projectModel).generate();
+        var interfaceClass = defineClass(generated.getAnnotationTemplateGroovyFile().getScriptText());
+
+        assertEquals(1, interfaceClass.getDeclaredMethods().length);
+        var method = interfaceClass.getDeclaredMethod("apiecho");
+        assertNotNull(method.getAnnotation(GET.class));
+        assertEquals("/api/echo", method.getAnnotation(Path.class).value());
+    }
+
+    @Test
     void testOpenAPIJavaInterfaceGenerator() throws Exception {
         var projectModel = converter.extractProjectModel("test.converter/paths/openapi.json");
 
