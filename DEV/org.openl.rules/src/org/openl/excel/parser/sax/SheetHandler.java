@@ -1,7 +1,5 @@
 package org.openl.excel.parser.sax;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_SPREADSHEETML;
-
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -30,6 +28,8 @@ import org.openl.util.StringUtils;
  * <p>The grid starts at the first value, grows for a value, and spans a merged region starting with a value. An empty
  * cell, one holding only spaces, an empty merged region and the used range the sheet records add nothing, wherever
  * they stand: Excel often keeps such cells, or a stale used range, long after their content is gone.
+ *
+ * <p>It takes the names of the elements as they are written, from an XML parser that resolves no namespaces.
  */
 @Slf4j
 public class SheetHandler extends DefaultHandler {
@@ -69,6 +69,8 @@ public class SheetHandler extends DefaultHandler {
     // Cell indent
     private Short indent;
 
+    private final SpreadsheetNames names = new SpreadsheetNames();
+
     private final List<CellRangeAddress> mergedCells = new ArrayList<>();
 
     SheetHandler(SharedStrings sharedStringsTable,
@@ -82,22 +84,23 @@ public class SheetHandler extends DefaultHandler {
     }
 
     @Override
-    public void startElement(String uri, String localName, String name, Attributes attributes) {
-        if (uri != null && !NS_SPREADSHEETML.equals(uri)) {
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
+        var name = names.start(qName, attributes);
+        if (name == null) {
             return;
         }
 
-        if (isTextTag(localName)) {
+        if (isTextTag(name)) {
             vIsOpen = true;
             // Clear contents cache
             value.setLength(0);
-        } else if ("is".equals(localName)) {
+        } else if ("is".equals(name)) {
             // Inline string outer tag
             isInlineStringOpen = true;
-        } else if ("c".equals(localName)) {
+        } else if ("c".equals(name)) {
             // c => cell
             startCell(attributes);
-        } else if ("mergeCell".equals(localName)) {
+        } else if ("mergeCell".equals(name)) {
             addMergedCell(attributes);
         }
     }
@@ -197,12 +200,13 @@ public class SheetHandler extends DefaultHandler {
     }
 
     @Override
-    public void endElement(String uri, String localName, String name) {
-        if (uri != null && !NS_SPREADSHEETML.equals(uri)) {
+    public void endElement(String uri, String localName, String qName) {
+        var name = names.end(qName);
+        if (name == null) {
             return;
         }
 
-        if (isTextTag(localName)) {
+        if (isTextTag(name)) {
             vIsOpen = false;
 
             // Process the value contents as required, now we have it all
@@ -222,7 +226,7 @@ public class SheetHandler extends DefaultHandler {
             if (parsedValue != null) {
                 setCell(row, col, indent != null && indent != 0 ? new AlignedValue(parsedValue, indent) : parsedValue);
             }
-        } else if ("is".equals(localName)) {
+        } else if ("is".equals(name)) {
             isInlineStringOpen = false;
         }
     }

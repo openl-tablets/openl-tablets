@@ -4,11 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.StringReader;
+import javax.xml.parsers.SAXParserFactory;
+
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.xml.sax.InputSource;
 import org.xml.sax.helpers.AttributesImpl;
 
 import org.openl.excel.parser.ParserDateUtil;
@@ -20,9 +24,16 @@ class SheetHandlerTest {
 
     private final SheetHandler handler = new SheetHandler(null, false, null, new ParserDateUtil());
 
+    private void openSheet() {
+        var attributes = new AttributesImpl();
+        attributes.addAttribute("", "", "xmlns", "CDATA", XSSFRelation.NS_SPREADSHEETML);
+        handler.startElement("", "", "worksheet", attributes);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"A1", "Z9", "AA10", "AZ27", "XFD1048576", "a1", "bC12", "C007"})
     void readsAValueAtThePlacePoiReads(String reference) {
+        openSheet();
         cell(reference, "5");
         handler.endDocument();
 
@@ -33,11 +44,13 @@ class SheetHandlerTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "A", "A1B", "$B$3", "A99999999999"})
     void failsOnAReferenceOfNoCell(String reference) {
+        openSheet();
         assertThrows(IllegalArgumentException.class, () -> cell(reference, "5"));
     }
 
     @Test
     void placesTheCellsOfASheet() {
+        openSheet();
         cell("Y3", "1");
         cell("AB3", "2");
         cell("Z12", "3");
@@ -50,13 +63,35 @@ class SheetHandlerTest {
         assertArrayEquals(new Object[]{null, 3, null, null}, cells[9]);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "<worksheet xmlns='%1$s'><c r='B2'><v>7</v></c></worksheet>",
+            "<x:worksheet xmlns:x='%1$s'><x:c r='B2'><x:v>7</x:v></x:c></x:worksheet>",
+            "<a xmlns='other'><b><worksheet xmlns='%1$s'><c r='B2'><v>7</v></c></worksheet>"
+                    + "<c r='A1'><v>1</v></c></b></a>",
+            "<worksheet xmlns='%1$s'><ext xmlns='other'><c r='A1'><v>1</v></c></ext><c r='B2'><v>7</v></c></worksheet>",
+            "<worksheet xmlns='%1$s' xmlns:x='other'><x:c r='A1'><x:v>1</x:v></x:c><c r='B2'><v>7</v></c></worksheet>",
+            "<x:worksheet xmlns:x='%1$s' xmlns='%1$s'><x:c r='B2'><v>7</v></x:c></x:worksheet>",
+            "<worksheet xmlns='%1$s'><c r='B2' xmlnsx='other'><v>7</v></c></worksheet>",
+            "<x:worksheet xmlns:x='%1$s'><c r='A1'><v>1</v></c><x:c r='B2'><x:v>7</x:v></x:c></x:worksheet>"
+    })
+    void readsOnlyTheElementsOfASpreadsheet(String xml) throws Exception {
+        var factory = SAXParserFactory.newInstance();
+        factory.setNamespaceAware(false);
+        factory.newSAXParser().parse(new InputSource(
+                new StringReader(xml.formatted(XSSFRelation.NS_SPREADSHEETML))), handler);
+
+        assertEquals(new CellAddress("B2"), handler.getStart());
+        assertArrayEquals(new Object[][]{{7}}, handler.getCells());
+    }
+
     private void cell(String reference, String value) {
         var attributes = new AttributesImpl();
         attributes.addAttribute("", "r", "r", "CDATA", reference);
-        handler.startElement(XSSFRelation.NS_SPREADSHEETML, "c", "c", attributes);
-        handler.startElement(XSSFRelation.NS_SPREADSHEETML, "v", "v", new AttributesImpl());
+        handler.startElement("", "", "c", attributes);
+        handler.startElement("", "", "v", new AttributesImpl());
         handler.characters(value.toCharArray(), 0, value.length());
-        handler.endElement(XSSFRelation.NS_SPREADSHEETML, "v", "v");
-        handler.endElement(XSSFRelation.NS_SPREADSHEETML, "c", "c");
+        handler.endElement("", "", "v");
+        handler.endElement("", "", "c");
     }
 }

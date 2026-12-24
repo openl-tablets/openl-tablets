@@ -55,8 +55,10 @@ import org.openl.util.FileUtils;
 
 public class SAXReader implements ExcelReader {
 
-    /** The element of the shared strings that holds one string. */
     private static final ContentHandler NO_HANDLER = new DefaultHandler();
+    /** The feature of an XML parser to resolve the namespaces of the names. */
+    private static final String NAMESPACES = "http://xml.org/sax/features/namespaces";
+    /** The element of the shared strings that holds one string. */
     private static final String SHARED_STRING = "si";
 
     /** Reads one shared string from where the stream stands: what its element holds, without the element. */
@@ -134,7 +136,7 @@ public class SAXReader implements ExcelReader {
                     parserDateUtil);
 
             try (var sheetData = r.getSheet(saxSheet.getRelationId())) {
-                parse(sheetData, handler);
+                parse(sheetData, handler, false);
             }
 
             var start = handler.getStart();
@@ -328,9 +330,20 @@ public class SAXReader implements ExcelReader {
      */
     private void parse(InputStream part,
                        ContentHandler handler) throws IOException, SAXException, ParserConfigurationException {
+        parse(part, handler, true);
+    }
+
+    /**
+     * @param namespaces whether the parser resolves the namespaces; a handler that does it itself is given the names
+     *                   as they are written
+     */
+    private void parse(InputStream part,
+                       ContentHandler handler,
+                       boolean namespaces) throws IOException, SAXException, ParserConfigurationException {
         if (parser == null) {
             parser = XMLHelper.newXMLReader();
         }
+        parser.setFeature(NAMESPACES, namespaces);
         parser.setContentHandler(handler);
         try {
             parser.parse(new InputSource(part));
