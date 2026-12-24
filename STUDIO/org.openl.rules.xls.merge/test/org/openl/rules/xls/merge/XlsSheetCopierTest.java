@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
@@ -152,6 +153,63 @@ class XlsSheetCopierTest {
                 assertEquals(-1, XlsSheetMerger.customHeight(dest.getRow(0)), src.getClass().getSimpleName());
                 assertEquals(600, XlsSheetMerger.customHeight(dest.getRow(1)), src.getClass().getSimpleName());
                 dest.getWorkbook().close();
+            }
+        }
+    }
+
+    /** A copied row keeps the style of its own, which the cells it does not hold are drawn in, even when empty. */
+    @Test
+    void copiesTheStylesOfRows() throws IOException {
+        try (var xlsx = new XSSFWorkbook(); var xls = new HSSFWorkbook()) {
+            for (Workbook src : List.of(xlsx, xls)) {
+                var name = src.getClass().getSimpleName();
+                var sheet = src.createSheet("Rows");
+                var bold = src.createCellStyle();
+                var font = src.createFont();
+                font.setBold(true);
+                bold.setFont(font);
+                var centered = src.createCellStyle();
+                centered.setAlignment(HorizontalAlignment.CENTER);
+                sheet.createRow(0).createCell(0).setCellValue("plain");
+                var filled = sheet.createRow(1);
+                filled.createCell(0).setCellValue("styled");
+                filled.setRowStyle(bold);
+                sheet.createRow(3).setRowStyle(centered);
+                sheet.createRow(4).setRowStyle(bold);
+                var dest = WorkbookFactory.create(src instanceof XSSFWorkbook).createSheet("Rows");
+                var styles = dest.getWorkbook().getNumCellStyles();
+
+                XlsSheetCopier.copy(src, sheet, dest.getWorkbook(), dest, null);
+
+                assertFalse(dest.getRow(0).isFormatted(), name);
+                assertTrue(dest.getWorkbook().getFontAt(dest.getRow(1).getRowStyle().getFontIndex()).getBold(), name);
+                assertEquals(HorizontalAlignment.CENTER, dest.getRow(3).getRowStyle().getAlignment(), name);
+                assertEquals(dest.getRow(1).getRowStyle().getIndex(), dest.getRow(4).getRowStyle().getIndex(), name);
+                assertEquals(styles + 2, dest.getWorkbook().getNumCellStyles(), "each style is copied once: " + name);
+                dest.getWorkbook().close();
+            }
+        }
+    }
+
+    /** A column that takes the width of another revision keeps the style and the group it has of its own. */
+    @Test
+    void aColumnTakingAnotherWidthKeepsItsStyleAndItsGroup() throws IOException {
+        try (var xlsx = new XSSFWorkbook(); var xls = new HSSFWorkbook()) {
+            for (Workbook workbook : List.of(xlsx, xls)) {
+                var name = workbook.getClass().getSimpleName();
+                var their = workbook.createSheet("Their");
+                their.setColumnWidth(1, 5000);
+                var our = workbook.createSheet("Our");
+                var centered = workbook.createCellStyle();
+                centered.setAlignment(HorizontalAlignment.CENTER);
+                our.setDefaultColumnStyle(1, centered);
+                our.groupColumn(1, 1);
+
+                XlsSheetMerger.takeColumns(their, our, new java.util.TreeSet<>(List.of(1)));
+
+                assertEquals(5000, our.getColumnWidth(1), name);
+                assertEquals(centered.getIndex(), our.getColumnStyle(1).getIndex(), name);
+                assertEquals(1, our.getColumnOutlineLevel(1), name);
             }
         }
     }

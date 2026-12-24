@@ -578,7 +578,8 @@ public final class XlsSheetsMatcher {
     private static void logDifference(Cursor base, String what, @Nullable Object value1, @Nullable Object value2) {
         log.debug("Base sheet={}&cell={} {}='{}', but second {}='{}'",
                 base.sheet.getSheetName(),
-                base.cell.getAddress(),
+                // the style of a row is compared with no cell at hand
+                base.cell == null ? null : base.cell.getAddress(),
                 what,
                 value1,
                 what,

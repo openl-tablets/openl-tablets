@@ -97,11 +97,13 @@ final class XlsSheetCopier {
             if (!XlsSheetsMatcher.hasNoRowContent(src)) {
                 dest.row = dest.sheet.createRow(rowNum);
                 copyRow(src, dest);
-            } else if (src.row != null && (src.row.getZeroHeight() || XlsSheetMerger.customHeight(src.row) >= 0)) {
-                // an empty row keeps the height a user set for it, and whether it is hidden
-                var row = dest.sheet.createRow(rowNum);
-                row.setHeight(XlsSheetMerger.customHeight(src.row));
-                row.setZeroHeight(src.row.getZeroHeight());
+            } else if (src.row != null && (src.row.getZeroHeight() || XlsSheetMerger.customHeight(src.row) >= 0
+                    || src.row.isFormatted())) {
+                // an empty row keeps the height a user set for it, whether it is hidden, and its style
+                dest.row = dest.sheet.createRow(rowNum);
+                dest.row.setHeight(XlsSheetMerger.customHeight(src.row));
+                dest.row.setZeroHeight(src.row.getZeroHeight());
+                copyRowStyle(src, dest);
             }
             dest.row = src.row = null;
         }
@@ -224,6 +226,7 @@ final class XlsSheetCopier {
         dest.row.setZeroHeight(src.row.getZeroHeight());
         // a row Excel fits to its content stays fitted: only a height a user set is kept
         dest.row.setHeight(XlsSheetMerger.customHeight(src.row));
+        copyRowStyle(src, dest);
         for (var cell : src.row) {
             src.cell = cell;
             dest.cell = dest.row.createCell(cell.getColumnIndex());
@@ -231,6 +234,19 @@ final class XlsSheetCopier {
             dest.cellStyle = src.cellStyle = null;
             dest.cell = src.cell = null;
         }
+    }
+
+    /**
+     * Gives the destination row the style the source row has of its own: the look of its cells that are not there.
+     */
+    private static void copyRowStyle(Cursor src, Cursor dest) {
+        if (!src.row.isFormatted()) {
+            return;
+        }
+        src.cellStyle = src.row.getRowStyle();
+        dest.row.setRowStyle(dest.styleCopies(src.workbook)
+                .computeIfAbsent(src.cellStyle.getIndex(), index -> findOrCreateStyle(src, dest)));
+        dest.cellStyle = src.cellStyle = null;
     }
 
     /**
