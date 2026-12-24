@@ -22,7 +22,12 @@ const TABLE_LABEL_MAX_WIDTH = 240
  */
 const ENTITY_LABEL_MAX_WIDTH = Math.ceil(ENTITY_LINE_CHARS * MONO_CHAR_WIDTH * ENTITY_FONT_SIZE)
 
-export const buildStyle = (maxWeight: number, token: GlobalToken) => {
+/**
+ * The style of a graph. The fills of its boxes stand before the marks, so a picked or a faded box still shows as one.
+ *
+ * @param fills the rules that paint a box by what it is, the kind of a table by default
+ */
+export const buildStyle = (maxWeight: number, token: GlobalToken, fills: object[] = kindRules(token)) => {
     const palette = graphPalette(token)
     return [
         {
@@ -51,7 +56,7 @@ export const buildStyle = (maxWeight: number, token: GlobalToken) => {
         },
         // Each kind is painted by its own rule rather than by a colour carried in the node data, so the graph
         // repaints when the appearance changes instead of keeping the hues it was built with.
-        ...kindRules(token),
+        ...fills,
         {
             // a datatype is an ER entity box: the type on top, a rule, and the members it declares under it — so the data
             // model reads as a diagram of types rather than as named dots

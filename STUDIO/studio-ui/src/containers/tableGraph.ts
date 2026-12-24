@@ -199,7 +199,7 @@ const BAND_GAP = 90
 export const layoutBands = (cy: Core): void => {
     const entities = cy.nodes('.entity')
     const bands = [cy.nodes().not(entities).not('.area'), ...areaBands(entities)].filter(band => band.nonempty())
-    bands.forEach(band => band.union(band.edgesWith(band)).layout(bandLayout).run())
+    bands.forEach(band => band.union(band.edgesWith(band)).layout(PART_LAYOUT).run())
 
     let top = 0
     bands.forEach(band => {
@@ -215,8 +215,8 @@ const areaBands = (entities: NodeCollection): NodeCollection[] =>
     [...new Set(entities.map(entity => entity.data('parent') as string | undefined))]
         .map(area => (area ? entities.filter(entity => entity.data('parent') === area) : entities.filter(entity => !entity.data('parent'))))
 
-// the band layout must not fit the viewport to itself: the bands are placed by hand once they are all laid out
-const bandLayout = { ...GRAPH_LAYOUT, fit: false } as unknown as LayoutOptions
+/** Lays out a part of a graph. The parts are placed by hand once they are all laid out, so none is fitted to the canvas. */
+export const PART_LAYOUT = { ...GRAPH_LAYOUT, fit: false } as unknown as LayoutOptions
 
 interface GraphModel {
     elements: ElementDefinition[]

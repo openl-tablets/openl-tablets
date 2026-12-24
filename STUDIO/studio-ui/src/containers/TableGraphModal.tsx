@@ -1,27 +1,22 @@
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { Button, Divider, Empty, Flex, Modal, Segmented, Select, Space, Spin, Tag, Tooltip, Typography, theme } from 'antd'
+import { Button, Divider, Empty, Flex, Modal, Segmented, Select, Space, Spin, Tag, Typography, theme } from 'antd'
 import {
-    AimOutlined,
-    BgColorsOutlined,
-    CloseOutlined,
     ColumnWidthOutlined,
     ExportOutlined,
     PartitionOutlined,
     RetweetOutlined,
     RollbackOutlined,
-    ZoomInOutlined,
-    ZoomOutOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { Core, Position } from 'cytoscape'
 import { useGlobalEvents } from '../hooks'
-import { apiCall, type ApiCallOptions } from '../services'
+import { apiCall } from '../services'
 import { moduleRoute } from '../services/projectId'
 import { getProjectProperties } from '../services/projects'
 import { dimensionValue, versionLabel } from '../utils/tableVersion'
 import { useDateFormats } from '../utils/dateFormat'
-import { onActivate } from '../utils/keyboardActivate'
+import { pressable } from '../utils/keyboardActivate'
 import {
     bridgeHiddenNodes,
     buildGraphModel,
@@ -37,49 +32,24 @@ import {
     visibleNeighbours,
     vocabularyValue,
 } from './tableGraph'
+import { type Cytoscape, GRAPH_API_OPTIONS, graphBoard, loadCytoscape, redrawAfterRestyle } from './graphEngine'
+import {
+    GraphFrame,
+    GraphLegend,
+    GraphSidePanel,
+    GraphViewButtons,
+    LegendButton,
+    LegendMarker,
+    NodeLink,
+    PanelPart,
+} from './GraphControls'
 import { graphPalette, kindColor } from './tableGraphTheme'
 import { type NodeSize, sizeNode, unsizeNode } from './tableGraphResize'
 import { buildStyle, ERD_ZERO_OR_MANY, ERD_ZERO_OR_ONE, MONO } from './tableGraphStyle'
 import { TableGraphResizeHandles } from './TableGraphResizeHandles'
 
-/**
- * Cytoscape with its dagre layout. The two are loaded with the graph, from the server only the first time, so the entry
- * chunk of the application carries neither.
- */
-const loadCytoscape = async () => {
-    const [{ default: cytoscape }, { default: dagre }] = await Promise.all([import('cytoscape'), import('cytoscape-dagre')])
-    cytoscape.use(dagre)
-    return cytoscape
-}
-
-type Cytoscape = Awaited<ReturnType<typeof loadCytoscape>>
-
-/**
- * Draws the graph once more after every change of style, so no box stays blurred.
- *
- * Cytoscape may draw a restyled box from a smaller picture it kept. Since 3.34.5 it loses the redraw with the sharp
- * one. Remove this once Cytoscape makes that redraw itself.
- */
-const redrawAfterRestyle = (cy: Core) => {
-    let restyled = false
-    cy.on('style', () => {
-        restyled = true
-    })
-    cy.on('render', () => {
-        if (restyled) {
-            restyled = false
-            cy.forceRender()
-        }
-    })
-}
-
-const GRAPH_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true }
-
 // Upper bound on enumerated cycles, so a densely connected project cannot flood the UI.
 const CYCLE_SEARCH_LIMIT = 100
-
-/** What makes a chip or a text a button: it is pressed by a click, and from the keyboard by Enter or Space. */
-const pressable = (action: () => void) => ({ role: 'button', tabIndex: 0, onClick: action, onKeyDown: onActivate(action) })
 
 // A cycle longer than this many tables is shown truncated (…) in its chip; the full chain stays in the chip tooltip.
 const CYCLE_LABEL_HEAD = 3
@@ -113,9 +83,6 @@ const canOpenTable = (node: GraphNode | undefined, projectName?: string): boolea
 
 // the legend swatch is a narrow slot, and a two-glyph symbol must stay on one line in it
 const ERD_MARKER = { fontFamily: MONO, fontSize: 12, whiteSpace: 'nowrap' as const }
-
-// A faint blueprint dot-grid behind the graph, so nodes read as placed on a board rather than floating in a void.
-const dotGrid = (colour: string): string => `radial-gradient(circle, ${colour} 1.1px, transparent 1.2px)`
 
 /**
  * Detail passed by the editor via the {@code openTableGraphModal} event.
@@ -467,13 +434,6 @@ export const TableGraphModal: React.FC = () => {
         setSizes(previous => new Map([...previous].filter(([id]) => id !== node.id)))
     }
 
-    const zoomBy = useCallback((factor: number) => {
-        const cy = cyRef.current
-        if (cy) {
-            cy.zoom({ level: cy.zoom() * factor, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } })
-        }
-    }, [])
-
     const selected = selectedId ? model.byId.get(selectedId) : undefined
     const currentProjectName = detail?.projectName
     // Resolve the panel's neighbour lists once per selection/filter change, not on every modal re-render.
@@ -515,24 +475,9 @@ export const TableGraphModal: React.FC = () => {
     // A titled list of linked table names. The pick handler decides what choosing one does — focus it (uses / used by),
     // or, for a dispatcher, isolate that version's path.
     const renderIdLinks = (label: string, ids: string[], onPick: (id: string) => void) => (
-        ids.length === 0 ? null : (
-            <>
-                <Divider size="small" />
-                <Typography.Text strong>{label}</Typography.Text>
-                <Space orientation="vertical" size={2} style={{ width: '100%' }}>
-                    {ids.map(id => {
-                        const name = labelOf(model.byId.get(id)) ?? id
-                        return (
-                            <Typography.Link key={id} onClick={() => onPick(id)} style={{ display: 'block', maxWidth: '100%' }}>
-                                <Typography.Text ellipsis={{ tooltip: name }} style={{ color: 'inherit', maxWidth: '100%' }}>
-                                    {name}
-                                </Typography.Text>
-                            </Typography.Link>
-                        )
-                    })}
-                </Space>
-            </>
-        )
+        <PanelPart title={label}>
+            {ids.map(id => <NodeLink key={id} label={labelOf(model.byId.get(id)) ?? id} onClick={() => onPick(id)} />)}
+        </PanelPart>
     )
 
     // The found cycles, shown as a bar under the graph. Each chip is clickable and highlights the cycle; long chains are
@@ -813,36 +758,9 @@ export const TableGraphModal: React.FC = () => {
 
     // The schematic's key: decodes every colour and marker actually on the graph, and doubles as a per-kind filter.
     const renderLegend = () => {
-        const marker = (swatch: React.ReactNode, label: string) => (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center', flex: '0 0 auto' }}>{swatch}</span>
-                <Typography.Text style={{ fontSize: 12 }}>{label}</Typography.Text>
-            </div>
-        )
+        const marker = (swatch: React.ReactNode, label: string) => <LegendMarker label={label}>{swatch}</LegendMarker>
         return (
-            <div
-                data-testid="table-graph-legend"
-                style={{
-                    position: 'absolute',
-                    top: token.marginXS,
-                    left: token.marginXS,
-                    zIndex: 2,
-                    width: 210,
-                    maxHeight: 'calc(100% - 16px)',
-                    overflowY: 'auto',
-                    background: palette.panelBg,
-                    border: `1px solid ${palette.hairline}`,
-                    borderRadius: 8,
-                    boxShadow: palette.panelShadow,
-                    padding: `${token.paddingXS}px ${token.paddingSM}px`,
-                }}
-            >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <Typography.Text strong style={{ fontSize: 11, letterSpacing: 0.5 }}>
-                        {t('graph:legend.show').toUpperCase()}
-                    </Typography.Text>
-                    <Button icon={<CloseOutlined />} onClick={() => setLegendOpen(false)} size="small" type="text" />
-                </div>
+            <GraphLegend onClose={() => setLegendOpen(false)} testId="table-graph-legend">
                 <Space orientation="vertical" size={2} style={{ width: '100%' }}>
                     {model.kinds.map(kind => {
                         const hidden = hiddenKinds.has(kind)
@@ -948,7 +866,7 @@ export const TableGraphModal: React.FC = () => {
                 <Typography.Text style={{ fontSize: 11, display: 'block', marginTop: 4 }} type="secondary">
                     {t('graph:legend.resize_hint')}
                 </Typography.Text>
-            </div>
+            </GraphLegend>
         )
     }
 
@@ -999,17 +917,7 @@ export const TableGraphModal: React.FC = () => {
                                     { label: t('graph:scope_project'), value: 'project' },
                                 ]}
                             />
-                            <Space.Compact>
-                                <Tooltip title={t('graph:fit')}>
-                                    <Button icon={<AimOutlined />} onClick={() => cyRef.current?.fit(undefined, 30)} />
-                                </Tooltip>
-                                <Tooltip title={t('graph:zoom_in')}>
-                                    <Button icon={<ZoomInOutlined />} onClick={() => zoomBy(1.2)} />
-                                </Tooltip>
-                                <Tooltip title={t('graph:zoom_out')}>
-                                    <Button icon={<ZoomOutOutlined />} onClick={() => zoomBy(1 / 1.2)} />
-                                </Tooltip>
-                            </Space.Compact>
+                            <GraphViewButtons cyRef={cyRef} />
                             <Button
                                 data-testid="table-graph-find-cycles"
                                 icon={<RetweetOutlined />}
@@ -1025,13 +933,7 @@ export const TableGraphModal: React.FC = () => {
                             >
                                 {t('graph:find_cycles')}
                             </Button>
-                            <Button
-                                icon={<BgColorsOutlined />}
-                                onClick={() => setLegendOpen(open => !open)}
-                                type={legendOpen ? 'primary' : 'default'}
-                            >
-                                {t('graph:legend.show')}
-                            </Button>
+                            <LegendButton onToggle={() => setLegendOpen(open => !open)} open={legendOpen} />
                             {explore && (
                                 <Button icon={<RollbackOutlined />} onClick={() => setExplore(undefined)}>
                                     {t('graph:panel.back')}
@@ -1039,41 +941,16 @@ export const TableGraphModal: React.FC = () => {
                             )}
                         </Space>
                         <div style={{ display: 'flex', flex: 1, minHeight: 0, gap: 8 }}>
-                            {/* The frame of the canvas. It cuts the handles of a box panned past the canvas off with it,
-                                and the handles inside it are placed in the coordinates the graph is drawn in. It clips
-                                rather than hides, so a handle that takes the focus does not scroll the canvas away. */}
-                            <div
-                                style={{
-                                    position: 'relative',
-                                    flex: 1,
-                                    minWidth: 0,
-                                    overflow: 'clip',
-                                    border: `1px solid ${palette.hairline}`,
-                                    borderRadius: 8,
-                                }}
-                            >
+                            <GraphFrame>
                                 <div
                                     ref={containerRef}
                                     data-testid="table-graph"
-                                    style={{
-                                        width: '100%',
-                                        height: '100%',
-                                        // The colour is the longhand on purpose: the `background` shorthand resets the
-                                        // image and its size, and a theme switch rewrites the colour alone, which would
-                                        // leave the board without its dot grid.
-                                        backgroundColor: palette.canvas,
-                                        backgroundImage: dotGrid(palette.dot),
-                                        backgroundSize: '18px 18px',
-                                    }}
+                                    style={graphBoard(palette)}
                                 />
                                 {selected && graph && <TableGraphResizeHandles cy={graph} node={selected} onResize={keepSize} scale={sizes.get(selected.id)?.scale} />}
                                 {legendOpen && renderLegend()}
-                            </div>
-                            {selected && (
-                                <div style={{ width: 296, overflowY: 'auto', paddingLeft: 12, borderLeft: `1px solid ${palette.hairline}` }}>
-                                    {renderNodeInfo(selected)}
-                                </div>
-                            )}
+                            </GraphFrame>
+                            {selected && <GraphSidePanel testId="table-graph-panel">{renderNodeInfo(selected)}</GraphSidePanel>}
                         </div>
                         {nameMatches.length > 1 && renderMatchesBar()}
                         {cycles !== null && renderCyclesBar()}

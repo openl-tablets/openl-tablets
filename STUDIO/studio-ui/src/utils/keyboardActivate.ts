@@ -18,6 +18,9 @@ export const onActivate =
             }
         }
 
+/** What makes a chip or a text a button: it is pressed by a click, and from the keyboard by Enter or Space. */
+export const pressable = (action: () => void) => ({ role: 'button', tabIndex: 0, onClick: action, onKeyDown: onActivate(action) })
+
 /**
  * {@link onActivate} for a row that holds controls of its own: only a key pressed while the row itself has the focus
  * picks it. A key pressed on a control inside the row, or in a menu the control opens, is the control's own.
