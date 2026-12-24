@@ -51,18 +51,19 @@ public class DBStoreLogDataService extends AbstractStoreLogDataService {
         return storeLogDataToDB != null && storeLogDataToDB.sync();
     }
 
+    /**
+     * Opens an entity manager for the records the injection names. An injection that names none takes the records
+     * of the service method, or else of the service.
+     */
     private EntityManager getEntityManager(Method m, Annotation annotation) {
-        var injectEntityManager = (InjectEntityManager) annotation;
-        Class<?>[] entityClasses;
-        if (injectEntityManager.value().length == 0) {
-            var storeLogDataToDB = m.getAnnotation(StoreLogDataToDB.class);
+        var entityClasses = ((InjectEntityManager) annotation).value();
+        if (entityClasses.length == 0) {
+            var storeLogDataToDB = m.isAnnotationPresent(StoreLogDataToDB.class)
+                    ? m.getAnnotation(StoreLogDataToDB.class)
+                    : m.getDeclaringClass().getAnnotation(StoreLogDataToDB.class);
             if (storeLogDataToDB != null) {
-                entityClasses = storeLogDataToDB.value();
-            } else {
-                entityClasses = injectEntityManager.value();
+                entityClasses = entityClassesOf(storeLogDataToDB).toArray(Class<?>[]::new);
             }
-        } else {
-            entityClasses = injectEntityManager.value();
         }
         var entityManagerFactory = hibernateSessionOperations.getSessionFactory(entityClasses);
         return entityManagerFactory.createEntityManager();

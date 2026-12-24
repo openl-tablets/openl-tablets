@@ -146,6 +146,45 @@ class DBStoreLogDataServiceTest {
         verify(operations).getSessionFactory(new Class<?>[]{SecondEntity.class});
     }
 
+    @Test
+    void injectsAnEntityManagerForTheRecordsOfTheService() throws Exception {
+        assertEquals(DefaultEntity.class, injectedFor(Service.class, "plain"));
+        assertEquals(DefaultEntity.class, injectedFor(SyncService.class, "async"));
+        assertEquals(FirstEntity.class, injectedFor(CustomService.class, "inherited"));
+        assertEquals(DefaultEntity.class, injectedFor(CustomService.class, "byDefault"));
+    }
+
+    @Test
+    void injectsAnEntityManagerWithoutRecordsForAServiceNotStoredToTheDatabase() throws Exception {
+        service.setup();
+        var sessionFactory = mock(SessionFactory.class);
+        when(operations.getSessionFactory(any())).thenReturn(sessionFactory);
+
+        service.additionalInjects().iterator().next().getResource(NotStoredService.class.getMethod("call"),
+                Injected.class.getMethod("byMethod").getAnnotation(InjectEntityManager.class));
+
+        verify(operations).getSessionFactory(new Class<?>[0]);
+    }
+
+    /**
+     * The only record of the entity manager injected, without classes named, into a call of the method.
+     */
+    private Class<?> injectedFor(Class<?> serviceClass, String method) throws NoSuchMethodException {
+        var entityManagers = mock(EntityManagerOperations.class);
+        var logService = new DBStoreLogDataService(entityManagers);
+        logService.setup();
+        var sessions = mock(SessionFactory.class);
+        when(entityManagers.getSessionFactory(any())).thenReturn(sessions);
+        var classes = ArgumentCaptor.forClass(Class[].class);
+
+        logService.additionalInjects().iterator().next().getResource(serviceClass.getMethod(method),
+                Injected.class.getMethod("byMethod").getAnnotation(InjectEntityManager.class));
+
+        verify(entityManagers).getSessionFactory(classes.capture());
+        assertEquals(1, classes.getValue().length);
+        return classes.getValue()[0];
+    }
+
     private static StoreLogData data(Class<?> serviceClass, String method) throws NoSuchMethodException {
         var data = new StoreLogData();
         data.setServiceClass(serviceClass);
@@ -174,6 +213,14 @@ class DBStoreLogDataServiceTest {
 
         @StoreLogDataToDB
         void async();
+    }
+
+    @StoreLogDataToDB(FirstEntity.class)
+    public interface CustomService {
+        void inherited();
+
+        @StoreLogDataToDB(StoreLogDataToDB.DEFAULT.class)
+        void byDefault();
     }
 
     public interface NotStoredService {
