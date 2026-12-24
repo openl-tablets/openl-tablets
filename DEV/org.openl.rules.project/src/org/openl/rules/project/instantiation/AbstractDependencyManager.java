@@ -343,7 +343,27 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         }
         var pattern = Arrays.copyOf(tokens, count);
         var wildcards = identifier.indexOf('*') >= 0 || identifier.indexOf('?') >= 0;
-        return wildcards ? name -> matches(pattern, name) : name -> matchesPlain(pattern, name);
+        return wildcards ? name -> endsMatch(pattern, name) && matches(pattern, name)
+                : name -> matchesPlain(pattern, name);
+    }
+
+    /**
+     * Whether the name starts with the characters before the first special token and ends with those after the last
+     * one. It tells most of the names from a pattern with wildcards, so that few of them are matched in full.
+     */
+    private static boolean endsMatch(int[] pattern, String name) {
+        var n = name.length();
+        for (var i = 0; i < pattern.length && pattern[i] >= 0; i++) {
+            if (i >= n || name.charAt(i) != pattern[i]) {
+                return false;
+            }
+        }
+        for (var i = 1; i <= pattern.length && pattern[pattern.length - i] >= 0; i++) {
+            if (i > n || name.charAt(n - i) != pattern[pattern.length - i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
