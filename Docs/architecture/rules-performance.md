@@ -127,6 +127,10 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   that has a style. `SheetHandler` reads the reference of a cell, such as `AB12`, character by character into the row
   and the column. A `CellAddress` of Apache POI cuts the text into parts, a quarter of the memory a compilation of
   large workbooks allocated.
+- **Names of a sheet as they are written** — all the elements of a sheet usually have one namespace, declared by the
+  first of them, and a parser that resolves namespaces looks every name up in them. The sheets are read with that
+  switched off, and `SpreadsheetNames` follows the declarations: a name with a prefix and an element of another
+  namespace are told apart as before.
 - **One XML parser for a workbook** — `SAXReader` reads the workbook part, the styles and every sheet with one
   XML parser. Making a parser costs more than reading a small sheet, and a workbook of rules has many of them.
 
