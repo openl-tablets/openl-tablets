@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -75,7 +76,8 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
 
     /** The cache of the projects. In the order they are listed: the index entries before the fallbacks, so the index tells a folder first. */
     private final HashMap<ProjectKey, AProject> projects = new LinkedHashMap<>();
-    private final HashMap<ProjectKey, AProject> projectsVersions = new HashMap<>();
+    /** Read and filled without the lock of the projects, by every user who asks for a version of a project. */
+    private final Map<ProjectKey, AProject> projectsVersions = new ConcurrentHashMap<>();
     private final HashMap<ProjectKey, BranchedProject> branchedProjects = new HashMap<>();
     private final Map<String, Map<ProjectKey, AProject>> configuredBranchFallbacks = new HashMap<>();
     /** The cached projects by their ids, rebuilt with them. */

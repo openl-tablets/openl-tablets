@@ -37,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentMatchers;
 import org.springframework.core.env.PropertyResolver;
 
+import org.openl.rules.common.impl.CommonVersionImpl;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.BranchStatus;
@@ -402,6 +403,11 @@ class DesignTimeRepositoryImplTest {
         assertEquals("DESIGN/Rates",
                 designRepository.getProjectByPath("design", null, "DESIGN/Rates", "revision").getRealPath());
         assertNull(designRepository.getProjectByPath("design", null, "DESIGN/Missing", "revision"));
+        // A version of a project is read once and kept, and none is read from a repository that is not set.
+        var version = designRepository.getProject("design", "Rates", new CommonVersionImpl("revision"));
+        assertEquals("revision", version.getHistoryVersion());
+        assertSame(version, designRepository.getProject("design", "Rates", new CommonVersionImpl("revision")));
+        assertNull(designRepository.getProject("absent", "Rates", new CommonVersionImpl("revision")));
 
         repositoryListener.get().onChange();
         assertEquals(1, notifications.get());
