@@ -140,6 +140,13 @@ their own, as listed for the developers.
   requests that need the administrator privilege. Before, such a token gave and took away roles. A script that grants
   access with a token of an administrator stops working. Use a token of a user who is no administrator and has the
   **Manager** role on the project or on its repository, or sign in with the credentials of the administrator.
+- **Archives with a file longer than the archive records** — when a project is created or updated from a ZIP archive,
+  OpenL Studio unpacks each file no further than the size the archive records for it. An archive with a file that
+  unpacks to more is refused with `400 Bad Request` or `409 Conflict` and a message such as
+  `The archive entry 'rules/Main.xlsx' unpacks to more than the 2 bytes the archive records for it.`, and no project
+  is created or changed. Before, such a file of an archive that declares more than 2 GB in total was written in
+  full, so a small upload could fill the disk. An archive made by an archiver records the true sizes and is
+  accepted as before, whatever its size. Pack again an archive that is refused.
 - **Demo package** — the Demo answers only to the computer it runs on. `start`, `start.cmd` and `start.ps1` make
   Jetty listen on `127.0.0.1`, where it listened on every network interface. The Demo needs no sign-in, so whoever
   reached port 8080 worked in OpenL Studio as an administrator and deployed to OpenL Rule Services. Another

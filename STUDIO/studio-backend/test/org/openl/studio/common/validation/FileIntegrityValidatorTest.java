@@ -27,6 +27,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.studio.common.exception.BadRequestException;
+
 /**
  * Verifies that content which did not arrive in full is refused, whichever shape the damage takes:
  * a stream cut in the middle of an entry, a stream that lost only the directory a ZIP keeps at its
@@ -160,6 +162,44 @@ class FileIntegrityValidatorTest {
 
         var thrown = assertThrows(IOException.class, () -> FileIntegrityValidator.verifyArchive(understated));
         assertTrue(thrown.getMessage().contains("rules/Rating.xlsx"), thrown.getMessage());
+    }
+
+    @Test
+    void entryThatKeepsToItsRecordedSizeIsReadAsItIs() throws IOException {
+        var content = bytes("as long as recorded");
+        try (var entry = FileIntegrityValidator.boundedEntry("a.txt", content.length,
+                new ByteArrayInputStream(content))) {
+            assertEquals(content[0], entry.read());
+            assertArrayEquals(Arrays.copyOfRange(content, 1, content.length), entry.readAllBytes());
+            assertEquals(-1, entry.read());
+        }
+    }
+
+    @Test
+    void entryUnpackingToMoreThanRecordedIsReadNoFurther() throws IOException {
+        var content = bytes("longer than recorded");
+        try (var entry = FileIntegrityValidator.boundedEntry("rules/a.txt", 3, new ByteArrayInputStream(content))) {
+            var thrown = assertThrows(FileIntegrityValidator.OversizedEntryException.class, entry::readAllBytes);
+            assertEquals("The archive entry 'rules/a.txt' unpacks to more than the 3 bytes the archive records for it.",
+                    thrown.getMessage());
+        }
+        try (var entry = FileIntegrityValidator.boundedEntry("b.txt", 1, new ByteArrayInputStream(content))) {
+            assertEquals('l', entry.read());
+            assertThrows(FileIntegrityValidator.OversizedEntryException.class, entry::read);
+        }
+    }
+
+    @Test
+    void oversizedEntryAmongTheCausesIsABadRequest() {
+        var oversized = assertThrows(IOException.class, () -> FileIntegrityValidator
+                .boundedEntry("a.txt", 0, new ByteArrayInputStream(bytes("x"))).readAllBytes());
+        var failure = new IllegalStateException("The save failed.", new IOException("Cannot write.", oversized));
+
+        var refused = assertThrows(BadRequestException.class,
+                () -> FileIntegrityValidator.refuseOversizedEntry(failure));
+        assertEquals("openl.error.400.file.archive.invalid.message", refused.getErrorCode());
+        assertArrayEquals(new Object[]{oversized.getMessage()}, refused.getArgs());
+        assertDoesNotThrow(() -> FileIntegrityValidator.refuseOversizedEntry(new IOException("Cannot write.")));
     }
 
     /** Writes into the central directory record of the entry the uncompressed size given. */

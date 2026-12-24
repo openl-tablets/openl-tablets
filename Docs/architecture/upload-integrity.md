@@ -69,15 +69,23 @@ Every bound the check applies is listed here, because each one narrows what it p
 - **An archive that unpacks to more than 2 GB keeps the structural check and skips the per-entry checksums.**
   Reading it would turn the verification into a decompression bomb of its own. The archive is still refused when
   it lost its tail — the damage an interrupted upload leaves — but a change inside an entry of such an archive is
-  not seen.
+  not seen. Its entries are bounded when the archive is unpacked instead, as described below.
 - **A workbook of more than 100 MB carried by an archive keeps the checksum the archive records for it** and is
   not opened as a workbook of its own, which would mean holding it in memory. A rule module is orders of
   magnitude smaller.
 
-Two more bounds keep an entry that lies about its size from being read without end:
+Three more bounds keep an entry that lies about its size from being read without end:
 
 - **Verifying an archive** stops one byte past the size the directory declares for the entry, and refuses the
   entry when what arrives is longer.
+- **Creating or updating a project from an archive** unpacks each entry through
+  `FileIntegrityValidator.boundedEntry`, which reads no further than the size the directory declares for the entry
+  and fails one byte past it. An archive of more than 2 GB reaches that step with its checksums unchecked, so this
+  is what keeps an entry of it that declares a few bytes from unpacking until the disk is full: what it writes is
+  bounded by the sizes the archive declares. `ZipProjectSaveStrategy` answers such an entry with
+  `file.archive.invalid.message` (`400`), and `ZipFileProjectCreator` with the failure of the project creation
+  (`409`), which names the entry. The project is not saved, and the temporary files are removed as for any other
+  failure of the upload. An honest archive of any size is unpacked as before.
 - **Expanding an archive into a folder** reads each entry into memory, so the caller's own caps apply first —
   100 MB per entry and 200 MB in total — and the checksum is compared once the entry is read. That path also
   refuses an archive that stores its entry names in an encoding of its own: a ZIP name is UTF-8 only when the

@@ -88,7 +88,7 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
     private InputStream open(Path path) throws IOException {
         IOUtils.closeQuietly(opened);
         opened = null;
-        InputStream is = Files.newInputStream(path);
+        InputStream is = read(path);
         for (var adaptor : fileAdaptors) {
             if (adaptor.accept(path)) {
                 is = adaptor.apply(is);
@@ -97,6 +97,13 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
         }
         opened = is;
         return is;
+    }
+
+    /**
+     * Opens the content of a file as it is stored. A subclass may limit or check what is read.
+     */
+    protected InputStream read(Path path) throws IOException {
+        return Files.newInputStream(path);
     }
 
     /** The path of a file under the folder walked, starting with {@code /}, whatever the file system separates by. */

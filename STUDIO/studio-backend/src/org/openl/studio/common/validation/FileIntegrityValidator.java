@@ -2,6 +2,7 @@ package org.openl.studio.common.validation;
 
 import java.io.ByteArrayInputStream;
 import java.io.Closeable;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -58,7 +59,8 @@ public final class FileIntegrityValidator {
     /**
      * The total uncompressed size above which the entries of an archive are not read. The structure
      * is still verified; only the per-entry checksums are skipped, so a decompression bomb cannot
-     * turn the check itself into the attack.
+     * turn the check itself into the attack. A caller that unpacks such an archive reads every entry
+     * through {@link #boundedEntry(String, long, InputStream)}.
      */
     private static final long MAX_INFLATED_BYTES = 2L * 1024 * 1024 * 1024;
 
@@ -270,6 +272,39 @@ public final class FileIntegrityValidator {
     }
 
     /**
+     * Returns the content of an archive entry that is read no further than the size the archive
+     * records for the entry.
+     *
+     * <p>An archive that declares more than the checksums are verified for is unpacked without that
+     * check, so an entry of it may unpack to more than it declares. Reading such an entry fails with
+     * an {@link OversizedEntryException} one byte past the recorded size, so it cannot fill the disk
+     * it is unpacked to. An entry that keeps to its size is read as it is.
+     *
+     * @param entryName the name of the entry, as the failure names it
+     * @param declaredSize the uncompressed size the archive records for the entry
+     * @param content the content of the entry, closed with the returned stream
+     */
+    public static InputStream boundedEntry(String entryName, long declaredSize, InputStream content) {
+        return new BoundedEntryStream(entryName, declaredSize, content);
+    }
+
+    /**
+     * Reports an archive entry that unpacked to more than the archive records for it as a bad request,
+     * wherever the failure of unpacking the archive carries it among its causes. Any other failure is
+     * left to the caller.
+     *
+     * @throws BadRequestException when the failure was caused by an {@link OversizedEntryException}
+     */
+    public static void refuseOversizedEntry(Throwable failure) {
+        for (var cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof OversizedEntryException) {
+                log.debug("The uploaded archive holds an entry longer than it records.", failure);
+                throw new BadRequestException("file.archive.invalid.message", new Object[]{cause.getMessage()});
+            }
+        }
+    }
+
+    /**
      * Reports content that did not pass the check as a bad request, naming the file and the reason,
      * so a client is told what to send again instead of finding out when the module is opened.
      */
@@ -399,6 +434,58 @@ public final class FileIntegrityValidator {
                 .orElseThrow(() -> new IOException("The document holds no Excel workbook."));
         try (var content = root.createDocumentInputStream(stream)) {
             content.transferTo(OutputStream.nullOutputStream());
+        }
+    }
+
+    /**
+     * Tells that an archive entry unpacks to more than the archive records for it.
+     */
+    public static final class OversizedEntryException extends IOException {
+
+        private OversizedEntryException(String entryName, long declaredSize) {
+            super("The archive entry '%s' unpacks to more than the %d bytes the archive records for it."
+                    .formatted(entryName, declaredSize));
+        }
+    }
+
+    /**
+     * The content of an archive entry that fails once more is read than the archive records for it.
+     */
+    private static final class BoundedEntryStream extends FilterInputStream {
+
+        private final String entryName;
+        private final long declaredSize;
+        private long size;
+
+        private BoundedEntryStream(String entryName, long declaredSize, InputStream content) {
+            super(content);
+            this.entryName = entryName;
+            this.declaredSize = declaredSize;
+        }
+
+        @Override
+        public int read() throws IOException {
+            var value = super.read();
+            if (value != -1) {
+                count(1);
+            }
+            return value;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int length) throws IOException {
+            var read = super.read(buffer, offset, length);
+            if (read > 0) {
+                count(read);
+            }
+            return read;
+        }
+
+        private void count(int read) throws OversizedEntryException {
+            size += read;
+            if (size > declaredSize) {
+                throw new OversizedEntryException(entryName, declaredSize);
+            }
         }
     }
 

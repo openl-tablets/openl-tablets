@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
@@ -19,6 +20,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
@@ -57,6 +60,7 @@ import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.rules.workspace.dtr.impl.MappedRepository;
 import org.openl.rules.workspace.filter.PathFilter;
+import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.service.tables.TableFormatting;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 import org.openl.studio.projects.service.tables.UploadFormatting;
@@ -314,6 +318,48 @@ class ZipProjectSaveStrategyTest {
         var actualAddData = (FileMappingData) actualData.getAdditionalData().values().iterator().next();
         assertEquals(BASE_RULES_LOCATION + "Project 2", actualAddData.getExternalPath());
         assertEquals("custom-name", actualAddData.getInternalPath());
+    }
+
+    /**
+     * An archive that declares more than its checksums are verified for is saved unchecked, so a file of it is read
+     * no further than the size the archive records for it.
+     */
+    @Test
+    void anArchiveWithAFileUnpackingToMoreThanItRecordsIsRefused(@TempDir Path tempFolder) throws Exception {
+        var archive = understatedArchive(tempFolder);
+        mockDesignRepository(MappedRepository.class, "design1", builder -> builder.setVersions(true));
+        var folders = designTimeRepositoryMock.getRepository("design1");
+        captureFileItems(folders);
+        mockDesignRepository(Repository.class, "design2", builder -> builder.setVersions(true));
+        var flat = designTimeRepositoryMock.getRepository("design2");
+        captureStream(flat);
+
+        for (var repository : List.of(folders, flat)) {
+            var model = new CreateUpdateProjectModel("design", "jsmith", "Project 1", null, "Bar", false);
+            var refused = assertThrows(BadRequestException.class, () -> saveStrategy.save(repository, model, archive));
+
+            assertEquals("openl.error.400.file.archive.invalid.message", refused.getErrorCode());
+            assertArrayEquals(new Object[]{
+                    "The archive entry '/Main.xlsx' unpacks to more than the 2 bytes the archive records for it."},
+                    refused.getArgs());
+        }
+        verify(flat, times(0)).save(any(FileData.class), any(InputStream.class));
+    }
+
+    /** An archive whose directory records 2 bytes for a file that unpacks to more. */
+    private static Path understatedArchive(Path folder) throws IOException {
+        var out = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(out)) {
+            zip.putNextEntry(new ZipEntry("Main.xlsx"));
+            zip.write(new byte[64 * 1024]);
+            zip.closeEntry();
+        }
+        var buffer = ByteBuffer.wrap(out.toByteArray()).order(ByteOrder.LITTLE_ENDIAN);
+        // The record of the file in the central directory, and the size it unpacks to in that record.
+        var entry = buffer.limit() - 22 - 46 - "Main.xlsx".length();
+        assertEquals(0x02014b50, buffer.getInt(entry));
+        buffer.putInt(entry + 24, 2);
+        return Files.write(folder.resolve("understated.zip"), buffer.array());
     }
 
     private ProjectDescriptor assertProjectDescriptor(String expectedRootFolder,

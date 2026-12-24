@@ -227,8 +227,13 @@ A project is addressed by `ProjectId`, a deployment by `DeploymentId`. Both trav
   most likely shape of an interrupted upload. None of them is a substitute (EPBDS-16379).
 - **The check is bounded, and every bound narrows what it promises** — an upload above 1000 MB is refused rather
   than checked, an archive that unpacks to more than 2 GB keeps only the structural check, and a workbook above
-  100 MB carried by an archive keeps only the checksum recorded for it. Keep
-  [`upload-integrity.md`](../../Docs/architecture/upload-integrity.md) and the user guide in step with them.
+  100 MB carried by an archive keeps only the checksum recorded for it. Since such an archive is unpacked
+  unchecked, **code that unpacks an uploaded archive to a disk or a repository MUST read every entry through
+  `FileIntegrityValidator.boundedEntry`**, which fails one byte past the size the archive records for the entry
+  (`ZipProjectSaveStrategy`, `ZipFileProjectCreator`). `ZipProjectSaveStrategy` answers such an entry with
+  `refuseOversizedEntry` (`400`), and `ZipFileProjectCreator` with the failure of the project creation (`409`),
+  which names the entry. Keep [`upload-integrity.md`](../../Docs/architecture/upload-integrity.md) and the user
+  guide in step with them.
 - The stream overload returns a stream over a temporary copy that deletes itself on close, so its call site
   **MUST** consume it inside a try-with-resources. The `Path` and `byte[]` overloads leave nothing to clean up,
   and `verifyContent` is the one to call when the content is read only to be checked.

@@ -402,7 +402,7 @@ OpenL Studio provides a control for loading rule projects archived in a ZIP file
 
 ZIP is the only supported archive format — `.rar` or `.7z` archives cannot be used. A project **folder** is accepted as well, because OpenL Studio packs it into a `zip` archive in the browser first and validates it exactly like an uploaded one — the folder must be a project, holding a `rules.xml` or an Excel file at its root.
 
-The archive must also arrive in full. OpenL Studio reads the directory the archive keeps at its end, so an upload that was cut short is rejected instead of becoming a project with part of its content, and checks the files the archive carries against the checksums recorded for them. An archive that unpacks to more than 2 GB keeps the first check and skips the checksums, so that verifying it cannot itself be turned into an attack.
+The archive must also arrive in full. OpenL Studio reads the directory the archive keeps at its end, so an upload that was cut short is rejected instead of becoming a project with part of its content, and checks the files the archive carries against the checksums recorded for them. An archive that unpacks to more than 2 GB keeps the first check and skips the checksums, so that verifying it cannot itself be turned into an attack. Each file of such an archive is unpacked no further than the size the archive records for it: an archive with a file that unpacks to more is rejected, and no project is created or changed.
 
 1.  On the **Projects** page, click **New Project** and then click **From archive**.
 1.  Choose **Archive** or **Folder**, click or drag the necessary zip archive or project folder to the upload area.

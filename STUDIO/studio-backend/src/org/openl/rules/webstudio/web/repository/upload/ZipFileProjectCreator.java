@@ -25,6 +25,7 @@ import org.openl.rules.webstudio.web.repository.upload.zip.ZipCharsetDetector;
 import org.openl.rules.webstudio.web.repository.upload.zip.ZipFromFile;
 import org.openl.rules.workspace.filter.PathFilter;
 import org.openl.rules.workspace.uw.UserWorkspace;
+import org.openl.studio.common.validation.FileIntegrityValidator;
 import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
 
@@ -157,7 +158,9 @@ public class ZipFileProjectCreator extends AProjectCreator {
     private InputStream openEntry(ZipRulesProjectBuilder projectBuilder, ZipEntry item) throws ProjectException {
         try {
             var fileName = projectBuilder.getFolderExtractor().extractFromRootFolder(item.getName());
-            return changeFileIfNeeded(fileName, zipFile.getInputStream(item));
+            // The file is read no further than the size the archive records for it, which the limit was checked on.
+            return changeFileIfNeeded(fileName,
+                    FileIntegrityValidator.boundedEntry(item.getName(), item.getSize(), zipFile.getInputStream(item)));
         } catch (IOException e) {
             throw new ProjectException("Error extracting zip archive", e);
         }

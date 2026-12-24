@@ -39,6 +39,7 @@ import org.openl.rules.webstudio.web.repository.upload.zip.ZipCharsetDetector;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.rules.workspace.filter.PathFilter;
+import org.openl.studio.common.validation.FileIntegrityValidator;
 import org.openl.studio.projects.service.tables.UploadFormatting;
 import org.openl.studio.repositories.model.CreateUpdateProjectModel;
 import org.openl.util.FileTool;
@@ -57,6 +58,9 @@ import org.openl.util.ZipUtils;
  *
  * <p>The ignored paths and the protected files of the archive are left out. An archive that overwrites a project
  * kept in folders keeps the protected files the project holds, such as its {@code pom.xml}.
+ *
+ * <p>A file of the archive is read no further than the size the archive records for it. An archive with a file that
+ * unpacks to more is refused as a bad request, and nothing of it is saved.
  */
 @Component
 @RequiredArgsConstructor
@@ -108,7 +112,32 @@ public class ZipProjectSaveStrategy {
             } finally {
                 FileUtils.deleteQuietly(stage);
             }
+        } catch (IOException | RuntimeException e) {
+            FileIntegrityValidator.refuseOversizedEntry(e);
+            throw e;
         }
+    }
+
+    /**
+     * Opens a file of the archive, read no further than the size the archive records for it.
+     */
+    private static InputStream openBounded(Path file) throws IOException {
+        return FileIntegrityValidator.boundedEntry(file.toString(), Files.size(file), Files.newInputStream(file));
+    }
+
+    /**
+     * The files under a folder of the archive, each read no further than the size the archive records for it.
+     */
+    private static FileChangesFromFolder boundedChanges(Path projectRoot,
+                                                        String folderTo,
+                                                        Predicate<Path> filter,
+                                                        FileAdaptor... adaptors) throws IOException {
+        return new FileChangesFromFolder(projectRoot, folderTo, filter, adaptors) {
+            @Override
+            protected InputStream read(Path path) throws IOException {
+                return openBounded(path);
+            }
+        };
     }
 
     /**
@@ -152,7 +181,7 @@ public class ZipProjectSaveStrategy {
                                  List<FileItem> kept,
                                  FileAdaptor... adaptors) throws IOException {
         if (repository.supports().folders()) {
-            try (var changes = new FileChangesFromFolder(projectRoot, projectData.getName(), filter, adaptors)) {
+            try (var changes = boundedChanges(projectRoot, projectData.getName(), filter, adaptors)) {
                 var added = new ArrayList<>(kept);
                 generatedRulesXml.ifPresent(rulesXml -> added.add(new FileItem(
                         projectData.getName() + "/" + ProjectDescriptor.FILE_NAME, new ByteArrayInputStream(rulesXml))));
@@ -185,8 +214,8 @@ public class ZipProjectSaveStrategy {
                 var target = stage.resolve(file);
                 Files.createDirectories(target.getParent());
                 try (var content = adaptor.accept(source)
-                        ? adaptor.apply(Files.newInputStream(source))
-                        : Files.newInputStream(source)) {
+                        ? adaptor.apply(openBounded(source))
+                        : openBounded(source)) {
                     Files.copy(content, target);
                 }
             }
@@ -210,7 +239,7 @@ public class ZipProjectSaveStrategy {
         Path tmp = FileTool.createTempFile(FileUtils.getBaseName(projectData.getName()), ".zip");
         try {
             try (var zos = new ZipOutputStream(Files.newOutputStream(tmp))) {
-                try (var changes = new FileChangesFromFolder(projectRoot, filter, adaptors)) {
+                try (var changes = boundedChanges(projectRoot, StringUtils.EMPTY, filter, adaptors)) {
                     for (FileItem fileItem : changes) {
                         var name = fileItem.getData().getName();
                         if (name.charAt(0) == '/') {

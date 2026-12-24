@@ -3,12 +3,17 @@ package org.openl.rules.webstudio.web.repository.upload;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
@@ -53,6 +58,47 @@ class ZipFileProjectCreatorTest {
             var refused = assertThrows(ProjectException.class, creator::getProjectBuilder);
 
             assertEquals("Size of the file rules/Main.xlsx is more than 1000 MB.", refused.getMessage());
+        } finally {
+            creator.destroy();
+        }
+    }
+
+    /**
+     * An archive that declares more than its checksums are verified for reaches the creator unchecked, so a file of
+     * it is read no further than the size the archive records for it.
+     */
+    @Test
+    void refusesAFileThatUnpacksToMoreThanTheArchiveRecords() throws Exception {
+        var archive = archiveClaimingSize("rules/Main.xlsx", 2);
+        var creator = new ZipFileProjectCreator(mock(Repository.class),
+                "project.zip",
+                new ByteArrayInputStream(archive),
+                "Project",
+                "",
+                mock(UserWorkspace.class),
+                "Create Project",
+                path -> true,
+                new ZipCharsetDetector(new String[]{"UTF-8"}, path -> true),
+                Map.of());
+        try (var builders = mockConstruction(ZipRulesProjectBuilder.class, (builder, context) -> {
+            var extractor = mock(RootFolderExtractor.class);
+            when(extractor.extractFromRootFolder(anyString())).thenAnswer(name -> name.getArgument(0));
+            when(builder.getFolderExtractor()).thenReturn(extractor);
+            when(builder.addFile(anyString(), any())).thenAnswer(file -> {
+                try (var content = file.<InputStream>getArgument(1)) {
+                    content.readAllBytes();
+                } catch (IOException e) {
+                    throw new ProjectException(e.getMessage(), e);
+                }
+                return true;
+            });
+        })) {
+            var refused = assertThrows(ProjectException.class, creator::getProjectBuilder);
+
+            assertEquals(
+                    "The archive entry 'rules/Main.xlsx' unpacks to more than the 2 bytes the archive records for it.",
+                    refused.getMessage());
+            verify(builders.constructed().getFirst()).cancel();
         } finally {
             creator.destroy();
         }
