@@ -1,17 +1,14 @@
 package org.openl.excel.parser.sax;
 
-import java.io.Serial;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.xssf.model.SharedStrings;
+import org.jspecify.annotations.Nullable;
 import org.xml.sax.Attributes;
 import org.xml.sax.helpers.DefaultHandler;
 
@@ -34,12 +31,11 @@ import org.openl.util.StringUtils;
 @Slf4j
 public class SheetHandler extends DefaultHandler {
 
-    private final SharedStrings sharedStringsTable;
+    private final List<@Nullable String> sharedStrings;
     private final ParserDateUtil parserDateUtil;
     private final boolean use1904Windowing;
     private final MinimalStyleTable stylesTable;
 
-    private final LruCache<Integer, String> lruCache = new LruCache<>(50);
     @Getter
     private Object[][] cells = new Object[0][];
 
@@ -73,11 +69,11 @@ public class SheetHandler extends DefaultHandler {
 
     private final List<CellRangeAddress> mergedCells = new ArrayList<>();
 
-    SheetHandler(SharedStrings sharedStringsTable,
+    SheetHandler(List<@Nullable String> sharedStrings,
                  boolean use1904Windowing,
                  MinimalStyleTable stylesTable,
                  ParserDateUtil parserDateUtil) {
-        this.sharedStringsTable = sharedStringsTable;
+        this.sharedStrings = sharedStrings;
         this.use1904Windowing = use1904Windowing;
         this.stylesTable = stylesTable;
         this.parserDateUtil = parserDateUtil;
@@ -231,18 +227,11 @@ public class SheetHandler extends DefaultHandler {
         }
     }
 
-    private String parseSharedString() {
-        var sstIndex = value.toString();
+    private @Nullable String parseSharedString() {
         try {
-            var idx = Integer.parseInt(sstIndex);
-            var strValue = lruCache.get(idx);
-            if (strValue == null && !lruCache.containsKey(idx)) {
-                strValue = sharedStringsTable.getItemAt(idx).toString();
-                lruCache.put(idx, strValue);
-            }
-            return StringUtils.trimToNull(strValue);
+            return sharedStrings.get(Integer.parseInt(value, 0, value.length(), 10));
         } catch (NumberFormatException ex) {
-            throw new ExcelParseException("Failed to parse SST index '" + sstIndex, ex);
+            throw new ExcelParseException("Failed to parse SST index '" + value, ex);
         }
     }
 
@@ -375,24 +364,6 @@ public class SheetHandler extends DefaultHandler {
     private void arrayCopy(Object[][] from, Object[][] to, int toRow, int toCol) {
         for (var i = 0; i < from.length; i++) {
             System.arraycopy(from[i], 0, to[toRow + i], toCol, from[i].length);
-        }
-    }
-
-    // A map is equal by its entries as the Map contract requires; the size limit is not content.
-    @SuppressWarnings("java:S2160")
-    private static class LruCache<A, B> extends LinkedHashMap<A, B> {
-        @Serial
-        private static final long serialVersionUID = -6937158218983475882L;
-        private final int maxEntries;
-
-        LruCache(final int maxEntries) {
-            super(maxEntries + 1, 1.0f, true);
-            this.maxEntries = maxEntries;
-        }
-
-        @Override
-        protected boolean removeEldestEntry(final Map.Entry<A, B> eldest) {
-            return super.size() > maxEntries;
         }
     }
 

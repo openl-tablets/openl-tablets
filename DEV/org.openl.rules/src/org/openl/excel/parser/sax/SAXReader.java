@@ -26,7 +26,6 @@ import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.util.XMLHelper;
 import org.apache.poi.xssf.eventusermodel.XSSFReader;
 import org.apache.poi.xssf.model.CommentsTable;
-import org.apache.poi.xssf.model.SharedStrings;
 import org.apache.poi.xssf.model.StylesTable;
 import org.apache.poi.xssf.model.ThemesTable;
 import org.apache.poi.xssf.usermodel.XSSFRelation;
@@ -74,7 +73,7 @@ public class SAXReader implements ExcelReader {
     private List<SAXSheetDescriptor> sheets;
     private MinimalStyleTable styleTable;
     /** The shared strings of the workbook, read once for all its sheets. */
-    private @Nullable SharedStrings sharedStrings;
+    private @Nullable List<@Nullable String> sharedStrings;
     /** The workbook, opened once for all the reads of this reader and closed with it. */
     private @Nullable OPCPackage pkg;
 
@@ -128,7 +127,7 @@ public class SAXReader implements ExcelReader {
             initializeNeededData(r);
 
             if (sharedStrings == null) {
-                sharedStrings = r.getSharedStringsTable();
+                sharedStrings = readSharedStrings(pkg());
             }
             var handler = new SheetHandler(sharedStrings,
                     use1904Windowing,
@@ -280,6 +279,19 @@ public class SAXReader implements ExcelReader {
         if (styleTable == null) {
             parseStyles(r, pkg());
         }
+    }
+
+    /** The texts of the shared strings; no text when the workbook has no part with them. */
+    private List<@Nullable String> readSharedStrings(OPCPackage opc)
+            throws IOException, SAXException, ParserConfigurationException {
+        var handler = new SharedStringsHandler();
+        var parts = opc.getPartsByContentType(XSSFRelation.SHARED_STRINGS.getContentType());
+        if (!parts.isEmpty()) {
+            try (var data = parts.getFirst().getInputStream()) {
+                parse(data, handler, false);
+            }
+        }
+        return handler.getStrings();
     }
 
     private void parseStyles(XSSFReader r, OPCPackage opc) {

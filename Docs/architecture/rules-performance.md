@@ -131,8 +131,12 @@ Every formula, method header and type name of a table is parsed by the JavaCC pa
   first of them, and a parser that resolves namespaces looks every name up in them. The sheets are read with that
   switched off, and `SpreadsheetNames` follows the declarations: a name with a prefix and an element of another
   namespace are told apart as before.
-- **One XML parser for a workbook** — `SAXReader` reads the workbook part, the styles and every sheet with one
-  XML parser. Making a parser costs more than reading a small sheet, and a workbook of rules has many of them.
+- **Shared strings as plain texts** — `SharedStringsHandler` reads the texts of the cells into a list. The table of
+  Apache POI makes an XML tree of every text with its fonts first, 29% of the compile time of a project of 1128 small
+  workbooks. The fonts are read only for a table that is shown with them.
+- **One XML parser for a workbook** — `SAXReader` reads the workbook part, the styles, the shared strings and every
+  sheet with one XML parser. Making a parser costs more than reading a small sheet, and a workbook of rules has many
+  of them.
 
 ### Regular expressions
 
