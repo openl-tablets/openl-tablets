@@ -17,11 +17,15 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.Callable;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +57,27 @@ class McpServerProcessTest {
             }).listen(Number(process.env.PORT), process.env.HOST, () => {
               console.log("studio-mcp 1.0 listening on " + process.env.HOST + ", port " + server.address().port);
               console.error("a warning");
+            });
+            """;
+
+    /** Marks its start, listens, and exits with a failure at the first request. */
+    private static final String EXITING_ON_REQUEST = """
+            import { createServer } from "node:http";
+            import { appendFileSync } from "node:fs";
+            appendFileSync("starts", "x");
+            const server = createServer(() => process.exit(1)).listen(0, process.env.HOST, () => {
+              console.log("studio-mcp 1.0 listening on " + process.env.HOST + ", port " + server.address().port);
+            });
+            """;
+
+    /** Marks its start, listens, and exits with a failure right after. */
+    private static final String EXITING_AT_ONCE = """
+            import { createServer } from "node:http";
+            import { appendFileSync } from "node:fs";
+            appendFileSync("starts", "x");
+            const server = createServer(() => {}).listen(0, process.env.HOST, () => {
+              console.log("studio-mcp 1.0 listening on " + process.env.HOST + ", port " + server.address().port);
+              setTimeout(() => process.exit(1), 20);
             });
             """;
 
@@ -185,6 +210,104 @@ class McpServerProcessTest {
 
         assertFalse(server.isRunning());
         assertThrows(ConnectException.class, () -> get(address));
+    }
+
+    @Test
+    void startsTheServerAgainWhenItExitsOnItsOwn() throws Exception {
+        assumeTrue(nodeIsAvailable());
+        bundle(EXITING_ON_REQUEST);
+        server = server(true, NODE);
+        server.restartDelay = Duration.ofMillis(10);
+        server.start();
+        var first = server.address();
+        assertNotNull(first);
+
+        assertThrows(IOException.class, () -> get(first));
+
+        var second = await(() -> server.address());
+        assertNotNull(second, "The server is started again");
+        assertEquals(2, starts());
+        server.stop();
+        assertFalse(server.isRunning());
+    }
+
+    @Test
+    void leavesAServerThatKeepsExitingOffAfterFiveTries() throws Exception {
+        assumeTrue(nodeIsAvailable());
+        bundle(EXITING_AT_ONCE);
+        server = server(true, NODE);
+        server.restartDelay = Duration.ofMillis(1);
+
+        server.start();
+
+        assertEquals(6, await(() -> starts() == 6 ? 6 : null), "The first start and five tries");
+        Awaitility.await("No sixth try")
+                .during(Duration.ofMillis(500))
+                .atMost(Duration.ofSeconds(5))
+                .until(() -> starts() == 6);
+        assertFalse(server.isRunning());
+        assertNull(server.address());
+    }
+
+    @Test
+    void doesNotStartAServerAgainThatWasStopped() throws Exception {
+        assumeTrue(nodeIsAvailable());
+        bundle(EXITING_ON_REQUEST);
+        server = server(true, NODE);
+        server.restartDelay = Duration.ofMillis(1);
+        server.start();
+
+        server.stop();
+
+        Awaitility.await("No start after the stop")
+                .during(Duration.ofMillis(300))
+                .atMost(Duration.ofSeconds(5))
+                .until(() -> starts() == 1);
+        assertFalse(server.isRunning());
+    }
+
+    @Test
+    void doesNotStartASecondServerWhenStoppedAndStartedBeforeARestart() throws Exception {
+        assumeTrue(nodeIsAvailable());
+        bundle(EXITING_ON_REQUEST);
+        server = server(true, NODE);
+        server.restartDelay = Duration.ofSeconds(1);
+        server.start();
+        var first = server.address();
+        assertNotNull(first);
+        assertThrows(IOException.class, () -> get(first));
+        assertNotNull(await(() -> server.address() == null ? first : null), "The server exited");
+        // The restart of the server that exited waits for its delay
+        var restartIsDue = server.restartDelay.plusMillis(500);
+
+        server.stop();
+        server.start();
+
+        var second = server.address();
+        assertNotNull(second);
+        assertEquals(2, starts());
+        Awaitility.await("The restart of the stopped server starts no server next to the new one")
+                .during(restartIsDue)
+                .atMost(restartIsDue.plusSeconds(5))
+                .pollInterval(Duration.ofMillis(20))
+                .until(() -> starts() == 2);
+        assertTrue(server.isRunning());
+        assertEquals(second, server.address());
+    }
+
+    /** How many times the fake server was started: it writes a mark into its folder at each start. */
+    private int starts() throws IOException {
+        var marks = webapp.resolve("WEB-INF/mcp/starts");
+        return Files.exists(marks) ? Files.readString(marks).length() : 0;
+    }
+
+    /** Waits up to 20 seconds for an answer other than {@code null}. */
+    private static <T> T await(Callable<T> answer) throws Exception {
+        return Awaitility.await()
+                .atMost(Duration.ofSeconds(20))
+                .pollDelay(Duration.ZERO)
+                .pollInterval(Duration.ofMillis(20))
+                .until(answer, Objects::nonNull);
     }
 
     @Test

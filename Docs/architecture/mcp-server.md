@@ -246,8 +246,11 @@ sequenceDiagram
   default one grows to tens of megabytes the few short-lived objects of studio-mcp never fill; the smaller one saves
   about a quarter of the memory of the server, for more frequent minor garbage collections.
 - **Failure** — a disabled endpoint, a missing bundle or runtime, an exit or no port named within 20 seconds leaves the
-  endpoint off with one WARN. It does not fail Studio, because the WAR may run where no Node.js exists. A server that
-  exits later is not started again until the next refresh of the context.
+  endpoint off with one WARN. It does not fail Studio, because the WAR may run where no Node.js exists.
+- **Restart** — a server that started and exits later on its own is started again, on a new port and with a new
+  secret, with one WARN for each try. The first try waits a second and each next one twice as long. After five tries
+  in a row the endpoint stays off until the next refresh of the context; a server that has run for a minute starts the
+  count anew. A server the bean stops is not started again.
 - **Settings** — `mcp.enabled` (`true`) and `mcp.node` (`node`, found on the `PATH`).
 
 The bean passes studio-mcp its configuration in the environment, on top of the environment of Studio:

@@ -7,11 +7,13 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -49,6 +51,10 @@ import org.openl.studio.telemetry.OtelEnvironment.Signal;
  * the server restarts with the new settings. It is optional: when it is disabled, when Node.js or the bundle is
  * missing, or when it fails to start, OpenL Studio runs without it and logs a warning.
  *
+ * <p>A server that exits on its own is started again, on a new port and with a new secret. The first try waits a
+ * second, and each next one twice as long as the one before. After five tries in a row the server stays off until the
+ * context is refreshed. A server that has run for a minute starts the count anew.
+ *
  * <p>Each line the server writes goes to the {@code org.openl.studio.mcp.node} logger: standard output as INFO,
  * standard error as WARN. A platform thread of its own reads each stream. The read of the output of a process blocks
  * a thread for as long as the server runs. A virtual thread doing it holds one of the few carriers of the
@@ -72,6 +78,10 @@ class McpServerProcess implements SmartLifecycle, DisposableBean {
     private static final String LOOPBACK = "127.0.0.1";
     private static final long START_TIMEOUT_SECONDS = 20;
     private static final long STOP_TIMEOUT_SECONDS = 10;
+    /** How many times in a row a server that exited on its own is started again. */
+    private static final int MAX_RESTARTS = 5;
+    /** How long a server runs before its exit starts the count of the restarts anew. */
+    private static final Duration STABLE_RUN = Duration.ofMinutes(1);
 
     @Value("${mcp.enabled}")
     private final boolean enabled;
@@ -83,6 +93,17 @@ class McpServerProcess implements SmartLifecycle, DisposableBean {
     private final AtomicReference<@Nullable Process> process = new AtomicReference<>();
     /** The port the server listens on, once it names it. */
     private volatile int port;
+    /** Whether the server is stopped on purpose, so it is not started again. */
+    private volatile boolean stopped;
+    /**
+     * The turn of the server: each start and each stop begins a new one. A restart belongs to the turn of the server
+     * that exited, and is dropped once that turn is over, even when the server is started anew meanwhile.
+     */
+    private final AtomicInteger generation = new AtomicInteger();
+    /** How many times in a row the server was started again. */
+    private final AtomicInteger restarts = new AtomicInteger();
+    /** How long the first restart waits. Each next one waits twice as long as the one before. */
+    Duration restartDelay = Duration.ofSeconds(1);
 
     @Override
     public void start() {
@@ -95,12 +116,11 @@ class McpServerProcess implements SmartLifecycle, DisposableBean {
             log.warn("The built-in MCP server is not available: the war carries no {}/{}.", BUNDLE, ENTRY);
             return;
         }
+        var turn = generation.incrementAndGet();
+        stopped = false;
+        restarts.set(0);
         try {
-            var listening = new CompletableFuture<Integer>();
-            var started = launch(Path.of(home), listening);
-            process.set(started);
-            port = awaitPort(started, listening);
-            log.info("The built-in MCP server is running at /mcp on port {}.", port);
+            run(Path.of(home), turn);
         } catch (IOException e) {
             stop();
             log.warn("The built-in MCP server is not available: {}", e.getMessage());
@@ -110,8 +130,83 @@ class McpServerProcess implements SmartLifecycle, DisposableBean {
         }
     }
 
+    /** Starts the server, waits until it listens and watches for its exit from then on. */
+    private void run(Path home, int turn) throws IOException, InterruptedException {
+        var listening = new CompletableFuture<Integer>();
+        var started = launch(home, listening);
+        process.set(started);
+        port = awaitPort(started, listening);
+        log.info("The built-in MCP server is running at /mcp on port {}.", port);
+        var since = System.nanoTime();
+        started.onExit().thenRun(() -> exited(started, home, since, turn));
+    }
+
+    /** Starts the server again when it exited on its own: a server that was stopped is taken away before it exits. */
+    private void exited(Process exited, Path home, long since, int turn) {
+        if (!process.compareAndSet(exited, null)) {
+            return;
+        }
+        port = 0;
+        if (System.nanoTime() - since >= STABLE_RUN.toNanos()) {
+            restarts.set(0);
+        }
+        startAgain(home, "the server exited with code " + exited.exitValue() + ".", turn);
+    }
+
+    /**
+     * Starts the server again after a delay, unless it was stopped or has failed too many times in a row. A server
+     * of a turn that is over is not started again: the server was stopped, or stopped and started anew, meanwhile.
+     */
+    private void startAgain(Path home, String reason, int turn) {
+        if (isOver(turn)) {
+            return;
+        }
+        var attempt = restarts.incrementAndGet();
+        if (attempt > MAX_RESTARTS) {
+            log.warn("The built-in MCP server is not available: {} It is not started again after {} tries.", reason,
+                    MAX_RESTARTS);
+            return;
+        }
+        var delay = restartDelay.multipliedBy(1L << (attempt - 1));
+        log.warn("The built-in MCP server is started again in {} ms, try {} of {}: {}", delay.toMillis(), attempt,
+                MAX_RESTARTS, reason);
+        Thread.ofPlatform().daemon().name("studio-mcp-restart").start(() -> restart(home, delay, turn));
+    }
+
+    private void restart(Path home, Duration delay, int turn) {
+        try {
+            Thread.sleep(delay);
+            if (isOver(turn)) {
+                return;
+            }
+            run(home, turn);
+            if (stopped) {
+                // Stopped while it was starting
+                halt();
+            }
+        } catch (IOException e) {
+            halt();
+            startAgain(home, e.getMessage(), turn);
+        } catch (InterruptedException e) {
+            halt();
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Tells whether the server was stopped, or stopped and started anew, since the given turn began. */
+    private boolean isOver(int turn) {
+        return stopped || generation.get() != turn;
+    }
+
     @Override
     public void stop() {
+        stopped = true;
+        generation.incrementAndGet();
+        halt();
+    }
+
+    /** Ends the running server, if any. */
+    private void halt() {
         var running = process.getAndSet(null);
         port = 0;
         if (running == null || !running.isAlive()) {

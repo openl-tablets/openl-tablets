@@ -56,7 +56,8 @@ All paths are under `STUDIO/studio-mcp/src`.
    REST call. It passes the request to `127.0.0.1` at the port of the server with its path, query, headers and body, and
    adds two addresses of Studio: the one to call it at, the local address and port the request came in through, in
    `OpenL-Base-Url`, and the one the client opened in `OpenL-Public-Url`. A virtual thread streams the answer back, so
-   no thread of the servlet container waits for the server.
+   no thread of the servlet container waits for the server. A request whose address does not start with the context
+   path of Studio as it is written, such as `/web%73tudio/mcp` for `/webstudio`, answers `400` and is not passed.
 2. A JSON body is read up to 5 MB; a larger one answers `413`, and one that is not JSON answers `400`, both with a
    JSON-RPC error.
 3. A 2026-07-28 request goes to the stateless handler, which builds a fresh `McpServer` and a fresh `OpenLClient` with
@@ -185,6 +186,8 @@ Tool names are bare inside the registry (`get_table`); the `openl_` prefix is ad
 - `McpServerProcess` starts `WEB-INF/mcp/index.mjs` with `--max-semi-space-size=1`, which keeps the young generation
   of V8 at 1 MB per semi-space, and waits for the line the server logs once it listens: its end,
   `listening on <host>, port <port>`, names the free port the server took, and must stay as it is, as the entry point.
+  When the server exits on its own, `McpServerProcess` starts it again with a back-off, five times in a row at most.
+  The legacy sessions and the state of the process are lost with it.
 - Studio sets `PORT` to `0`, `HOST` and `OPENL_VERSION`, the version the server reports in `serverInfo`, and removes
   `NODE_USE_ENV_PROXY`, which would send the calls to Studio through the proxy of the environment; every other variable,
   `NODE_OPTIONS` included, comes from the environment of Studio.
