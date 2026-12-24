@@ -632,8 +632,10 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public Map<String, Object> getAllProperties() {
-        if (allProperties != null) {
-            return allProperties;
+        // Read once: a change of the properties may reset the field between two reads
+        var result = allProperties;
+        if (result != null) {
+            return result;
         }
         var tableAndCategoryProp = mergeLevelProperties(new HashMap<>(fieldValues), categoryProperties);
         var tableAndCategoryAndModuleProp = mergeLevelProperties(tableAndCategoryProp,
@@ -645,8 +647,9 @@ public class TableProperties implements ITableProperties {
                 externalModuleProperties);
         var allTableProperties = mergeLevelProperties(tableAndCategoryAndModuleAndGlobalAndExternalProp,
                 defaultProperties);
-        allProperties = Collections.unmodifiableMap(allTableProperties);
-        return allProperties;
+        result = Collections.unmodifiableMap(allTableProperties);
+        allProperties = result;
+        return result;
     }
 
     public void setFieldValue(String name, Object value) {
@@ -684,7 +687,9 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public Map<String, Object> getAllDimensionalProperties() {
-        if (allDimensionalProperties == null) {
+        // Read once: a change of the properties may reset the field between two reads
+        var result = allDimensionalProperties;
+        if (result == null) {
             var tmp = new HashMap<String, Object>();
             Map<String, Object> props = getAllProperties();
             for (Map.Entry<String, Object> property : props.entrySet()) {
@@ -693,9 +698,10 @@ public class TableProperties implements ITableProperties {
                     tmp.put(propName, property.getValue());
                 }
             }
-            allDimensionalProperties = Collections.unmodifiableMap(tmp);
+            result = Collections.unmodifiableMap(tmp);
+            allDimensionalProperties = result;
         }
-        return allDimensionalProperties;
+        return result;
     }
 
     private void reset() {
