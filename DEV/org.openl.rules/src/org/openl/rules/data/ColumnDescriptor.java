@@ -243,24 +243,30 @@ public class ColumnDescriptor {
         valuesTable = LogicalTableHelper.make1ColumnTable(valuesTable);
 
         env.pushThis(literal);
-        if (supportMultirows) {
-            processWithMultiRowsSupport(literal, valuesTable, toolAdapter, env, aggregateType, paramType);
-        } else {
-            Object res;
-            if (valuesAnArray) {
-                res = getArrayValues(valuesTable, toolAdapter, aggregateType, paramType);
+        // a field of an array element replaces the array, so the target is the one the environment holds at the end
+        Object target;
+        try {
+            if (supportMultirows) {
+                processWithMultiRowsSupport(literal, valuesTable, toolAdapter, env, aggregateType, paramType);
             } else {
-                var sourceGrid = valuesTable.getSource().getSubtable(0, 0, 1, 1);
-                var logicalTable = LogicalTableHelper.logicalTable(sourceGrid).getSubtable(0, 0, 1, 1);
-                res = getSingleValue(logicalTable, toolAdapter, paramType);
+                Object res;
+                if (valuesAnArray) {
+                    res = getArrayValues(valuesTable, toolAdapter, aggregateType, paramType);
+                } else {
+                    var sourceGrid = valuesTable.getSource().getSubtable(0, 0, 1, 1);
+                    var logicalTable = LogicalTableHelper.logicalTable(sourceGrid).getSubtable(0, 0, 1, 1);
+                    res = getSingleValue(logicalTable, toolAdapter, paramType);
+                }
+                if (res != null) {
+                    field.set(literal, res, env);
+                } else if (allowsNullObject) {
+                    field.set(literal, paramType.nullObject(), env);
+                }
             }
-            if (res != null) {
-                field.set(literal, res, env);
-            } else if (allowsNullObject) {
-                field.set(literal, paramType.nullObject(), env);
-            }
+        } finally {
+            target = env.popThis();
         }
-        return env.popThis();
+        return target;
     }
 
     public void setFieldValue(Object literal, @Nullable Object res, IRuntimeEnv env) {

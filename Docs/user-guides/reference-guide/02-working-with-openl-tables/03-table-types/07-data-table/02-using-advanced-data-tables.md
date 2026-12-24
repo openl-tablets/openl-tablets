@@ -28,6 +28,8 @@ There might be a situation when a user needs a Data table column with unique val
 
 *A Data table with unique \_PK\_ column*
 
+A value of the \_PK\_ column that two rows have is an error, `Duplicated key in an unique index: <value>`, on the cell that repeats it.
+
 If the \_PK\_ column is not defined, the first column of the table is used as a primary key. This is called an **implicit definition** of the primary key.
 
 ![Referring from one Data table to another using a primary key](../../../ref-guide-images/referringFromOneDataTableAnother.png)

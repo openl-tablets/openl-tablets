@@ -96,6 +96,14 @@ public interface ITable {
 
     void setModel(ITableModel dataModel);
 
+    /**
+     * Gives a row its {@code _PK_} value.
+     *
+     * <p>A value another row has already is not set. The table reports it as an error on the cell of the row when its
+     * rows are loaded.
+     *
+     * <p>A row that is given another value gives up its previous one, so another row may take it.
+     */
     void setPrimaryIndexKey(int row, String value);
 
     void clearOddDataForExecutionMode();

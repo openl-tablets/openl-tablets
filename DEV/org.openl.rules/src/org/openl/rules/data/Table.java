@@ -28,7 +28,6 @@ import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.exception.OpenLCompilationException;
-import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.OpenlToolAdaptor;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -69,7 +68,10 @@ public class Table implements ITable {
     private @Nullable List<Map<String, int[]>> elementIndexes;
 
     private BiMap<Integer, Object> rowIndexMap;
-    private BiMap<Integer, String> primaryIndexMap;
+    private @Nullable Map<Integer, String> primaryIndexMap;
+    private final Map<String, Integer> primaryKeyRows = new HashMap<>();
+    /** The rows whose {@code _PK_} value another row has taken, with that value, in the order of the rows. */
+    private final Map<Integer, String> duplicatedKeyRows = new TreeMap<>();
     private Map<Integer, Integer> dataIdxToTableRowNum;
     @Getter
     private XlsNodeTypes xlsNodeType;
@@ -420,33 +422,56 @@ public class Table implements ITable {
         var rows = logicalTable.getHeight();
         var startRow = getStartRowForData();
 
-        if (tableSyntaxNode.getNodeType() == XlsNodeTypes.XLS_DATA && isSupportMultirow()) {
-            // process not merged rows as merged if they have the same value in first column
-            var resultContainer = new ArrayList<>();
-            var dataContexts = new ArrayList<DatatypeArrayMultiRowElementContext>();
+        try {
+            if (tableSyntaxNode.getNodeType() == XlsNodeTypes.XLS_DATA && isSupportMultirow()) {
+                // process not merged rows as merged if they have the same value in first column
+                var resultContainer = new ArrayList<>();
+                var dataContexts = new ArrayList<DatatypeArrayMultiRowElementContext>();
 
-            processMultirowDataTable(resultContainer, openlAdapter, dataContexts, startRow, rows);
+                processMultirowDataTable(resultContainer, openlAdapter, dataContexts, startRow, rows);
 
-            dataArray = Array.newInstance(dataModel.getInstanceClass(), resultContainer.size());
-            for (var i = 0; i < resultContainer.size(); i++) {
-                ArrayElements.set(dataArray, i, resultContainer.get(i));
-            }
-            this.dataContextCache = Collections.unmodifiableList(dataContexts);
-        } else {
-            dataArray = Array.newInstance(dataModel.getInstanceClass(), rows - startRow);
-            var multiRowGroups = getMultiRowGroups();
-            // the references of a row find the multi-row elements the row defined
-            var dataContexts = multiRowGroups.isEmpty() ? null : new ArrayList<DatatypeArrayMultiRowElementContext>();
-            for (var rowNum = startRow; rowNum < rows; rowNum++) {
-                var context = processRow(openlAdapter, multiRowGroups, startRow, rowNum);
+                dataArray = Array.newInstance(dataModel.getInstanceClass(), resultContainer.size());
+                for (var i = 0; i < resultContainer.size(); i++) {
+                    ArrayElements.set(dataArray, i, resultContainer.get(i));
+                }
+                this.dataContextCache = Collections.unmodifiableList(dataContexts);
+            } else {
+                dataArray = Array.newInstance(dataModel.getInstanceClass(), rows - startRow);
+                var multiRowGroups = getMultiRowGroups();
+                // the references of a row find the multi-row elements the row defined
+                var dataContexts = multiRowGroups.isEmpty() ? null
+                        : new ArrayList<DatatypeArrayMultiRowElementContext>();
+                for (var rowNum = startRow; rowNum < rows; rowNum++) {
+                    var context = processRow(openlAdapter, multiRowGroups, startRow, rowNum);
+                    if (dataContexts != null) {
+                        dataContexts.add(context);
+                    }
+                }
                 if (dataContexts != null) {
-                    dataContexts.add(context);
+                    this.dataContextCache = Collections.unmodifiableList(dataContexts);
                 }
             }
-            if (dataContexts != null) {
-                this.dataContextCache = Collections.unmodifiableList(dataContexts);
-            }
+        } finally {
+            // the rows read before a failure tell their repeated keys too
+            reportDuplicatedKeys(openlAdapter.getBindingContext(), startRow);
         }
+    }
+
+    /**
+     * Reports each {@code _PK_} value another row has taken as an error on the cell that repeats it.
+     */
+    private void reportDuplicatedKeys(IBindingContext bindingContext, int startRow) {
+        var keyColumn = Arrays.stream(dataModel.getDescriptors())
+                .filter(descriptor -> descriptor != null && descriptor.isPrimaryKey())
+                .findFirst();
+        if (keyColumn.isPresent()) {
+            duplicatedKeyRows.forEach((row, key) -> BindHelper.processError(
+                    MessageUtils.getDuplicatedKeyIndexErrorMessage(key),
+                    new GridCellSourceCodeModule(
+                            logicalTable.getSubtable(keyColumn.get().getColumnIdx(), row + startRow, 1, 1).getSource()),
+                    bindingContext));
+        }
+        duplicatedKeyRows.clear();
     }
 
     /**
@@ -1038,13 +1063,18 @@ public class Table implements ITable {
     @Override
     public synchronized void setPrimaryIndexKey(int row, String value) {
         if (primaryIndexMap == null) {
-            primaryIndexMap = new BiMap<>();
+            primaryIndexMap = new HashMap<>();
         }
-        var oldRow = primaryIndexMap.getKey(value);
+        var oldRow = primaryKeyRows.putIfAbsent(value, row);
         if (oldRow != null && row != oldRow) {
-            throw new OpenLRuntimeException("Duplicated key: %s in rows %s and %s.".formatted(value, oldRow, row));
+            duplicatedKeyRows.put(row, value);
+            return;
         }
-        primaryIndexMap.put(row, value);
+        var previous = primaryIndexMap.put(row, value);
+        if (previous != null && !previous.equals(value)) {
+            // the row gave up its previous key, so another row may take it
+            primaryKeyRows.remove(previous, row);
+        }
     }
 
     @Override

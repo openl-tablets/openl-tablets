@@ -1,0 +1,8 @@
+<project>
+    <name>Duplicated_PK_in_Data_table</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

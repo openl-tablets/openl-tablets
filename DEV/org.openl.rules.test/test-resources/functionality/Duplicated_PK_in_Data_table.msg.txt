@@ -1,0 +1,2 @@
+ERROR: Duplicated key in an unique index: first
+ERROR: Duplicated key in an unique index: first

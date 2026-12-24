@@ -80,6 +80,10 @@ their own, as listed for the developers.
   when they came from one workbook. A text that a rule builds, such as `"ab" + "c"`, a text passed to the rule in a
   request, and a text longer than 500 characters in a cell are still not always strictly equal to an equal text.
   Compare texts with `==` and `!=`, which work as before.
+* **A `_PK_` value given to two rows of a Data table is an error.** The cell that repeats the value gets
+  `Duplicated key in an unique index: <value>`, and the other rows are loaded. Before, a repeated value of up to
+  4 characters failed the whole table with `Duplicated key: <value> in rows 0 and 1.`, and a longer one compiled,
+  the reference to it finding one of the rows. Give each row a value of its own.
 
 ## Administrators
 
