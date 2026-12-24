@@ -104,6 +104,19 @@ class JWTValidatorTest {
     }
 
     @Test
+    void aTokenOfAnyListedIssuerIsAccepted(@TempDir Path tempDir) throws Exception {
+        var key = RsaJwkGenerator.generateJwk(2048);
+        key.setKeyId("key-1");
+        var validator = validator(tempDir, key, "https://first.example.com , https://second.example.com,");
+
+        assertTrue(validator.authorize(withToken(token(key, "https://first.example.com", "token-1", 10))));
+        assertTrue(validator.authorize(withToken(token(key, "https://second.example.com", "token-2", 10))));
+        assertFalse(validator.authorize(withToken(token(key, "https://third.example.com", "token-3", 10))));
+        assertFalse(validator.authorize(
+                withToken(token(key, "https://first.example.com , https://second.example.com,", "token-4", 10))));
+    }
+
+    @Test
     void aRefusedTokenIsDescribedWithoutItsClaims() throws Exception {
         var key = RsaJwkGenerator.generateJwk(2048);
         var consumer = new JwtConsumerBuilder().setRequireExpirationTime()

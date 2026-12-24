@@ -776,19 +776,26 @@ ruleservice.authentication.jwks = https://accounts.example.com/oauth2/v3/certs
 ruleservice.authentication.aud = https://openl-tablets.org
 ```
 
-| Property                             | Description                                                                                                                                                                             |
-|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ruleservice.authentication.enabled` | Turns the authentication on. The default value is `false`.                                                                                                                              |
-| `ruleservice.authentication.iss`     | The issuer a token must come from, as its `iss` claim names it. Required: the application does not start without it.                                                                    |
-| `ruleservice.authentication.jwks`    | The URL of the JSON Web Key Set that holds the public keys of the issuer. Required. An `https:` URL is read again as the issuer changes its keys; any other URL is read once, at start. |
-| `ruleservice.authentication.aud`     | A comma-separated list of audiences. The `aud` claim of a token must name one of them. The default value is `https://openl-tablets.org`.                                                |
+- **`ruleservice.authentication.enabled`** — Turns the authentication on. The default value is `false`.
+- **`ruleservice.authentication.iss`** — A comma-separated list of the issuers a token may come from, as its `iss`
+  claim names them. Spaces around an issuer are ignored. Required: the application does not start without it.
+- **`ruleservice.authentication.jwks`** — The URL of the JSON Web Key Set that holds the public keys of the issuer.
+  Required. An `https:` URL is read again as the issuer changes its keys; any other URL is read once, at start.
+- **`ruleservice.authentication.aud`** — A comma-separated list of audiences. The `aud` claim of a token must name
+  one of them. The default value is `https://openl-tablets.org`.
+
+Several issuers are listed as follows. All of them must sign with keys of the one key set:
+
+```properties
+ruleservice.authentication.iss = https://accounts.example.com, https://login.example.org
+```
 
 A client sends the token in the `Authorization: Bearer <token>` header. A token is accepted when all of the following
 is true:
 
 - its signature is verified by a key of the key set;
 - it has the `exp` claim and is not expired, with 30 seconds allowed for a difference of the clocks;
-- its `iss` claim is the configured issuer;
+- its `iss` claim is one of the configured issuers;
 - its `aud` claim names a configured audience.
 
 A request without an accepted token is answered with `401 Unauthorized`.

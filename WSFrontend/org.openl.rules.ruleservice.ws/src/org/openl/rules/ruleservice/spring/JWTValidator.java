@@ -87,7 +87,7 @@ public class JWTValidator implements AuthorizationChecker {
         this.jwtConsumer = new JwtConsumerBuilder()
                 .setRequireExpirationTime() // the JWT must have an expiration time
                 .setAllowedClockSkewInSeconds(30) // allow some leeway in validating time based claims to account for clock skew
-                .setExpectedIssuer(env.getProperty("ruleservice.authentication.iss")) // whom the JWT needs to have been issued by
+                .setExpectedIssuers(true, expectedIssuers) // whom the JWT needs to have been issued by: one of the list
                 .setExpectedAudience(StringUtils.split(env.getProperty("ruleservice.authentication.aud"), ',')) // to whom the JWT is intended for
                 .setVerificationKeyResolver(jwksResolver) // verify the signature with the public key
                 .setJwsAlgorithmConstraints(AlgorithmConstraints.DISALLOW_NONE) // allow all algorithms
