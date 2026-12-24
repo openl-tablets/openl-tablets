@@ -1,25 +1,29 @@
 package org.openl.rules.dt;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
-import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+/** Gathers the numbers of the rules of a node of an index, in the order they are added. */
+@NoArgsConstructor
 public class DecisionTableRuleNodeBuilder {
 
-    @Getter
-    private final List<Integer> rules;
+    private static final int INITIAL_CAPACITY = 4;
 
-    public DecisionTableRuleNodeBuilder() {
-        this.rules = new ArrayList<>();
-    }
+    // Grown when it is full. Most nodes of an index hold a rule or two, and a few hold all the rules of a table.
+    private int[] rules = DecisionTableRuleNode.ZERO_ARRAY;
+    private int size;
 
     public DecisionTableRuleNodeBuilder(DecisionTableRuleNodeBuilder emptyBuilder) {
-        this.rules = new ArrayList<>(emptyBuilder.rules);
+        this.rules = emptyBuilder.makeRulesAry();
+        this.size = rules.length;
     }
 
     public void addRule(int rule) {
-        rules.add(rule);
+        if (size == rules.length) {
+            rules = Arrays.copyOf(rules, Math.max(INITIAL_CAPACITY, size * 2));
+        }
+        rules[size++] = rule;
     }
 
     /**
@@ -28,8 +32,8 @@ public class DecisionTableRuleNodeBuilder {
      * <p>A rule whose cell lists the same value twice is added once for that value, so it is selected once.
      */
     public void addRuleOnce(int rule) {
-        if (rules.isEmpty() || rules.getLast() != rule) {
-            rules.add(rule);
+        if (size == 0 || rules[size - 1] != rule) {
+            addRule(rule);
         }
     }
 
@@ -38,16 +42,6 @@ public class DecisionTableRuleNodeBuilder {
     }
 
     public int[] makeRulesAry() {
-
-        var size = rules.size();
-        if (size == 0) {
-            return DecisionTableRuleNode.ZERO_ARRAY;
-        }
-        int[] res = new int[size];
-
-        for (var i = 0; i < res.length; i++) {
-            res[i] = rules.get(i);
-        }
-        return res;
+        return size == 0 ? DecisionTableRuleNode.ZERO_ARRAY : Arrays.copyOf(rules, size);
     }
 }
