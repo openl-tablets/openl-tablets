@@ -29,9 +29,9 @@ import org.openl.util.ClassUtils;
  * primitive among them, it calls nothing and answers the array of arguments itself, which no method it calls has
  * seen: the caller then calls the method by reflection, which converts or rejects such arguments.
  * <p>
- * A static method of two parameters also gets a class that takes the two arguments themselves, so its caller makes
- * no array for them. It is a {@link BiFunction} of the first and the second argument, and it answers itself when
- * an argument does not fit.
+ * A static method of one or two parameters also gets a class that takes the arguments themselves, so its caller makes
+ * no array for them. It is a {@link BiFunction} of the first and the second argument, the second not read for a method
+ * of one parameter, and it answers itself when an argument does not fit.
  * <p>
  * A method of a class this engine sees is called from a hidden class, which is unloaded together with its user. A
  * method of a class in an {@link OpenLClassLoader}, such as a datatype bean, is called from a class defined in that
@@ -63,11 +63,12 @@ final class DirectCalls {
     }
 
     /**
-     * A direct call of {@code method} that takes its two arguments without an array, or {@code null} when none can
-     * be made: the method is not static, takes another number of parameters or allows no direct call at all.
+     * A direct call of {@code method} that takes its one or two arguments without an array, or {@code null} when none
+     * can be made: the method is not static, takes another number of parameters or allows no direct call at all.
      */
     static @Nullable BiFunction<Object, Object, Object> ofPair(Method method) {
-        if (!Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 2) {
+        var parameters = method.getParameterCount();
+        if (!Modifier.isStatic(method.getModifiers()) || parameters < 1 || parameters > 2) {
             return null;
         }
         return define(method, true);

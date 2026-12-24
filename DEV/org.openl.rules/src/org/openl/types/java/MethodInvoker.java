@@ -34,7 +34,7 @@ public final class MethodInvoker {
         throw new IllegalStateException("A method called by reflection has no direct call.");
     };
 
-    // Marks a method whose two arguments always go in an array.
+    // Marks a method whose arguments always go in an array.
     private static final BiFunction<Object, Object, Object> NO_PAIR = (first, second) -> {
         throw new IllegalStateException("A method called with an array of arguments has no call of two.");
     };
@@ -44,7 +44,8 @@ public final class MethodInvoker {
 
     // Unset until the method is hot. A stateless function, so a racy read is safe.
     private @Nullable BiFunction<Object, Object[], Object> direct;
-    // The direct call of a static method of two parameters that takes them without an array. Unset until it is hot.
+    // The direct call of a static method of one or two parameters that takes them without an array. Unset until it is
+    // hot.
     private @Nullable BiFunction<Object, Object, Object> pair;
     // Counts calls up to HOT_CALLS. Lost increments only delay the generation.
     private int calls;
@@ -101,8 +102,10 @@ public final class MethodInvoker {
     }
 
     /**
-     * Calls a static method of two parameters with the two arguments, as {@link #invoke(Object, Object[])} does with
-     * an array of them. A hot method gets them without an array being made.
+     * Calls a static method of one or two parameters with the arguments themselves, as
+     * {@link #invoke(Object, Object[])} does with an array of them. A hot method gets them without an array being made.
+     *
+     * @param second the second argument, not used when the method takes one
      */
     @SuppressWarnings("java:S1181")
     public @Nullable Object invokeStatic(@Nullable Object first, @Nullable Object second)
@@ -130,7 +133,7 @@ public final class MethodInvoker {
                 return result;
             }
         }
-        return method.invoke(null, first, second);
+        return method.getParameterCount() == 1 ? method.invoke(null, first) : method.invoke(null, first, second);
     }
 
     private synchronized BiFunction<Object, Object, Object> pairCall() {
@@ -168,7 +171,7 @@ public final class MethodInvoker {
     }
 
     /**
-     * Whether the two arguments of the method go to it directly, without an array.
+     * Whether the one or two arguments of the method go to it directly, without an array.
      */
     boolean isPairDirect() {
         var call = pair;

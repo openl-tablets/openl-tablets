@@ -1,5 +1,7 @@
 package org.openl.binding.impl;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBoundNode;
 import org.openl.exception.OpenLRuntimeException;
@@ -15,6 +17,8 @@ import org.openl.vm.IRuntimeEnv;
 public class MethodBoundNode extends ATargetBoundNode {
 
     protected final IMethodCaller boundMethod;
+    /** The call of the method when it takes the arguments without an array of them. */
+    final @Nullable StaticCall staticCall;
 
     public MethodBoundNode(ISyntaxNode syntaxNode, IMethodCaller methodCaller, IBoundNode... child) {
         this(syntaxNode, null, methodCaller, child);
@@ -24,12 +28,16 @@ public class MethodBoundNode extends ATargetBoundNode {
                            IBoundNode targetNode, IMethodCaller methodCaller, IBoundNode... child) {
         super(syntaxNode, targetNode, child);
         this.boundMethod = methodCaller;
+        this.staticCall = StaticCall.of(methodCaller, children);
     }
 
     @Override
     protected Object evaluateRuntime(IRuntimeEnv env) {
         try {
             var target = getTarget(env);
+            if (staticCall != null) {
+                return staticCall.evaluate(env);
+            }
             var pars = evaluateChildren(env);
             if (target == null && !(boundMethod instanceof TypeBindingContext.LocalVarMethodCaller)
                     && !boundMethod.getMethod().isStatic()) {

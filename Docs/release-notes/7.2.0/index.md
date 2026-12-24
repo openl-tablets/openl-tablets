@@ -38,8 +38,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   result, so it runs faster. A formula in such a column that changed data or wrote a log no longer runs.
 * A call that converts its arguments to the types of the parameters, such as a whole number passed for a `Double`,
   allocates less memory.
-* The operators of formulas, such as `+` and `==`, no longer put their operands into an array: the rules of real projects
-  allocate a quarter to 40% less memory.
+* The operators of formulas, such as `+` and `==`, and functions of one or two arguments, such as `round` and `isEmpty`,
+  no longer put their arguments into an array: the rules of real projects allocate a quarter to 40% less memory.
 * The `getValues` function gathers the values of a vocabulary when the rules compile instead of on every call, so it
   runs faster.
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.

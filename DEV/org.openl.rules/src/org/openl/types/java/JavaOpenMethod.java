@@ -91,10 +91,12 @@ public class JavaOpenMethod implements IOpenMethod, IMethodSignature {
     }
 
     /**
-     * Calls this static method of two parameters with the two arguments, as
+     * Calls this static method of one or two parameters with the arguments themselves, as
      * {@link #invoke(Object, Object[], IRuntimeEnv)} does with an array of them, which is not made here.
+     *
+     * @param second the second argument, not used when the method takes one
      */
-    public Object invokeStatic(Object first, Object second) {
+    public Object invokeStatic(@Nullable Object first, @Nullable Object second) {
         try {
             return invoker().invokeStatic(first, second);
         } catch (Exception t) {
@@ -102,9 +104,14 @@ public class JavaOpenMethod implements IOpenMethod, IMethodSignature {
         }
     }
 
-    /** Whether {@link #invokeStatic(Object, Object)} calls this method: a static one of two parameters. */
+    /** Whether this method is a static one of two parameters. */
     public boolean isStaticOfTwo() {
         return isStatic() && method.getParameterCount() == 2;
+    }
+
+    /** Whether {@link #invokeStatic(Object, Object)} calls this method: a static one of one or two parameters. */
+    public boolean isStaticOfOneOrTwo() {
+        return isStatic() && (method.getParameterCount() == 1 || method.getParameterCount() == 2);
     }
 
     private MethodInvoker invoker() {
