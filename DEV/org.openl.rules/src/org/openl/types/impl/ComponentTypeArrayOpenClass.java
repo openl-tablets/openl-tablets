@@ -2,7 +2,7 @@ package org.openl.types.impl;
 
 import java.lang.reflect.Array;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -20,9 +20,9 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
 
     @Getter
     protected final IOpenClass componentClass;
-    protected final HashMap<String, IOpenField> fieldsByName;
-    @Getter
-    private final String javaName;
+    /** The only field of an array, the same for all of them: a large module names tens of thousands of array types. */
+    private static final Map<String, IOpenField> FIELDS = Collections
+            .singletonMap("length", new ComponentTypeArrayLengthOpenField());
     private static final Collection<IOpenClass> OBJECT_CLASS = Set.of(JavaOpenClass.OBJECT);
     private Class<?> instanceClass;
 
@@ -38,11 +38,7 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
     }
 
     public ComponentTypeArrayOpenClass(IOpenClass componentClass) {
-        var lengthOpenField = new ComponentTypeArrayLengthOpenField();
         this.componentClass = Objects.requireNonNull(componentClass, "componentClass cannot be null");
-        this.fieldsByName = HashMap.newHashMap(1);
-        this.fieldsByName.put(lengthOpenField.getName(), lengthOpenField);
-        this.javaName = createJavaName(componentClass);
     }
 
     @Override
@@ -62,7 +58,7 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
 
     @Override
     protected Map<String, IOpenField> fieldMap() {
-        return fieldsByName;
+        return FIELDS;
     }
 
     @Override
@@ -103,7 +99,8 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
         return componentClass.getName() + "[]";
     }
 
-    private static String createJavaName(IOpenClass componentClass) {
+    @Override
+    public String getJavaName() {
         var componentName = componentClass.getJavaName();
         if (componentName.charAt(0) == '[') {
             return '[' + componentName;
@@ -157,7 +154,7 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
 
     @Override
     public String toString() {
-        return javaName;
+        return getJavaName();
     }
 
 }

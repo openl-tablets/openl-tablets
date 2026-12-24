@@ -3,7 +3,6 @@ package org.openl.rules.calc;
 import java.util.Map;
 import java.util.Objects;
 
-import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.binding.RecursiveSpreadsheetMethodPreBindingException;
@@ -27,18 +26,14 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
      */
     @SuppressWarnings("java:S3077")
     private volatile @Nullable Cell cellBefore;
-    @Getter
-    private final IOpenClass[] declaringClasses;
 
     public CustomSpreadsheetResultField(CustomSpreadsheetResultOpenClass declaringClass, IOpenField field) {
         super(declaringClass, field.getName(), null);
         this.field = Objects.requireNonNull(field, "field cannot be null");
-        this.declaringClasses = new IOpenClass[]{declaringClass};
     }
 
     public CustomSpreadsheetResultField(IOpenClass declaringClass, String name, IOpenClass type) {
         super(declaringClass, name, type);
-        this.declaringClasses = new IOpenClass[]{declaringClass};
     }
 
     @Override
@@ -89,6 +84,12 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
             }
         }
         return super.getType();
+    }
+
+    @Override
+    public IOpenClass[] getDeclaringClasses() {
+        // Made when asked for: a large module keeps hundreds of thousands of these fields
+        return new IOpenClass[]{getDeclaringClass()};
     }
 
     /** Whether {@link #getType()} gives the same type from now on. */
