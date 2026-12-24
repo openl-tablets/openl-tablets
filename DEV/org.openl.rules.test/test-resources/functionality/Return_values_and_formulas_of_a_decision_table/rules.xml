@@ -1,0 +1,8 @@
+<project>
+    <name>Return_values_and_formulas_of_a_decision_table</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>
