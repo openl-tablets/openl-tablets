@@ -4,6 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -95,6 +96,33 @@ class McpProxyTest {
         assertEquals("abc", response.getHeader("Mcp-Session-Id"));
         assertNull(response.getHeader("Date"));
         assertEquals("{\"result\":{}}", response.getContentAsString());
+    }
+
+    @Test
+    void refusesARequestWhoseAddressSpellsTheContextPathAnotherWay() {
+        var request = request("POST");
+        // The container decodes the address and takes it for the context path /studio
+        request.setRequestURI("/stu%64io/mcp");
+
+        var response = new MockHttpServletResponse();
+        proxy.proxy(request, response, URI.create("http://127.0.0.1:" + server.getAddress().getPort()));
+
+        assertEquals(400, response.getStatus());
+        assertFalse(request.isAsyncStarted(), "Nothing is sent to the server");
+    }
+
+    @Test
+    void keepsARequestWhosePathNamesAnotherHostOnTheServer() {
+        var request = request("POST");
+        request.setRequestURI("/studio//attacker.example.com/mcp");
+        request.setQueryString("trace=1");
+
+        var sent = McpProxy.toServer(request, URI.create("http://127.0.0.1:3000")).uri();
+
+        assertEquals("127.0.0.1", sent.getHost());
+        assertEquals(3000, sent.getPort());
+        assertEquals("//attacker.example.com/mcp", sent.getRawPath());
+        assertEquals("trace=1", sent.getRawQuery());
     }
 
     @Test

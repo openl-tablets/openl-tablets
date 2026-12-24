@@ -71,8 +71,16 @@ final class McpProxy implements AutoCloseable {
     /**
      * Sends the request to the server at the given address and streams its answer back. The exchange runs on a
      * thread of its own, so the thread of the container is free while the server works.
+     *
+     * <p>A request is answered with {@code 400} and not sent when its address does not start with the context path
+     * of OpenL Studio as it is written, such as one with an encoded letter in that path.
      */
     void proxy(HttpServletRequest request, HttpServletResponse response, URI server) {
+        if (!request.getRequestURI().startsWith(request.getContextPath() + "/")) {
+            // An encoded letter in the context path: the path after it cannot be told by the length of that path
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
         var toServer = toServer(request, server);
         var async = request.startAsync();
         async.setTimeout(0);
@@ -136,11 +144,14 @@ final class McpProxy implements AutoCloseable {
         }
     }
 
-    private static HttpRequest toServer(HttpServletRequest request, URI server) {
+    static HttpRequest toServer(HttpServletRequest request, URI server) {
         var path = request.getRequestURI().substring(request.getContextPath().length());
         var query = request.getQueryString();
-        var builder = HttpRequest.newBuilder(server.resolve(query == null ? path : path + "?" + query))
-                .method(request.getMethod(), body(request));
+        // The path is added to the address of the server as it is: resolved against it, a path starting with
+        // "//host" would name another host, and the request with the secret of the server would go there.
+        var target = URI.create(server.getScheme() + "://" + server.getRawAuthority() + path
+                + (query == null ? "" : "?" + query));
+        var builder = HttpRequest.newBuilder(target).method(request.getMethod(), body(request));
         for (var name : Collections.list(request.getHeaderNames())) {
             if (passes(name)) {
                 Collections.list(request.getHeaders(name)).forEach(value -> builder.header(name, value));
