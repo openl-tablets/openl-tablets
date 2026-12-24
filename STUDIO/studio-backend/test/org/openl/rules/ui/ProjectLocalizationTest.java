@@ -3,8 +3,14 @@ package org.openl.rules.ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -12,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,9 +26,11 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openl.message.OpenLFileMessage;
 import org.openl.message.OpenLMessage;
 import org.openl.rules.binding.MessageCall;
+import org.openl.rules.binding.OpenLMessageSource;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.model.ProjectDescriptor;
+import org.openl.rules.validation.LocalizationCheck;
 import org.openl.syntax.ISyntaxNode;
 
 class ProjectLocalizationTest {
@@ -150,6 +159,31 @@ class ProjectLocalizationTest {
         assertEquals(0, status.getWarningsCount());
         assertEquals(List.of(), missingKeys(localization, claims));
         assertFalse(localization.isOf(folder));
+    }
+
+    @Test
+    void aCheckThatFailsLeavesNoFileOfTheProjectOpen() throws IOException {
+        Files.writeString(folder.resolve("probe.txt"), "probe");
+        var localization = new ProjectLocalization();
+        var failure = new IllegalStateException("failed");
+
+        var loader = new AtomicReference<ClassLoader>();
+        try (var sources = mockConstruction(OpenLMessageSource.class,
+                (source, context) -> loader.set((ClassLoader) context.arguments().getFirst()));
+             var checks = mockStatic(LocalizationCheck.class)) {
+            checks.when(() -> LocalizationCheck.check(any(), any())).thenThrow(failure);
+            var project = project();
+            List<ProjectDescriptor> projects = List.of();
+            Map<IDependencyLoader, XlsModuleOpenClass> modules = Map.of();
+            List<IDependencyLoader> loaders = List.of();
+
+            assertSame(failure, assertThrows(IllegalStateException.class,
+                    () -> localization.checkFiles(project, projects, modules, loaders)));
+
+            assertEquals(1, sources.constructed().size());
+        }
+        // A closed class loader finds nothing
+        assertNull(loader.get().getResource("probe.txt"));
     }
 
     private ProjectDescriptor project() {

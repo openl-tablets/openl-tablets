@@ -123,14 +123,20 @@ public final class ProjectLocalization {
                     Collection<IDependencyLoader> loaders) {
         var folder = project.getProjectFolder();
         var loader = new URLClassLoader(classPathOf(project, projects), null);
-        var source = new OpenLMessageSource(loader);
-        var check = LocalizationCheck.check(folder, source);
-        var previous = state.get();
-        var checked = new LinkedHashMap<IDependencyLoader, Checked>();
-        if (previous != null && previous.folder().equals(folder)) {
-            checked.putAll(previous.checked());
+        try {
+            var source = new OpenLMessageSource(loader);
+            var check = LocalizationCheck.check(folder, source);
+            var previous = state.get();
+            var checked = new LinkedHashMap<IDependencyLoader, Checked>();
+            if (previous != null && previous.folder().equals(folder)) {
+                checked.putAll(previous.checked());
+            }
+            replace(new State(folder, loader, source, check, fill(checked, modules, loaders, source, true)));
+        } catch (RuntimeException | Error e) {
+            // No state keeps the loader of a check that failed, so nothing else would close it
+            close(loader);
+            throw e;
         }
-        replace(new State(folder, loader, source, check, fill(checked, modules, loaders, source, true)));
     }
 
     /**
@@ -233,11 +239,15 @@ public final class ProjectLocalization {
     private void replace(@Nullable State next) {
         var previous = state.getAndSet(next);
         if (previous != null) {
-            try {
-                previous.loader().close();
-            } catch (IOException e) {
-                log.debug("Failed to close the class loader of the localization files", e);
-            }
+            close(previous.loader());
+        }
+    }
+
+    private static void close(URLClassLoader loader) {
+        try {
+            loader.close();
+        } catch (IOException e) {
+            log.debug("Failed to close the class loader of the localization files", e);
         }
     }
 
