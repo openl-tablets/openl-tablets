@@ -10,6 +10,10 @@ ruleservice.authentication.jwks = https://www.googleapis.com/oauth2/v3/certs
 #ruleservice.authentication.aud = https://openl-tablets.org
 ```
 
+When enabled, the built-in checker requires a valid bearer JWT for protected rule and administrative requests.
+Administrative paths are protected except for the public `/admin/healthcheck/`, `/admin/info/`, and `/admin/config/`
+endpoints. OpenAPI schemas of deployed REST services and static UI resources remain public.
+
 In case when the default security does not meet the requirements, a custom implementation can be added as follows:
 
 ```java
