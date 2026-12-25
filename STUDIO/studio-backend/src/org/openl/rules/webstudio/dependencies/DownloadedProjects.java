@@ -18,9 +18,9 @@ import org.openl.studio.dependencies.service.MavenCoordinates;
  * The OpenL projects downloaded from the Maven repository a session opened, read-only, each in a repository of its own
  * that bears the id of the project: {@code maven:groupId:artifactId:version}.
  *
- * <p>A project is downloaded on request, whether a project of the workspace depends on it or not, and opened where it
- * is unpacked. It is compiled, run and traced as a project of the workspace is, and nothing writes it. It is kept
- * while it stays the same download; the new download a snapshot gets is opened anew.
+ * <p>A project is downloaded after the request id is matched to the dependency closure of the user's workspace, and
+ * opened where it is unpacked. It is compiled, run and traced as a project of the workspace is, and nothing writes
+ * it. It is kept while it stays the same download; the new download a snapshot gets is opened anew.
  *
  * @author Yury Molchan
  */

@@ -835,8 +835,8 @@ public class WebStudio implements DesignTimeRepositoryListener {
     }
 
     /**
-     * The OpenL project downloaded from the Maven repository the id names, {@code maven:groupId:artifactId:version},
-     * opened read-only in the session.
+     * The OpenL project in the workspace's dependency closure that the id names,
+     * {@code maven:groupId:artifactId:version}, downloaded and opened read-only in the session.
      *
      * @return the project, or {@code null} when the id names no downloaded project
      * @throws NotFoundException when no Maven repository is set, or the project cannot be downloaded

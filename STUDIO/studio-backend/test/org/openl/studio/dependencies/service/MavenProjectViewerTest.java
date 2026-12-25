@@ -1,6 +1,8 @@
 package org.openl.studio.dependencies.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -43,6 +45,8 @@ class MavenProjectViewerTest {
                 "<project><name>Shared</name></project>");
         publishProject(remote.resolve("com/example/other/2.0.0/other-2.0.0.zip"),
                 "<project><name>Other</name></project>");
+        publishProject(remote.resolve("com/example/wrong/1.0.0/wrong-1.0.0.zip"),
+                "<project><name>Another</name></project>");
         resolver = new MavenDependencyResolver(remote.toUri().toString(), null, null, temp.resolve("local").toString());
         when(studio.getMavenDependencyResolver()).thenReturn(resolver);
         when(studio.getAllProjects())
@@ -70,6 +74,34 @@ class MavenProjectViewerTest {
     }
 
     @Test
+    void recognizesOnlyPlainProjectsInTheWorkspaceDependencyClosure() {
+        assertTrue(viewer.dependsOn(new MavenCoordinates("com.example", "domain", "1.0.0")));
+        assertTrue(viewer.dependsOn(new MavenCoordinates("com.example", "shared", "1.0.0")),
+                "a dependency of an authorized project is in the closure");
+        assertFalse(viewer.dependsOn(new MavenCoordinates("com.example", "missing", "1.0.0")),
+                "a project that cannot be resolved is outside the effective closure");
+        assertFalse(viewer.dependsOn(new MavenCoordinates("com.example", "other", "2.0.0")),
+                "an artifact no project names is outside the closure");
+    }
+
+    @Test
+    void excludesCoordinatesResolvingToAnotherProjectName() {
+        when(studio.getAllProjects()).thenReturn(List.of(consumer("Expected", "com.example:wrong:1.0.0")));
+
+        assertFalse(viewer.dependsOn(new MavenCoordinates("com.example", "wrong", "1.0.0")));
+    }
+
+    @Test
+    void excludesMavenCoordinatesShadowedByAWorkspaceProject() {
+        var domain = new ProjectDescriptor();
+        domain.setName("Domain");
+        when(studio.getAllProjects()).thenReturn(List.of(consumer("com.example:domain:1.0.0"), domain));
+
+        assertFalse(viewer.dependsOn(new MavenCoordinates("com.example", "domain", "1.0.0")));
+        assertEquals(List.of(), viewer.projects());
+    }
+
+    @Test
     void listsNoProjectOfAClassifiedArchiveAndFollowsItsDependencies() throws IOException {
         publishProject(temp.resolve("remote/com/example/rated/1.0.0/rated-1.0.0-rules.zip"), """
                 <project><name>Rated</name><dependencies>\
@@ -85,6 +117,8 @@ class MavenProjectViewerTest {
 
         assertEquals(List.of(new MavenProjectSummary("com.example", "shared", "1.0.0", "Shared")), viewer.projects(),
                 "its coordinates would open the plain archive, another one");
+        assertFalse(viewer.dependsOn(new MavenCoordinates("com.example", "rated", "1.0.0")));
+        assertTrue(viewer.dependsOn(new MavenCoordinates("com.example", "shared", "1.0.0")));
     }
 
     @Test
@@ -92,15 +126,22 @@ class MavenProjectViewerTest {
         when(studio.getMavenDependencyResolver()).thenReturn(null);
 
         assertEquals(List.of(), viewer.projects());
+        assertTrue(viewer.dependsOn(new MavenCoordinates("com.example", "domain", "1.0.0")),
+                "a directly declared dependency is authorized without contacting a repository");
+        assertFalse(viewer.dependsOn(new MavenCoordinates("com.example", "other", "2.0.0")));
     }
 
     /** A project of the workspace that depends on the project the coordinates name. */
     private static ProjectDescriptor consumer(String coordinates) {
+        return consumer(coordinates.contains("missing") ? "Missing" : "Domain", coordinates);
+    }
+
+    private static ProjectDescriptor consumer(String name, String coordinates) {
         var dependency = new ProjectDependencyDescriptor();
-        dependency.setName(coordinates.contains("missing") ? "Missing" : "Domain");
+        dependency.setName(name);
         dependency.setMavenArtifact(coordinates);
         var project = new ProjectDescriptor();
-        project.setName("Consumer of " + dependency.getName());
+        project.setName("Consumer of " + name);
         project.setDependencies(List.of(dependency));
         return project;
     }
