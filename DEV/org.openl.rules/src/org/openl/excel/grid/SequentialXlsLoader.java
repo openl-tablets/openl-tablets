@@ -112,7 +112,7 @@ public class SequentialXlsLoader {
             path = null;
         }
         try (ExcelReader excelReader = path == null
-                ? factory.create(source.getByteStream(), StringTool.decodeURL(source.getUri()))
+                ? factory.create(workbookSourceModule.openFile(), StringTool.decodeURL(source.getUri()))
                 : factory.create(path)) {
             List<SheetDescriptor> sheets = excelReader.getSheets();
             var use1904Windowing = excelReader.isUse1904Windowing();

@@ -278,3 +278,31 @@ their own, as listed for the developers.
   pattern, as in `Strings.like(code, LikePattern.of("[A-D]####"))`. `NumberPattern.of` fails on an invalid pattern,
   where `Numbers.toString` gave an empty value: for a pattern that is not `null` and is known only at run time, pass
   `NumberPattern.orNull(pattern)`, which gives `null` for an invalid one.
+* **`IOpenSourceCodeModule` no longer reads the content of a source.** `getByteStream()`, `getCharacterStream()`,
+  `getCode()`, `getStartPosition()`, `getParams()` and `setParams()` are removed from
+  `org.openl.source.IOpenSourceCodeModule`, which keeps the URI of a source. A text is read through the new
+  `ITextSourceCodeModule` (`getCode()`), which `StringSourceCodeModule`, `GridCellSourceCodeModule` and
+  `CompositeSourceCodeModule` implement. A file is read through the new `IBinarySourceCodeModule` (`getByteStream()`),
+  which `URLSourceCodeModule` and `PathSourceCodeModule` implement. Rules and projects are compiled as before. Java
+  code that reads a source through `IOpenSourceCodeModule` no longer compiles:
+    * declare the source as `ITextSourceCodeModule` or `IBinarySourceCodeModule`. The methods that parse or compile a
+      text, such as `OpenLManager.makeMethod`, `IOpenParser.parseAsMethodBody` and `Tokenizer.tokenize`, take an
+      `ITextSourceCodeModule`. `IOpenParser.parseAsModule`, `OpenLManager.compileModuleWithErrors` and
+      `RulesEngineFactory` take any `IOpenSourceCodeModule` as before;
+    * a class of your own that gives a workbook implements `IBinarySourceCodeModule`. A source that implements
+      `IOpenSourceCodeModule` alone still compiles in Java, and the load of its workbook fails with
+      `Cannot open source '<name>': it is not a file.`;
+    * read the text a syntax node was parsed from with `ISyntaxNode.getTextModule()`, which fails for the node of a
+      workbook, a sheet or a table. `getModule()` returns an `IOpenSourceCodeModule`;
+    * `URLSourceCodeModule` and `PathSourceCodeModule` no longer read their file as a text: decode the bytes of
+      `getByteStream()`. `StringSourceCodeModule` no longer gives the bytes of its text;
+    * `getCharacterStream()` has no replacement: read `getCode()`;
+    * `SubTextSourceCodeModule` is removed. Cut a part of a text with `new StringSourceCodeModule(text, start)` or
+      `new StringSourceCodeModule(text, start, end)`, which keeps `getBaseModule()` and `getStartPosition()`;
+    * `XlsWorkbookSourceCodeModule` and `XlsSheetSourceCodeModule` hold neither a text nor a stream. Open the file of a
+      workbook with `XlsWorkbookSourceCodeModule.openFile()`;
+    * a source no longer carries the parameters of a compilation. Give them to the compilation itself with
+      `RulesEngineFactory.setExternalParams(...)`, next to `setExecutionMode` and `setDependencyManager`, in place of
+      `setParams()` on the source. `OpenLManager.compileModuleWithErrors` takes them as its last argument;
+    * `VirtualSourceCodeModule` no longer extends `ASourceCodeModule`, and a class that extends `ASourceCodeModule`
+      implements `getByteStream()` only.

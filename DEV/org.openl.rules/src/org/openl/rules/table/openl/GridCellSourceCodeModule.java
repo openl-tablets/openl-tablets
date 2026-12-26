@@ -6,19 +6,11 @@
 
 package org.openl.rules.table.openl;
 
-import java.io.InputStream;
-import java.io.Reader;
-import java.util.Map;
-
-import lombok.Getter;
-import lombok.Setter;
-
 import org.openl.binding.IBindingContext;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridTable;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.util.StringUtils;
-import org.openl.util.fast.FastStringReader;
 
 /**
  * @author snshor
@@ -27,7 +19,7 @@ import org.openl.util.fast.FastStringReader;
 // The engine still parses cell expressions through this module; it has no replacement yet.
 @SuppressWarnings("java:S1133")
 @Deprecated(since = "5.23.10")
-public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
+public class GridCellSourceCodeModule implements ITextSourceCodeModule {
 
     private IGridTable table;
     private String code;
@@ -37,10 +29,6 @@ public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
 
     private String uri;
     private boolean uriRead;
-
-    @Getter
-    @Setter
-    private Map<String, Object> params;
 
     public GridCellSourceCodeModule(IGridTable table) {
         this(table, 0, 0, null);
@@ -74,17 +62,6 @@ public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
     }
 
     @Override
-    public InputStream getByteStream() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Reader getCharacterStream() {
-
-        return new FastStringReader(getCode());
-    }
-
-    @Override
     public String getCode() {
         if (code == null) {
             initCode();
@@ -98,11 +75,6 @@ public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
         if (code == null) {
             code = "";
         }
-    }
-
-    @Override
-    public int getStartPosition() {
-        return 0;
     }
 
     @Override
@@ -125,5 +97,4 @@ public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
         }
         return super.toString();
     }
-
 }

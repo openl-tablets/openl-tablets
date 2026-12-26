@@ -3,7 +3,7 @@ package org.openl.rules.tbasic;
 import lombok.Getter;
 import lombok.Setter;
 
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 
 /**
@@ -15,17 +15,17 @@ import org.openl.source.impl.StringSourceCodeModule;
 @Getter
 @Setter
 public class AlgorithmRow {
-    private IOpenSourceCodeModule label = empty();
-    private IOpenSourceCodeModule description = empty();
-    private IOpenSourceCodeModule operation;
-    private IOpenSourceCodeModule condition = empty();
-    private IOpenSourceCodeModule action = empty();
-    private IOpenSourceCodeModule before = empty();
-    private IOpenSourceCodeModule after = empty();
+    private ITextSourceCodeModule label = empty();
+    private ITextSourceCodeModule description = empty();
+    private ITextSourceCodeModule operation;
+    private ITextSourceCodeModule condition = empty();
+    private ITextSourceCodeModule action = empty();
+    private ITextSourceCodeModule before = empty();
+    private ITextSourceCodeModule after = empty();
     private int operationLevel;
     private int rowNumber;
 
-    private static IOpenSourceCodeModule empty() {
+    private static ITextSourceCodeModule empty() {
         return new StringSourceCodeModule("", null);
     }
 }

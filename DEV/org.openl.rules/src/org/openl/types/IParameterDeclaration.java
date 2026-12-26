@@ -7,7 +7,7 @@
 package org.openl.types;
 
 import org.openl.base.INamedThing;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 
 /**
  * @author snshor
@@ -20,7 +20,7 @@ public interface IParameterDeclaration extends INamedThing {
 
     String getContextProperty();
 
-    default IOpenSourceCodeModule getModule() {
+    default ITextSourceCodeModule getModule() {
         return null;
     }
 

@@ -59,6 +59,12 @@ public class RulesEngineFactory<T> {
     private boolean executionMode;
     @Setter
     private @Nullable IDependencyManager dependencyManager;
+    /**
+     * The external parameters of the compilation: the properties of the module and the dependencies that the project
+     * adds to the ones the module declares.
+     */
+    @Setter
+    private @Nullable Map<String, Object> externalParams;
     private final Supplier<IRuntimeEnv> runtimeEnvBuilder = () -> new SimpleRulesVM().getRuntimeEnv();
     private @Nullable OpenL openl;
 
@@ -146,7 +152,11 @@ public class RulesEngineFactory<T> {
                     Thread.currentThread().setContextClassLoader(newClassLoader);
                 }
 
-                result = OpenLManager.compileModuleWithErrors(getOpenL(), sourceCode, executionMode, dependencyManager);
+                result = OpenLManager.compileModuleWithErrors(getOpenL(),
+                        sourceCode,
+                        executionMode,
+                        dependencyManager,
+                        externalParams);
             } finally {
                 Thread.currentThread().setContextClassLoader(oldClassLoader);
             }

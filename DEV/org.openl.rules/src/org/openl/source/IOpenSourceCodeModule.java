@@ -4,38 +4,27 @@
 
 package org.openl.source;
 
-import java.io.InputStream;
-import java.io.Reader;
-import java.util.Map;
-
 /**
- * IOpenSourceCodeModule is an abstraction of rules source code.
+ * A source of rules: what every source can tell, whatever it holds.
+ *
+ * <p>
+ * A source names itself with a URI, which the errors and the editors use to find the place again.
+ * </p>
+ *
+ * <p>
+ * The content is read through the type that fits it. A source of a text, such as the code of a cell, is an
+ * {@link ITextSourceCodeModule}. A source of a file, such as a workbook, is an {@link IBinarySourceCodeModule}. A
+ * source that is neither, such as a sheet of a workbook or the generated module joining other modules, implements
+ * this interface alone.
+ * </p>
  *
  * @author snshor
  */
 public interface IOpenSourceCodeModule {
-
-    InputStream getByteStream();
-
-    Reader getCharacterStream();
-
-    String getCode();
-
-    int getStartPosition();
 
     String getUri();
 
     default String getFileUri() {
         return getUri();
     }
-
-    /**
-     * External parameters for current source code module.<br>
-     * It can be external properties or dependencies.
-     *
-     * @return external parameters.
-     */
-    Map<String, Object> getParams();
-
-    void setParams(Map<String, Object> params);
 }

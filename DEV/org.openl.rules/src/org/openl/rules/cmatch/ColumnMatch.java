@@ -9,7 +9,7 @@ import org.openl.binding.BindingDependencies;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.cmatch.algorithm.IMatchAlgorithmExecutor;
 import org.openl.rules.method.ExecutableRulesMethod;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 import org.openl.vm.IRuntimeEnv;
 
@@ -42,7 +42,7 @@ public class ColumnMatch extends ExecutableRulesMethod {
         initProperties(getSyntaxNode().getTableProperties());
     }
 
-    public IOpenSourceCodeModule getAlgorithm() {
+    public ITextSourceCodeModule getAlgorithm() {
         return ((ColumnMatchBoundNode) getBoundNode()).getAlgorithm();
     }
 

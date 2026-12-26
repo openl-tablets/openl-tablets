@@ -1,7 +1,7 @@
 package org.openl.rules.dt;
 
 import org.openl.rules.table.ILogicalTable;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IOpenMethod;
 import org.openl.types.IParameterDeclaration;
 
@@ -42,7 +42,7 @@ public interface IBaseDecisionRow {
      */
     ILogicalTable getDecisionTable();
 
-    IOpenSourceCodeModule getSourceCodeModule();
+    ITextSourceCodeModule getSourceCodeModule();
 
     void removeDebugInformation();
 

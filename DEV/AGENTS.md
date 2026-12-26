@@ -115,6 +115,28 @@ JavaCC grammar defining OpenL business expression syntax. Generated sources go t
 the binders check table, field and parameter names with. A new token made of non-ASCII characters is cut out of
 `START` too, or an identifier swallows it.
 
+### Source Modules (`org.openl.rules/src/org/openl/source/`)
+
+A source says how its content is read by its type, so no source carries a method it cannot answer:
+
+- **`IOpenSourceCodeModule`** — what every source tells: its URI and the URI of its file. A sheet
+  (`XlsSheetSourceCodeModule`), a workbook (`XlsWorkbookSourceCodeModule`) and the generated module joining other
+  modules (`VirtualSourceCodeModule`) are this alone.
+- **`ITextSourceCodeModule`** — a text to parse: `getCode()`. The code
+  of a cell (`GridCellSourceCodeModule`), a string or a part cut from another text (`StringSourceCodeModule`, which
+  keeps the text it is cut from and the position there) and the joined cells of a Method table body. The
+  parser of expressions, `Tokenizer` and `OpenLManager.makeMethod` take this type.
+- **`IBinarySourceCodeModule`** — the bytes of a file: `getByteStream()`. `URLSourceCodeModule`,
+  `PathSourceCodeModule` and the classes extending `ASourceCodeModule`. The workbook loaders read this type;
+  `XlsWorkbookSourceCodeModule.openFile()` opens the file of a workbook.
+- **No source carries the parameters of a compilation.** The properties of a module and the dependencies a project
+  adds are given to the compilation itself: `RulesEngineFactory.setExternalParams(...)`, which hands them to
+  `OpenLManager.compileModuleWithErrors`.
+
+`ISyntaxNode.getModule()` returns any source. Code that needs the text a node was parsed from calls
+`getTextModule()`, which fails for the node of a workbook, a sheet or a table. An error or a source location
+built for a source without a text has a URI and no code.
+
 ### Binding System (`org.openl.rules/src/org/openl/binding/`)
 
 Type resolution, method binding, overload resolution. Performance-sensitive.

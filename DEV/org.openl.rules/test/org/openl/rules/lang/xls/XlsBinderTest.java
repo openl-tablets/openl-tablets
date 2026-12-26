@@ -53,7 +53,7 @@ class XlsBinderTest {
         try (var loader = new OpenLClassLoader(new URL[]{classes.toUri().toURL()}, parent)) {
             thread.setContextClassLoader(loader);
             var source = new URLSourceCodeModule(module.toUri().toURL());
-            return OpenLManager.compileModuleWithErrors(openl, source, false, null)
+            return OpenLManager.compileModuleWithErrors(openl, source, false, null, null)
                     .getAllMessages()
                     .stream()
                     .map(OpenLMessage::getSummary)

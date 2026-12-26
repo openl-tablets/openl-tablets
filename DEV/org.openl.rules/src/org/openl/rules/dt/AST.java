@@ -2,7 +2,6 @@ package org.openl.rules.dt;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import lombok.Getter;
 import org.apache.commons.lang3.tuple.Pair;
@@ -23,9 +22,7 @@ public class AST {
 
     public AST(IBoundNode boundNode) {
         this.boundNode = boundNode;
-        this.textInfo = boundNode != null ? new TextInfo(Objects
-                .requireNonNull(boundNode.getSyntaxNode().getModule(), "The node has no source module")
-                .getCode()) : null;
+        this.textInfo = boundNode != null ? new TextInfo(boundNode.getSyntaxNode().getTextModule().getCode()) : null;
         if (boundNode != null) {
             this.extensiveLocationMap = new IdentityHashMap<>();
             this.locationMap = new IdentityHashMap<>();

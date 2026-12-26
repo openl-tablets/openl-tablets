@@ -10,14 +10,14 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.ColumnMatchMetaInfoReader;
 import org.openl.rules.lang.xls.types.meta.MetaInfoReader;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.impl.OpenMethodHeader;
 
 public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoundNode> {
-    private static @Nullable SubTextSourceCodeModule cutNameOfAlgorithm(TableSyntaxNode tsn,
+    private static @Nullable StringSourceCodeModule cutNameOfAlgorithm(TableSyntaxNode tsn,
             GridCellSourceCodeModule src,
             int headerTokenLength) throws SyntaxNodeException {
         var s = src.getCode();
@@ -41,7 +41,7 @@ public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoun
             throw SyntaxNodeExceptionUtils.createError("Illegal header format.", null, tsn);
         }
 
-        return new SubTextSourceCodeModule(src, p1 + 1, p2);
+        return new StringSourceCodeModule(src, p1 + 1, p2);
     }
 
     @Override
@@ -50,7 +50,7 @@ public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoun
     }
 
     @Override
-    public IOpenSourceCodeModule createHeaderSource(TableSyntaxNode tableSyntaxNode,
+    public ITextSourceCodeModule createHeaderSource(TableSyntaxNode tableSyntaxNode,
                                                     IBindingContext bindingContext) throws SyntaxNodeException {
         var table = tableSyntaxNode.getGridTable();
 
@@ -64,7 +64,7 @@ public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoun
             headerTokenLength = nameOfAlgorithm.getStartPosition() + name.length() + 1;
         }
 
-        return new SubTextSourceCodeModule(src, headerTokenLength);
+        return new StringSourceCodeModule(src, headerTokenLength);
     }
 
     @Override
@@ -75,7 +75,7 @@ public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoun
                                               IBindingContext context) {
         var table = tsn.getGridTable();
         var headerTokenLength = tsn.getHeader().getHeaderToken().getIdentifier().length();
-        SubTextSourceCodeModule nameOfAlgorithm;
+        StringSourceCodeModule nameOfAlgorithm;
         try {
             nameOfAlgorithm = cutNameOfAlgorithm(tsn, new GridCellSourceCodeModule(table, context), headerTokenLength);
         } catch (SyntaxNodeException e) {

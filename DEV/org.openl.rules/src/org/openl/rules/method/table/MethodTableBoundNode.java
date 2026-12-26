@@ -10,7 +10,7 @@ import org.openl.rules.lang.xls.binding.AMethodBasedNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.CompositeSourceCodeModule;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethodHeader;
@@ -49,7 +49,7 @@ public class MethodTableBoundNode extends AMethodBasedNode {
         } else {
             var height = bodyTable.getHeight();
 
-            IOpenSourceCodeModule[] cellSources = new IOpenSourceCodeModule[height];
+            ITextSourceCodeModule[] cellSources = new ITextSourceCodeModule[height];
 
             for (var i = 0; i < height; i++) {
                 cellSources[i] = new GridCellSourceCodeModule(bodyTable.getRow(i).getSource(), bindingContext);

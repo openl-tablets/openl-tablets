@@ -10,7 +10,7 @@ import org.openl.rules.dt.element.ConditionCasts;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.index.ContainsInInputArrayIndexV2;
 import org.openl.rules.dt.index.IRuleIndex;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -83,7 +83,7 @@ public class ContainsInInputArrayIndexedEvaluator extends AEqualsIndexedEvaluato
     }
 
     @Override
-    public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+    public ITextSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
         return condition instanceof ICondition cond ? cond.getIndexSourceCodeModule() : condition.getSourceCodeModule();
     }
 

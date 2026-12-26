@@ -39,9 +39,12 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.lang.xls.load.SimpleWorkbookLoader;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.rules.source.impl.VirtualSourceCodeModule;
+import org.openl.source.IBinarySourceCodeModule;
 import org.openl.source.impl.PathSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.source.impl.URLSourceCodeModule;
 import org.openl.util.FileLockedException;
 
@@ -388,7 +391,7 @@ class XlsWorkbookSourceCodeModuleTest {
     @Test
     void a_workbook_without_a_file_is_read_as_it_is() throws IOException {
         var content = Files.readAllBytes(TestWorkbooks.writeOneCell(folder));
-        var source = mock(IOpenSourceCodeModule.class);
+        var source = mock(IBinarySourceCodeModule.class);
         when(source.getFileUri()).thenReturn("rules/Bank Rating.xlsx");
         when(source.getUri()).thenReturn("rules/Bank Rating.xlsx");
         when(source.getByteStream()).thenAnswer(call -> new ByteArrayInputStream(content));
@@ -397,6 +400,38 @@ class XlsWorkbookSourceCodeModuleTest {
 
         assertEquals(TestWorkbooks.CELL, workbook.getWorkbook().getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
         assertFalse(workbook.isChangedOnDisk());
+    }
+
+    /** The file of a workbook is opened through the workbook, whatever source names it. */
+    @Test
+    void the_file_of_a_workbook_is_opened_through_the_workbook() throws IOException {
+        var file = TestWorkbooks.writeOneCell(folder);
+        var workbook = new XlsWorkbookSourceCodeModule(new PathSourceCodeModule(file));
+
+        try (var content = workbook.openFile()) {
+            assertArrayEquals(Files.readAllBytes(file), content.readAllBytes());
+        }
+    }
+
+    /** A text is no file: a workbook cannot be read from it, and the error names the source. */
+    @Test
+    void a_workbook_of_a_text_is_not_opened() {
+        var workbook = new XlsWorkbookSourceCodeModule(new StringSourceCodeModule("", "rules/Bank%20Rating.xlsx"));
+
+        var notOpened = assertThrows(OpenlNotCheckedException.class, workbook::openFile);
+        assertEquals("Cannot open source 'Bank Rating.xlsx': it is not a file.", notOpened.getMessage());
+        var notLoaded = assertThrows(OpenlNotCheckedException.class, workbook::getWorkbook);
+        assertEquals("Cannot open source 'Bank Rating.xlsx': it is not a file.", notLoaded.getMessage());
+    }
+
+    /** The generated module joining other modules has no file, and its workbook is an empty one made in memory. */
+    @Test
+    void the_workbook_of_a_generated_module_is_made_in_memory() {
+        var workbook = new XlsWorkbookSourceCodeModule(new VirtualSourceCodeModule());
+
+        assertEquals(1, workbook.getWorkbook().getNumberOfSheets());
+        assertEquals(VirtualSourceCodeModule.SOURCE_URI, workbook.getUri());
+        assertThrows(OpenlNotCheckedException.class, workbook::openFile);
     }
 
     /** A workbook of one cell, on a file of its own, read through one snapshot of it as OpenL reads it. */

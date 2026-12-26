@@ -7,6 +7,7 @@
 package org.openl;
 
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
 
 /**
@@ -23,7 +24,7 @@ public interface IOpenParser {
      * @param source source code
      * @return {@link IParsedCode} instance
      */
-    IParsedCode parseAsMethodBody(IOpenSourceCodeModule source);
+    IParsedCode parseAsMethodBody(ITextSourceCodeModule source);
 
     /**
      * Parse source as method header.
@@ -31,7 +32,7 @@ public interface IOpenParser {
      * @param source source code
      * @return {@link IParsedCode} instance
      */
-    IParsedCode parseAsMethodHeader(IOpenSourceCodeModule source);
+    IParsedCode parseAsMethodHeader(ITextSourceCodeModule source);
 
     /**
      * Parse source as rules module.
@@ -47,7 +48,7 @@ public interface IOpenParser {
      * @param source source code
      * @return {@link IParsedCode} instance
      */
-    IParsedCode parseAsType(IOpenSourceCodeModule source);
+    IParsedCode parseAsType(ITextSourceCodeModule source);
 
-    IParsedCode parseAsParameterDeclaration(IOpenSourceCodeModule source);
+    IParsedCode parseAsParameterDeclaration(ITextSourceCodeModule source);
 }

@@ -12,7 +12,7 @@ import java.util.LinkedList;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
@@ -36,7 +36,7 @@ import org.openl.util.text.TextInterval;
 public abstract class JavaCC30Grammar implements IGrammar {
     protected SyntaxNodeException syntaxError;
     @Setter
-    protected IOpenSourceCodeModule module;
+    protected ITextSourceCodeModule module;
 
     @Override
     public SyntaxNodeException getError() {
@@ -177,9 +177,8 @@ public abstract class JavaCC30Grammar implements IGrammar {
 
                 // grammar problem???
                 var node = pop();
-                var module = node.getModule();
                 syntaxError = SyntaxNodeExceptionUtils.createError(
-                        "More than one syntax node on stack:\nSource:\n" + (module == null ? "" : module.getCode()),
+                        "More than one syntax node on stack:\nSource:\n" + node.getTextModule().getCode(),
                         null,
                         node);
                 return node;

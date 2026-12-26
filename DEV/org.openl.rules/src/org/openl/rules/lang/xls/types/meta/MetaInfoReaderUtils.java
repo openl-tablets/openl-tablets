@@ -12,9 +12,9 @@ import org.openl.binding.impl.SimpleNodeUsage;
 import org.openl.binding.impl.StringLiteralUsage;
 import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.CompositeSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.CollectionUtils;
@@ -28,16 +28,16 @@ public final class MetaInfoReaderUtils {
         // Utility class
     }
 
-    public static List<CellMetaInfo> getMetaInfo(IOpenSourceCodeModule source, CompositeMethod method) {
+    public static List<CellMetaInfo> getMetaInfo(ITextSourceCodeModule source, CompositeMethod method) {
         var startIndex = 0;
         if (source instanceof CompositeSourceCodeModule module) {
             return getMetaInfoForCompositeSource(method, module, startIndex);
         }
         var src = source;
         // extract original cell source
-        while (src instanceof SubTextSourceCodeModule subTextModule) {
-            startIndex += src.getStartPosition();
-            src = subTextModule.getBaseModule();
+        while (src instanceof StringSourceCodeModule part && part.getBaseModule() != null) {
+            startIndex += part.getStartPosition();
+            src = part.getBaseModule();
         }
         if (src instanceof GridCellSourceCodeModule) {
             var nodeUsages = getNodeUsages(method, source.getCode(), startIndex);
@@ -63,7 +63,7 @@ public final class MetaInfoReaderUtils {
         var modules = source.getModules();
         var moduleStart = 0;
         var metaInfoList = new ArrayList<CellMetaInfo>();
-        for (IOpenSourceCodeModule module : modules) {
+        for (ITextSourceCodeModule module : modules) {
             var moduleEnd = moduleStart + module.getCode().length();
             if (module instanceof GridCellSourceCodeModule) {
                 var currentCellMethodUsages = getModuleNodeUsages(nodeUsages, moduleStart, moduleEnd);

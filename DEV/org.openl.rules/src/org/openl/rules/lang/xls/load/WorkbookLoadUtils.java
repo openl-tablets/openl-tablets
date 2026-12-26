@@ -9,6 +9,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.openl.excel.parser.ExcelUtils;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
+import org.openl.source.IBinarySourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.util.FileUtils;
 import org.openl.util.StringTool;
@@ -30,17 +31,33 @@ final class WorkbookLoadUtils {
             return workbook;
         }
 
+        if (!(fileSource instanceof IBinarySourceCodeModule file)) {
+            throw new OpenlNotCheckedException(
+                    "Cannot open source '%s': it is not a file.".formatted(nameOf(fileSource)));
+        }
+
         ExcelUtils.configureZipBombDetection();
 
-        try (var is = fileSource.getByteStream()) {
+        try (var is = file.getByteStream()) {
             return WorkbookFactory.create(is);
         } catch (Exception e) {
             log.error("Failed to open the workbook '{}'", fileSource.getUri(), e);
 
-            var message = "Cannot open source file '%s' or file is corrupted: %s".formatted(
-                    FileUtils.getName(StringTool.decodeURL(fileSource.getUri())),
+            var message = "Cannot open source file '%s' or file is corrupted: %s".formatted(nameOf(fileSource),
                     ExceptionUtils.getRootCauseMessage(e));
             throw new OpenlNotCheckedException(message, e);
+        }
+    }
+
+    /**
+     * The name of the source for an error message. A URI that cannot be decoded gives its name as it is written.
+     */
+    private static String nameOf(IOpenSourceCodeModule source) {
+        var uri = source.getUri();
+        try {
+            return FileUtils.getName(StringTool.decodeURL(uri));
+        } catch (IllegalArgumentException e) {
+            return FileUtils.getName(uri);
         }
     }
 }
