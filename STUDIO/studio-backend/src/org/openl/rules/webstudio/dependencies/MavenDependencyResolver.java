@@ -1,10 +1,6 @@
 package org.openl.rules.webstudio.dependencies;
 
-import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -28,7 +24,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
-import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -547,104 +542,8 @@ public class MavenDependencyResolver implements DisposableBean {
         return node.getDependency() != null && JavaScopes.PROVIDED.equals(node.getDependency().getScope());
     }
 
-    /**
-     * Whether OpenL Studio ships the library itself: the Maven descriptor a jar of it holds tells, or, for a jar built
-     * without one, such as a jar of Spring, a jar of OpenL Studio named after the artifact, {@code artifactId-version},
-     * that holds classes of the group of the library.
-     */
     private static boolean isShipped(DependencyNode node) {
-        var artifact = node.getArtifact();
-        if (artifact == null) {
-            return false;
-        }
-        var library = artifact.getGroupId() + "/" + artifact.getArtifactId();
-        return ShippedJars.SHIPPED.computeIfAbsent(library, key -> MavenDependencyResolver.class.getClassLoader()
-                .getResource("META-INF/maven/%s/pom.properties".formatted(key)) != null
-                || ShippedJars.hasJarOf(artifact.getGroupId(), artifact.getArtifactId()));
-    }
-
-    /** The jars of OpenL Studio by the artifacts they are named after, read once. */
-    static final class ShippedJars {
-        private static final String JAR = ".jar";
-        private static final Map<String, List<Path>> JARS = jars();
-        /** Whether OpenL Studio ships each library asked about, by its group and artifact. */
-        static final Map<String, Boolean> SHIPPED = new ConcurrentHashMap<>();
-
-        private ShippedJars() {
-        }
-
-        /**
-         * Whether a jar named after the artifact holds classes of the group: a jar of another group may have the same
-         * name, such as the {@code utils} of the AWS SDK. A group is matched by its package, or by its first two
-         * names for a group whose classes sit in a package of the company, such as {@code org.springframework.boot}.
-         */
-        static boolean hasJarOf(String groupId, String artifactId) {
-            return JARS.getOrDefault(artifactId, List.of()).stream().anyMatch(jar -> holdsClassesOf(jar, groupId));
-        }
-
-        /** Whether the jar holds a file in the package of the group, or in that of its first two names. */
-        static boolean holdsClassesOf(Path jar, String groupId) {
-            var names = groupId.split("\\.");
-            var packages = names.length > 2
-                    ? List.of(groupId.replace('.', '/') + "/", names[0] + "/" + names[1] + "/")
-                    : List.of(groupId.replace('.', '/') + "/");
-            try (var file = new JarFile(jar.toFile())) {
-                return file.stream().anyMatch(entry -> packages.stream().anyMatch(entry.getName()::startsWith));
-            } catch (IOException e) {
-                return false;
-            }
-        }
-
-        private static Map<String, List<Path>> jars() {
-            var jars = new ArrayList<Path>();
-            for (var entry : System.getProperty("java.class.path", "").split(File.pathSeparator)) {
-                if (!entry.isBlank()) {
-                    jars.add(Path.of(entry));
-                }
-            }
-            for (var loader = MavenDependencyResolver.class.getClassLoader(); loader != null;
-                 loader = loader.getParent()) {
-                if (loader instanceof URLClassLoader urls) {
-                    Arrays.stream(urls.getURLs()).map(ShippedJars::pathOf).filter(Objects::nonNull).forEach(jars::add);
-                }
-            }
-            var byArtifact = new HashMap<String, List<Path>>();
-            for (var jar : jars) {
-                var artifact = artifactOf(String.valueOf(jar.getFileName()));
-                if (artifact != null) {
-                    byArtifact.computeIfAbsent(artifact, key -> new ArrayList<>()).add(jar);
-                }
-            }
-            return Map.copyOf(byArtifact);
-        }
-
-        /**
-         * The artifact a jar is named after, as in {@code artifactId-version.jar}: its name up to the first {@code -}
-         * that a digit follows.
-         *
-         * <p>A name that does not end with {@code .jar}, or has no version, names no artifact.
-         */
-        static @Nullable String artifactOf(String jarName) {
-            if (jarName.endsWith(JAR)) {
-                var versionEnd = jarName.length() - JAR.length();
-                for (var dash = jarName.indexOf('-', 1); dash >= 0 && dash + 1 < versionEnd;
-                        dash = jarName.indexOf('-', dash + 1)) {
-                    var next = jarName.charAt(dash + 1);
-                    if (next >= '0' && next <= '9') {
-                        return jarName.substring(0, dash);
-                    }
-                }
-            }
-            return null;
-        }
-
-        private static @Nullable Path pathOf(URL url) {
-            try {
-                return "file".equals(url.getProtocol()) ? Path.of(url.toURI()) : null;
-            } catch (URISyntaxException | IllegalArgumentException e) {
-                return null;
-            }
-        }
+        return node.getArtifact() != null && ShippedLibraries.contains(node.getArtifact());
     }
 
     /** The repository the dependencies are downloaded from, as a resolution asks for it. */
