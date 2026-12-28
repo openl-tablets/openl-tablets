@@ -39,6 +39,10 @@ What OpenL Studio does with the downloaded dependencies:
 - **A library** — a `<dependency>` without `<name>`, such as
   `<mavenArtifact>org.apache.commons:commons-text:jar:1.15.0</mavenArtifact>`, is downloaded with the libraries it
   needs at runtime, and the rules of the project can use their classes.
+- **A library of OpenL Rule Services** — a dependency of the `pom.xml` with the `provided` scope. OpenL Studio
+  downloads it only if OpenL Studio does not ship it. The Groovy scripts of the project can use its classes. A
+  deployment does not include it. For example, a script that customizes the log of requests needs
+  `org.openl.rules:org.openl.rules.ruleservice.ws.storelogdata`.
 - **An OpenL project** — a `<dependency>` with `<name>` and `<mavenArtifact>`, such as
   `com.example:shared-data-project:1.0.0`, is downloaded while you have no project of that name open. The project
   compiles as a dependency and cannot be edited. Once you open a project of that name, it is compiled instead, with
@@ -48,8 +52,9 @@ What OpenL Studio does with the downloaded dependencies:
   Maven repository.
 
 A dependency that cannot be downloaded shows as an error of the project, which starts with
-`Cannot download a Maven dependency:` or names the coordinates. OpenL Studio asks the Maven repository again after
-five minutes.
+`Cannot download a Maven dependency:` or names the coordinates. For a library of OpenL Rule Services, the project
+shows a warning, because the scripts of the project may not use that library. OpenL Studio asks the Maven repository
+again after five minutes.
 
 For the coordinates and the rules OpenL Studio follows, see
 [Maven Dependencies in OpenL Studio](https://openl-tablets.org/ref/rules.xml#maven-dependencies-in-openl-studio).

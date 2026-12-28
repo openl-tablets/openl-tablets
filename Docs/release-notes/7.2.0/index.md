@@ -894,6 +894,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the memory of a compiled project growing with each edit of a table that combines spreadsheet results.
 * Fixed the error of generating an OpenAPI file for a project whose annotation template class is neither an interface
   nor an abstract class repeating the class name in a second, misleading message.
+* Fixed the OpenAPI generation, which failed when a Groovy script used a module that only OpenL Rule Services ship.
+  OpenL Studio now downloads such a module from the Maven repository when the `pom.xml` of the project declares it as
+  `provided`.
 * Fixed the service interface generated from an OpenAPI file failing to compile when a path or a parameter name has a
   quote or a backslash.
 * Fixed the user name and password written in the URL of a Git repository showing in the error and the log when the host

@@ -1,0 +1,2 @@
+POST /rest/projects/{UNDECLARED}/openapi/schema HTTP/1.1
+

@@ -1,0 +1,19 @@
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "declared",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/goodbye": {
+      "post": "***"
+    },
+    "/greeting/{name}": {
+      "get": "***"
+    }
+  },
+  "components": "***"
+}

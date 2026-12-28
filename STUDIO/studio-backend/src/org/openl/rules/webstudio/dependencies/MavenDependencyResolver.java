@@ -23,9 +23,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import lombok.Locked;
 import lombok.extern.slf4j.Slf4j;
@@ -33,22 +35,28 @@ import org.apache.maven.model.building.ModelBuildingException;
 import org.apache.maven.model.building.ModelProblem;
 import org.eclipse.aether.AbstractRepositoryListener;
 import org.eclipse.aether.ConfigurationProperties;
+import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.eclipse.aether.RepositoryEvent;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.collection.CollectRequest;
+import org.eclipse.aether.collection.DependencyCollectionContext;
+import org.eclipse.aether.collection.DependencySelector;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.graph.DependencyFilter;
 import org.eclipse.aether.graph.DependencyNode;
 import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.repository.RepositoryPolicy;
+import org.eclipse.aether.resolution.ArtifactDescriptorException;
 import org.eclipse.aether.resolution.ArtifactRequest;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
 import org.eclipse.aether.resolution.DependencyRequest;
 import org.eclipse.aether.resolution.DependencyResolutionException;
+import org.eclipse.aether.resolution.DependencyResult;
+import org.eclipse.aether.resolution.VersionRangeResolutionException;
 import org.eclipse.aether.spi.connector.filter.RemoteRepositoryFilterSource;
 import org.eclipse.aether.spi.connector.transport.TransporterFactory;
 import org.eclipse.aether.supplier.RepositorySystemSupplier;
@@ -59,6 +67,8 @@ import org.eclipse.aether.util.artifact.ArtifactIdUtils;
 import org.eclipse.aether.util.artifact.JavaScopes;
 import org.eclipse.aether.util.filter.DependencyFilterUtils;
 import org.eclipse.aether.util.filter.ScopeDependencyFilter;
+import org.eclipse.aether.util.graph.selector.AndDependencySelector;
+import org.eclipse.aether.util.graph.visitor.PreorderDependencyNodeConsumerVisitor;
 import org.eclipse.aether.util.repository.AuthenticationBuilder;
 import org.eclipse.aether.util.repository.SimpleResolutionErrorPolicy;
 import org.jspecify.annotations.Nullable;
@@ -123,17 +133,21 @@ public class MavenDependencyResolver implements DisposableBean {
      * the filter would refuse every artifact of the company; Maven 3 does not use it either.
      */
     private static final String PREFIXES_FILTER = "aether.remoteRepositoryFilter.prefixes";
+    private static final DependencyFilter NOT_TEST = new ScopeDependencyFilter(JavaScopes.TEST, JavaScopes.SYSTEM);
     /**
-     * What a library brings at runtime, and a provided library OpenL Studio does not ship, but an archive of another
-     * OpenL project or a library of the groups OpenL brings itself, and what either needs in turn.
+     * Accepts the libraries of a project and what they need at runtime.
+     *
+     * <p>Rejects the archive of another OpenL project and a library of the groups that OpenL brings itself. Also
+     * rejects what these need.
      */
-    private static final DependencyFilter LIBRARIES = DependencyFilterUtils.andFilter(
-            new ScopeDependencyFilter(JavaScopes.TEST, JavaScopes.SYSTEM),
-            MavenDependencyResolver::isToDownload);
+    private static final DependencyFilter LIBRARIES = DependencyFilterUtils.andFilter(NOT_TEST,
+            wholePath(EffectivePom::isLibrary),
+            // The dependency management can give the provided scope to a library that another library needs
+            (node, parents) -> !isProvided(node) || wholePath(MissingLibraries::isMissing).accept(node, parents));
     /** The archives of OpenL projects, and those they depend on in turn. */
     private static final DependencyFilter PROJECTS = DependencyFilterUtils.andFilter(
             DependencyFilterUtils.classpathFilter(JavaScopes.RUNTIME),
-            (node, parents) -> isProject(node) && parents.stream().allMatch(MavenDependencyResolver::isProject));
+            wholePath(EffectivePom::isProject));
 
     private final @Nullable RemoteRepository repository;
     private final Path localRepository;
@@ -207,20 +221,25 @@ public class MavenDependencyResolver implements DisposableBean {
     }
 
     /**
-     * Downloads the libraries the coordinates name and those the {@code pom.xml} declares, with the libraries they
-     * need at runtime. The {@code pom.xml} is read as Maven reads it: with its parents, its properties and its
-     * dependency management, which sets the version of the coordinates too.
+     * Downloads the libraries that the coordinates name and the libraries that the {@code pom.xml} declares. Also
+     * downloads the libraries that they need at runtime.
      *
-     * <p>Neither an archive of another OpenL project nor what it needs is a library, since that project is compiled
-     * with its own; nor is a library of the groups OpenL brings itself, {@code org.openl.rules}, {@code org.openl} and
-     * {@code org.slf4j}, nor what it needs. The OpenL Maven Plugin leaves them out of the {@code lib} folder too.
+     * <p>Reads the {@code pom.xml} as Maven does, with its parents, its properties and its dependency management. The
+     * dependency management also sets the version of the coordinates.
      *
-     * <p>The {@code provided} dependencies of the {@code pom.xml}, with what they need, are told apart: the application
-     * running the project ships them. One OpenL Studio ships itself, with what it needs, is not downloaded.
+     * <p>The archive of another OpenL project is not a library, because that project compiles with its own libraries.
+     * The groups that OpenL brings itself are not libraries: {@code org.openl.rules}, {@code org.openl} and
+     * {@code org.slf4j}. What these artifacts need is also left out. The OpenL Maven Plugin does not put them into the
+     * {@code lib} folder either.
+     *
+     * <p>The {@code provided} dependencies of the {@code pom.xml}, and what they need, are a separate list. The
+     * application that runs the project ships them. OpenL Studio does not download a library that it ships. It
+     * downloads a module of OpenL that only OpenL Rule Services ship. Thus the scripts of the project can use its
+     * classes.
      *
      * @param coordinates the coordinates of the libraries, as the dependencies without a name write them
      * @param pom         the {@code pom.xml} of the project, or {@code null} when it has none
-     * @return the libraries found, and what went wrong; nothing while no repository is set
+     * @return the libraries found and the messages. The result is empty if no repository is set
      */
     Libraries librariesNamed(List<String> coordinates, @Nullable ProjectPom pom) {
         return libraries(coordinates, pom, true);
@@ -470,80 +489,84 @@ public class MavenDependencyResolver implements DisposableBean {
     }
 
     /**
-     * Resolves the libraries and, apart, the {@code provided} ones: what a {@code provided} library needs is read
-     * with it, behind the project's own libraries, even when a library of the project needs it too.
+     * Resolves the libraries of the project and, separately, the {@code provided} libraries.
+     *
+     * <p>What a {@code provided} library needs stays with that library, also when a library of the project needs it.
+     * The project reads its own libraries first.
+     *
+     * <p>If the download of a {@code provided} module of OpenL fails, the project gets a warning and the other
+     * downloads continue. The scripts of the project may not use that module.
      */
     @Locked.Read("repositoryLock")
     private Libraries resolveLibraries(LibrariesKey key) {
         var messages = new ArrayList<OpenLMessage>();
-        var repositories = repositories();
-        var libraries = new CollectRequest();
-        libraries.setRepositories(repositories);
-        var provided = new CollectRequest();
-        provided.setRepositories(repositories);
         try (var session = newSession()) {
-            var pom = key.pom() == null ? null : effectivePom(key.pom(), session, repositories, messages);
-            if (pom != null) {
-                pom.libraries().forEach(libraries::addDependency);
-                libraries.setManagedDependencies(pom.managed());
-                if (key.withProvided()) {
-                    pom.provided().forEach(provided::addDependency);
-                    provided.setManagedDependencies(pom.managed());
-                }
-            }
-            for (String coordinate : key.coordinates()) {
-                var artifact = artifactOf(coordinate);
-                if (artifact == null) {
-                    messages.add(error("The Maven coordinates '%s' are not valid.".formatted(coordinate)));
-                } else if (pom == null) {
-                    libraries.addDependency(new Dependency(artifact, JavaScopes.RUNTIME));
-                } else if (!pom.declares(artifact)) {
-                    libraries.addDependency(new Dependency(pom.managedVersionOf(artifact), JavaScopes.RUNTIME));
-                }
-            }
-            return new Libraries(filesOf(session, libraries, messages), filesOf(session, provided, messages), messages);
+            var pom = key.pom() == null ? null : effectivePom(key.pom(), session, repositories(), messages);
+            var managed = pom == null ? List.<Dependency>of() : pom.managed();
+            var declared = pom == null || !key.withProvided() ? List.<Dependency>of() : pom.provided();
+            var libraries = request(librariesOf(key.coordinates(), pom, messages), managed, LIBRARIES);
+            var files = filesOf(session, libraries, messages);
+            var providedSession = new DefaultRepositorySystemSession(session);
+            providedSession.setDependencySelector(
+                    AndDependencySelector.newInstance(session.getDependencySelector(), new MissingLibraries()));
+            var providedFiles = filesOf(providedSession, request(declared, managed, NOT_TEST), messages);
+            return new Libraries(files, providedFiles, messages);
         }
     }
 
-    /** The files of the libraries the request names, with those they need; what cannot be downloaded is told. */
-    private List<Path> filesOf(RepositorySystemSession session, CollectRequest collect, List<OpenLMessage> messages) {
-        if (collect.getDependencies().isEmpty()) {
+    /**
+     * The libraries that the {@code pom.xml} declares, and the libraries that the coordinates name.
+     *
+     * <p>Coordinates that are not valid add a message.
+     */
+    private static List<Dependency> librariesOf(List<String> coordinates,
+                                                @Nullable EffectivePom pom,
+                                                List<OpenLMessage> messages) {
+        var libraries = new ArrayList<>(pom == null ? List.<Dependency>of() : pom.libraries());
+        for (String coordinate : coordinates) {
+            var artifact = artifactOf(coordinate);
+            if (artifact == null) {
+                messages.add(error("The Maven coordinates '%s' are not valid.".formatted(coordinate)));
+            } else if (pom == null) {
+                libraries.add(new Dependency(artifact, JavaScopes.RUNTIME));
+            } else if (!pom.declares(artifact)) {
+                libraries.add(new Dependency(pom.managedVersionOf(artifact), JavaScopes.RUNTIME));
+            }
+        }
+        return libraries;
+    }
+
+    private DependencyRequest request(List<Dependency> dependencies,
+                                      List<Dependency> managed,
+                                      DependencyFilter filter) {
+        return new DependencyRequest(new CollectRequest(dependencies, managed, repositories()), filter);
+    }
+
+    /** The files of the libraries that the request names, and of the libraries that they need. */
+    private List<Path> filesOf(RepositorySystemSession session,
+                               DependencyRequest request,
+                               List<OpenLMessage> messages) {
+        if (request.getCollectRequest().getDependencies().isEmpty()) {
             return List.of();
         }
-        var files = new ArrayList<Path>();
-        for (ArtifactResult result : resolve(session, new DependencyRequest(collect, LIBRARIES), messages)) {
-            if (!result.isResolved()) {
-                result.getExceptions().forEach(e -> messages.add(downloadError(e)));
-            } else if (isClasspathFile(result.getArtifact())) {
-                files.add(result.getArtifact().getPath());
-            }
-        }
-        return files;
+        return resolve(session, request, messages)
+                .stream()
+                .filter(ArtifactResult::isResolved)
+                .map(ArtifactResult::getArtifact)
+                .filter(MavenDependencyResolver::isClasspathFile)
+                .map(Artifact::getPath)
+                .toList();
     }
 
-    /** Whether the node of a dependency graph is a library, or the root of the graph, which names no artifact. */
-    private static boolean isLibrary(DependencyNode node) {
-        return node.getArtifact() == null || EffectivePom.isLibrary(node.getArtifact());
-    }
-
-    private static boolean isProject(DependencyNode node) {
-        return node.getArtifact() == null || EffectivePom.isProject(node.getArtifact());
-    }
-
-    private static boolean isToDownload(DependencyNode node, List<DependencyNode> parents) {
-        if (!isLibrary(node) || !parents.stream().allMatch(MavenDependencyResolver::isLibrary)) {
-            return false;
-        }
-        // A provided library OpenL Studio ships, or one such a library needs, is read from OpenL Studio
-        return !isProvided(node) || !isShipped(node) && parents.stream().noneMatch(MavenDependencyResolver::isShipped);
+    /** Accepts a node if the node and all its parents pass. The root of the graph has no artifact and always passes. */
+    private static DependencyFilter wholePath(Predicate<Artifact> accepted) {
+        return (node, parents) -> Stream.concat(Stream.of(node), parents.stream())
+                .map(DependencyNode::getArtifact)
+                .allMatch(artifact -> artifact == null || accepted.test(artifact));
     }
 
     private static boolean isProvided(DependencyNode node) {
         return node.getDependency() != null && JavaScopes.PROVIDED.equals(node.getDependency().getScope());
-    }
-
-    private static boolean isShipped(DependencyNode node) {
-        return node.getArtifact() != null && ShippedLibraries.contains(node.getArtifact());
     }
 
     /** The repository the dependencies are downloaded from, as a resolution asks for it. */
@@ -576,6 +599,7 @@ public class MavenDependencyResolver implements DisposableBean {
         }
     }
 
+    /** Downloads what the request names. A failed download adds a message, and the other downloads continue. */
     private List<ArtifactResult> resolve(RepositorySystemSession session,
                                          DependencyRequest request,
                                          List<OpenLMessage> messages) {
@@ -583,12 +607,69 @@ public class MavenDependencyResolver implements DisposableBean {
             return system().resolveDependencies(session, request).getArtifactResults();
         } catch (DependencyResolutionException e) {
             log.warn("Cannot download the Maven dependencies {}.", request.getCollectRequest().getDependencies(), e);
-            var result = e.getResult();
-            if (result.getArtifactResults().stream().allMatch(ArtifactResult::isResolved)) {
-                messages.add(downloadError(e));
-            }
-            return result.getArtifactResults();
+            messages.addAll(problemsOf(e.getResult()));
+            return e.getResult().getArtifactResults();
         }
+    }
+
+    /**
+     * The messages about the files and the POMs that OpenL Studio cannot download or read.
+     *
+     * <p>If both the file and the POM of an artifact fail, only the file gives a message.
+     */
+    private static List<OpenLMessage> problemsOf(DependencyResult result) {
+        var ofModules = neededByModulesOnly(result.getRoot());
+        var problems = new ArrayList<OpenLMessage>();
+        var failed = new HashSet<String>();
+        for (ArtifactResult file : result.getArtifactResults()) {
+            if (!file.isResolved()) {
+                var artifact = file.getRequest().getArtifact();
+                failed.add(ArtifactIdUtils.toVersionlessId(artifact));
+                file.getExceptions().forEach(e -> problems.add(downloadProblem(e, severityOf(artifact, ofModules))));
+            }
+        }
+        for (Exception e : result.getCollectExceptions()) {
+            var artifact = failedArtifact(e);
+            if (artifact == null || !failed.contains(ArtifactIdUtils.toVersionlessId(artifact))) {
+                problems.add(downloadProblem(e, severityOf(artifact, ofModules)));
+            }
+        }
+        return problems;
+    }
+
+    /** The artifact whose POM or versions the exception is about, or {@code null} for another exception. */
+    private static @Nullable Artifact failedArtifact(Exception e) {
+        return switch (e) {
+            case ArtifactDescriptorException descriptor -> descriptor.getResult().getRequest().getArtifact();
+            case VersionRangeResolutionException range -> range.getResult().getRequest().getArtifact();
+            default -> null;
+        };
+    }
+
+    /**
+     * The severity of a failed download.
+     *
+     * <p>A module of OpenL, and what only such modules need, gives a warning. The scripts of the project may not use
+     * these modules.
+     */
+    private static Severity severityOf(@Nullable Artifact artifact, Set<String> ofModules) {
+        return artifact != null
+                && (EffectivePom.isEmbedded(artifact) || ofModules.contains(ArtifactIdUtils.toVersionlessId(artifact)))
+                ? Severity.WARN
+                : Severity.ERROR;
+    }
+
+    /** The artifacts that the modules of OpenL need, but no other dependency of the project needs. */
+    private static Set<String> neededByModulesOnly(DependencyNode root) {
+        var ofModules = new HashSet<String>();
+        var ofOthers = new HashSet<String>();
+        for (DependencyNode dependency : root.getChildren()) {
+            var needed = EffectivePom.isEmbedded(dependency.getArtifact()) ? ofModules : ofOthers;
+            dependency.accept(new PreorderDependencyNodeConsumerVisitor(
+                    node -> needed.add(ArtifactIdUtils.toVersionlessId(node.getArtifact()))));
+        }
+        ofModules.removeAll(ofOthers);
+        return ofModules;
     }
 
     private PomProjects resolvePomProjects(ProjectPom pom) {
@@ -603,8 +684,6 @@ public class MavenDependencyResolver implements DisposableBean {
                 if (project != null && project.getName() != null) {
                     byName.putIfAbsent(project.getName(), coordinates);
                 }
-            } else {
-                result.getExceptions().forEach(e -> messages.add(downloadError(e)));
             }
         }
         return new PomProjects(byName, messages);
@@ -621,11 +700,8 @@ public class MavenDependencyResolver implements DisposableBean {
     private List<ArtifactResult> downloadPomProjects(ProjectPom pom,
                                                      Map<String, String> byName,
                                                      List<OpenLMessage> messages) {
-        var repositories = repositories();
-        var collect = new CollectRequest();
-        collect.setRepositories(repositories);
         try (var session = newSession()) {
-            var model = effectivePom(pom, session, repositories, messages);
+            var model = effectivePom(pom, session, repositories(), messages);
             if (model == null) {
                 return List.of();
             }
@@ -638,15 +714,14 @@ public class MavenDependencyResolver implements DisposableBean {
             var modules = root == null
                     ? Set.<String>of()
                     : cached(new ReactorKey(root.text(), root.path()), () -> PomReactor.modulesOf(root));
-            model.projects()
+            var projects = model.projects()
                     .stream()
                     .filter(dependency -> !PomReactor.holds(modules, dependency.getArtifact()))
-                    .forEach(collect::addDependency);
-            if (collect.getDependencies().isEmpty()) {
+                    .toList();
+            if (projects.isEmpty()) {
                 return List.of();
             }
-            collect.setManagedDependencies(model.managed());
-            return resolve(session, new DependencyRequest(collect, PROJECTS), messages);
+            return resolve(session, request(projects, model.managed(), PROJECTS), messages);
         }
     }
 
@@ -859,7 +934,11 @@ public class MavenDependencyResolver implements DisposableBean {
     }
 
     private static OpenLMessage downloadError(Exception e) {
-        return error("Cannot download a Maven dependency: " + e.getMessage());
+        return downloadProblem(e, Severity.ERROR);
+    }
+
+    private static OpenLMessage downloadProblem(Exception e, Severity severity) {
+        return new OpenLMessage("Cannot download a Maven dependency: " + e.getMessage(), severity);
     }
 
     private static OpenLMessage error(String summary) {
@@ -951,6 +1030,28 @@ public class MavenDependencyResolver implements DisposableBean {
             factories.put(JdkTransporterFactory.NAME,
                     new JdkTransporterFactory(getChecksumExtractor(), getPathProcessor()));
             return factories;
+        }
+    }
+
+    /**
+     * Selects the provided libraries that OpenL Studio does not ship.
+     *
+     * <p>The repository gets no request for the other libraries, not even for the POM.
+     */
+    private record MissingLibraries() implements DependencySelector {
+
+        @Override
+        public boolean selectDependency(Dependency dependency) {
+            return isMissing(dependency.getArtifact());
+        }
+
+        @Override
+        public DependencySelector deriveChildSelector(DependencyCollectionContext context) {
+            return this;
+        }
+
+        static boolean isMissing(Artifact artifact) {
+            return EffectivePom.isProvidedLibrary(artifact) && !ShippedLibraries.contains(artifact);
         }
     }
 }
