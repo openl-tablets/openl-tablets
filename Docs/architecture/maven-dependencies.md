@@ -348,7 +348,9 @@ know no Maven repository, run it as it compiled in Studio. `MavenDeploymentPlann
   project with the same name wins; libraries of other groups that share a file name are numbered, `lib/2-util-1.0.jar`
   (`DeploymentExtras.libraryEntries`). A downloaded project is written as it was packaged: the OpenL Maven Plugin packs
   its libraries into its `lib/` already. The `provided` libraries are not deployed, nor resolved for a deployment
-  (`MavenDependencyResolver.librariesToDeploy`): OpenL Rule Services ship them.
+  (`MavenDependencyResolver.librariesToDeploy`): OpenL Rule Services ship them. The dependency management can give the
+  `provided` scope to a library that another library needs. A deployment does not include that library either, as the
+  OpenL Maven Plugin does not pack it.
 - **Both kinds of deployment repository** — a repository of folders gets the files after those of the projects
   (`FileChangesToDeploy`); a repository of archives gets the libraries inside the archive of the project and each
   downloaded project as an archive of its own (`DeploymentExtras`).

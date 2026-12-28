@@ -897,6 +897,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the OpenAPI generation, which failed when a Groovy script used a module that only OpenL Rule Services ship.
   OpenL Studio now downloads such a module from the Maven repository when the `pom.xml` of the project declares it as
   `provided`.
+* Fixed the deployment of a project from OpenL Studio, which included a library that the dependency management of the
+  `pom.xml` makes `provided` when another library needs it.
 * Fixed the service interface generated from an OpenAPI file failing to compile when a path or a parameter name has a
   quote or a backslash.
 * Fixed the user name and password written in the URL of a Git repository showing in the error and the log when the host
