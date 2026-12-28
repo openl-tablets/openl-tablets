@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.example</groupId>
+    <artifactId>greetings</artifactId>
+    <version>1.0.0</version>
+    <packaging>openl</packaging>
+
+    <dependencies>
+        <!-- This is not a real module of OpenL. MavenRepositoryTest compiles it from the libraries folder and publishes
+             it to the repository of the test. It represents a module that only OpenL Rule Services ship. -->
+        <dependency>
+            <groupId>org.openl.rules</groupId>
+            <artifactId>itest-module-studio-lacks</artifactId>
+            <version>1.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

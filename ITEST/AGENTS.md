@@ -422,6 +422,16 @@ that builds absolute links, or the context root requested **without** the traili
 servlet with no path info at all. The container does not answer that request itself, exactly as a container that
 maps the context root to a servlet does.
 
+### Downloading from a Maven repository
+
+`MavenRepositoryTest` of `itest.studio/simple` does not need a Nexus container. A Maven repository is a folder of
+files. The `SimpleFileServer` of the JDK serves this folder, and the test sets its address as `maven.repository.url`.
+
+- **The libraries** — Java sources in `test-resources/maven-repository/libraries`. The test compiles them and publishes
+  each library with a POM. Do not put their classes on the classpath of the test. The webapp also reads that
+  classpath, so the test passes without a download.
+- **The local repository** — a temporary folder. Thus each run downloads the libraries again.
+
 ### One server per class (performance)
 
 Starting the embedded Jetty + Spring context costs several seconds. Start it **once per class**, not per test/parameter:

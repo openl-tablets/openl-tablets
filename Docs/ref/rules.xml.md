@@ -184,6 +184,8 @@ the administration, to compile a project and run its tests:
   reads them, a parent by `relativePath` first, BOMs included
 - **`provided` dependencies** — of the `pom.xml`, downloaded unless OpenL Studio ships them, and read by one class
   loader shared by every project, behind OpenL Studio's own, as OpenL Rule Services embed them; never deployed
+- **A module of OpenL Rule Services** — declare it as `provided` in the `pom.xml` if a Groovy script uses its classes,
+  for example `org.openl.rules:org.openl.rules.ruleservice.ws.storelogdata`
 - **A pom-less project** — one without a `pom.xml` takes its anchor, the nearest `pom.xml` above it declaring
   `openl-maven-plugin`, as its parent, as the plugin builds it: the anchor's dependencies are libraries too, and its
   `dependencyManagement` sets the version of every `<mavenArtifact>`, of a library and of an OpenL project alike
@@ -191,6 +193,7 @@ the administration, to compile a project and run its tests:
   library
 - **Left out of the libraries** — `zip` archives of OpenL projects and what they need, and the `org.openl.rules`,
   `org.openl` and `org.slf4j` groups, which OpenL brings itself, as the OpenL Maven Plugin leaves them out of `lib/`
+- **Left out of the `provided` dependencies** — only the `zip` archives and the `org.slf4j` group
 - **An OpenL project** — a dependency with `<name>`, such as `com.example:shared-data-project:1.0.0`; its `rules.xml`
   must have the name the dependency gives
 - **An OpenL project of the `pom.xml`** — a dependency with `<name>` only takes the coordinates of the `zip` of the

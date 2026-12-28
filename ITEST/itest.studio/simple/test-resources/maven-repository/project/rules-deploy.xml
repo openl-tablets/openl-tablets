@@ -1,0 +1,4 @@
+<rules-deploy>
+    <isProvideRuntimeContext>false</isProvideRuntimeContext>
+    <annotationTemplateClassName>demo.GreetingService</annotationTemplateClassName>
+</rules-deploy>

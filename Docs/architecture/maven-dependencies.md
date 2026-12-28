@@ -83,11 +83,20 @@ them from its anchor. Studio reads the `pom.xml` as the plugin's build does:
   `<artifactId>-<version>.jar` and holding classes of the group of the library, and what such a library needs. OpenL
   Rule Services embed what the projects take as provided, which Studio may lack; see [Libraries on the
   Classpath](#libraries-on-the-classpath).
+- **The provided modules of OpenL** — the same rule applies to the `org.openl.rules` and `org.openl` groups. Studio
+  ships only some modules of OpenL Rule Services. It downloads the others when the `pom.xml` declares them as
+  `provided`, for example `org.openl.rules.ruleservice.ws.storelogdata`. A Groovy script that uses their classes then
+  compiles in Studio, and Studio can generate the OpenAPI file of the project. Studio does not request a library
+  that it ships, also when a `provided` library needs it.
+- **A failed download of a module of OpenL** — causes a warning, not an error, because the scripts of the project may
+  not use the module. What only such modules need causes a warning too. Studio still reads the other libraries. One
+  request holds all the `provided` dependencies, so Maven selects one version of each library.
 - **What is left out** — as the plugin leaves it out of `lib/`: the `test` and `system` dependencies, the
   `zip` archive of another OpenL project and what it needs, which that project is compiled with, and the groups OpenL
   brings itself, `org.openl.rules`, `org.openl` and `org.slf4j`, with what they need. The last rule holds for the
-  `rules.xml` libraries too. A dependency of a type only an extension of the build knows, such as a `tile`, is left
-  out as well, and of a dependency of the type `pom` only what it brings is taken, not the POM itself.
+  `rules.xml` libraries too. Of the `provided` dependencies it leaves out only `org.slf4j`. A dependency of a type only
+  an extension of the build knows, such as a `tile`, is left out as well, and of a dependency of the type `pom` only
+  what it brings is taken, not the POM itself.
 - **The OpenL projects** — the plugin unpacks the `zip` dependencies of the `pom.xml`, and those they depend on in turn,
   into the workspace a project compiles in, and a `rules.xml` dependency names one by the `<name>` its own `rules.xml`
   gives. `MavenDependencyResolver.projectsOfPom` downloads them alike, through `zip` dependencies only, and tells their

@@ -1,0 +1,2 @@
+GET /rest/projects/{DECLARED}/files/openapi.json HTTP/1.1
+

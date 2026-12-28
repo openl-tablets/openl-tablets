@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -37,8 +38,10 @@ import org.jspecify.annotations.Nullable;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class EffectivePom {
 
+    /** The group of the logging library. OpenL Studio always uses its own logging library. */
+    private static final String LOGGING_GROUP = "org.slf4j";
     /** The groups OpenL Studio and OpenL Rule Services bring themselves, which no project takes as a library. */
-    static final Set<String> EMBEDDED_GROUPS = Set.of("org.openl.rules", "org.openl", "org.slf4j");
+    static final Set<String> EMBEDDED_GROUPS = Set.of("org.openl.rules", "org.openl", LOGGING_GROUP);
     /** The scopes of the dependencies a project runs with. */
     private static final Set<String> RUNTIME_SCOPES = Set.of(JavaScopes.COMPILE, JavaScopes.RUNTIME);
     /** The system properties a model may read, such as to choose its profiles by the Java version. */
@@ -94,24 +97,26 @@ final class EffectivePom {
      * archives of other OpenL projects and the libraries of {@link #EMBEDDED_GROUPS}.
      */
     List<Dependency> libraries() {
-        return librariesIn(RUNTIME_SCOPES);
+        return librariesIn(RUNTIME_SCOPES, EffectivePom::isLibrary);
     }
 
     /**
-     * The libraries the application running the project provides: its dependencies of the {@code provided} scope, but
-     * the archives of other OpenL projects and the libraries of {@link #EMBEDDED_GROUPS}.
+     * The libraries that the application provides when it runs the project. These are the dependencies of the
+     * {@code provided} scope, but not the archives of other OpenL projects and not the logging library.
+     *
+     * <p>The list includes the modules of OpenL. OpenL Rule Services ship some modules that OpenL Studio does not ship.
      */
     List<Dependency> provided() {
-        return librariesIn(Set.of(JavaScopes.PROVIDED));
+        return librariesIn(Set.of(JavaScopes.PROVIDED), EffectivePom::isProvidedLibrary);
     }
 
-    /** The libraries among the dependencies of the scopes. */
-    private List<Dependency> librariesIn(Set<String> scopes) {
+    /** The dependencies of the given scopes that are libraries. */
+    private List<Dependency> librariesIn(Set<String> scopes, Predicate<Artifact> library) {
         return model.getDependencies()
                 .stream()
                 .filter(dependency -> scopes.contains(scopeOf(dependency)) && isKnown(dependency))
                 .map(this::dependencyOf)
-                .filter(dependency -> isLibrary(dependency.getArtifact()))
+                .filter(dependency -> library.test(dependency.getArtifact()))
                 .toList();
     }
 
@@ -168,14 +173,27 @@ final class EffectivePom {
 
     /** Whether the artifact is a library a project takes: neither an OpenL archive nor one OpenL brings itself. */
     static boolean isLibrary(Artifact artifact) {
+        return isProvidedLibrary(artifact) && !isEmbedded(artifact);
+    }
+
+    /**
+     * Whether the application that runs a project can provide the artifact as a library.
+     *
+     * <p>A module of OpenL is such a library. The archive of an OpenL project and the logging library are not.
+     */
+    static boolean isProvidedLibrary(Artifact artifact) {
         return !MavenDependencyResolver.ZIP.equals(artifact.getExtension())
-                && !EMBEDDED_GROUPS.contains(artifact.getGroupId());
+                && !LOGGING_GROUP.equals(artifact.getGroupId());
     }
 
     /** Whether the artifact is the archive of an OpenL project, as the OpenL Maven Plugin packages one. */
     static boolean isProject(Artifact artifact) {
-        return MavenDependencyResolver.ZIP.equals(artifact.getExtension())
-                && !EMBEDDED_GROUPS.contains(artifact.getGroupId());
+        return MavenDependencyResolver.ZIP.equals(artifact.getExtension()) && !isEmbedded(artifact);
+    }
+
+    /** Whether the artifact belongs to the groups that OpenL brings itself. */
+    static boolean isEmbedded(Artifact artifact) {
+        return EMBEDDED_GROUPS.contains(artifact.getGroupId());
     }
 
     private static boolean isOf(org.apache.maven.model.Dependency dependency, Artifact artifact) {

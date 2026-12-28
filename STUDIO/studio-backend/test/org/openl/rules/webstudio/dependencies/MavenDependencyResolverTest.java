@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -656,6 +657,195 @@ class MavenDependencyResolverTest {
                 "a library the dependency management sets the version of keeps the scope of the provided one");
     }
 
+    /** A Groovy script of the project can use a module that OpenL Rule Services ship and OpenL Studio does not. */
+    @Test
+    void downloadsTheProvidedModulesOfOpenLThatOpenLStudioDoesNotShip() throws Exception {
+        publish("com.example", "helper", "1.0.0", "jar", null);
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        publish("org.openl", "openl-absent-api", "1.0.0", "jar", null);
+        publish("org.openl.rules", "openl-compiled", "1.0.0", "jar", null);
+        publish("org.openl.rules", "openl-project", "1.0.0", "zip", null);
+        publish("org.slf4j", "slf4j-absent", "1.0.0", "jar", null);
+        var rules = projectWithPom(dependencies(
+                dependency("org.openl.rules", "openl-absent", "jar", "provided"),
+                dependency("org.openl", "openl-absent-api", "jar", "provided"),
+                dependency("org.openl.rules", "openl-compiled", "jar", "compile"),
+                dependency("org.openl.rules", "openl-project", "zip", "provided"),
+                dependency("org.slf4j", "slf4j-absent", "jar", "provided")));
+
+        var libraries = librariesOf(resolver, rules);
+
+        assertEquals(List.of(), libraries.messages());
+        assertEquals(List.of(), libraries.files(), "OpenL Studio ships the modules that a project compiles with");
+        assertEquals(List.of("helper-1.0.0.jar", "openl-absent-1.0.0.jar", "openl-absent-api-1.0.0.jar"),
+                fileNames(libraries.provided()));
+        assertEquals(List.of(), resolver.librariesToDeploy(List.of(), pomOf(rules)).files());
+    }
+
+    /** The project can declare any version of a module of OpenL. OpenL Studio uses the module that it ships. */
+    @Test
+    void readsTheProvidedModulesOfOpenLFromOpenLStudio() throws Exception {
+        var module = "org.openl.rules.project";
+        var descriptor = "/META-INF/maven/org.openl.rules/%s/pom.properties".formatted(module);
+        assumeTrue(getClass().getResource(descriptor) != null, "the test needs the modules of OpenL as jars");
+        publish("com.example", "helper", "1.0.0", "jar", null);
+        publish("org.openl.rules", module, "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+
+        var libraries = librariesOf(resolver,
+                projectWithPom(dependencies(dependency("org.openl.rules", module, "jar", "provided"))));
+
+        assertEquals(List.of(), libraries.messages());
+        assertEquals(List.of(), libraries.provided());
+    }
+
+    /** A module of OpenL is not a library of the project, for any scope that the dependency management gives. */
+    @Test
+    void leavesOutAModuleOfOpenLTheDependencyManagementMakesProvided() throws Exception {
+        publish("com.example", "helper", "1.0.0", "jar", null);
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        publish("com.example", "company", "1.0.0", "jar",
+                dependencies(dependency("org.openl.rules", "openl-absent", "jar", "compile")));
+        var rules = projectWithPom("<dependencyManagement>"
+                + dependencies(dependency("org.openl.rules", "openl-absent", "jar", "provided"))
+                + "</dependencyManagement>"
+                + dependencies(dependency("company", "1.0.0", null)));
+
+        assertEquals(List.of("company-1.0.0.jar"), fileNames(librariesOf(resolver, rules).files()));
+        assertEquals(List.of("company-1.0.0.jar"),
+                fileNames(resolver.librariesToDeploy(List.of(), pomOf(rules)).files()));
+    }
+
+    /** OpenL Studio downloads what a module of OpenL needs, for any scope that the dependency management gives. */
+    @Test
+    void readsWhatAModuleOfOpenLNeedsWithAManagedScope() throws Exception {
+        publish("com.example", "helper", "1.0.0", "jar", null);
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        var rules = projectWithPom("<dependencyManagement>"
+                + dependencies(dependency("helper", "1.0.0", "compile"))
+                + "</dependencyManagement>"
+                + dependencies(dependency("org.openl.rules", "openl-absent", "jar", "provided")));
+
+        var libraries = librariesOf(resolver, rules);
+
+        assertEquals(List.of(), libraries.messages());
+        assertEquals(List.of("helper-1.0.0.jar", "openl-absent-1.0.0.jar"), fileNames(libraries.provided()));
+    }
+
+    /** OpenL Studio does not request a library that it ships. An incorrect POM of that library has no effect. */
+    @Test
+    void asksNothingAboutAProvidedLibraryOpenLStudioShips() throws Exception {
+        publishWithParent("org.apache.commons", "commons-lang3", "1.0.0", "absent-parent", "1.0.0");
+        var rules = projectWithPom(dependencies(dependency("org.apache.commons", "commons-lang3", "jar", "provided")));
+
+        var libraries = librariesOf(resolver, rules);
+
+        assertEquals(List.of(), libraries.messages());
+        assertEquals(List.of(), libraries.provided());
+        assertFalse(Files.exists(local.resolve("org/apache/commons/commons-lang3")));
+    }
+
+    /** OpenL Studio does not request a library that it ships when a module of OpenL needs that library. */
+    @Test
+    void asksNothingAboutAShippedLibraryThatAModuleOfOpenLNeeds() throws Exception {
+        publishWithParent("org.apache.commons", "commons-lang3", "1.0.0", "absent-parent", "1.0.0");
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar",
+                dependencies(dependency("org.apache.commons", "commons-lang3", "jar", "compile")));
+        var rules = projectWithPom(dependencies(dependency("org.openl.rules", "openl-absent", "jar", "provided")));
+
+        var libraries = librariesOf(resolver, rules);
+
+        assertEquals(List.of(), libraries.messages());
+        assertEquals(List.of("openl-absent-1.0.0.jar"), fileNames(libraries.provided()));
+        assertFalse(Files.exists(local.resolve("org/apache/commons/commons-lang3")));
+    }
+
+    /** OpenL Studio downloads a library that a shipped library and a module of OpenL need. */
+    @Test
+    void readsALibraryThatAShippedLibraryNeedsToo() throws Exception {
+        publish("com.example", "helper", "1.0.0", "jar", null);
+        publish("com.example", "api", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        publish("org.apache.commons", "commons-lang3", "1.0.0", "jar",
+                dependencies(dependency("helper", "1.0.0", null)));
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar", dependencies(
+                dependency("org.apache.commons", "commons-lang3", "jar", "compile"),
+                dependency("api", "1.0.0", null)));
+        var rules = projectWithPom(dependencies(dependency("org.openl.rules", "openl-absent", "jar", "provided")));
+
+        var libraries = librariesOf(resolver, rules);
+
+        assertEquals(List.of(), libraries.messages());
+        assertEquals(List.of("api-1.0.0.jar", "helper-1.0.0.jar", "openl-absent-1.0.0.jar"),
+                fileNames(libraries.provided()));
+    }
+
+    /** A module of OpenL and a provided library can need different versions of a library. Only one version is read. */
+    @Test
+    void readsOneVersionOfWhatAModuleOfOpenLAndAProvidedLibraryNeed() throws Exception {
+        publish("com.example", "helper", "1.0.0", "jar", null);
+        publish("com.example", "helper", "2.0.0", "jar", null);
+        publish("com.example", "api", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar", dependencies(dependency("helper", "2.0.0", null)));
+        var module = dependency("org.openl.rules", "openl-absent", "jar", "provided");
+        var api = dependency("api", "1.0.0", "provided");
+
+        var moduleFirst = librariesOf(resolver, projectWithPom(dependencies(module, api)));
+        var apiFirst = librariesOf(resolver, projectWithPom(dependencies(api, module)));
+
+        assertEquals(List.of(), moduleFirst.messages());
+        assertEquals(List.of("api-1.0.0.jar", "helper-2.0.0.jar", "openl-absent-1.0.0.jar"),
+                fileNames(moduleFirst.provided()));
+        assertEquals(List.of("api-1.0.0.jar", "helper-1.0.0.jar", "openl-absent-1.0.0.jar"),
+                fileNames(apiFirst.provided()));
+    }
+
+    /** What only a module of OpenL needs gives a warning. What a provided library needs gives an error. */
+    @Test
+    void tellsWhatAModuleOfOpenLNeedsFromWhatAProvidedLibraryNeeds() throws Exception {
+        publish("com.example", "api", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        publish("org.openl.rules", "openl-absent", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        publishWithParent("com.example", "broken", "1.0.0", "absent-parent", "1.0.0");
+        var module = dependency("org.openl.rules", "openl-absent", "jar", "provided");
+
+        var ofModule = librariesOf(resolver, projectWithPom(dependencies(module)));
+        var ofApi = librariesOf(resolver, projectWithPom(dependencies(dependency("api", "1.0.0", "provided"), module)));
+        var ofBroken = librariesOf(resolver,
+                projectWithPom(dependencies(dependency("broken", "1.0.0", "provided"))));
+
+        assertEquals(Severity.WARN, single(ofModule.messages()).getSeverity());
+        assertEquals(Severity.ERROR, single(ofApi.messages()).getSeverity());
+        assertEquals(Severity.ERROR, single(ofBroken.messages()).getSeverity());
+    }
+
+    /** A failed module of OpenL does not hide the error of a provided library that has a broken POM. */
+    @Test
+    void tellsABrokenPomBesideAnAbsentModuleOfOpenL() throws Exception {
+        publishWithParent("com.example", "broken", "1.0.0", "absent-parent", "1.0.0");
+        var rules = projectWithPom(dependencies(dependency("broken", "1.0.0", "provided"),
+                dependency("org.openl.rules", "openl-absent", "jar", "provided")));
+
+        var messages = librariesOf(resolver, rules).messages();
+
+        assertEquals(List.of(Severity.WARN, Severity.ERROR), messages.stream().map(OpenLMessage::getSeverity).toList());
+    }
+
+    /** A failed download of a module of OpenL gives a warning. OpenL Studio still downloads the other libraries. */
+    @Test
+    void warnsAboutAModuleOfOpenLThatCannotBeDownloaded() throws Exception {
+        publish("com.example", "api", "1.0.0", "jar", null);
+        publishWithParent("org.openl.rules", "openl-broken", "1.0.0", "absent-parent", "1.0.0");
+        var api = dependency("api", "1.0.0", "provided");
+
+        var broken = librariesOf(resolver, projectWithPom(
+                dependencies(api, dependency("org.openl.rules", "openl-broken", "jar", "provided"))));
+        var absent = librariesOf(resolver, projectWithPom(
+                dependencies(api, dependency("org.openl.rules", "openl-absent", "jar", "provided"))));
+
+        assertEquals(Severity.WARN, single(broken.messages()).getSeverity());
+        assertEquals(List.of("api-1.0.0.jar", "openl-broken-1.0.0.jar"), fileNames(broken.provided()));
+        assertEquals(Severity.WARN, single(absent.messages()).getSeverity());
+        assertEquals(List.of("api-1.0.0.jar"), fileNames(absent.provided()));
+    }
+
     /** A deployment carries no provided library, so one the repository lacks does not stop it. */
     @Test
     void deploysTheLibrariesButTheProvidedOnes() throws Exception {
@@ -723,6 +913,18 @@ class MavenDependencyResolverTest {
 
     private static String dependencies(String... dependencies) {
         return "<dependencies>" + String.join("", dependencies) + "</dependencies>";
+    }
+
+    private static String dependency(String groupId, String artifactId, String type, String scope) {
+        return """
+                <dependency>
+                    <groupId>%s</groupId>
+                    <artifactId>%s</artifactId>
+                    <version>1.0.0</version>
+                    <type>%s</type>
+                    <scope>%s</scope>
+                </dependency>
+                """.formatted(groupId, artifactId, type, scope);
     }
 
     private static String dependency(String artifactId, String version, String scope) {

@@ -476,7 +476,7 @@ If compound object serialization to string is required in StoreLogDataAdvice, us
 
 ##### Log Requests and Their Responds Customization Using Annotations
 
-OpenL Rule Services has annotations for mapping requests and their responds data to entity classes. The org.openl.rules: org.openl.rules.ruleservice.ws.storelogdata Maven dependency is required for the log requests and their respond annotations. Use the provided scope for dependency as it already exists in OpenL Rule Services and it must not be included in the deployment distributive to avoid class duplication in ClassLoader.
+OpenL Rule Services has annotations for mapping requests and their responds data to entity classes. The org.openl.rules: org.openl.rules.ruleservice.ws.storelogdata Maven dependency is required for the log requests and their respond annotations. Use the provided scope for dependency as it already exists in OpenL Rule Services and it must not be included in the deployment distributive to avoid class duplication in ClassLoader. OpenL Studio also needs this dependency to compile the Groovy scripts of the project. It downloads the dependency from the Maven repository that you set in **Administration > Maven**.
 
 The org.openl.rules.ruleservice.storelogdata.StoreLogDataMapper class maps OpenL Tablets annotations to the entity class.
 

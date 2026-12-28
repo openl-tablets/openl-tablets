@@ -1,0 +1,8 @@
+<project>
+    <dependencies>
+        <!-- MavenRepositoryTest compiles this library and publishes it to the repository of the test. -->
+        <dependency>
+            <mavenArtifact>com.example:rating-api:jar:1.0.0</mavenArtifact>
+        </dependency>
+    </dependencies>
+</project>
