@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
@@ -17,8 +19,6 @@ import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.IDependencyManager;
 import org.openl.engine.OpenLCompileManager;
 import org.openl.exception.OpenLCompilationException;
-import org.openl.rules.project.model.ExposedMethods;
-import org.openl.rules.project.model.MethodFilter;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.runtime.InterfaceClassGenerator;
@@ -60,8 +60,10 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     /**
      * {@link IDependencyManager} for projects that have dependent modules.
      */
+    @Getter(AccessLevel.PROTECTED)
     private final IDependencyManager dependencyManager;
 
+    @Getter(AccessLevel.PROTECTED)
     @Setter
     private Map<String, Object> externalParameters;
 
@@ -99,7 +101,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
 
     @Override
     public Object instantiate(boolean ignoreCompilationErrors) throws RulesInstantiationException {
-        ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
+        var oldClassLoader = Thread.currentThread().getContextClassLoader();
         try {
             Thread.currentThread().setContextClassLoader(getClassLoader());
             return getEngineFactory().newEngineInstance(ignoreCompilationErrors);
@@ -117,7 +119,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     }
 
     protected ClassLoader initClassLoader() throws RulesInstantiationException {
-        OpenLClassLoader modulesClassLoader = new OpenLClassLoader(Thread.currentThread().getContextClassLoader());
+        var modulesClassLoader = new OpenLClassLoader(Thread.currentThread().getContextClassLoader());
         try {
             modules.stream()
                     .map(Module::getProject)
@@ -143,17 +145,13 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
 
     @Override
     public Class<?> getInstanceClass() throws RulesInstantiationException {
-        ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
+        var oldClassLoader = Thread.currentThread().getContextClassLoader();
         try {
             Thread.currentThread().setContextClassLoader(getClassLoader());
             return serviceClass != null ? serviceClass : getEngineFactory().getInterfaceClass();
         } finally {
             Thread.currentThread().setContextClassLoader(oldClassLoader);
         }
-    }
-
-    protected IDependencyManager getDependencyManager() {
-        return dependencyManager;
     }
 
     @Override
@@ -164,13 +162,9 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
         }
     }
 
-    protected Map<String, Object> getExternalParameters() {
-        return externalParameters;
-    }
-
     @Override
     public CompiledOpenClass compile() throws RulesInstantiationException {
-        ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
+        var oldClassLoader = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(getClassLoader());
         try {
             return getEngineFactory().getCompiledOpenClass();
@@ -183,22 +177,8 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     @SuppressWarnings("java:S1452")
     protected RulesEngineFactory<?> getEngineFactory() {
         if (engineFactory == null) {
-
-            // Information for interface generation, if generation required.
-            Collection<String> allIncludes = new HashSet<>();
-            Collection<String> allExcludes = new HashSet<>();
-            collectMethodFilters(allIncludes, allExcludes);
-            var includes = allIncludes.toArray(StringUtils.EMPTY_STRING_ARRAY);
-            var excludes = allExcludes.toArray(StringUtils.EMPTY_STRING_ARRAY);
-
-            // Project-level exposed methods filter (glob on method name only)
-            var exposedMethods = getProjectExposedMethods();
-            var nameIncludes = exposedMethods == null ? null : exposedMethods.getIncludes();
-            var nameExcludes = exposedMethods == null ? null : exposedMethods.getExcludes();
-
             engineFactory = new RulesEngineFactory<>(createSource(), serviceClass);
-            engineFactory.setInterfaceClassGenerator(
-                    new InterfaceClassGenerator(includes, excludes, nameIncludes, nameExcludes, isProvideRuntimeContext()));
+            engineFactory.setInterfaceClassGenerator(interfaceClassGeneratorOf(modules, isProvideRuntimeContext()));
             engineFactory.setExecutionMode(executionMode);
             engineFactory.setDependencyManager(getDependencyManager());
         }
@@ -206,9 +186,38 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
         return engineFactory;
     }
 
-    private void collectMethodFilters(Collection<String> allIncludes, Collection<String> allExcludes) {
+    /**
+     * Creates the generator of the interface that serves the modules of a project.
+     *
+     * <p>The generator exposes the members that the filters of the project let through. The {@code exposed-methods}
+     * of its {@code rules.xml} filter by name. The deprecated {@code method-filter} of its modules filters by
+     * signature. Without a filter, the generator exposes every member.
+     *
+     * <p>The method compiles nothing, so a caller that only asks what the project exposes can use it too.
+     *
+     * @param modules               the modules of one project
+     * @param provideRuntimeContext whether each generated method takes the runtime context first
+     */
+    public static InterfaceClassGenerator interfaceClassGeneratorOf(Collection<Module> modules,
+                                                                    boolean provideRuntimeContext) {
+        var allIncludes = new HashSet<String>();
+        var allExcludes = new HashSet<String>();
+        collectMethodFilters(modules, allIncludes, allExcludes);
+        var includes = allIncludes.toArray(StringUtils.EMPTY_STRING_ARRAY);
+        var excludes = allExcludes.toArray(StringUtils.EMPTY_STRING_ARRAY);
+
+        // Project-level exposed methods filter (glob on method name only)
+        var exposedMethods = modules.isEmpty() ? null : modules.iterator().next().getProject().getExposedMethods();
+        var nameIncludes = exposedMethods == null ? null : exposedMethods.getIncludes();
+        var nameExcludes = exposedMethods == null ? null : exposedMethods.getExcludes();
+        return new InterfaceClassGenerator(includes, excludes, nameIncludes, nameExcludes, provideRuntimeContext);
+    }
+
+    private static void collectMethodFilters(Collection<Module> modules,
+                                             Collection<String> allIncludes,
+                                             Collection<String> allExcludes) {
         for (Module m : modules) {
-            MethodFilter methodFilter = m.getMethodFilter();
+            var methodFilter = m.getMethodFilter();
             if (methodFilter != null) {
                 if (methodFilter.getIncludes() != null) {
                     allIncludes.addAll(methodFilter.getIncludes());
@@ -218,14 +227,6 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
                 }
             }
         }
-    }
-
-    private @Nullable ExposedMethods getProjectExposedMethods() {
-        if (modules.isEmpty()) {
-            return null;
-        }
-        var project = modules.iterator().next().getProject();
-        return project.getExposedMethods();
     }
 
     private boolean isProvideRuntimeContext() {

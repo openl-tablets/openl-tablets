@@ -66,6 +66,11 @@ public class SummaryTableView extends TableView {
     public Boolean hasTests;
 
     @Schema(description = """
+            Set when a service of the project exposes the table as its API: the filters of `rules.xml` let it \
+            through, and it is a rule or a Data table. Absent for any other table""")
+    public Boolean exposed;
+
+    @Schema(description = """
             Module the table is written in. Answered where the list spans more than one module — \
             a search of the project, or of everything the workspace has compiled""")
     public String module;
@@ -118,6 +123,12 @@ public class SummaryTableView extends TableView {
     public SummaryTableView reported(int errors, boolean tested) {
         this.errors = errors > 0 ? errors : null;
         this.hasTests = tested ? Boolean.TRUE : null;
+        return this;
+    }
+
+    /** Says whether a service of the project exposes the table as its API. The field stays empty for any other table. */
+    public SummaryTableView exposedWhen(boolean exposed) {
+        this.exposed = exposed ? Boolean.TRUE : null;
         return this;
     }
 

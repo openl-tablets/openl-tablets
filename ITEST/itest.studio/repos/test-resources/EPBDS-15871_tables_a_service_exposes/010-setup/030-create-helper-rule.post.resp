@@ -1,0 +1,14 @@
+HTTP/1.1 201
+Content-Type: application/json
+
+{
+  "id": "***",
+  "tableType": "SmartRules",
+  "kind": "Rules",
+  "name": "helperFactor",
+  "returnType": "Double",
+  "signature": "helperFactor(Integer age)",
+  "file": "ExposedTablesProject/rules/Main.xlsx",
+  "sheet": "Helpers",
+  "pos": "B2:C4"
+}

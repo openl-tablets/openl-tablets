@@ -14,6 +14,7 @@ Content-Type: application/json
       "sheet": "Alg",
       "pos": "C25:D28",
       "errors": 1,
+      "exposed": true,
       "module": "BugReproducing"
     },
     {
@@ -37,6 +38,7 @@ Content-Type: application/json
       "file": "EPBDS-16344/BugReproducing.xlsx",
       "sheet": "Alg",
       "pos": "C14:D18",
+      "exposed": true,
       "module": "BugReproducing"
     },
     {
@@ -50,6 +52,7 @@ Content-Type: application/json
       "sheet": "Alg",
       "pos": "C3:D6",
       "hasTests": true,
+      "exposed": true,
       "module": "BugReproducing"
     },
     {

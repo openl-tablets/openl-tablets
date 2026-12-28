@@ -17,6 +17,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D54:G68",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -33,6 +34,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D26:G49",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -54,6 +56,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Test Data",
       "pos": "B5:H9",
+      "exposed": true,
       "module": "Bank Rating",
       "signature": "Bank bankData"
     },
@@ -65,6 +68,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Test Data",
       "pos": "B12:S16",
+      "exposed": true,
       "module": "Bank Rating",
       "signature": "FinancialData bankFinancialData"
     },
@@ -79,6 +83,7 @@ Content-Type: application/json
       "sheet": "Limit",
       "pos": "C8:M24",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -106,6 +111,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D73:G83",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -122,6 +128,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D9:G21",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -135,6 +142,7 @@ Content-Type: application/json
       "sheet": "Rating Groups",
       "pos": "C8:D14",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -156,6 +164,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Test Data",
       "pos": "B25:D90",
+      "exposed": true,
       "module": "Bank Rating",
       "signature": "Rating bankRatingList"
     },
@@ -181,6 +190,7 @@ Content-Type: application/json
       "sheet": "Balance Quality",
       "pos": "C8:D15",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -204,6 +214,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality in Dynamic",
       "pos": "C8:D13",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -216,6 +227,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C19:D25",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -249,6 +261,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C29:D36",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -261,6 +274,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C36:D39",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -285,6 +299,7 @@ Content-Type: application/json
       "sheet": "Central Bank Req",
       "pos": "C29:F32",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -319,6 +334,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C75:D82",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -331,6 +347,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Central Bank Req",
       "pos": "C8:D11",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -343,6 +360,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Central Bank Req",
       "pos": "C15:D18",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -356,6 +374,7 @@ Content-Type: application/json
       "sheet": "Central Bank Req",
       "pos": "C22:E25",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -383,6 +402,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D88:G96",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -406,6 +426,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality in Dynamic",
       "pos": "C37:D42",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -418,6 +439,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C97:D105",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -430,6 +452,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality in Dynamic",
       "pos": "C17:D22",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -442,6 +465,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C63:D71",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -466,6 +490,7 @@ Content-Type: application/json
       "sheet": "Bank Qualitative factors",
       "pos": "C8:D11",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -489,6 +514,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C15:D18",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -501,6 +527,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C29:D32",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -513,6 +540,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C22:D25",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -525,6 +553,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C86:D93",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -537,6 +566,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Set NonZero Values",
       "pos": "C17:D20",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -549,6 +579,7 @@ Content-Type: application/json
       "file": "EPBDS-15998-db/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C109:D116",
+      "exposed": true,
       "module": "Bank Rating"
     },
     {
@@ -562,6 +593,7 @@ Content-Type: application/json
       "sheet": "Balance Quality in Dynamic",
       "pos": "C26:E33",
       "hasTests": true,
+      "exposed": true,
       "module": "Bank Rating"
     },
     {

@@ -13,6 +13,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "signature": "Root ( )",
       "tableType": "SimpleSpreadsheet",
+      "exposed": true,
       "module": "arrayCallProject"
     },
     {
@@ -25,6 +26,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "signature": "SubCalc ( Integer x )",
       "tableType": "SimpleSpreadsheet",
+      "exposed": true,
       "module": "arrayCallProject"
     }
   ],

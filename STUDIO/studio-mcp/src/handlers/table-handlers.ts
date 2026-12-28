@@ -11,7 +11,7 @@ import { columnsTitled, findRows, gridOf, leadingRows, rowsAt, shownRows, source
 import { isPlainObject, sanitizeError } from '../utils.js'
 import { formatResult, registerTool, textResult, type ToolResponse, TABLE_ID_ALIAS } from './common.js'
 import { cellText, formatStudioPage } from '../markdown-list.js'
-import { tableLabel } from '../text.js'
+import { cutText, tableLabel } from '../text.js'
 import type * as Types from '../types.js'
 import { titleRowsOf } from './file-compare.js'
 import { finishTableCreation, finishTableEdit } from './table-edit.js'
@@ -120,35 +120,61 @@ function searchOf(
     })
 }
 
+/** The most characters of the description of a table a list of entry points tells. */
+const DESCRIPTION_LENGTH = 200
+
 /** The description of the shape a table is read and written in, which every table tool shares. */
 const TABLE_SHAPE =
     "A table is 'rows', one value per column: a scalar, an array of scalars, or null for an empty cell or one a merge covers; 'merges' lists [row, column, rowspan, colspan], 'formulas' Excel formulas as [row, column, '=B2*C2']. Positions count from 0, the header row and the label column included."
 
 /**
- * The tables of a page by name, a line per kind: `Rules: AgeFactor, AreaFactor (QFVRFV3YHVHG7S4E, state=CA)`. The table
- * tools take a name; its id follows a name several tables of the page share, with the dimension properties Studio
+ * The tables of a page by name, a line per kind: `Rules: AgeFactor, AreaFactor (QFVRFV3YHVHG7S4E, state=CA)`. The
+ * tables a service of the project exposes as its API have a line of their own for each kind, `Rules, API: Premium`.
+ * The table tools take a name; its id follows a name several tables of the page share, with the dimension properties Studio
  * tells of the versions of a table, those the versions of the page differ in, and the project of a table of a
  * dependency, which scope 'all' finds. A Markdown row repeated the id and the kind of every table.
+ *
+ * With `signatures`, a table has a line of its own under its kind. The line tells what the table returns and takes,
+ * and its description: `- Double Premium(Policy policy) — The premium of a policy`. An agent picks an entry point by
+ * these lines. Without them, it read the tables one by one.
  */
-function tableNames(page: Types.TableMetadata[], ofDependency: (table: Types.TableMetadata) => boolean): (tables: Types.TableMetadata[]) => string {
+function tableNames(
+    page: Types.TableMetadata[],
+    ofDependency: (table: Types.TableMetadata) => boolean,
+    signatures: boolean
+): (tables: Types.TableMetadata[]) => string {
     const byName = Map.groupBy(page, (table) => table.name)
-    const label = (table: Types.TableMetadata): string => {
+    /** What tells a table from the others of its name: nothing for the only table of a name. */
+    const marks = (table: Types.TableMetadata): Array<string | undefined> => {
         const others = (byName.get(table.name) ?? []).filter((other) => other !== table)
         if (others.length === 0 && table.dimensions === undefined && !ofDependency(table)) {
-            return tableLabel(table.name ?? table.id)
+            return []
         }
         // Only one version on the page has nothing to differ from: all its properties tell it apart
         const differs = (key: string, value: unknown): boolean =>
             others.length === 0 || others.some((other) => JSON.stringify(other.dimensions?.[key]) !== JSON.stringify(value))
         const dimensions = Object.entries(table.dimensions ?? {}).filter(([key, value]) => differs(key, value))
             .map(([key, value]) => `${key}=${cellText(value)}`).join('; ')
-        return tableLabel(table.name ?? table.id, table.id, dimensions, ofDependency(table) ? ['project', table.project, table.projectId].filter(Boolean).join(' ') : undefined)
+        return [table.id, dimensions, ofDependency(table) ? ['project', table.project, table.projectId].filter(Boolean).join(' ') : undefined]
     }
-    const kindLine = ([kind, tables]: [string | undefined, Types.TableMetadata[]]): string => {
-        const prefix = kind ? `${kind}: ` : ''
-        return `${prefix}${tables.map(label).join(', ')}`
+    const label = (table: Types.TableMetadata): string => tableLabel(table.name ?? table.id, ...marks(table))
+    const signed = (table: Types.TableMetadata): string => {
+        const signature = [table.returnType, table.signature ?? table.name ?? table.id].filter(Boolean).join(' ')
+        const description = table.properties?.description
+        const told = typeof description === 'string' ? ` — ${cutText(description.replaceAll(/\s+/g, ' ').trim(), DESCRIPTION_LENGTH)}` : ''
+        return `${tableLabel(signature, ...marks(table))}${told}`
     }
-    return (tables) => Array.from(Map.groupBy(tables, (table) => table.kind), kindLine).join('\n')
+    // The tables that a service exposes have a line of their own, so one mark is enough for all of them
+    const heading = (table: Types.TableMetadata): string =>
+        [table.kind, table.exposed ? 'API' : undefined].filter(Boolean).join(', ')
+    const headedLine = ([told, tables]: [string, Types.TableMetadata[]]): string => {
+        if (signatures) {
+            return [`${told}:`, ...tables.map(signed)].join('\n- ')
+        }
+        const names = tables.map(label).join(', ')
+        return told ? `${told}: ${names}` : names
+    }
+    return (tables) => Array.from(Map.groupBy(tables, heading), headedLine).join('\n')
 }
 
 export function registerTableHandlers(): void {
@@ -157,7 +183,7 @@ export function registerTableHandlers(): void {
         compiled: true,
         title: 'List Project Tables',
         description:
-            "List the tables of a project by name, a line per module and kind; the first line names the next page's offset. A name several tables share, such as the versions of a table, is followed by the id of each and the properties they differ in: the table tools take that id instead of the name. A rename gives a table a new id, which the edit tools answer.",
+            "List the tables of a project by name, a line per module and kind; the first line names the next page's offset. An 'API' line lists the entry points, the tables a service exposes. A name several tables share, such as the versions of a table, is followed by the id of each and the properties they differ in: the table tools take that id instead of the name. A rename gives a table a new id, which the edit tools answer.",
         schema: schemas.listTablesSchema,
         // The filter was named 'properties', which agents read as the properties to show
         aliases: { search: 'name', properties: 'propertyFilter' },
@@ -181,7 +207,8 @@ export function registerTableHandlers(): void {
                     header: 'module',
                     value: (table) => table.module ?? (ofDependency(table) ? undefined : filters.module),
                 },
-                render: tableNames(tablesPage.items, ofDependency),
+                // A list of only the entry points is short, and an agent picks one by what it takes and returns
+                render: tableNames(tablesPage.items, ofDependency, filters.exposed === true),
             }))
         },
     })

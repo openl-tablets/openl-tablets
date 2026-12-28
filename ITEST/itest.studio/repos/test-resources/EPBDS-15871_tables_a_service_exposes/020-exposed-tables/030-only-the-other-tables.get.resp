@@ -1,0 +1,34 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "content": [
+    {
+      "id": "7ND56QRX61X51FZC",
+      "tableType": "SmartRules",
+      "kind": "Rules",
+      "name": "helperFactor",
+      "returnType": "Double",
+      "signature": "helperFactor(Integer age)",
+      "file": "ExposedTablesProject/rules/Main.xlsx",
+      "sheet": "Helpers",
+      "pos": "B2:C4",
+      "module": "Main"
+    },
+    {
+      "id": "ERP1VH6BZ1BXQ71G",
+      "tableType": "Test",
+      "kind": "Test",
+      "name": "myRule7",
+      "signature": "myRule7",
+      "file": "ExposedTablesProject/rules/Main.xlsx",
+      "sheet": "Sheet1",
+      "pos": "B16:D19",
+      "module": "Main"
+    }
+  ],
+  "pageNumber": -1,
+  "pageSize": 2,
+  "numberOfElements": 2,
+  "total": 2
+}

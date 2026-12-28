@@ -14,6 +14,7 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "D7:F15",
       "errors": 4,
+      "exposed": true,
       "module": "VocabularFail"
     }
   ],

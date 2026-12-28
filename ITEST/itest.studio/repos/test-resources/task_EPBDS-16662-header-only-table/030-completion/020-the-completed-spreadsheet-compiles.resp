@@ -32,7 +32,8 @@ Content-Type: application/json
       "signature": "Total(Double a, Double b)",
       "file": "EPBDS-16662/rules/Rates.xlsx",
       "sheet": "Rules",
-      "pos": "B7:C10"
+      "pos": "B7:C10",
+      "exposed": true
     }
   ],
   "pageNumber": -1,

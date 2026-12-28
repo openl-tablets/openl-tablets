@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "${PROJECT_BUSINESS_NAME}/BigDecimalRun.xlsx",
       "sheet": "Rules",
       "pos": "B1:C4",
+      "exposed": true,
       "module": "BigDecimalRun"
     }
   ],

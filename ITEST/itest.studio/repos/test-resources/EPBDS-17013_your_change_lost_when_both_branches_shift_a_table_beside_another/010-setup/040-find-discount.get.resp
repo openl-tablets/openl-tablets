@@ -17,6 +17,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "A1:C5",
       "category": "Auto",
+      "exposed": true,
       "module": "Main"
     }
   ],

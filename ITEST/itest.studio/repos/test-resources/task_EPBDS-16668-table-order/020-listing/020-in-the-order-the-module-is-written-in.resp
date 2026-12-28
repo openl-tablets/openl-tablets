@@ -12,7 +12,8 @@ Content-Type: application/json
       "signature": "_MyRules(int a)",
       "file": "EPBDS-16668/rules/sortingtesting1.xlsx",
       "sheet": "Sheet1",
-      "pos": "C2:D5"
+      "pos": "C2:D5",
+      "exposed": true
     },
     {
       "id": "JBYHRNCNG4NAEVPQ",
@@ -32,7 +33,8 @@ Content-Type: application/json
       "signature": "MyRules(int a, int b)",
       "file": "EPBDS-16668/rules/sortingtesting1.xlsx",
       "sheet": "Sheet1",
-      "pos": "H6:I9"
+      "pos": "H6:I9",
+      "exposed": true
     },
     {
       "id": "5M83K2XBF08KEB7E",
@@ -43,7 +45,8 @@ Content-Type: application/json
       "signature": "MyRules(int a)",
       "file": "EPBDS-16668/rules/sortingtesting1.xlsx",
       "sheet": "Sheet1",
-      "pos": "B7:C10"
+      "pos": "B7:C10",
+      "exposed": true
     },
     {
       "id": "48G5SBENN6E6BMX0",

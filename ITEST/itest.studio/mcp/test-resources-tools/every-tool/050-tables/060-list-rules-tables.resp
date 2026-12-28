@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "1 table.\n\nmodule: Main\n\nRules: AgeFactor"
+        "text": "1 table.\n\nmodule: Main\n\nRules, API: AgeFactor"
       }
     ],
     "resultType": "complete",

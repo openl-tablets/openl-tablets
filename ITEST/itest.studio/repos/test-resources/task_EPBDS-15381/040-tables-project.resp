@@ -22,6 +22,7 @@ Content-Type: application/json
       "file": "EPBDS-15381/EPBDS-15381.xlsx",
       "sheet": "CoverageFormData",
       "pos": "B5:D11",
+      "exposed": true,
       "module": "EPBDS-15381",
       "signature": "CoverageForm CoverageFormData"
     },
@@ -36,6 +37,7 @@ Content-Type: application/json
       "sheet": "CoverageRate",
       "pos": "B4:G11",
       "hasTests": true,
+      "exposed": true,
       "module": "EPBDS-15381"
     },
     {
@@ -60,6 +62,7 @@ Content-Type: application/json
       "sheet": "Sheet5",
       "pos": "B4:D12",
       "hasTests": true,
+      "exposed": true,
       "module": "EPBDS-15381"
     },
     {
@@ -84,6 +87,7 @@ Content-Type: application/json
       "sheet": "Sheet6",
       "pos": "B4:D7",
       "hasTests": true,
+      "exposed": true,
       "module": "EPBDS-15381"
     },
     {

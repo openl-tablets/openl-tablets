@@ -11,6 +11,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial3",
       "pos": "B25:C86",
+      "exposed": true,
       "module": "Main",
       "signature": "USState states"
     },
@@ -24,6 +25,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B41:E48",
+      "exposed": true,
       "module": "Main"
     },
     {

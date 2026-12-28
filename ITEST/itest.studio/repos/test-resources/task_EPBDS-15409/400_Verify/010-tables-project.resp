@@ -22,6 +22,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial3",
       "pos": "B88:G93",
+      "exposed": true,
       "module": "Main",
       "signature": "Address addresses"
     },
@@ -35,6 +36,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial3",
       "pos": "B2:D7",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -47,6 +49,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B24:C29",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -81,6 +84,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial3",
       "pos": "B16:G23",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -94,6 +98,7 @@ Content-Type: application/json
       "sheet": "Eligibility",
       "pos": "B2:C4",
       "errors": 1,
+      "exposed": true,
       "module": "NewRules"
     },
     {
@@ -106,6 +111,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Rules",
       "pos": "B2:D10",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -118,6 +124,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial3",
       "pos": "B9:D14",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -131,6 +138,7 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B31:F39",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -155,6 +163,7 @@ Content-Type: application/json
       "sheet": "BankRating",
       "pos": "B22:D25",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -187,6 +196,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B9:E17",
+      "exposed": true,
       "module": "Main",
       "signature": "Loss lossData"
     },
@@ -200,6 +210,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B2:C7",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -213,6 +224,7 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B50:C55",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -223,6 +235,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "LossFreeDiscountCalc",
       "pos": "B2:E10",
+      "exposed": true,
       "module": "Main",
       "signature": "Loss LossFreeDiscountCalc"
     },
@@ -245,6 +258,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial3",
       "pos": "B25:C86",
+      "exposed": true,
       "module": "Main",
       "signature": "USState states"
     },
@@ -258,6 +272,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B41:E48",
+      "exposed": true,
       "module": "Main"
     },
     {

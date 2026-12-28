@@ -167,6 +167,7 @@ import org.openl.studio.projects.service.project.compile.ModuleCompilationLaunch
 import org.openl.studio.projects.service.project.compile.ProjectHandle;
 import org.openl.studio.projects.service.project.status.ProjectStatusMapper;
 import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
+import org.openl.studio.projects.service.tables.ExposedTables;
 import org.openl.studio.projects.service.tables.GeneratedTables;
 import org.openl.studio.projects.service.tables.MarkdownTableFiles;
 import org.openl.studio.projects.service.tables.MarkdownTables;
@@ -200,6 +201,7 @@ import org.openl.studio.projects.validator.NewBranchValidator;
 import org.openl.studio.projects.validator.ProjectStateValidator;
 import org.openl.studio.repositories.model.ProjectRevision;
 import org.openl.studio.repositories.model.RepositoryFeatures;
+import org.openl.types.IOpenClass;
 import org.openl.util.CollectionUtils;
 import org.openl.util.FileTypeHelper;
 import org.openl.util.FileUtils;
@@ -2232,14 +2234,20 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         // What the compilation made of each table — its errors, and whether anything tests it — read once for
         // the whole list rather than worked out again for every row of it.
         var statuses = TableStatuses.of(moduleModel);
-        var selectors = buildTableSelector(query, moduleModel.getPropertyDefinitions());
+        // The descriptor of the project decides what a service exposes. Read it once for the whole list.
+        var exposed = ExposedTables.of(projectDescriptor, compiledClassOf(moduleModel));
+        // This filter goes first, before the other filters and before the read of a table: it costs the least
+        var selectors = query.getExposed()
+                .map(asked -> (Predicate<TableSyntaxNode>) table -> asked == exposed.isExposed(table))
+                .orElse(table -> true)
+                .and(buildTableSelector(query, moduleModel.getPropertyDefinitions()));
         // The module hands its tables over where the compiler read them; a reader looking for one by name is
         // answered by name instead.
         var byName = query.getSort() == TableSort.NAME;
         var read = moduleModel.search(selectors, scope)
                 .stream()
                 .map(table -> report(locate(summaryTableReader.read(table, overloads), table, locations, searched),
-                        table, statuses));
+                        table, statuses).exposedWhen(exposed.isExposed(table.getSyntaxNode())));
         var allTables = (byName ? read.sorted(BY_VIEW_NAME) : read).toList();
 
         long total = allTables.size();
@@ -2311,6 +2319,12 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         }
         var where = located.seenFrom(searched);
         return view.locatedAt(where.module(), where.projectName(), where.projectId());
+    }
+
+    /** The class that the compilation made of the tables in the list, when there is one. */
+    private static @Nullable IOpenClass compiledClassOf(ProjectModel model) {
+        var compiled = model.getCompiledOpenClass();
+        return compiled == null ? null : compiled.getOpenClassWithErrors();
     }
 
     /** Hangs what the compilation made of a table onto the row that lists it. */

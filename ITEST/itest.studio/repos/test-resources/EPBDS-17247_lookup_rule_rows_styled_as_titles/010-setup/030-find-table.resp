@@ -14,6 +14,7 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "E11:G16",
       "errors": 1,
+      "exposed": true,
       "module": "StyleBroken"
     }
   ],

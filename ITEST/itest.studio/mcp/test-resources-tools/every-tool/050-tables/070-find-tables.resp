@@ -12,6 +12,7 @@ HTTP/1.1 200 OK
       "file": "McpTools/rules/Main.xlsx",
       "sheet": "Rules",
       "pos": "B2:C6",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -36,6 +37,7 @@ HTTP/1.1 200 OK
       "sheet": "Rules",
       "pos": "B8:C12",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {

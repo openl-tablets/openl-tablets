@@ -447,6 +447,7 @@ public class ProjectsController {
                                                     @RequestParam(value = "text", required = false) String text,
                                                     @RequestParam(value = "includeOther", defaultValue = "false") @Parameter(description = "projects.tables.list.param.include-other.desc") boolean includeOther,
                                                     @RequestParam(value = "sort", defaultValue = "name") @Parameter(description = "projects.tables.list.param.sort.desc") TableSort sort,
+                                                    @RequestParam(value = "exposed", required = false) @Parameter(description = "projects.tables.list.param.exposed.desc") Boolean exposed,
                                                     @PaginationDefault Pageable page) {
 
         var queryBuilder = ProjectTableCriteriaQuery.builder()
@@ -457,7 +458,8 @@ public class ProjectsController {
                 .header(header)
                 .text(text)
                 .includeOther(includeOther)
-                .sort(sort);
+                .sort(sort)
+                .exposed(exposed);
         params.entrySet()
                 .stream()
                 .filter(entry -> entry.getKey().startsWith(PROPERTIES_PREFIX))

@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-14376/DateBug.xlsx",
       "sheet": "Лист1",
       "pos": "C5:E9",
+      "exposed": true,
       "module": "DateBug"
     }
   ],

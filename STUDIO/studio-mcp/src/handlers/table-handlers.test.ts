@@ -62,6 +62,44 @@ describe('reading tables', () => {
             + 'module: Algorithm\n\nSpreadsheet: Premium\nRules: Rate (t5, state=CA)')
     })
 
+    it('openl_list_tables lists the tables a service exposes on a line of their own for each kind', async () => {
+        harness.mockHttp.onGet(tablesPath).reply(200, pageOf([
+            { id: 't1', name: 'AreaFactor', kind: 'Rules' },
+            { id: 't2', name: 'Premium', kind: 'Rules', exposed: true },
+            { id: 't3', name: 'Quote', kind: 'Rules', exposed: true },
+            { id: 't4', name: 'Rates', kind: 'Data', exposed: true },
+        ], { total: 4 }))
+
+        const result = await executeTool('list_tables', { projectId: 'p1' }, harness.client)
+
+        expect(textOf(result)).toBe('4 tables.\n\nRules: AreaFactor\nRules, API: Premium, Quote\nData, API: Rates')
+    })
+
+    it('openl_list_tables asks Studio for the entry points alone and tells each with its signature and description', async () => {
+        harness.mockHttp.onGet(tablesPath).reply(200, pageOf([
+            {
+                id: 't2',
+                name: 'Premium',
+                kind: 'Rules',
+                exposed: true,
+                returnType: 'Double',
+                signature: 'Premium(Policy policy)',
+                properties: { description: 'The premium\nof a policy' },
+            },
+            // The versions of a table are told apart as in the list of names
+            { id: 't3', name: 'Quote', kind: 'Rules', exposed: true, returnType: 'Quote', signature: 'Quote(Policy policy)', dimensions: { state: 'CA' } },
+            { id: 't5', name: 'Quote', kind: 'Rules', exposed: true, returnType: 'Quote', signature: 'Quote(Policy policy)', dimensions: { state: 'NY' } },
+            // A table Studio tells no signature of is told by its name
+            { id: 't4', name: 'Rates', kind: 'Data', exposed: true },
+        ], { total: 4 }))
+
+        const result = await executeTool('list_tables', { projectId: 'p1', exposed: true }, harness.client)
+
+        expect(harness.mockHttp.history.get[0].params).toMatchObject({ exposed: true })
+        expect(textOf(result)).toBe('4 tables.\n\nRules, API:\n- Double Premium(Policy policy) — The premium of a policy\n'
+            + '- Quote Quote(Policy policy) (t3, state=CA)\n- Quote Quote(Policy policy) (t5, state=NY)\nData, API:\n- Rates')
+    })
+
     it('openl_list_tables finds the tables a text is in, names the module it filters by, and the project of a table of a dependency', async () => {
         harness.mockHttp.onGet(tablesPath).reply(200, pageOf([
             { id: 't1', name: 'Messages', tableType: 'SimpleRules', kind: 'Rules' },

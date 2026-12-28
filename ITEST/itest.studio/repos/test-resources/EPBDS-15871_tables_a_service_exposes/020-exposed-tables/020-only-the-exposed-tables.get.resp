@@ -1,0 +1,31 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "content": [
+    {
+      "id": "82NHXJ5DDSCM5239",
+      "tableType": "SimpleSpreadsheet",
+      "kind": "Spreadsheet",
+      "name": "myRule7",
+      "properties": {
+        "effectiveDate": "2021-08-06T00:00:00.000",
+        "state": [
+          "AL"
+        ]
+      },
+      "returnType": "Double",
+      "signature": "myRule7(Integer a)",
+      "file": "ExposedTablesProject/rules/Main.xlsx",
+      "sheet": "Sheet1",
+      "pos": "B9:D13",
+      "hasTests": true,
+      "exposed": true,
+      "module": "Main"
+    }
+  ],
+  "pageNumber": -1,
+  "pageSize": 1,
+  "numberOfElements": 1,
+  "total": 1
+}

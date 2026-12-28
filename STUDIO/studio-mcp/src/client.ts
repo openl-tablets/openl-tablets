@@ -1249,6 +1249,7 @@ export class OpenLClient {
             module: filters?.module,
             scope: filters?.scope,
             sort: filters?.sort,
+            exposed: filters?.exposed,
             ...prefixed('properties', filters?.properties),
             // The Studio API takes a true item offset
             offset: filters?.offset,

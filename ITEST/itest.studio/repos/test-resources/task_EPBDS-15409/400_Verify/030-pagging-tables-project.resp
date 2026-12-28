@@ -14,6 +14,7 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B31:F39",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -38,6 +39,7 @@ Content-Type: application/json
       "sheet": "BankRating",
       "pos": "B22:D25",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -70,6 +72,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B9:E17",
+      "exposed": true,
       "module": "Main",
       "signature": "Loss lossData"
     },
@@ -83,6 +86,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B2:C7",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -96,6 +100,7 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B50:C55",
       "hasTests": true,
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -106,6 +111,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "LossFreeDiscountCalc",
       "pos": "B2:E10",
+      "exposed": true,
       "module": "Main",
       "signature": "Loss LossFreeDiscountCalc"
     },

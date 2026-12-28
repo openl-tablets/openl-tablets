@@ -27,6 +27,7 @@ Content-Type: application/json
       "hasTests": true,
       "errors": 1,
       "overloadGroup": "Hello(java.lang.Integer)",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -51,6 +52,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "Hello(java.lang.Integer)",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -75,6 +77,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "Hello(java.lang.Integer)",
+      "exposed": true,
       "module": "Main"
     },
     {
@@ -89,6 +92,7 @@ Content-Type: application/json
       "pos": "B3:E11",
       "errors": 1,
       "overloadGroup": "Hello(java.lang.Integer)",
+      "exposed": true,
       "module": "Main2"
     },
     {

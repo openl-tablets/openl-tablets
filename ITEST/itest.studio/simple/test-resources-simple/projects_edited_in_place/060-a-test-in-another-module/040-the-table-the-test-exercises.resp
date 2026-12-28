@@ -14,6 +14,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B3:E11",
       "hasTests": true,
+      "exposed": true,
       "module": "Greetings"
     }
   ],
