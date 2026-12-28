@@ -179,6 +179,8 @@ table: Data Policy policies
   collection after the columns of its element. Each column keeps its title, and the values of an array field the rows
   give are joined in one cell. A column naming the key of the elements of a collection, `drivers._PK_`, is left out:
   the index tells the elements apart.
+- The expected elements a workbook gives row by row, such as `_res_.drivers.name`, get one more element with blank cells
+  after the last one: it fails the test when the rule returns an element the test does not expect.
 
 ## Cells
 

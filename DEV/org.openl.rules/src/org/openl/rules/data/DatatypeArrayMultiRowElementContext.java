@@ -7,11 +7,14 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
+import lombok.AccessLevel;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 public class DatatypeArrayMultiRowElementContext {
     private final Map<String, Map<Integer, Element>> arrayIndexes = new HashMap<>();
+    @Setter(AccessLevel.PACKAGE)
+    private Map<String, ExpectedElements.Lines> expectedElements = Map.of();
     private final Set<Object> valuesOfRows = Collections.newSetFromMap(new IdentityHashMap<>());
 
     /**
@@ -26,6 +29,22 @@ public class DatatypeArrayMultiRowElementContext {
      */
     public boolean isValueOfRows(@Nullable Object values) {
         return values != null && valuesOfRows.contains(values);
+    }
+
+    /** The elements a test case expects in its lines, or {@code null} for a collection it expects no elements of. */
+    ExpectedElements.@Nullable Lines getExpectedElements(String array) {
+        return expectedElements.get(array);
+    }
+
+    /** Whether the current row defines an expected element of the collection. */
+    boolean isInExpectedElement(String array) {
+        var lines = expectedElements.get(array);
+        return lines != null && row < lines.indexes().length && lines.indexes()[row] >= 0;
+    }
+
+    /** Whether an expected element of the collection starts on the current row. */
+    boolean startsExpectedElement(String array) {
+        return isInExpectedElement(array) && expectedElements.get(array).starts()[row];
     }
 
     @Setter
@@ -51,10 +70,16 @@ public class DatatypeArrayMultiRowElementContext {
      * defines the first element, so the collection does not start with an empty element. After the first element, an
      * empty row is compared with the previous row as any other row.
      *
+     * <p>The elements of an expected result are told by {@link ExpectedElements} instead.
+     *
      * @param array  the path of the collection from the root object
      * @param target the object that holds the collection
      */
     public int getIndex(String array, Object target) {
+        var expected = expectedElements.get(array);
+        if (expected != null) {
+            return expected.indexes()[row];
+        }
         var elements = arrayIndexes.computeIfAbsent(array, k -> new HashMap<>());
         var element = elements.get(row);
         if (element == null) {
@@ -86,6 +111,7 @@ public class DatatypeArrayMultiRowElementContext {
             elements.forEach((line, element) -> lines[line] = element.index());
             indexes.put(array, lines);
         });
+        expectedElements.forEach((array, elements) -> indexes.put(array, elements.indexes()));
         return indexes;
     }
 

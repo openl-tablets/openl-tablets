@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -439,7 +440,7 @@ public class Table implements ITable {
                 dataArray = Array.newInstance(dataModel.getInstanceClass(), rows - startRow);
                 var multiRowGroups = getMultiRowGroups();
                 // the references of a row find the multi-row elements the row defined
-                var dataContexts = multiRowGroups.isEmpty() ? null
+                var dataContexts = multiRowGroups.isEmpty() && expectedElementColumns().isEmpty() ? null
                         : new ArrayList<DatatypeArrayMultiRowElementContext>();
                 for (var rowNum = startRow; rowNum < rows; rowNum++) {
                     var context = processRow(openlAdapter, multiRowGroups, startRow, rowNum);
@@ -954,12 +955,16 @@ public class Table implements ITable {
                     .collect(Collectors.toSet());
         }
         for (ColumnDescriptor columnDescriptor : dataModel.getDescriptors()) {
-            if (!multiRowGroups.isEmpty() && isMultiRowColumn(columnDescriptor)) {
+            if (columnDescriptor.isExpectedElements()
+                    || !multiRowGroups.isEmpty() && isMultiRowColumn(columnDescriptor)) {
                 continue;
             }
             var hasValue = columnDescriptor.getField() instanceof FieldChain fieldChain
                     && fieldWithValue.contains(fieldChain.getOwnerPath());
             literal = processColumn(columnDescriptor, openlAdapter, constructor, rowNum, literal, env, hasError, hasValue);
+        }
+        if (literal != null) {
+            populateExpectedElements(literal, context, openlAdapter, env, rowNum);
         }
         env.popLocalFrame();
         if (literal == null) {
@@ -976,7 +981,7 @@ public class Table implements ITable {
      * Groups the columns that define the elements of collections in several lines of a row. The columns of a group
      * define the same object, and the groups follow the depth of their objects.
      *
-     * <p>The columns of the expected result and the expected error are not grouped. A table without such columns, or
+     * <p>The columns of the expected result and the expected error are not grouped. A table without other columns, or
      * one that calls a constructor, has no groups.
      */
     private List<ColumnGroup> getMultiRowGroups() {
@@ -991,10 +996,88 @@ public class Table implements ITable {
             return false;
         }
         // the columns before a multi-row column support multiple rows too, the expected ones included
-        var name = descriptor.getField().getName();
-        var expectedResult = name.startsWith(TestMethodHelper.EXPECTED_RESULT_NAME);
-        var expectedError = name.startsWith(TestMethodHelper.EXPECTED_ERROR);
-        return !expectedResult && !expectedError;
+        return !descriptor.isExpected();
+    }
+
+    private List<ColumnDescriptor> expectedElementColumns() {
+        return Arrays.stream(dataModel.getDescriptors()).filter(ColumnDescriptor::isExpectedElements).toList();
+    }
+
+    /**
+     * Populates the elements of the collections the expected result names without an index, as {@link ExpectedElements}
+     * tells them apart. They take the place of the default elements of the collection.
+     *
+     * <p>A blank cell expects no value in the field, whatever the default value of the field is. The references of the
+     * row resolve later, in the same elements.
+     */
+    private void populateExpectedElements(Object literal,
+                                          DatatypeArrayMultiRowElementContext context,
+                                          OpenlToolAdaptor openlAdapter,
+                                          IRuntimeEnv env,
+                                          int rowNum) {
+        var columns = expectedElementColumns().stream()
+                .map(descriptor -> new ExpectedElements.Column(descriptor,
+                        linesOf(descriptor, rowNum, 1),
+                        isElementPerCell(descriptor, valuesOf(descriptor, rowNum, 1))))
+                .toList();
+        if (columns.isEmpty()) {
+            return;
+        }
+        context.setExpectedElements(ExpectedElements.read(columns));
+        env.pushThis(literal);
+        try {
+            for (var column : columns) {
+                if (!column.descriptor().isPrimaryKey()) {
+                    populateExpectedColumn(literal, column, context, openlAdapter, env);
+                }
+            }
+            ExpectedElements.clearCollectionsWithoutElements(columns, literal, context, env);
+        } finally {
+            env.popThis();
+        }
+    }
+
+    private static void populateExpectedColumn(Object literal,
+                                               ExpectedElements.Column column,
+                                               DatatypeArrayMultiRowElementContext context,
+                                               OpenlToolAdaptor openlAdapter,
+                                               IRuntimeEnv env) {
+        var descriptor = column.descriptor();
+        var lines = context.getExpectedElements(column.collections().getLast());
+        Object value = null;
+        for (var line = 0; line < lines.indexes().length; line++) {
+            if (lines.indexes()[line] < 0) {
+                continue;
+            }
+            context.setRow(line);
+            var starts = lines.starts()[line];
+            // a reference gives its value later, when the other tables are loaded
+            var lineValue = !descriptor.isReference() && line < column.cells().getHeight()
+                    ? expectedValue(descriptor, column.cells(), line, starts, openlAdapter) : null;
+            value = nextExpectedValue(descriptor, starts ? null : value, lineValue);
+            if (starts || lineValue != null) {
+                descriptor.setExpectedValue(literal, value, env);
+            }
+        }
+    }
+
+    /** The value of a line of an element. An element that starts inside a merged cell takes the value of the cell. */
+    private static @Nullable Object expectedValue(ColumnDescriptor descriptor,
+                                                  IGridTable cells,
+                                                  int line,
+                                                  boolean starts,
+                                                  OpenlToolAdaptor openlAdapter) {
+        return starts ? descriptor.parseCellValue(lineOf(cells, line, cells.getWidth()), openlAdapter)
+                : lineValue(descriptor, cells, line, openlAdapter);
+    }
+
+    private static @Nullable Object nextExpectedValue(ColumnDescriptor descriptor,
+                                                      @Nullable Object value,
+                                                      @Nullable Object lineValue) {
+        if (descriptor.isValuesAnArray()) {
+            return appendValues(value, lineValue);
+        }
+        return lineValue == null ? value : lineValue;
     }
 
     /**
@@ -1128,6 +1211,50 @@ public class Table implements ITable {
      */
     @Nullable Map<String, int[]> elementIndexesOf(int index) {
         return elementIndexes == null || elementIndexes.isEmpty() ? null : elementIndexes.get(index);
+    }
+
+    /**
+     * The index of the element of each given collection that a line of a record defined.
+     *
+     * @return the indexes, from the outer collection, or {@code null} when the line defined no element of one of them
+     */
+    static @Nullable List<Integer> elementPathOf(List<String> collections,
+                                                 @Nullable Map<String, int[]> indexes,
+                                                 int line) {
+        var path = new ArrayList<Integer>(collections.size());
+        for (var collection : collections) {
+            var lines = indexes == null ? null : indexes.get(collection);
+            if (lines == null || line >= lines.length || lines[line] < 0) {
+                return null;
+            }
+            path.add(lines[line]);
+        }
+        return path;
+    }
+
+    @Override
+    public Map<List<Integer>, List<ICell>> elementCellsOf(ColumnDescriptor column, int testCase) {
+        var collections = column.getElementCollections();
+        var indexes = elementIndexesOf(testCase);
+        var lines = linesOf(column, firstRowOf(testCase), 1);
+        var cells = new HashMap<List<Integer>, Map<Long, ICell>>();
+        for (var line = 0; line < lines.getHeight(); line++) {
+            var path = elementPathOf(collections, indexes, line);
+            for (var position = 0; path != null && position < lines.getWidth(); position++) {
+                var cell = lines.getCell(position, line).getTopLeftCellFromRegion();
+                if (StringUtils.isNotBlank(cell.getStringValue())) {
+                    cells.computeIfAbsent(path, k -> new LinkedHashMap<>()).putIfAbsent(originKey(cell), cell);
+                }
+            }
+        }
+        var cellsByElement = HashMap.<List<Integer>, List<ICell>>newHashMap(cells.size());
+        cells.forEach((path, ofElement) -> cellsByElement.put(path, List.copyOf(ofElement.values())));
+        return cellsByElement;
+    }
+
+    /** Tells a cell from the others: the lines of a merged cell give the same key for its top left cell. */
+    static long originKey(ICell cell) {
+        return ((long) cell.getAbsoluteRow() << 32) | cell.getAbsoluteColumn();
     }
 
     /**

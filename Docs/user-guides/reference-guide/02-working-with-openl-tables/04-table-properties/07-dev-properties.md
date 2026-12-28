@@ -168,6 +168,9 @@ A column of an array result, such as `_res_ (5)` for a rule returning `Double[]`
 precision of the column: the expected `1.331,2` matches `1.331004` and `2`. A column of a `List` field compares its
 elements the same way, and a column of a `Map` field the values of the same keys.
 
+A column that expects an array element in each row, such as `_res_.$Rates.$Premium (2)`, compares each element with the
+precision of the column. With `(sf)`, each value takes the figures of its own cell.
+
 Precision is a whole number of decimal places from `-99` to `99`, zero and negative values included. A precision in
 significant figures is `sf`, or a whole number from 1 to 99 followed by `sf` without a space. A test table with
 a precision outside these limits, such as `100` or `100sf`, does not compile. The error of a column precision names

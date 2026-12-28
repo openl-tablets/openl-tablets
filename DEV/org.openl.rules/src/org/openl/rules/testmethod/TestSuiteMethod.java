@@ -1,7 +1,6 @@
 package org.openl.rules.testmethod;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -24,8 +23,10 @@ import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetStructureBuilder;
+import org.openl.rules.data.CollectionElementWithMultiRowField;
 import org.openl.rules.data.ColumnDescriptor;
 import org.openl.rules.data.DataTableBindHelper;
+import org.openl.rules.data.EachElementField;
 import org.openl.rules.data.FieldChain;
 import org.openl.rules.data.IDataBase;
 import org.openl.rules.data.ITable;
@@ -266,6 +267,16 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
         return null;
     }
 
+    /** Whether a column only tells the expected elements of a collection apart, such as {@code _res_.items._PK_}. */
+    boolean isKeyOfExpectedElement(int index) {
+        var descriptor = getDataModel().getDescriptor(index);
+        return descriptor != null && isKeyOfExpectedElement(descriptor);
+    }
+
+    private static boolean isKeyOfExpectedElement(ColumnDescriptor descriptor) {
+        return descriptor.isPrimaryKey() && descriptor.isExpected();
+    }
+
     public int getColumnsCount() {
         return getDataModel().getColumnCount();
     }
@@ -366,33 +377,45 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
         if (columns.length == 0) {
             return List.of();
         }
-        var columnIndexes = Arrays.stream(columns)
-                .map(colNum -> dataModel.getDescriptor(colNum).getColumnIdx())
-                .toArray();
         // one formatter for the table: it caches the number formats it reads
         var formatter = new DataFormatter(Locale.US);
         var result = new ArrayList<Map<Integer, Tolerance>>(testCases);
         for (var i = 0; i < testCases; i++) {
-            // a test case of several rows has its expected values in its first row
-            result.add(readRowTolerances(table, table.firstRowOf(i), columns, columnIndexes, formatter));
+            result.add(readRowTolerances(table, i, columns, formatter));
         }
         return result;
     }
 
     private static Map<Integer, Tolerance> readRowTolerances(ITable table,
-                                                             int row,
+                                                             int testCase,
                                                              int[] columns,
-                                                             int[] columnIndexes,
                                                              DataFormatter formatter) {
         var tolerances = new HashMap<Integer, Tolerance>();
-        for (var i = 0; i < columns.length; i++) {
-            var cell = table.getData().getSubtable(columnIndexes[i], row, 1, 1).getSource().getCell(0, 0);
-            var figures = WrittenFigures.figuresOf(cell, formatter);
+        for (var colNum : columns) {
+            var figures = readFigures(table, testCase, table.getDataModel().getDescriptor(colNum), formatter);
             if (figures != null) {
-                tolerances.put(columns[i], figures);
+                tolerances.put(colNum, figures);
             }
         }
         return tolerances;
+    }
+
+    /**
+     * Reads the figures of the expected value of a test case, or of the expected value of each element when the column
+     * names a collection without an index.
+     */
+    private static @Nullable Tolerance readFigures(ITable table,
+                                                   int testCase,
+                                                   ColumnDescriptor descriptor,
+                                                   DataFormatter formatter) {
+        if (!descriptor.isExpectedElements()) {
+            // a test case of several rows has the expected value in its first row
+            var cells = table.getData().getSubtable(descriptor.getColumnIdx(), table.firstRowOf(testCase), 1, 1);
+            return WrittenFigures.figuresOf(cells.getSource().getCell(0, 0), formatter);
+        }
+        return WrittenFigures.figuresOfElements(table.elementCellsOf(descriptor, testCase),
+                descriptor.isValuesAnArray(),
+                formatter);
     }
 
     private static boolean takesWrittenFigures(@Nullable ColumnDescriptor descriptor,
@@ -412,7 +435,7 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
                                            @Nullable Tolerance testTablePrecision) {
         for (var colNum = 0; colNum < dataModel.getColumnCount(); colNum++) {
             var columnDescriptor = dataModel.getDescriptor(colNum);
-            if (columnDescriptor != null) {
+            if (columnDescriptor != null && !isKeyOfExpectedElement(columnDescriptor)) {
                 var nodes = columnDescriptor.getFieldChainTokens();
                 var firstNode = nodes.length == 0 ? "" : nodes[0].getIdentifier();
                 if (firstNode.startsWith(TestMethodHelper.EXPECTED_RESULT_NAME)) {
@@ -447,10 +470,9 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
         if (DataTableBindHelper.hasPrecision(nodes)) {
             nodes = ArrayUtils.remove(nodes, nodes.length - 1);
         }
-
         IOpenField[] fieldSequence;
         var boundFields = boundFields(columnDescriptor, nodes);
-        var resIsCollection = isCollectionType(nodes[0].getIdentifier());
+        var resIsCollection = isElementAccess(nodes[0], boundFields[0]);
         var startIndex = 0;
         var currentType = resultType;
 
@@ -469,8 +491,7 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
         }
         int i;
         for (i = startIndex; i < fieldSequence.length; i++) {
-            var identifier = nodes[i + 1 - startIndex].getIdentifier();
-            var isCollection = isCollectionType(identifier);
+            var isCollection = isElementAccess(nodes[i + 1 - startIndex], boundFields[i + 1 - startIndex]);
             fieldSequence[i] = findField(currentType,
                     nodes[i + 1 - startIndex],
                     isCollection,
@@ -607,7 +628,8 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
      * Creates the field of a collection element: by the key for a map, and by the index otherwise. Each further index
      * addresses an element of that element, like {@code _res_[0][1]}. Each element is of the type the binding of the
      * column resolved for it, like the type declared in {@code myList[0]: Item} or the type the tested table collects,
-     * and of the component type of its collection otherwise.
+     * and of the component type of its collection otherwise. A collection named without an index gives a field that
+     * stands for each of its elements.
      *
      * @param bound the field the binding of the column resolved for the same name, if any
      * @return {@code null} when an index is not a number or an element is not a collection, which the binding of the
@@ -616,6 +638,9 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
     private static @Nullable IOpenField createCollectionElementField(IOpenField arrayField,
                                                                      IdentifierNode node,
                                                                      @Nullable IOpenField bound) {
+        if (bound instanceof CollectionElementWithMultiRowField) {
+            return new EachElementField(arrayField, bound.getType());
+        }
         var type = arrayField.getType();
         if (getCollectionType(type) == CollectionType.MAP) {
             // the key as the binding converted it to the key type of the tested table, such as a Long it collects by
@@ -662,6 +687,11 @@ public class TestSuiteMethod extends ExecutableMethod implements ITablePropertie
             return field.getType().getComponentClass();
         }
         return field.getType();
+    }
+
+    /** Whether a name of a path stands for the elements of a collection: one by its index or key, or each of them. */
+    private static boolean isElementAccess(IdentifierNode node, @Nullable IOpenField bound) {
+        return bound instanceof CollectionElementWithMultiRowField || isCollectionType(node.getIdentifier());
     }
 
     private static boolean isCollectionType(String identifier) {

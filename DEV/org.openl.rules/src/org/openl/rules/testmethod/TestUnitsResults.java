@@ -161,7 +161,9 @@ public class TestUnitsResults implements INamedThing {
         if (test != null) {
             for (var i = 0; i < test.getColumnsCount(); i++) {
                 var columnName = test.getColumnName(i);
-                if (columnName != null && columnName.startsWith(type)) {
+                // the key of an expected element is not compared, so it has no result under its title
+                var isKeyOfExpected = test.isKeyOfExpectedElement(i);
+                if (columnName != null && columnName.startsWith(type) && !isKeyOfExpected) {
                     displayNames.add(test.getColumnDisplayName(i));
                 }
             }

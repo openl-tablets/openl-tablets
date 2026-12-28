@@ -395,6 +395,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the merging of global properties: a priority that was set no longer loses to the default value 0.
 * Fixed a service method declared `void` for a rule returning `Void` failing with an error after the rule had run.
 * Fixed rules not finding a constant that a Java class inherits from its superclass, such as `GregorianCalendar.YEAR`.
+* Fixed a Test table failing to compile with "Failed to parse an array index." when it expects the elements of an array
+  result in several rows, such as `_res_.$Rates.$Premium` for a step that holds an array of spreadsheet results. Each
+  row now gives the expected value of the next element, as it does for the inputs.
 * Fixed the "Ambiguous expectation in the test case" error of a Test table pointing at a cell left of the test case
   instead of its expected error cell.
 * Fixed the error for an index out of range reading "There is no index Index 5 out of bounds for length 3 in the

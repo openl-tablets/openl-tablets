@@ -7,6 +7,7 @@
 package org.openl.rules.data;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -79,6 +80,17 @@ public interface ITable {
      * @param index the index of the record in the data of the table
      */
     int firstRowOf(int index);
+
+    /**
+     * Returns the cells with values that a column of a Test table gives to the elements of the collections it names
+     * without an index, such as {@code _res_.vehicles.make}.
+     *
+     * @param column   the column
+     * @param testCase the index of the test case in the data of the table
+     * @return the cells by the index of the element in each collection of the path, the outer collection first; the
+     *         values of an array field of an element can take several cells
+     */
+    Map<List<Integer>, List<ICell>> elementCellsOf(ColumnDescriptor column, int testCase);
 
     TableSyntaxNode getTableSyntaxNode();
 

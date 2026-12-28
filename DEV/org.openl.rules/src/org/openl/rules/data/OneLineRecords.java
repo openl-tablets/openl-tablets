@@ -150,26 +150,32 @@ public final class OneLineRecords {
     private static @Nullable Column columnOf(Table table, int index) {
         var descriptor = table.getColumnDescriptor(index);
         if (descriptor == null) {
-            return new Column(index, false, false, false, List.of(), null);
+            return new Column(index, false, false, false, false, List.of(), null);
         }
         var fields = descriptor.getField() instanceof FieldChain chain ? chain.getFields() : new IOpenField[0];
         var elementKey = Arrays.stream(fields)
                 .anyMatch(field -> field instanceof CollectionElementWithMultiRowField element && element.isPkField());
         var collections = collectionsOf(fields);
         var tokens = descriptor.getFieldChainTokens();
-        if (!elementKey && !collections.isEmpty() && (tokens == null || tokens.length != fields.length)) {
+        if (!elementKey && !collections.isEmpty() && (tokens == null || namesOf(tokens) != fields.length)) {
             return null;
         }
         // A column that reads every line of a record keeps the value of its last line, as the engine sets it
         var everyLine = table.isMultiRowData()
                 ? descriptor.getField() != null && !descriptor.isReference()
-                : Table.isMultiRowColumn(descriptor);
+                : Table.isMultiRowColumn(descriptor) || descriptor.isExpectedElements() && !descriptor.isReference();
         return new Column(index,
+                descriptor.isExpectedElements(),
                 elementKey,
                 descriptor.isValuesAnArray(),
                 everyLine,
                 collections,
                 tokens == null ? null : List.of(tokens));
+    }
+
+    /** The number of the names in the path of a column: the precision of an expected result is none of them. */
+    private static int namesOf(IdentifierNode[] tokens) {
+        return DataTableBindHelper.hasPrecision(tokens) ? tokens.length - 1 : tokens.length;
     }
 
     /** The collections a field takes the elements of in several lines, the key of the elements left out. */
@@ -221,8 +227,9 @@ public final class OneLineRecords {
                                       @Nullable Map<String, int[]> indexes,
                                       Map<CellKey, Map<Long, ICell>> values,
                                       Set<ElementKey> elements) {
+        var paths = column.collections().stream().map(Collection::path).toList();
         for (var line = 0; line < cells.getHeight(); line++) {
-            var path = pathOf(column, indexes, line);
+            var path = Table.elementPathOf(paths, indexes, line);
             for (var cellColumn = 0; cellColumn < cells.getWidth(); cellColumn++) {
                 var origin = cells.getCell(cellColumn, line).getTopLeftCellFromRegion();
                 if (StringUtils.isBlank(origin.getStringValue())) {
@@ -231,36 +238,14 @@ public final class OneLineRecords {
                 if (path == null) {
                     return false;
                 }
-                values.computeIfAbsent(new CellKey(column.index(), listOf(path)), key -> new LinkedHashMap<>())
-                        .putIfAbsent(originKey(origin), origin);
-                for (var depth = 1; depth <= path.length; depth++) {
-                    elements.add(new ElementKey(column.collections().get(depth - 1).path(),
-                            listOf(Arrays.copyOf(path, depth))));
+                values.computeIfAbsent(new CellKey(column.index(), path), key -> new LinkedHashMap<>())
+                        .putIfAbsent(Table.originKey(origin), origin);
+                for (var depth = 1; depth <= path.size(); depth++) {
+                    elements.add(new ElementKey(column.collections().get(depth - 1).path(), path.subList(0, depth)));
                 }
             }
         }
         return true;
-    }
-
-    /**
-     * The index of the element of each collection of a column that a line of a record defined.
-     *
-     * @return the indexes, from the outer collection, or {@code null} when the line defined no element of one of them
-     */
-    private static int @Nullable [] pathOf(Column column, @Nullable Map<String, int[]> indexes, int line) {
-        var path = new int[column.collections().size()];
-        for (var depth = 0; depth < path.length; depth++) {
-            var lines = indexes == null ? null : indexes.get(column.collections().get(depth).path());
-            if (lines == null || line >= lines.length || lines[line] < 0) {
-                return null;
-            }
-            path[depth] = lines[line];
-        }
-        return path;
-    }
-
-    private static long originKey(ICell cell) {
-        return ((long) cell.getAbsoluteRow() << 32) | cell.getAbsoluteColumn();
     }
 
     /**
@@ -284,6 +269,12 @@ public final class OneLineRecords {
                                 && other.collections().get(depth).path().equals(collection))
                         .toList();
                 var last = lastIndexOf(collection, path, elements);
+                if (last < 0) {
+                    last = 0;
+                } else if (column.expected()) {
+                    // a blank element after the last one, so that an element the test does not expect still fails it
+                    last++;
+                }
                 for (var index = 0; index <= last; index++) {
                     var elementPath = Arrays.copyOf(path, depth + 1);
                     elementPath[depth] = index;
@@ -293,9 +284,9 @@ public final class OneLineRecords {
         }
     }
 
-    /** The index of the last element of a collection the records define; {@code 0} when they define none. */
+    /** The index of the last element of a collection the records define; {@code -1} when they define none. */
     private static int lastIndexOf(String collection, int[] outer, Set<ElementKey> elements) {
-        var last = 0;
+        var last = -1;
         for (var element : elements) {
             var path = element.path();
             if (element.collection().equals(collection) && path.size() == outer.length + 1
@@ -315,9 +306,18 @@ public final class OneLineRecords {
         var names = column.tokens().stream().map(IdentifierNode::getIdentifier).toArray(String[]::new);
         for (var depth = 0; depth < column.collections().size(); depth++) {
             var position = column.collections().get(depth).position();
-            names[position] = names[position].strip() + "[" + flat.path().get(depth) + "]";
+            names[position] = withIndex(names[position].strip(), flat.path().get(depth));
         }
-        return new Text(Arrays.stream(names).map(String::strip).collect(Collectors.joining(".")));
+        var count = namesOf(column.tokens().toArray(IdentifierNode[]::new));
+        var path = Arrays.stream(names, 0, count).map(String::strip).collect(Collectors.joining("."));
+        return new Text(count == names.length ? path : path + " " + names[count]);
+    }
+
+    /** The name of a collection with the index of an element, before the type of the element: {@code items[0]:Item}. */
+    private static String withIndex(String name, int index) {
+        var type = name.indexOf(':');
+        return type < 0 ? name + "[" + index + "]"
+                : name.substring(0, type).strip() + "[" + index + "]" + name.substring(type);
     }
 
     private static @Nullable Value cellOf(ILogicalTable rows, int column, int row) {
@@ -412,11 +412,13 @@ public final class OneLineRecords {
     /**
      * A column of a table.
      *
+     * @param expected   whether the column gives the expected result of each element of a collection
      * @param elementKey whether the column names the key of the elements of a collection
      * @param array      whether the field of the column holds an array
      * @param everyLine  whether the engine reads every line of a record in the column, the last value staying
      */
     private record Column(int index,
+                          boolean expected,
                           boolean elementKey,
                           boolean array,
                           boolean everyLine,

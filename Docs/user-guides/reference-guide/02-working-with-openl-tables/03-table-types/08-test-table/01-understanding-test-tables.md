@@ -61,4 +61,32 @@ The **\_error\_** column of the test table can be used for a test algorithm wher
 
 When the **error** function is called with an object, the test table checks the fields of that object, such as **\_error\_.errors[0].theCode**. A step of a spreadsheet result is checked by its name, such as **\_error\_.$Code** or **\_error\_.errors[0].$Code**. A field or step that the object does not have fails the test case with a message such as **Field 'BlaBla' is not found in the error of type 'String[]'.**
 
+###### Checking the Elements of an Array Result
+
+A result can hold an array or a list of objects, such as the `vehicles` field of a datatype or a spreadsheet step that calls a rule for each vehicle. A test table checks the elements in one of the following ways:
+
+-   **By index** — `_res_.$Rates[1].$Premium` checks the `Premium` step of the second element of the `Rates` step. The other elements are not checked.
+-   **By rows** — `_res_.$Rates.$Premium` has no index, so each row of the test case gives the expected value of the next element.
+
+The following test case expects two elements in the `Rates` step. The `ID` cell is merged over the two rows:
+
+| \_id\_ | vehicles.make | vehicles.year | \_res\_.$Rates.$Make | \_res\_.$Rates.$Premium | \_res\_.$Total |
+|---|---|---|---|---|---|
+| ID | Make | Year | Make | Premium | Total |
+| 1 | Ford | 2020 | Ford | 100 | 250 |
+| | Audi | 2022 | Audi | 150 | |
+
+The following rules apply to the columns without an index:
+
+-   The elements are compared in their order, and all of them are compared. A missing element, an extra element or another order fails the test case.
+-   Each row is an element of its own, even if its values equal the values of the row above.
+-   A blank cell in a row of an element expects no value in that field, even if the field has a default value.
+-   A row without values expects an element without values if a row with values follows it. The blank rows after the last value expect no elements. An element without a value at the end of the array is the same as a missing element.
+-   A cell merged over several rows gives one element if the other cells of the element are blank or merged in these rows. If another cell has a value there, each row is an element, and all of them take the value of the merged cell.
+-   A column of an array field, such as `_res_.$Rates.$Tags`, can take several rows of one element: leave the other cells of the element blank or merge them.
+-   A column of an array in an array, such as `_res_.$Rates.$Coverages.$Limit`, groups the rows by the columns of the outer element, such as `_res_.$Rates.$Make`. The rows of one outer element have the outer cells merged, blank or equal. If two outer elements next to each other have equal values, add the `_res_.$Rates._PK_` column and give each element its own key. The key is not compared with the result.
+-   A field of the result that is not in an array, such as `_res_.$Total`, takes its expected value from the first row of the test case.
+-   A precision, such as `_res_.$Rates.$Premium (2)`, applies to each element. The precision `(sf)` takes the figures of the cell of each value.
+-   If several overloaded rules fit the test table, a rule whose result has the field itself is selected before a rule that returns an array of such results.
+
 If OpenL Tablets projects are accessed and modified through OpenL Studio, UI provides convenient utilities for running tests and viewing test results. For more information on using OpenL Studio, see [OpenL Studio Guide](../../../../openl-studio/index.md).

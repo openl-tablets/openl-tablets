@@ -628,7 +628,8 @@ public final class DataTableBindHelper {
     }
 
     /**
-     * Makes the columns before a column that supports multiple rows support them too.
+     * Makes the columns before a column that supports multiple rows support them too. A column of an expected result
+     * changes no column before it: the inputs of a test are read the same way whatever the test expects.
      */
     private static void propagateSupportMultirows(ColumnDescriptor[] columnDescriptors, int columnsCount) {
         var hasSupportMultirowsAfter = false;
@@ -637,7 +638,8 @@ public final class DataTableBindHelper {
             if (columnDescriptors[columnNum] != null) {
                 if (hasSupportMultirowsAfter) {
                     columnDescriptors[columnNum].setSupportMultirows(true);
-                } else if (columnDescriptors[columnNum].isSupportMultirows()) {
+                } else if (columnDescriptors[columnNum].isSupportMultirows()
+                        && !columnDescriptors[columnNum].isExpected()) {
                     hasSupportMultirowsAfter = true;
                 }
             }
@@ -803,7 +805,6 @@ public final class DataTableBindHelper {
         private IOpenField[] fieldAccessorChain;
         private boolean hasAccessByArrayId;
         private final StringBuilder partPathFromRoot = new StringBuilder();
-        private final boolean multiRowsArentSupported;
         private boolean stop;
 
         private FieldsChainProcessor(IBindingContext bindingContext,
@@ -825,7 +826,6 @@ public final class DataTableBindHelper {
             this.fieldAccessorChainTokens = precisionNode == null ? fieldAccessorChainTokens
                     : Arrays.copyOf(fieldAccessorChainTokens, last);
             this.fieldAccessorChain = new IOpenField[this.fieldAccessorChainTokens.length];
-            this.multiRowsArentSupported = type instanceof TestMethodOpenClass && isResult;
         }
 
         private IOpenField process() {
@@ -929,6 +929,7 @@ public final class DataTableBindHelper {
 
             if (fieldIndex > 0
                     && (fieldAccessorChain[fieldIndex - 1] instanceof CollectionElementField
+                            || fieldAccessorChain[fieldIndex - 1] instanceof CollectionElementWithMultiRowField
                             || fieldAccessorChain[fieldIndex - 1] instanceof SpreadsheetResultField)
                     && fieldAccessorChain[fieldIndex - 1].getType().equals(JavaOpenClass.OBJECT)
                     && StringUtils.matches(SPREADSHEETRESULT_FIELD_PATTERN, identifier)) {
@@ -980,7 +981,7 @@ public final class DataTableBindHelper {
                             table,
                             loadedFieldType,
                             partPathFromRoot.toString(),
-                            !multiRowsArentSupported);
+                            true);
                 }
             }
             return fieldInChain;

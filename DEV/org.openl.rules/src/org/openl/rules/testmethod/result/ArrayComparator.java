@@ -1,6 +1,7 @@
 package org.openl.rules.testmethod.result;
 
 import java.lang.reflect.Array;
+import java.util.function.IntFunction;
 
 import org.jspecify.annotations.Nullable;
 
@@ -11,10 +12,10 @@ import org.openl.util.ArrayElements;
  */
 class ArrayComparator extends GenericComparator<Object> {
 
-    private final TestResultComparator elementComparator;
+    private final IntFunction<TestResultComparator> elementComparators;
 
     ArrayComparator(Class<?> clazz, @Nullable Tolerance tolerance) {
-        this.elementComparator = TestResultComparatorFactory.getComparator(clazz, tolerance);
+        this.elementComparators = TestResultComparatorFactory.getElementComparators(clazz, tolerance);
     }
 
     @Override
@@ -38,7 +39,7 @@ class ArrayComparator extends GenericComparator<Object> {
             Object actualArrayResult = ArrayElements.get(actual, i);
             Object expectedArrayResult = ArrayElements.get(expected, i);
 
-            if (!elementComparator.isEqual(expectedArrayResult, actualArrayResult)) {
+            if (!elementComparators.apply(i).isEqual(expectedArrayResult, actualArrayResult)) {
                 return false;
             }
         }

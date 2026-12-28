@@ -75,6 +75,8 @@ Data tables) fetch the Reference Guide's Test table chapter with `openl_get_guid
   exception a defect.
 - A row fails if any of its `_res_.…` columns mismatches (nested fields, `[i]` array items, `$Step` cells of a
   SpreadsheetResult), not only the first one noticed.
+- A `_res_.…` path that names a collection without an index, such as `_res_.$Rates.$Premium`, compares all the elements
+  in their order, one per row of the test case: a missing or an extra element fails the row.
 - A blank `_res_` / `_error_` cell in a row asserts "no value / no error"; compare it like any other expected value.
 - The row right under the column-path header holds column titles, not data.
 - `_id_` gaps are normal — removed cases are not renumbered.

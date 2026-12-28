@@ -20,7 +20,9 @@ import org.openl.rules.convertor.IObjectToDataConvertor;
 import org.openl.rules.convertor.ObjectToDataConvertorFactory;
 import org.openl.rules.helpers.ArraySplitter;
 import org.openl.rules.table.CellKey;
+import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.ICell;
+import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
@@ -512,16 +514,16 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
         var fieldType = getField().getType();
         for (var i = 0; i < valuesTable.getSource().getHeight(); i++) {
             context.setRow(i);
+            if (isExpectedElements() && !givesExpectedValue(valuesTable.getSource(), i, context)) {
+                continue;
+            }
             var logicalTable = LogicalTableHelper
                     .logicalTable(valuesTable.getSource().getSubtable(0, i, 1, 1))
                     .getSubtable(0, 0, 1, 1);
+            var s = isCollection ? null : getCellStringValue(logicalTable);
             if (isCollection) {
                 addValuesByForeignKey(target, logicalTable, cxt, foreignTable, foreignKeyIndex, fieldType, env);
-            } else {
-                var s = getCellStringValue(logicalTable);
-                if (StringUtils.isEmpty(s)) {
-                    continue;
-                }
+            } else if (StringUtils.isNotEmpty(s)) {
                 var res = getValueByForeignKeyIndex(cxt,
                         foreignTable,
                         foreignKeyIndex,
@@ -532,6 +534,15 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                 getField().set(target, cast.convert(res), env);
             }
         }
+    }
+
+    /**
+     * Whether a line gives keys to an expected element. A cell merged over the lines of an element gives its keys once.
+     */
+    private boolean givesExpectedValue(IGridTable cells, int line, DatatypeArrayMultiRowElementContext context) {
+        var collection = getElementCollections().getLast();
+        return context.startsExpectedElement(collection) || context.isInExpectedElement(collection)
+                && !GridTableUtils.isSameMergedCell(cells.getCell(0, line), cells.getCell(0, line - 1));
     }
 
     /**
