@@ -98,7 +98,8 @@ describe('App profile completion', () => {
 
         const modal = screen.getByTestId('profile-completion-modal')
         expect(modal).toHaveAttribute('data-required', 'true')
-        expect(screen.getByTestId('router')).toBeInTheDocument()
+        // The server refuses what the screens read, so the dialog has no screen behind it
+        expect(screen.queryByTestId('router')).not.toBeInTheDocument()
         expect(appState.fetchUserProfile).toHaveBeenCalledTimes(1)
 
         await userEvent.click(screen.getByRole('button', { name: 'Save profile' }))
@@ -124,6 +125,7 @@ describe('App profile completion', () => {
         render(<App />)
 
         expect(screen.queryByTestId('profile-completion-modal')).not.toBeInTheDocument()
+        expect(screen.getByTestId('router')).toBeInTheDocument()
     })
 
     it('routes a table link from the results window through the editor router', () => {

@@ -54,6 +54,7 @@ function App() {
 
     const loginPage = `${CONFIG.CONTEXT}/login`
     const leavesForSignIn = showLogin && location.pathname !== loginPage
+    const incompleteProfile = userProfile && !isUserProfileComplete(userProfile) ? userProfile : undefined
 
     useEffect(() => {
         // Set up global error handling
@@ -120,16 +121,18 @@ function App() {
                     <Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
                         <AntApp>
                             <PopupsBridge />
-                            <SecurityProvider>
-                                <RouterProvider router={router} />
-                            </SecurityProvider>
-                            {userProfile && !isUserProfileComplete(userProfile) && (
+                            {/* The server refuses what a screen reads until the profile is complete. */}
+                            {incompleteProfile ? (
                                 <UserProfileCompletionModal
                                     open
                                     required
                                     onSave={fetchUserProfile}
-                                    profile={userProfile}
+                                    profile={incompleteProfile}
                                 />
+                            ) : (
+                                <SecurityProvider>
+                                    <RouterProvider router={router} />
+                                </SecurityProvider>
                             )}
                         </AntApp>
                     </Suspense>

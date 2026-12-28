@@ -3,6 +3,8 @@ Content-Type: application/json
 
 [
   {
+    "email": "admin@email",
+    "displayName": "Admin",
     "username": "admin",
     "currentUser": true,
     "superUser": true,

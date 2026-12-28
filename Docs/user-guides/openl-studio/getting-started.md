@@ -36,6 +36,11 @@ authentication. Enter the required details and click **Save** to continue to Ope
 optional. The display name can be entered directly or generated from them. The same check runs when OpenL Studio
 automatically signs in the single user in single-user mode.
 
+OpenL Studio refuses all other work of the user, also the read operations, until both values are present. The rule is
+the same for every user, also for administrators. It is also the same for the screens, the REST API, and the MCP
+server. For more information, see
+[A User Profile Without an Email or a Display Name](administration/04-user-information/02-users.md#a-user-profile-without-an-email-or-a-display-name).
+
 For more information on OpenL Studio UI, see [Introducing Rules Editor](#introducing-rules-editor) and [Introducing the Projects Page](#introducing-the-projects-page). For more information on the single and multi-user modes, see [Security Overview](introduction.md#security-overview).
 
 ### Modifying User Profile

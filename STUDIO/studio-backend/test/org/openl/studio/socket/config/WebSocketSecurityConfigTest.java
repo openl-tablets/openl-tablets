@@ -2,11 +2,14 @@ package org.openl.studio.socket.config;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
@@ -18,8 +21,10 @@ import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 
+import org.openl.studio.security.ProfileCompleteness;
+
 /**
- * Pins what a client of the WebSocket channel may send and hear in the multi-user modes.
+ * Pins what a client of the WebSocket channel may send and hear.
  *
  * @author Yury Molchan
  */
@@ -31,8 +36,14 @@ class WebSocketSecurityConfigTest {
             "anonymousUser",
             AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"));
 
-    private final AuthorizationManager<Message<?>> manager = new WebSocketSecurityConfig()
-            .messageAuthorizationManager();
+    private final ProfileCompleteness profiles = mock(ProfileCompleteness.class);
+    private final WebSocketSecurityConfig config = new WebSocketSecurityConfig(profiles);
+    private final AuthorizationManager<Message<?>> manager = config.messageAuthorizationManager();
+
+    @BeforeEach
+    void setUp() {
+        when(profiles.isComplete("jdoe")).thenReturn(true);
+    }
 
     @Test
     void aSignedInUserCannotSpeakOnTheBroker() {
@@ -65,12 +76,39 @@ class WebSocketSecurityConfigTest {
         assertFalse(granted(VISITOR, SimpMessageType.SUBSCRIBE, "/user/topic/projects/changed"));
     }
 
+    @Test
+    void aUserWithoutACompleteProfileHearsThePublicTopicsOnly() {
+        when(profiles.isComplete("jdoe")).thenReturn(false);
+
+        for (var rules : List.of(manager, config.noMessageAuthorizationManager())) {
+            assertTrue(granted(rules, USER, SimpMessageType.CONNECT, null));
+            assertTrue(granted(rules, USER, SimpMessageType.SUBSCRIBE, "/topic/public/notification.txt"));
+            assertFalse(granted(rules, USER, SimpMessageType.SUBSCRIBE, "/user/topic/projects/changed"));
+            assertFalse(granted(rules, USER, SimpMessageType.MESSAGE, "/app/admin/notification.txt"));
+        }
+    }
+
+    @Test
+    void theSingleUserSendsAndHearsEverything() {
+        var rules = config.noMessageAuthorizationManager();
+
+        assertTrue(granted(rules, USER, SimpMessageType.SUBSCRIBE, "/user/topic/projects/changed"));
+        assertTrue(granted(rules, USER, SimpMessageType.MESSAGE, "/app/admin/notification.txt"));
+    }
+
     private boolean granted(Supplier<Authentication> who, SimpMessageType type, @Nullable String destination) {
+        return granted(manager, who, type, destination);
+    }
+
+    private static boolean granted(AuthorizationManager<Message<?>> rules,
+                                   Supplier<Authentication> who,
+                                   SimpMessageType type,
+                                   @Nullable String destination) {
         var headers = SimpMessageHeaderAccessor.create(type);
         if (destination != null) {
             headers.setDestination(destination);
         }
         var message = MessageBuilder.createMessage(new byte[0], headers.getMessageHeaders());
-        return manager.authorize(who, message).isGranted();
+        return rules.authorize(who, message).isGranted();
     }
 }

@@ -33,6 +33,7 @@ class StableProjectIdTest {
             client.localEnv.put("MOVED_NAME", MOVED);
             client.localEnv.put("REMOVED_NAME", REMOVED);
             client.localEnv.put("USER", "user16938");
+            client.send("015-complete-admin-profile");
             client.test(RESOURCES + "010-setup");
 
             var repository = homeOfTheRunningServer().resolve("repositories/design-file");

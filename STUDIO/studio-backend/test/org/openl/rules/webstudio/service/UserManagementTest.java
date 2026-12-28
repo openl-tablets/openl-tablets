@@ -65,6 +65,21 @@ class UserManagementTest {
         assertEquals(2, queryCount.getTotal());
     }
 
+    /** Every request reads the details, so they take one query, without the groups of the user. */
+    @Test
+    void readsTheDetailsOfAUserInOneQuery() {
+        userService.addUser("jdoe", "John", "Doe", "qwerty", "jdoe@test", "John Doe");
+        QueryCountHolder.clear();
+
+        var user = userService.getUserDetails("jdoe");
+
+        assertNotNull(user);
+        assertEquals("jdoe@test", user.getEmail());
+        assertEquals("John Doe", user.getDisplayName());
+        assertEquals(1, QueryCountHolder.getGrandTotal().getTotal());
+        assertNull(userService.getUserDetails("nobody"));
+    }
+
     @Test
     void testSaveUser() {
         userService.addUser("jdoe", "John", "Doe", "qwerty", "jdoe@test", "John Doe");

@@ -38,6 +38,7 @@ import org.openl.studio.audit.service.SignInAuditor;
 import org.openl.studio.common.projection.FieldProjectionInterceptor;
 import org.openl.studio.projects.rest.MergeInProgressInterceptor;
 import org.openl.studio.projects.rest.ReadOnlyProjectInterceptor;
+import org.openl.studio.security.CompleteProfileInterceptor;
 
 /**
  * Spring OpenL Studio API Configuration
@@ -70,6 +71,8 @@ public class ApiConfig implements WebMvcConfigurer {
 
     private final SignInAuditor signInAuditor;
 
+    private final CompleteProfileInterceptor completeProfileInterceptor;
+
     @Override
     public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
         converters.add(new ByteArrayHttpMessageConverter());
@@ -84,6 +87,8 @@ public class ApiConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(signInAuditor);
+        // Before the others, which work with the projects of the user
+        registry.addInterceptor(completeProfileInterceptor);
         registry.addInterceptor(fieldProjectionInterceptor);
         registry.addInterceptor(mergeInProgressInterceptor);
         registry.addInterceptor(readOnlyProjectInterceptor);

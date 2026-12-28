@@ -1,0 +1,14 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "userMode": "INTERNAL",
+  "supportedFeatures": {
+    "groupsManagement": false,
+    "userManagement": true,
+    "emailVerification": "***",
+    "personalAccessToken": true,
+    "auditLog": true
+  },
+  "formatTablesOnSave": true
+}

@@ -196,6 +196,11 @@ A project is addressed by `ProjectId`, a deployment by `DeploymentId`. Both trav
   without the current one, so only `@AdminPrivilege` may guard it. A user changes their own details through
   `PUT /rest/users/info` and their own password through `PUT /rest/users/profile`, which validates the current password.
 
+- **A user without an email or a display name does no work.** `CompleteProfileInterceptor` answers `409` to every
+  request of such a user, also to a read. `WebSocketSecurityConfig` leaves this user the public destinations only. A
+  new endpoint needs nothing for it. `@IncompleteProfileAllowed` opens an endpoint. Use it only when the user needs the
+  endpoint to complete the profile, or when it tells the general information. `ProfileCompleteness` is the one place
+  that decides what is complete.
 - **The profile carries no setting.** `GET` and `PUT /rest/users/profile` hold the details of the user alone: the
   name, the e-mail, the display name and, on `PUT`, the change of the password. **My Settings** live in the browser
   (see `STUDIO/studio-ui/AGENTS.md`), so a setting the profile once had is refused as an unknown field

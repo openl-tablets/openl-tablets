@@ -1261,6 +1261,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   dependency closed or missing.
 * Fixed a comparison open in one tab answering **No such comparison found.** once another tab or request of the same
   user started a comparison: a session now holds up to 4 comparisons at once.
+* Fixed the REST API and the MCP server letting a user work without an email and a display name. The screens already
+  refused this. Both now refuse the work too and name the empty fields. The MCP server also gives the agent the address
+  of **My Profile** for the user.
 * Fixed a project with a path longer than 766 characters failing to be created on a MySQL user database with **Data
   too long for column 'object_id_identity'**, which left the project without access rights.
 
@@ -1429,6 +1432,9 @@ This section summarizes changes that may require action before or after upgradin
   credentials that allow `s3:GetObject` alone get `AccessDenied` on every file read from the bucket.
 * **A merge through the REST API needs a role on the project** — a user who can write only to some files of the project
   gets `403 Forbidden`. Before, the permission on one file was enough.
+* **OpenL Studio refuses a user without an email or a display name** — all work of this user gets `409`, also the read
+  operations. The rule applies to the REST API and to the tools of the MCP server. Before, only the screens asked for
+  these values.
 * **Only a ZIP archive overwrites a project** — `PUT /rest/repos/{repo-name}/projects/{project-name}` with an Excel
   file or a template and `overwrite=true` returns `409` when the project exists.
 * **A Test table is no `ExecutableRulesMethod` in the Java API** — `TestSuiteMethod` extends `ExecutableMethod` and

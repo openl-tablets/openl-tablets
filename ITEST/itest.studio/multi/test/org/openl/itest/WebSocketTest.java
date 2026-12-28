@@ -18,6 +18,7 @@ class WebSocketTest {
     @Test
     void echoes_payload_back_on_topic() throws Exception {
         try (var httpClient = JettyServer.get().start()) {
+            httpClient.send("004-complete-admin-profile");
             // The handshake carries its own credentials, the way any API client authenticates.
             var webSocket = httpClient.getWebSocketBaseURL();
             try (var stomp = new StompTester(httpClient, webSocket, Map.of("Authorization", ADMIN_BASIC))) {

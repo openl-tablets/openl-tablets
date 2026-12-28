@@ -3,6 +3,10 @@ Content-Type: application/json
 
 [
   {
+    "email": "admin@example.com",
+    "displayName": "Ada Admin",
+    "firstName": "Ada",
+    "lastName": "Admin",
     "username": "admin",
     "currentUser": true,
     "superUser": true,

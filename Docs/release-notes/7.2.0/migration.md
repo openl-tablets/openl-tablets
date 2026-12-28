@@ -120,6 +120,27 @@ their own, as listed for the developers.
 - **Reading an AWS S3 repository** — OpenL reads a file at the version it listed, so the identity that accesses the
   bucket needs the `s3:GetObjectVersion` permission in addition to `s3:GetObject`. Without it, OpenL Studio and OpenL
   Rule Services get `AccessDenied` on every file they read from the bucket.
+- **Users without an email or a display name** — OpenL Studio refuses all work of a user whose email or display name
+  is empty. This includes the read operations. The rule is the same for the screens, the REST API and the MCP server.
+  The REST API answers `409 Conflict` with a message such as
+  `The user profile has no email and no display name. Complete the profile, then try again.` The code is
+  `openl.error.409.profile.incomplete.message`. When an external system controls an empty field, the code is
+  `openl.error.409.profile.incomplete.external.message`.
+
+  The user can still sign in and out, read and change the own profile, and verify the email. The general information,
+  such as the version, also stays available. Before, only the screens asked for these values. The REST API and the MCP
+  server refused only a deploy to a Git repository. A script, a CI account or an agent of such a user stops working
+  after the upgrade. The rule can stop these users:
+    - An administrator named in `security.administrators` who never completed the profile.
+    - A user upgraded from OpenL Tablets 5.x.
+    - A user of Active Directory, SAML or OAuth2 for whom the external system sends no email or no display name.
+    - The single user of the single-user mode without `security.single.email` and `security.single.display-name`.
+
+  Before the upgrade, open **Administration > Users**. Fill **Email** and **Display Name** of every user and service
+  account that lacks them. After the upgrade, a user completes the own profile in **My Profile**. A script sends
+  `PUT /rest/users/profile` with its own credentials and `{"email": "ci@example.com", "displayName": "CI"}`. This
+  request keeps the first and the last name. For an external system, make it send the values. Then examine the names of
+  the attributes in **Administration > Security**.
 - **Merging branches through the REST API** — a merge needs the **Contributor** or **Manager** role on the project or on
   its repository. Before, the permission to write, create or delete one file of the project was enough. A user who
   has only such a permission gets `403 Forbidden` now. Before the upgrade, give the role on the project to these users

@@ -1,0 +1,23 @@
+HTTP/1.1 200 OK
+
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "OpenL Studio refused the operation. The user profile has no email and no display name. Complete the profile, then try again.\nStop and tell this to the user. Do not invent the values. Ask the user to complete the profile on this page, then repeat the operation:\nhttp://example.com/administration/user/profile"
+      }
+    ],
+    "isError": true,
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "studio-mcp",
+        "version": "*",
+        "description": "The MCP server built into OpenL Studio"
+      }
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 1
+}

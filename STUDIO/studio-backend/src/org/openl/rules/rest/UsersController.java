@@ -54,6 +54,7 @@ import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.security.AdminPrivilege;
 import org.openl.studio.security.CurrentUserInfo;
+import org.openl.studio.security.IncompleteProfileAllowed;
 import org.openl.studio.security.OwnerOrAdminPrivilege;
 import org.openl.studio.security.SecurityUtils;
 import org.openl.util.StreamUtils;
@@ -175,6 +176,7 @@ public class UsersController {
 
     @Operation(description = "users.edit-user-info.desc", summary = "users.edit-user-info.summary")
     @PutMapping("/info")
+    @IncompleteProfileAllowed
     public void editUserInfo(HttpServletRequest request, @RequestBody UserInfoEditModel userModel) {
         validationProvider.validate(userModel);
         var dbUser = userManagementService.getUser(currentUserInfo.getUserName());
@@ -185,6 +187,7 @@ public class UsersController {
 
     @Operation(description = "users.edit-user-profile.desc", summary = "users.edit-user-profile.summary")
     @PutMapping("/profile")
+    @IncompleteProfileAllowed
     public void editUserProfile(HttpServletRequest request, @RequestBody UserProfileEditModel userModel) {
         validationProvider.validate(userModel);
         var newPassword = Optional.ofNullable(userModel.getChangePassword())
@@ -230,6 +233,7 @@ public class UsersController {
 
     @Operation(description = "users.get-user-profile.desc", summary = "users.get-user-profile.summary")
     @GetMapping("/profile")
+    @IncompleteProfileAllowed
     public UserProfileModel getUserProfile() {
         var username = currentUserInfo.getUserName();
         var user = userManagementService.getUser(username);

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -25,8 +26,10 @@ import org.openl.rules.webstudio.mail.MailSender;
 import org.openl.rules.webstudio.service.UserManagementService;
 import org.openl.rules.webstudio.service.UserSettingManagementService;
 import org.openl.studio.common.exception.BadRequestException;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.security.CurrentUserInfo;
+import org.openl.studio.security.ProfileCompleteness;
 
 /**
  * Unit tests for {@link MailController}.
@@ -44,6 +47,8 @@ class MailControllerTest {
     private UserManagementService userManagementService;
     @Mock
     private CurrentUserInfo currentUserInfo;
+    @Mock
+    private ProfileCompleteness profileCompleteness;
     @Mock
     private HttpServletRequest request;
     @InjectMocks
@@ -66,6 +71,30 @@ class MailControllerTest {
 
         assertEquals("openl.error.400.mail.no.email", error.getErrorCode());
         verifyNoInteractions(mailSender);
+    }
+
+    @Test
+    void sendVerification_toAnotherUser_needsACompleteProfileOfTheSender() {
+        when(currentUserInfo.getUserName()).thenReturn("admin");
+        doThrow(new ConflictException("profile.incomplete.message", "no email")).when(profileCompleteness)
+                .requireComplete("admin");
+
+        assertThrows(ConflictException.class, () -> controller.sendVerification(request, "jdoe"));
+
+        verifyNoInteractions(mailSender);
+    }
+
+    @Test
+    void sendVerification_toTheUserItself_needsNoCompleteProfile() {
+        var user = SimpleUser.builder().setUsername("jdoe").setEmail("jdoe@example.com").build();
+        when(currentUserInfo.getUserName()).thenReturn("jdoe");
+        when(userManagementService.getUser("jdoe")).thenReturn(user);
+        when(mailSender.sendVerificationMail(user, request)).thenReturn(true);
+
+        controller.sendVerification(request, "jdoe");
+
+        verify(mailSender).sendVerificationMail(user, request);
+        verifyNoInteractions(profileCompleteness);
     }
 
     @Test

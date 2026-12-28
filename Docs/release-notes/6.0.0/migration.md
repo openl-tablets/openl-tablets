@@ -89,18 +89,22 @@ security.allow-project-create-delete = false # Hides create/delete buttons
 
 ### User Email and Display Name
 
-* A deploy asks for the email address and the display name of the user: up to 7.0.x a deploy to a deployment
-  repository of any type, since 7.1.0 only a deploy to a Git deployment repository, which records them in its commits.
-  OpenL Tablets 5.x keeps neither, so every user upgraded from 5.x, administrators included, has both empty and is
-  refused such a deploy until they are filled.
+* OpenL Studio needs the email address and the display name of the user. The operations that need them depend on the
+  version:
+    * up to 7.0.x — a deploy to a deployment repository of any type.
+    * 7.1.x — a deploy to a Git deployment repository, which records the two values in its commits.
+    * 7.2.0 and later — all work of the user, also the read operations.
+* OpenL Tablets 5.x does not keep these values. After an upgrade from 5.x, they are thus empty for every user, also for
+  administrators. OpenL Studio refuses these operations until the user or an administrator enters the values.
     * Before 7.0.0 the **Deploy** dialog shows only **Deploy Failed — Failed to deploy configuration. Please try
-      again.** The REST API answers `400` with `Email and display name must be configured before this operation.`
+      again.** Up to 7.1.x the REST API answers `400` with `Email and display name must be configured before this
+      operation.` Since 7.2.0 it answers `409` and names the empty fields, such as `The user profile has no email and
+      no display name. Complete the profile, then try again.`
     * This refusal is about the profile, not about access rights: the groups and roles migrated from 5.x keep their
       right to deploy. A deploy refused for missing access answers `403` instead, and the **Deploy** dialog says
       **You do not have permission to deploy to the selected repository.** For the access that may change on
       upgrade, such as the implicit READ access of `security.default-group`, see **Access Control & Permissions**.
-* Fill the email address and the display name of every user who deploys to a Git deployment repository, or, up to
-  7.0.x, to a deployment repository of any type:
+* Fill the email address and the display name of every user, or, up to 7.1.x, of every user who deploys:
     * a user enters **Email** and **Display Name** in **My Profile**; since 6.4.0, OpenL Studio asks for them right
       after sign-in;
     * an administrator enters them for a user in **Administration > Users**;

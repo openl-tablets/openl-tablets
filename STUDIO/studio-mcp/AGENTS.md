@@ -493,6 +493,9 @@ OpenL Studio and where the server keeps its state; the
   tool publishes no annotation of the value MCP takes when it is left out.
 - A mistake of the caller throws `ProtocolError` with `InvalidParams` or `InvalidRequest`; any other `Error` reaches
   the agent as an internal error.
+- OpenL Studio refuses every request of a user without an email or a display name with a `409` of its own code. The
+  `onError` of the `HttpClient` in `client.ts` replaces that failure with the refusal of `profile-refusal.ts`. A tool
+  thus never takes this `409` for a conflict of its own. Do not handle this refusal in a tool.
 - Long work waits inside one call — `waitForResult` of `handlers/wait.ts` for Studio's `202 notReady` — honours the
   `AbortSignal` of the call and sends progress notifications. The server opens no WebSocket: only
   `openl_project_status` may answer `compiling` and ask the agent to call again.

@@ -48,7 +48,7 @@ vi.mock('../containers/users/UserProfileCompletionModal', () => ({
     ) : null,
 }))
 
-type Run = (action: () => void | Promise<void>, requiresCommitInfo?: boolean) => Promise<void>
+type Run = (action: () => void | Promise<void>) => Promise<void>
 
 const Harness = ({ onRun }: { onRun: (run: Run) => void }) => {
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
@@ -110,6 +110,23 @@ describe('useCommitInfoGuard', () => {
         expect(screen.queryByTestId('commit-info-modal')).toBeNull()
     })
 
+    it('runs the action when the server knows a profile completed since', async () => {
+        apiCallMock.mockResolvedValue({ displayName: 'Jane Doe', email: 'jane@example.com' })
+        const action = vi.fn()
+        let run!: Run
+
+        render(<Harness onRun={value => { run = value }} />)
+
+        await act(async () => {
+            await run(action)
+        })
+
+        expect(action).toHaveBeenCalledTimes(1)
+        // The server answers only the own profile to a user whose profile is not complete
+        expect(apiCallMock).toHaveBeenCalledExactlyOnceWith('/users/profile', { method: 'GET' }, expect.anything())
+        expect(screen.queryByTestId('commit-info-modal')).toBeNull()
+    })
+
     it('keeps the modal open and retains the action when the resumed action fails', async () => {
         const action = vi.fn()
             .mockRejectedValueOnce(new Error('repository failure'))
@@ -150,22 +167,14 @@ describe('useCommitInfoGuard', () => {
         expect(screen.queryByTestId('commit-info-modal')).toBeNull()
     })
 
-    it('runs an action that records no commit author without asking for the profile', async () => {
-        const action = vi.fn()
-        let run!: Run
-
-        render(<Harness onRun={value => { run = value }} />)
-
-        await act(async () => {
-            await run(action, false)
-        })
-
-        expect(action).toHaveBeenCalledTimes(1)
-        expect(apiCallMock).not.toHaveBeenCalled()
-        expect(screen.queryByTestId('commit-info-modal')).toBeNull()
-    })
-
-    it('refuses a second action while the first runs, also when neither records a commit author', async () => {
+    it('refuses a second action while the first runs', async () => {
+        userProfileMock.current = {
+            username: 'jane',
+            firstName: 'Jane',
+            lastName: 'Doe',
+            displayName: 'Jane Doe',
+            email: 'jane@example.com',
+        }
         let finish!: () => void
         const action = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))
         let run!: Run
@@ -174,10 +183,10 @@ describe('useCommitInfoGuard', () => {
 
         let first!: Promise<void>
         act(() => {
-            first = run(action, false)
+            first = run(action)
         })
         await act(async () => {
-            await run(action, false)
+            await run(action)
         })
         await act(async () => {
             finish()

@@ -1,5 +1,5 @@
 PUT /rest/users/profile HTTP/1.1
-Authorization: Token ${PAT}
+Authorization: Basic YWRtaW46YWRtaW4=
 Content-Type: application/json
 
 {

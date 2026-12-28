@@ -9,7 +9,6 @@ import { errorHandler } from 'utils/errorHandling'
 import { supportsComments } from 'utils/repositoryFeatures'
 import type { ProjectDependency } from 'types/projects'
 import { Repository } from 'types/repositories'
-import { RepositoryType } from 'containers/repositories/constants'
 import { WIDTH_OF_FORM_LABEL_MODAL } from 'constants/ui'
 import { jsonRequest } from '../services/requests'
 
@@ -307,8 +306,7 @@ export const DeployModal: React.FC = () => {
     const handleDeploy = async () => {
         try {
             const values = await form.validateFields()
-            // Only a Git repository records the email and the display name of who deploys, in its commits.
-            await runWithCommitInfo(() => doDeploy(values), selected?.type === RepositoryType.GIT)
+            await runWithCommitInfo(() => doDeploy(values))
         } catch (error) {
             // Ant Design validation (ValidateErrorEntity) — form shows errors inline, no toast
             if (isValidationError(error)) {

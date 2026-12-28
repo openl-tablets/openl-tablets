@@ -3,12 +3,10 @@ package org.openl.studio.deployment.config;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
 
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.webstudio.dependencies.MavenDependencyResolver;
 import org.openl.rules.webstudio.security.SecureDeploymentRepositoryService;
-import org.openl.rules.webstudio.service.UserManagementService;
 import org.openl.rules.webstudio.web.repository.DeploymentManager;
 import org.openl.rules.webstudio.web.repository.cache.ProjectVersionCacheManager;
 import org.openl.rules.workspace.uw.UserWorkspace;
@@ -31,8 +29,6 @@ public class DeploymentConfiguration {
                                                AclProjectsHelper aclProjectsHelper,
                                                ProjectVersionCacheManager projectVersionCacheManager,
                                                ProjectAuditor auditor,
-                                               UserManagementService userManagementService,
-                                               Environment environment,
                                                MavenDependencyResolver mavenDependencyResolver) {
         return new DeploymentServiceImpl(deploymentRepositoryService,
                 deploymentManager,
@@ -41,8 +37,6 @@ public class DeploymentConfiguration {
                 aclProjectsHelper,
                 projectVersionCacheManager,
                 auditor,
-                userManagementService,
-                environment,
                 new MavenDeploymentPlanner(projectDependencyResolver, mavenDependencyResolver));
     }
 

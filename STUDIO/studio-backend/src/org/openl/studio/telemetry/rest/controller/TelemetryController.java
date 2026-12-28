@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.openl.studio.security.IncompleteProfileAllowed;
 import org.openl.studio.telemetry.OtelEnvironment;
 import org.openl.studio.telemetry.OtelEnvironment.Signal;
 
@@ -48,6 +49,7 @@ import org.openl.studio.telemetry.OtelEnvironment.Signal;
  */
 @Slf4j
 @Hidden
+@IncompleteProfileAllowed
 @RestController
 @RequestMapping("/telemetry")
 public class TelemetryController implements DisposableBean {

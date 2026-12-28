@@ -22,7 +22,9 @@ import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.security.CurrentUserInfo;
+import org.openl.studio.security.IncompleteProfileAllowed;
 import org.openl.studio.security.OwnerOrAdminPrivilege;
+import org.openl.studio.security.ProfileCompleteness;
 import org.openl.util.StringUtils;
 
 @RestController
@@ -37,9 +39,11 @@ public class MailController {
     private final UserSettingManagementService userSettingManagementService;
     private final UserManagementService userManagementService;
     private final CurrentUserInfo currentUserInfo;
+    private final ProfileCompleteness profileCompleteness;
 
     @Operation(summary = "mail.verify.summary", description = "mail.verify.desc")
     @GetMapping("/verify/{token}")
+    @IncompleteProfileAllowed
     public void verify(@Parameter(description = "mail.verify.param.token") @PathVariable("token") String token) {
         var username = currentUserInfo.getUserName();
         var user = userManagementService.getUser(username);
@@ -69,9 +73,15 @@ public class MailController {
 
     @Operation(summary = "mail.send-verification.summary", description = "mail.send-verification.desc")
     @PostMapping("/send/{username}")
+    @IncompleteProfileAllowed
     @OwnerOrAdminPrivilege
     public void sendVerification(HttpServletRequest request,
                                  @Parameter(description = "mail.send-verification.param.username") @PathVariable("username") String username) {
+        var currentUsername = currentUserInfo.getUserName();
+        if (!username.equals(currentUsername)) {
+            // Only the verification of the own email stays available with an incomplete profile
+            profileCompleteness.requireComplete(currentUsername);
+        }
         var user = userManagementService.getUser(username);
         if (user == null) {
             throw new NotFoundException("users.message", username);

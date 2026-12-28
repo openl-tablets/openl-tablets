@@ -79,7 +79,8 @@ The build writes two pages (`build.rollupOptions.input`):
    initializes i18n and mounts `App` into `#appRoot`.
 2. `App` fetches the user profile, blocks rendering until auth completes, then mounts the router inside
    `AppThemeProvider` and Ant Design's `App` provider (with `PopupsBridge`, see Quality Rules), and initializes
-   WebSocket notifications and the telemetry (see **OpenTelemetry**).
+   WebSocket notifications and the telemetry (see **OpenTelemetry**). A user without an email or a display name gets
+   the profile completion dialog alone, with no router behind it. The server refuses what a screen would read.
 3. `api-docs.html` → `api-docs.tsx` mounts `ApiDocs` alone. The REST API documentation is read without logging in,
    so it carries no shell, no router and no auth bootstrap; the server answers `/api-docs` with this page and
    redirects the former `/rest/api-docs` to it.
