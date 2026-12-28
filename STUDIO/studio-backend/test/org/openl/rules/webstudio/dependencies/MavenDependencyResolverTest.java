@@ -866,6 +866,29 @@ class MavenDependencyResolverTest {
         assertEquals(1, resolver.librariesNamed(List.of(), pom).messages().size(), "compiled, it is missing");
     }
 
+    /**
+     * The dependency management can give the {@code provided} scope to a library that another library needs. OpenL
+     * Studio compiles the project with that library, but a deployment does not include it.
+     */
+    @Test
+    void deploysNoLibraryThatTheDependencyManagementMakesProvided() throws Exception {
+        publish("com.example", "deep", "1.0.0", "jar", null);
+        publish("com.example", "helper", "1.0.0", "jar", dependencies(dependency("deep", "1.0.0", null)));
+        publish("com.example", "lib", "1.0.0", "jar", dependencies(dependency("helper", "1.0.0", null)));
+        var rules = projectWithPom("<dependencyManagement>"
+                + dependencies(dependency("helper", "1.0.0", "provided"))
+                + "</dependencyManagement>"
+                + dependencies(dependency("lib", "1.0.0", null)));
+        var pom = ProjectPoms.inFolder(rules.getProjectFolder(), temp);
+
+        var compiled = resolver.librariesNamed(List.of(), pom);
+        var deployed = resolver.librariesToDeploy(List.of(), pom);
+
+        assertEquals(List.of("deep-1.0.0.jar", "helper-1.0.0.jar", "lib-1.0.0.jar"), fileNames(compiled.files()));
+        assertEquals(List.of("lib-1.0.0.jar"), fileNames(deployed.files()));
+        assertEquals(List.of(), deployed.messages());
+    }
+
     /** Only the repository set is read, not those the POMs of the dependencies declare. */
     @Test
     void readsOnlyTheRepositorySet() throws Exception {

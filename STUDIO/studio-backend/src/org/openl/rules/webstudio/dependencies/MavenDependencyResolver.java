@@ -144,6 +144,12 @@ public class MavenDependencyResolver implements DisposableBean {
             wholePath(EffectivePom::isLibrary),
             // The dependency management can give the provided scope to a library that another library needs
             (node, parents) -> !isProvided(node) || wholePath(MissingLibraries::isMissing).accept(node, parents));
+    /**
+     * Accepts the libraries that a deployment includes. A library that the dependency management makes provided is not
+     * such a library.
+     */
+    private static final DependencyFilter DEPLOYED_LIBRARIES = DependencyFilterUtils.andFilter(LIBRARIES,
+            (node, parents) -> !isProvided(node));
     /** The archives of OpenL projects, and those they depend on in turn. */
     private static final DependencyFilter PROJECTS = DependencyFilterUtils.andFilter(
             DependencyFilterUtils.classpathFilter(JavaScopes.RUNTIME),
@@ -504,7 +510,9 @@ public class MavenDependencyResolver implements DisposableBean {
             var pom = key.pom() == null ? null : effectivePom(key.pom(), session, repositories(), messages);
             var managed = pom == null ? List.<Dependency>of() : pom.managed();
             var declared = pom == null || !key.withProvided() ? List.<Dependency>of() : pom.provided();
-            var libraries = request(librariesOf(key.coordinates(), pom, messages), managed, LIBRARIES);
+            var libraries = request(librariesOf(key.coordinates(), pom, messages),
+                    managed,
+                    key.withProvided() ? LIBRARIES : DEPLOYED_LIBRARIES);
             var files = filesOf(session, libraries, messages);
             var providedSession = new DefaultRepositorySystemSession(session);
             providedSession.setDependencySelector(
