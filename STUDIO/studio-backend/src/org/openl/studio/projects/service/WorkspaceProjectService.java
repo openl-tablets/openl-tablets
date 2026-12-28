@@ -2447,14 +2447,14 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * Checks the localization files of an opened project, without compiling it.
      *
      * <p>Nothing of the compilation of the session changes: the files are read, together with those of the projects
-     * the project depends on, and checked as the first step of a compilation checks them.
+     * the project depends on, and checked as a compilation checks them before the modules.
      *
      * @param descriptor the descriptor of the project to check
      * @return the warnings about the files
      */
     public List<OpenLMessage> checkLocalization(ProjectDescriptor descriptor) {
         var workspace = new WebStudioWorkspaceDependencyManagerFactory(getWebStudio()).resolveWorkspace(descriptor);
-        return ProjectLocalization.check(descriptor, workspace).messages();
+        return ProjectLocalization.check(descriptor, workspace);
     }
 
     /**

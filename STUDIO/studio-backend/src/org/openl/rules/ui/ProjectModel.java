@@ -597,8 +597,8 @@ public class ProjectModel {
      * <p>Only the modules the compilation takes in are counted. A dependency project that is not included
      * automatically counts with the modules the project uses, which are found as the modules using them compile.
      *
-     * <p>The localization files of the project are checked before any module, and count as the first step of the
-     * compilation when the project has them; their warnings are told from then on.
+     * <p>The localization files of the project are checked before any module, and their warnings are told from then
+     * on. They are not counted, as they are no module.
      */
     public ProjectCompilationStatus getCompilationStatus() {
         var module = this.moduleInfo;

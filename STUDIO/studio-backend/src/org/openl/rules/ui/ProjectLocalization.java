@@ -54,20 +54,20 @@ public final class ProjectLocalization {
     /**
      * What was found about the project.
      *
-     * @param folder the project folder the files were read from
-     * @param loader the class loader the messages are read through, closed once the state is replaced
-     * @param source the messages a rule of the project reads
-     * @param check   what the check of the files found
+     * @param folder  the project folder the files were read from
+     * @param loader  the class loader the messages are read through, closed once the state is replaced
+     * @param source  the messages a rule of the project reads
+     * @param files   the warnings about the files
      * @param checked the modules whose calls were checked, by the loader that compiles each
      */
     private record State(Path folder,
                          URLClassLoader loader,
                          OpenLMessageSource source,
-                         LocalizationCheck.Result check,
+                         List<OpenLMessage> files,
                          Map<IDependencyLoader, Checked> checked) {
 
         State withChecked(Map<IDependencyLoader, Checked> checked) {
-            return new State(folder, loader, source, check, checked);
+            return new State(folder, loader, source, files, checked);
         }
 
         /** The warnings about the calls of every module checked. */
@@ -97,9 +97,9 @@ public final class ProjectLocalization {
      *
      * @param project  the project to check
      * @param projects the projects of the workspace: those the project depends on give their messages
-     * @return what the check found
+     * @return the warnings about the files
      */
-    public static LocalizationCheck.Result check(ProjectDescriptor project, Collection<ProjectDescriptor> projects) {
+    public static List<OpenLMessage> check(ProjectDescriptor project, Collection<ProjectDescriptor> projects) {
         try (var loader = new URLClassLoader(classPathOf(project, projects), null)) {
             return LocalizationCheck.check(project.getProjectFolder(), new OpenLMessageSource(loader));
         } catch (IOException e) {
@@ -125,13 +125,13 @@ public final class ProjectLocalization {
         var loader = new URLClassLoader(classPathOf(project, projects), null);
         try {
             var source = new OpenLMessageSource(loader);
-            var check = LocalizationCheck.check(folder, source);
+            var files = LocalizationCheck.check(folder, source);
             var previous = state.get();
             var checked = new LinkedHashMap<IDependencyLoader, Checked>();
             if (previous != null && previous.folder().equals(folder)) {
                 checked.putAll(previous.checked());
             }
-            replace(new State(folder, loader, source, check, fill(checked, modules, loaders, source, true)));
+            replace(new State(folder, loader, source, files, fill(checked, modules, loaders, source, true)));
         } catch (RuntimeException | Error e) {
             // No state keeps the loader of a check that failed, so nothing else would close it
             close(loader);
@@ -188,19 +188,12 @@ public final class ProjectLocalization {
         return checked;
     }
 
-    /**
-     * Adds to the status what was found: the step of checking the files, counted when the project has them, and
-     * the warnings.
-     */
+    /** Adds to the status the warnings about the files and the calls. */
     void addTo(ProjectCompilationStatus.Builder status) {
         var current = state.get();
-        if (current == null) {
-            return;
+        if (current != null) {
+            status.addMessages(current.files()).addMessages(current.calls());
         }
-        if (current.check().files()) {
-            status.addModulesCount(1).addModulesCompiled(1);
-        }
-        status.addMessages(current.check().messages()).addMessages(current.calls());
     }
 
     /**

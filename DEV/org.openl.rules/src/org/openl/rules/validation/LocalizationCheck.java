@@ -107,23 +107,14 @@ public final class LocalizationCheck {
     }
 
     /**
-     * What the check of a project found.
-     *
-     * @param files    whether the project has a localization file at all
-     * @param messages the warnings about its files, none for a project without them
-     */
-    public record Result(boolean files, List<OpenLMessage> messages) {
-    }
-
-    /**
      * Checks the localization files of a project.
      *
      * @param projectFolder the folder of the project
      * @param source        the messages a rule of the project reads: those of the project, its dependencies and its
      *                      libraries
-     * @return whether the project has localization files, and the warnings about them
+     * @return the warnings about the files, none for a project without them
      */
-    public static Result check(Path projectFolder, OpenLMessageSource source) {
+    public static List<OpenLMessage> check(Path projectFolder, OpenLMessageSource source) {
         var messages = new ArrayList<OpenLMessage>();
         var languages = read(projectFolder.resolve(OpenLMessageSource.FOLDER));
         var defaultLanguage = languages.get("");
@@ -133,7 +124,7 @@ public final class LocalizationCheck {
                     .filter(language -> !language.tag().isEmpty())
                     .forEach(language -> checkTranslated(language, defaultLanguage, languages, messages));
         }
-        return new Result(!languages.isEmpty(), List.copyOf(messages));
+        return List.copyOf(messages);
     }
 
     /** The localization files of the folder by their tags, the default one first. */

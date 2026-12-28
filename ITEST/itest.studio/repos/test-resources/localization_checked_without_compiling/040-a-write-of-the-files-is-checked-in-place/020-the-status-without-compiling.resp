@@ -115,8 +115,8 @@ Content-Type: application/json
         "warnings": 6
       },
       "modules": {
-        "total": 2,
-        "compiled": 2
+        "total": 1,
+        "compiled": 1
       }
     }
   }

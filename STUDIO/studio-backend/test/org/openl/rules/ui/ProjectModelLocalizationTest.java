@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
@@ -30,8 +31,8 @@ import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolver;
 
 /**
- * The localization of a project opened in a session: its files checked as the first step of the compilation, the
- * calls of {@code msg} as its modules compile, and both again once the files are written, without compiling.
+ * The localization of a project opened in a session: its files checked before its modules compile, the calls of
+ * {@code msg} as its modules compile, and both again once the files are written, without compiling.
  */
 class ProjectModelLocalizationTest {
 
@@ -43,6 +44,7 @@ class ProjectModelLocalizationTest {
 
     private Path folder;
     private ProjectDescriptor project;
+    private WebStudio studio;
     private ProjectModel model;
 
     @BeforeEach
@@ -63,7 +65,7 @@ class ProjectModelLocalizationTest {
         Files.createDirectories(folder.resolve("i18n"));
         writeMessages("greeting = Hello, {0}!\ngreeting = Hi, {0}!\n");
         project = ProjectResolver.getInstance().resolve(folder);
-        var studio = mock(WebStudio.class);
+        studio = mock(WebStudio.class);
         when(studio.getProjectResolver()).thenReturn(ProjectResolver.getInstance());
         when(studio.getAllProjects()).thenReturn(List.of(project));
         model = new ProjectModel(studio);
@@ -75,18 +77,36 @@ class ProjectModelLocalizationTest {
     }
 
     @Test
-    void checksTheFilesAsTheFirstStepAndTheCallsAsTheModulesCompile() throws Exception {
+    void checksTheFilesBeforeTheModulesAndTheCallsAsTheModulesCompile() throws Exception {
         model.setModuleInfo(main());
         awaitCompiled(model);
 
         var status = model.getCompilationStatus();
 
-        // The files are a step of their own, before the one module.
-        assertEquals(2, status.getModulesCount());
-        assertEquals(2, status.getModulesCompiled());
+        // The files are no module: the project has one, as without them.
+        assertEquals(1, status.getModulesCount());
+        assertEquals(1, status.getModulesCompiled());
         assertEquals(List.of(TWICE, CALL_WARNING), summariesOf(status.getAllMessage()));
         // The warning about the call belongs to the table it is written in, as the warnings of the compilation do.
         assertTrue(summariesOf(model.getModuleMessages()).contains(CALL_WARNING));
+    }
+
+    @Test
+    void tellsTheWarningsAboutTheFilesBeforeAnyModuleIsCompiled() throws Exception {
+        // The model asks for the publisher each time it tells its status, so the status it tells is read here.
+        var told = new CopyOnWriteArrayList<ProjectCompilationStatus>();
+        when(studio.getEventPublisher()).thenAnswer(invocation -> {
+            told.add(model.getCompilationStatus());
+            return null;
+        });
+
+        model.setModuleInfo(main());
+        awaitCompiled(model);
+
+        var first = told.getFirst();
+        assertEquals(List.of(TWICE), summariesOf(first.getAllMessage()));
+        assertEquals(1, first.getModulesCount());
+        assertEquals(0, first.getModulesCompiled());
     }
 
     @Test
@@ -118,7 +138,7 @@ class ProjectModelLocalizationTest {
     }
 
     @Test
-    void countsNoStepForAProjectWithoutLocalizationFiles() throws Exception {
+    void checksTheCallsOfAProjectWithoutLocalizationFiles() throws Exception {
         Files.delete(folder.resolve("i18n/message.properties"));
         model.setModuleInfo(main());
         awaitCompiled(model);
