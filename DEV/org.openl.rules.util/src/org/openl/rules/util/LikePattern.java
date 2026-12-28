@@ -6,6 +6,7 @@ import java.util.regex.PatternSyntaxException;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.annotations.CompiledValue;
 
@@ -15,6 +16,9 @@ import org.openl.rules.annotations.CompiledValue;
  * <p>A pattern that converts to no valid regular expression, such as {@code [a-A]} with a reversed range, cannot match
  * any text. Rules that write such a pattern as text are reported when they compile.
  *
+ * <p>The time of a match grows at most with the length of the pattern times the length of the text, whatever wildcards
+ * the pattern holds.
+ *
  * @author Yury Molchan
  */
 @CompiledValue("Pattern")
@@ -22,9 +26,27 @@ import org.openl.rules.annotations.CompiledValue;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LikePattern {
 
+    static final String ANY = ".";
+    static final String DIGIT = "\\d";
+    static final String LETTER = "\\p{L}";
+    static final String SPACE = "\\s";
+
+    /** The most ways to share a text between the repeated characters that {@link #regex} can try. */
+    private static final int MAX_ATTEMPTS = 10_000;
+    /** The {@link #regexLimit} of a pattern that never goes to {@link #regex}, not even for an empty text. */
+    private static final int NO_REGEX = -1;
+
     @EqualsAndHashCode.Include
     private final String text;
     private final Pattern regex;
+    /**
+     * The regular expression engine of Java tries every way to share the text between the repeated characters. Each
+     * repeated character after the first one multiplies the time. Thus a text longer than {@link #regexLimit} goes to
+     * this matcher. The engine is faster for a shorter text. A pattern with one repeated character or none needs only
+     * the engine.
+     */
+    private final @Nullable StepMatcher steps;
+    private final int regexLimit;
 
     /**
      * Parses a pattern of {@code like}. An empty pattern matches an empty text only.
@@ -33,7 +55,16 @@ public final class LikePattern {
      */
     public static LikePattern of(String text) {
         try {
-            return new LikePattern(text, Pattern.compile(text.isEmpty() ? "" : toRegex(text)));
+            var expression = text.isEmpty() ? "" : toRegex(text);
+            var regex = Pattern.compile(expression);
+            var repeats = StepMatcher.countRepeats(expression);
+            if (repeats < 2) {
+                return new LikePattern(text, regex, null, Integer.MAX_VALUE);
+            }
+            var limit = (int) Math.pow(MAX_ATTEMPTS, 1.0 / repeats);
+            // The engine is slow with hundreds of repeated characters even for a text of one character
+            var regexLimit = limit > 1 ? limit : NO_REGEX;
+            return new LikePattern(text, regex, new StepMatcher(expression), regexLimit);
         } catch (PatternSyntaxException e) {
             throw new IllegalArgumentException(e.getDescription(), e);
         }
@@ -41,7 +72,7 @@ public final class LikePattern {
 
     /** Whether the whole text matches the pattern. */
     public boolean matches(String str) {
-        return regex.matcher(str).matches();
+        return steps == null || str.length() <= regexLimit ? regex.matcher(str).matches() : steps.matches(str);
     }
 
     /** The pattern as it is written. */
@@ -86,10 +117,10 @@ public final class LikePattern {
 
     private static String wildcardToRegex(char ch) {
         return switch (ch) {
-            case '?' -> ".";
-            case '*' -> ".*";
-            case '#' -> "\\d";
-            default -> "\\p{L}"; // '@'
+            case '?' -> ANY;
+            case '*' -> ANY + '*';
+            case '#' -> DIGIT;
+            default -> LETTER; // '@'
         };
     }
 
@@ -99,7 +130,7 @@ public final class LikePattern {
         switch (ch) {
             case ' ' -> {
                 if (prevCh != ' ') {
-                    regex.append("\\s+");
+                    regex.append(SPACE).append('+');
                 }
             }
             case '+' -> {
