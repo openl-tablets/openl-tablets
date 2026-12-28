@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "***",
       "sheet": "Calculations",
       "pos": "B10:D14",
+      "exposed": true,
       "module": "SpreadsheetMarks"
     }
   ],

@@ -267,6 +267,16 @@ Uses ASM (version in root `pom.xml` → `asm.version`). `RulesEngineFactory` is 
 - `SimpleProjectEngineFactory` / `SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder` — builder pattern for project compilation
 - `SimpleMultiModuleInstantiationStrategy` — multi-module loading
 
+**Rules**: `InterfaceClassGenerator.exposedMembers()` is the one place that tells which members of a project its
+generated interface exposes. It applies the `exposed-methods` of `rules.xml` and the deprecated `method-filter` of the
+modules. It leaves out a Test table, a Run table and a member with a type that the interface cannot use.
+`generateInterface` builds the interface from this check. OpenL Studio marks the tables that a service exposes with the
+same check (`ExposedTables` of `studio-backend`). It gets the check from
+`SimpleMultiModuleInstantiationStrategy.interfaceClassGeneratorOf`, which compiles nothing. Put a new rule of what a
+project exposes into that check, so that both answer alike. One rule is outside the check: OpenL Rule Services remove
+the getter of a named Properties table from a service (`RuleServiceInstantiationFactoryHelper`). `ExposedTables`
+repeats that rule, because the interface of an embedded engine keeps the getter.
+
 ### Workbook Loading (`org.openl.rules/src/org/openl/rules/lang/xls/load/`)
 
 A module's Excel workbook is held behind a `WeakReference` (`UnloadableLazyWorkbookLoader`) whenever the dependency

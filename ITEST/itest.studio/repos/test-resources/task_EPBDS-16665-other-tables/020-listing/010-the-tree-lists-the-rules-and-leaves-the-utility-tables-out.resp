@@ -12,7 +12,8 @@ Content-Type: application/json
       "signature": "Greeting(int hour)",
       "file": "EPBDS-16665/rules/Notes.xlsx",
       "sheet": "Rules",
-      "pos": "B2:C7"
+      "pos": "B2:C7",
+      "exposed": true
     }
   ],
   "pageNumber": -1,

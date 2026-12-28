@@ -23,6 +23,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "carPrice(java.lang.String)",
+      "exposed": true,
       "module": "Prices"
     },
     {
@@ -45,6 +46,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "carPrice(java.lang.String)",
+      "exposed": true,
       "module": "Prices"
     }
   ],

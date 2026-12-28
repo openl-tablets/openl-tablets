@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-16450/BankLimits.xlsx",
       "sheet": "Sheet1",
       "pos": "B22:H30",
+      "exposed": true,
       "module": "BankLimits"
     },
     {
@@ -32,6 +33,7 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "B32:H44",
       "active": false,
+      "exposed": true,
       "module": "BankLimits"
     },
     {
@@ -49,6 +51,7 @@ Content-Type: application/json
       "file": "EPBDS-16450/BankLimits.xlsx",
       "sheet": "Sheet1",
       "pos": "B46:H57",
+      "exposed": true,
       "module": "BankLimits"
     }
   ],

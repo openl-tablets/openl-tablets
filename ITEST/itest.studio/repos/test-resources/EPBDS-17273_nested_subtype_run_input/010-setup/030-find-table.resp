@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "${PROJECT_BUSINESS_NAME}/Main.xlsx",
       "sheet": "Main",
       "pos": "A10:A11",
+      "exposed": true,
       "module": "Main"
     }
   ],

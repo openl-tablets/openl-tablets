@@ -330,8 +330,9 @@ class ProjectsControllerTest {
         var query = ArgumentCaptor.forClass(ProjectTableCriteriaQuery.class);
 
         controller.getTables(project, Map.of(), null, null, "Main", null, null, null, true, TableSort.POSITION,
+                null, page);
+        controller.getTables(project, Map.of(), null, null, "Main", null, null, null, false, TableSort.NAME, null,
                 page);
-        controller.getTables(project, Map.of(), null, null, "Main", null, null, null, false, TableSort.NAME, page);
 
         verify(projectService, times(2)).getTables(eq(project), query.capture(), eq(page));
         // The tree asks for the free-form tables and for the order the module is written in; a reader looking

@@ -17355,6 +17355,14 @@ Content-Type: application/json
           {
             "description": "***",
             "in": "query",
+            "name": "exposed",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "***",
+            "in": "query",
             "name": "offset",
             "schema": {
               "type": "integer",
@@ -38784,6 +38792,10 @@ Content-Type: application/json
           "errors": {
             "type": "integer",
             "format": "int32",
+            "description": "***"
+          },
+          "exposed": {
+            "type": "boolean",
             "description": "***"
           },
           "file": {

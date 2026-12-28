@@ -210,6 +210,7 @@ export const listTablesSchema = z.strictObject({
     sort: z.enum(TABLE_SORTS).optional().describe("'position': workbook by workbook, sheet by sheet, top to bottom."),
     propertyFilter: z.record(z.string(), z.string(), { error: "propertyFilter keeps the tables with these property values, such as { state: 'CA' }." })
         .optional().describe("Property values the tables have, such as { state: 'CA' }."),
+    exposed: z.boolean().optional().describe('true lists only the entry points, with signature and description. false lists the other tables.'),
     ...paginationShape,
 })
 

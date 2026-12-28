@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-14095/Main 2.xlsx",
       "sheet": "Sheet2",
       "pos": "B8:C13",
+      "exposed": true,
       "module": "Main 2"
     }
   ],

@@ -39,6 +39,7 @@ public final class ProjectTableCriteriaQuery {
     /** The order the tables are answered in; by name unless the request asks otherwise. */
     @Getter
     private final TableSort sort;
+    private final Boolean exposed;
 
     @lombok.Builder(builderClassName = "Builder")
     private ProjectTableCriteriaQuery(Collection<String> kinds,
@@ -49,7 +50,8 @@ public final class ProjectTableCriteriaQuery {
                                       TableSearchScope scope,
                                       @Singular("property") Map<String, Object> properties,
                                       boolean includeOther,
-                                      TableSort sort) {
+                                      TableSort sort,
+                                      Boolean exposed) {
         this.kinds = kinds == null ? List.of() : Collections.unmodifiableCollection(kinds);
         this.name = name;
         this.module = module;
@@ -59,6 +61,17 @@ public final class ProjectTableCriteriaQuery {
         this.properties = Map.copyOf(properties);
         this.includeOther = includeOther;
         this.sort = sort == null ? TableSort.NAME : sort;
+        this.exposed = exposed;
+    }
+
+    /**
+     * Whether the search takes only the tables that a service of the project exposes as its API, or only the other
+     * tables.
+     *
+     * <p>Empty means that the search takes both.
+     */
+    public Optional<Boolean> getExposed() {
+        return Optional.ofNullable(exposed);
     }
 
     public Optional<String> getName() {

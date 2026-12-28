@@ -39,10 +39,10 @@ values, and an offer to apply the fix.
 1. **Pin the problem.** Get the expected and the actual outcome; if unclear, ask one question.
    If a ticket id is given and an issue-tracker tool is connected, read the ticket first.
 2. **Find the project and entry point** yourself — never ask the user to. Match the project by
-   the product words, open it. Pick the entry table by context, then confirm by comparing its
-   signature's parameter types with the top-level keys of the user's JSON. The exposed methods
-   may be filtered in `rules.xml` (spec `rules.xml` in `openl_get_guides`). Ask only if two
-   candidates still fit.
+   the product words, open it. Pick the entry table by context. Use the table that the user names.
+   If the user names none, use a table that the project exposes (`openl_list_tables` with
+   `exposed`). Add `scope: 'all'` when the rules are in a project it depends on. Then confirm
+   by comparing its signature's parameter types with the top-level keys of the user's JSON. Ask only if two candidates still fit.
 3. **Reproduce, then run the trace.** Run the entry table with the user's input
    (`openl_run_table`) first; trace whenever the cause is not visible in the table that
    produced the value. Add `runtimeContext` only when the rules dispatch on it (`lob`,

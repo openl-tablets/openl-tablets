@@ -35,6 +35,7 @@ Content-Type: application/json
       "file": "EPBDS-16599-test-cases/TestCases.xlsx",
       "sheet": "Rules",
       "pos": "B2:C5",
+      "exposed": true,
       "module": "TestCases",
       "hasTests": true
     },

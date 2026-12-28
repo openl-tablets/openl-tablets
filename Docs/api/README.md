@@ -130,7 +130,14 @@ endpoints read and write, and in `tableType` that selects it.
 
 - **`GET /rest/projects/{projectId}/tables`** — a page of the tables of the project, with the `id` of each. The filters
   are `kind`, `name`, `module`, `scope`, `header`, `text`, and `properties.<name>`, and `includeOther=true` adds the tables
-  that OpenL does not recognize. A search of the project or of `scope=all` names the `module` of each table, and the
+  that OpenL does not recognize. A table that a service of the project exposes as its API has `exposed: true`.
+  `exposed=true` lists only these tables, and `exposed=false` lists only the other tables. The `exposed-methods` of
+  `rules.xml` decide the mark, as they do in OpenL Rule Services. A project without them exposes each rule and each
+  Data table. No project exposes a Test table, a Run table or a Datatype table. A service exposes a table with the
+  `id` property when the filters take its name or its id. A project exposes no table while OpenL cannot read a filter,
+  for example a `method-filter` value that is not a regular expression. A Data table has no mark when an exposed rule
+  without parameters has the name of its getter. It also has no mark when a Data table of another file has its name.
+  A search of the project or of `scope=all` names the `module` of each table, and the
   `project` and `projectId` only of a table of a project this one depends on; a dependency OpenL Studio cannot open
   is named by its `project` alone.
 - **`GET /rest/projects/{projectId}/types`** — the datatypes and vocabularies the rules of the project may name, as the

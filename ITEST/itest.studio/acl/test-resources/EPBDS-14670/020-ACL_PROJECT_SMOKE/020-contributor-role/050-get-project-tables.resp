@@ -13,6 +13,7 @@ Content-Type: application/json
       "file": "EPBDS_14670_Project/Main.xlsx",
       "sheet": "Rules",
       "pos": "B3:D8",
+      "exposed": true,
       "module": "Main"
     }
   ],

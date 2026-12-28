@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -39,7 +41,7 @@ public class InterfaceClassGenerator {
 
     private final String[] includes;
     private final String[] excludes;
-    // compiled on the first member checked, so a wrong pattern fails where it did when compiled for every member
+    // the first call of exposedMembers() compiles the patterns, and only once
     @Getter(value = AccessLevel.PRIVATE, lazy = true)
     private final List<Pattern> includePatterns = compile(includes);
     @Getter(value = AccessLevel.PRIVATE, lazy = true)
@@ -65,7 +67,7 @@ public class InterfaceClassGenerator {
     }
 
     public Class<?> generateInterface(String className,
-                                      IOpenClass openClass,
+                                      @Nullable IOpenClass openClass,
                                       ClassLoader classLoader) throws ClassNotFoundException {
         if (!className.contains(".")) {
             className = "org.openl.generated.interfaces." + className;
@@ -77,18 +79,17 @@ public class InterfaceClassGenerator {
         }
 
         var methodsInClass = new HashSet<MethodKey>();
-
-        var validationMap = new HashMap<IOpenClass, Boolean>();
+        var exposed = exposedMembers();
 
         final Collection<IOpenMethod> methods = openClass.getMethods();
         for (IOpenMethod method : methods) {
-            if (!isIgnoredMember(method, validationMap)) {
+            if (exposed.test(method)) {
                 addMethod(classBuilder, method, methodsInClass);
             }
         }
 
         for (IOpenField field : openClass.getFields()) {
-            if (!isIgnoredMember(field, validationMap) && field.isReadable()) {
+            if (exposed.test(field)) {
                 addFieldGetter(classBuilder, field, methodsInClass);
             }
         }
@@ -102,23 +103,20 @@ public class InterfaceClassGenerator {
         var signature = method.getSignature();
         var name = method.getName();
         Class<?> returnType = method.getType().getInstanceClass();
-        var isMember = isMember(name, returnType, signature.getParameterTypes());
-        if (isMember) {
-            var methodBuilder = MethodDescriptionBuilder.create(name, returnType);
-            if (provideRuntimeContext) {
-                methodBuilder.addParameterName("runtimeContext");
-                methodBuilder.addParameter(new TypeDescription(IRulesRuntimeContext.class.getName()));
-            }
-            var pNum = signature.getNumberOfParameters();
-            for (var i = 0; i < pNum; i++) {
-                var paramName = signature.getParameterName(i);
-                var paramType = signature.getParameterType(i).getInstanceClass().getName();
-                methodBuilder.addParameterName(paramName);
-                methodBuilder.addParameter(new TypeDescription(paramType));
-            }
-            classBuilder.addAbstractMethod(methodBuilder.build());
-            methodsInClass.add(new MethodKey(method));
+        var methodBuilder = MethodDescriptionBuilder.create(name, returnType);
+        if (provideRuntimeContext) {
+            methodBuilder.addParameterName("runtimeContext");
+            methodBuilder.addParameter(new TypeDescription(IRulesRuntimeContext.class.getName()));
         }
+        var pNum = signature.getNumberOfParameters();
+        for (var i = 0; i < pNum; i++) {
+            var paramName = signature.getParameterName(i);
+            var paramType = signature.getParameterType(i).getInstanceClass().getName();
+            methodBuilder.addParameterName(paramName);
+            methodBuilder.addParameter(new TypeDescription(paramType));
+        }
+        classBuilder.addAbstractMethod(methodBuilder.build());
+        methodsInClass.add(new MethodKey(method));
     }
 
     private void addFieldGetter(InterfaceByteCodeBuilder classBuilder,
@@ -126,20 +124,44 @@ public class InterfaceClassGenerator {
                                 Set<MethodKey> methodsInClass) {
         String name = ClassUtils.getter(field.getName());
         Class<?> returnType = field.getType().getInstanceClass();
-        var isMember = isMember(name, returnType, IOpenClass.EMPTY);
-        if (isMember) {
-            var key = new MethodKey(name, IOpenClass.EMPTY);
-            // Skip getter for field if method is defined with the same signature.
-            if (!methodsInClass.contains(key)) {
-                var methodBuilder = MethodDescriptionBuilder.create(name, returnType);
-                if (provideRuntimeContext) {
-                    methodBuilder.addParameterName("runtimeContext");
-                    methodBuilder.addParameter(new TypeDescription(IRulesRuntimeContext.class.getName()));
-                }
-                classBuilder.addAbstractMethod(methodBuilder.build());
-                methodsInClass.add(key);
+        var key = new MethodKey(name, IOpenClass.EMPTY);
+        // Skip getter for field if method is defined with the same signature.
+        if (!methodsInClass.contains(key)) {
+            var methodBuilder = MethodDescriptionBuilder.create(name, returnType);
+            if (provideRuntimeContext) {
+                methodBuilder.addParameterName("runtimeContext");
+                methodBuilder.addParameter(new TypeDescription(IRulesRuntimeContext.class.getName()));
             }
+            classBuilder.addAbstractMethod(methodBuilder.build());
+            methodsInClass.add(key);
         }
+    }
+
+    /**
+     * Tells which members of a module the generated interface exposes.
+     *
+     * <p>The interface exposes a method under its name. It exposes a readable field, such as a Data table, as the
+     * getter of the field. It does not expose a member that the filters of the project leave out. It also does not
+     * expose a Test table, a Run table, or a member with a type that the interface cannot use.
+     *
+     * <p>The answer for a version of a rule is the answer for the rule: the versions share the name and the types.
+     *
+     * @return a check for the members of one compilation. Do not share it between threads.
+     * @throws PatternSyntaxException when a filter of method signatures is not a regular expression
+     */
+    public Predicate<IOpenMember> exposedMembers() {
+        // a wrong pattern fails here, before the first member, and not somewhere among the members
+        getIncludePatterns();
+        getExcludePatterns();
+        var validationMap = new HashMap<IOpenClass, Boolean>();
+        return member -> !isIgnoredMember(member, validationMap) && switch (member) {
+            case IOpenMethod method -> isMember(method.getName(),
+                    method.getType().getInstanceClass(),
+                    method.getSignature().getParameterTypes());
+            case IOpenField field -> field.isReadable()
+                    && isMember(ClassUtils.getter(field.getName()), field.getType().getInstanceClass(), IOpenClass.EMPTY);
+            default -> false;
+        };
     }
 
     private static Class<?> generateAndLoad(String className, ClassLoader classLoader, InterfaceByteCodeBuilder builder) throws ClassNotFoundException {
@@ -159,8 +181,8 @@ public class InterfaceClassGenerator {
      */
     private static boolean isIgnoredMember(IOpenMember member, Map<IOpenClass, Boolean> validationMap) {
         if (member instanceof DataOpenField dataOpenField
-                && (XlsNodeTypes.XLS_RUN_METHOD.equals(dataOpenField.getNodeType()) || XlsNodeTypes.XLS_TEST_METHOD
-                .equals(dataOpenField.getNodeType()))) {
+                && (XlsNodeTypes.XLS_RUN_METHOD == dataOpenField.getNodeType()
+                || XlsNodeTypes.XLS_TEST_METHOD == dataOpenField.getNodeType())) {
             return true;
         }
         if (isInvalidType(member.getType(), validationMap)) {
@@ -214,6 +236,9 @@ public class InterfaceClassGenerator {
             return false;
         }
 
+        if (includes.length == 0 && excludes.length == 0) {
+            return true;
+        }
         // Then check module-level signature-based filter (regex on full method signature)
         var methodSignature = getMethodSignature(name, returnType, parameterTypes);
 

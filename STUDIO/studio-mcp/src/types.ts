@@ -271,6 +271,8 @@ export interface TableMetadata {
     signature?: string
     file?: string
     pos?: string
+    /** Set when a service of the project exposes the table as its API. */
+    exposed?: boolean
     /** The module the table is written in. */
     module?: string
     /** The name and the id of the project of a table of a dependency; absent for a table of the project asked for. */
@@ -1044,6 +1046,8 @@ export interface TableFilters {
     sort?: string
     /** Filter by project properties (will be prefixed with 'properties.' in query string) */
     properties?: Record<string, string>
+    /** Only the tables a service of the project exposes as its API, or only the other ones */
+    exposed?: boolean
     /** Pagination: item offset (0-based) */
     offset?: number
     /** Pagination: page size, mapped to the backend's size parameter */

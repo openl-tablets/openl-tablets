@@ -1,0 +1,54 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "content": [
+    {
+      "id": "7ND56QRX61X51FZC",
+      "tableType": "SmartRules",
+      "kind": "Rules",
+      "name": "helperFactor",
+      "returnType": "Double",
+      "signature": "helperFactor(Integer age)",
+      "file": "ExposedTablesProject/rules/Main.xlsx",
+      "sheet": "Helpers",
+      "pos": "B2:C4",
+      "module": "Main"
+    },
+    {
+      "id": "82NHXJ5DDSCM5239",
+      "tableType": "SimpleSpreadsheet",
+      "kind": "Spreadsheet",
+      "name": "myRule7",
+      "properties": {
+        "effectiveDate": "2021-08-06T00:00:00.000",
+        "state": [
+          "AL"
+        ]
+      },
+      "returnType": "Double",
+      "signature": "myRule7(Integer a)",
+      "file": "ExposedTablesProject/rules/Main.xlsx",
+      "sheet": "Sheet1",
+      "pos": "B9:D13",
+      "hasTests": true,
+      "exposed": true,
+      "module": "Main"
+    },
+    {
+      "id": "ERP1VH6BZ1BXQ71G",
+      "tableType": "Test",
+      "kind": "Test",
+      "name": "myRule7",
+      "signature": "myRule7",
+      "file": "ExposedTablesProject/rules/Main.xlsx",
+      "sheet": "Sheet1",
+      "pos": "B16:D19",
+      "module": "Main"
+    }
+  ],
+  "pageNumber": -1,
+  "pageSize": 3,
+  "numberOfElements": 3,
+  "total": 3
+}

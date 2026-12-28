@@ -100,7 +100,9 @@ The tools of the MCP server have names that start with `openl_` and fall into th
     them, showing merge conflicts, a conflicting text file line by line and a conflicting workbook table by table with
     a link to compare it in OpenL Studio, when it belongs to a project, and a table cell by cell included, and
     resolving them as the user decides.
--   **Tables** — listing, reading, creating, copying, changing, running, and deleting tables, finding the rows of a
+-   **Tables** — listing, reading, creating, copying, changing, running, and deleting tables, telling the tables a
+    service of the project exposes as its API from the tables only other rules call, and listing these entry points
+    with what each takes and returns and its description, finding the rows of a
     table by a text or by the values of its columns, adding or removing rows and columns, merging cells, listing the
     properties a table accepts, adding, changing, or removing the properties of a table without rewriting its cells,
     and showing the dependencies between tables, modules and projects. The agent can also give you a link to the graph
@@ -124,6 +126,7 @@ Find projects and rules:
 ```
 Show the projects of the design repository.
 List the tables of the Auto Insurance project.
+Which tables of the Auto Insurance project can a service call?
 Which tables does the CalculatePremium table depend on?
 Give me a link to the graph of the projects that Auto Insurance depends on.
 ```
