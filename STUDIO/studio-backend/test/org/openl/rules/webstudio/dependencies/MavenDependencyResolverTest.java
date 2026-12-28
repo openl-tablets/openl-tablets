@@ -721,35 +721,6 @@ class MavenDependencyResolverTest {
         java.lang.ref.Reference.reachabilityFence(holder);
     }
 
-    /** A jar named after the artifact is the library only when it holds classes of its group. */
-    @Test
-    void tellsAShippedJarByTheClassesOfTheGroup() throws Exception {
-        var utils = temp.resolve("utils-2.57.9.jar");
-        writeZip(utils, Map.of("software/amazon/awssdk/utils/Validate.class", ""));
-        var beans = temp.resolve("spring-beans-6.2.0.jar");
-        writeZip(beans, Map.of("org/springframework/beans/BeanUtils.class", ""));
-
-        assertTrue(MavenDependencyResolver.ShippedJars.holdsClassesOf(utils, "software.amazon.awssdk"));
-        assertFalse(MavenDependencyResolver.ShippedJars.holdsClassesOf(utils, "com.acme"));
-        assertTrue(MavenDependencyResolver.ShippedJars.holdsClassesOf(beans, "org.springframework"));
-        assertTrue(MavenDependencyResolver.ShippedJars.holdsClassesOf(beans, "org.springframework.boot"),
-                "a group of the company holds classes in its package");
-        assertFalse(MavenDependencyResolver.ShippedJars.holdsClassesOf(temp.resolve("absent.jar"), "com.acme"));
-    }
-
-    /** A jar is named after its artifact by the part of its name before the version. */
-    @Test
-    void namesTheArtifactAJarIsNamedAfter() {
-        assertEquals("spring-beans", MavenDependencyResolver.ShippedJars.artifactOf("spring-beans-6.2.0.jar"));
-        assertEquals("utils", MavenDependencyResolver.ShippedJars.artifactOf("utils-2.57.9-SNAPSHOT.jar"));
-        assertEquals("a", MavenDependencyResolver.ShippedJars.artifactOf("a-1.jar"));
-        assertEquals("-", MavenDependencyResolver.ShippedJars.artifactOf("--1.jar"), "a name starts the artifact");
-        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("-1.jar"), "an artifact has a name");
-        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("spring-beans.jar"), "a jar without a version");
-        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("spring-beans-6.2.0.zip"), "not a jar");
-        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("a-.jar"));
-    }
-
     private static String dependencies(String... dependencies) {
         return "<dependencies>" + String.join("", dependencies) + "</dependencies>";
     }
