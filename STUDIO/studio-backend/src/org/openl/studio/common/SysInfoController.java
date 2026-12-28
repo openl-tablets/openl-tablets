@@ -23,10 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import org.openl.info.OpenLVersion;
 import org.openl.info.SysInfo;
+import org.openl.studio.security.IncompleteProfileAllowed;
 
 @RestController
 @RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 @Tag(name = "Info")
+@IncompleteProfileAllowed
 public class SysInfoController {
 
     /**

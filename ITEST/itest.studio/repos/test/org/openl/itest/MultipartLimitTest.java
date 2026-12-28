@@ -15,6 +15,7 @@ class MultipartLimitTest {
             System.setProperty(MAX_FORM_KEYS_PROPERTY, "3");
             try (var client = JettyServer.get().start()) {
                 client.localEnv.put("ADMIN_AUTH_TOCKEN", "Basic YWRtaW46YWRtaW4=");
+                client.send("015-complete-admin-profile");
                 client.test("test-resources-multipart-limit");
             }
         } finally {

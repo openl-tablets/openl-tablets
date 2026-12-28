@@ -31,6 +31,8 @@ The following is required:
     as Claude Code, Visual Studio Code with GitHub Copilot in agent mode, Cursor, or Codex. In its settings, the
     transport is usually named **HTTP**, **Streamable HTTP**, or a remote server. Claude Desktop connects through the
     `mcp-remote` bridge.
+-   **A complete user profile.** OpenL Studio does no work for a user without an email and a display name. For more
+    information, see [The User Profile Is Not Complete](troubleshooting.md#the-user-profile-is-not-complete).
 
 ### Finding the Address of the Server
 

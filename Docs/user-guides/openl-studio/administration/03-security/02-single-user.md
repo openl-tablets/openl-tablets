@@ -15,5 +15,9 @@ user data, except the username, is edited on the **My Profile** page in the same
 If the email address or display name is empty, OpenL Studio asks for the missing details when the single user is
 automatically signed in. First Name and Last Name are optional and can be used to generate the display name.
 
+The REST API and the MCP server also refuse the work until both values are present. Scripts or agents can be the first
+to work with a new installation. For them, set the `security.single.email` and `security.single.display-name`
+properties before the first start.
+
 **Note:** A value defined by a more prioritized configuration source, such as a Java system property or an environment
 variable, is applied on every startup and cannot be edited in the UI.

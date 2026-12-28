@@ -71,6 +71,7 @@ class WebSocketChangeOriginTest {
     @Test
     void names_the_client_behind_a_change_and_never_lets_a_tab_skip_another_client_s() throws Exception {
         client.localEnv.put("PROJECT", PROJECT);
+        client.send("004-complete-admin-profile");
         client.test(SETUP_RESOURCES);
         // A project is addressed by its id, which the project list gives; the topic names it as it is.
         var projectId = client.getForObject("/rest/projects?name=" + PROJECT, ProjectPage.class, 200,

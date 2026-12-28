@@ -72,6 +72,7 @@ class WebSocketProjectStatusTest {
         // 1-2. Create and open the project (the {PROJECT} placeholder in the setup requests is resolved
         //      from localEnv).
         client.localEnv.put("PROJECT", PROJECT);
+        client.send("004-complete-admin-profile");
         client.test(SETUP_RESOURCES);
         // A project is addressed by its id, which the project list gives.
         var projectId = client.getForObject("/rest/projects?name=" + PROJECT, ProjectPage.class, 200,

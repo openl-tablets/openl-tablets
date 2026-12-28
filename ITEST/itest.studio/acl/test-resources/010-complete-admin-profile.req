@@ -1,0 +1,10 @@
+PUT /rest/users/info HTTP/1.1
+Authorization: Basic YWRtaW46YWRtaW4=
+Content-Type: application/json
+
+{
+  "firstName": "Ada",
+  "lastName": "Admin",
+  "email": "admin@example.com",
+  "displayName": "Ada Admin"
+}

@@ -6,6 +6,7 @@ import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { buildUrl, HttpClient, HttpError, isRequestTimeout, type HttpResponse } from './http.js'
 import type * as Types from './types.js'
 import { authorizationHeaders, callerHeaders, logUnauthorized } from './auth.js'
+import { incompleteProfileRefusal } from './profile-refusal.js'
 import { trimChar } from './text.js'
 
 /** Milliseconds a request to OpenL Studio may take unless it names its own timeout. */
@@ -275,7 +276,10 @@ export class OpenLClient {
                 ...authorizationHeaders(this.authorization),
                 ...callerHeaders(config.mcpSecret, this.clientAddress, this.mcpClient),
             }),
-            onError: (error) => logUnauthorized(error, this.authorization),
+            onError: (error) => {
+                logUnauthorized(error, this.authorization)
+                return incompleteProfileRefusal(error, this.publicUrl)
+            },
         })
     }
 

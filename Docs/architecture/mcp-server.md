@@ -285,6 +285,14 @@ holds no credential of its own and checks none.
 | `oauth2` | `Authorization: Token <pat>`, or `Bearer` with an access token of the IdP | the PAT, or the IdP token |
 
 - **A PAT is sent as `Token`**, the scheme of OpenL Studio. A PAT sent as `Bearer` is refused.
+- **An incomplete profile stops the work, not the connection.** A user without an email or a display name can connect
+  and list the tools. Studio answers `409` to the REST calls of this user. Only the own profile and the general
+  information stay available.
+- **One error for all tools** — the REST client in studio-mcp replaces this `409` with one error
+  (`profile-refusal.ts`). The error names the empty fields and tells the agent to stop and to ask the user. It gives
+  the link to **My Profile** at the public address of Studio. When an external system controls an empty field, the
+  error tells the user to contact the administrator instead. Studio reads the profile on every call. The tool thus
+  works again on the same connection after the user completes the profile.
 - **Client state** — Studio keeps the state of the trace, test-result and merge-conflict flows for the token of a
   request, so every MCP request with one token reaches the same state; in `single` mode every client shares the state
   of the one user ([Client Sessions](client-sessions.md)).
@@ -354,9 +362,9 @@ Versioning and build:
   so an MCP request takes the path it takes in production: the filters and the security chains of Studio, then
   `McpProxyServlet`, then studio-mcp, which `McpServerProcess` starts with the Node.js runtime the suite installs
   (`mcp.node`). Its declarative `*.req`/`*.resp` files cover:
-  - in `single` mode: server discovery, a tool that reaches `/rest`, the CORS headers of an allowed origin, the state
-    Studio keeps between stateless requests, and a `2025-11-25` client that opens a session, lists and calls the tools
-    in it and closes it;
+  - in `single` mode: server discovery, and the refusal of a user with an incomplete profile. Then a tool that reaches
+    `/rest`, the CORS headers of an allowed origin, and the state Studio keeps between stateless requests. A
+    `2025-11-25` client also opens a session, lists and calls the tools in it, and closes it.
   - in `multi` mode: a request without a valid token is refused with `401`, then every tool of the server is called
     with a Personal Access Token.
 - **Telemetry** — `ITEST/itest.studio/telemetry` starts Studio with the `OTEL_*` variables of the Docker image and a

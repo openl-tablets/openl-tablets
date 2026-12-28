@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.acls.domain.PrincipalSid;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -66,6 +67,20 @@ public class UserManagementService {
     @Transactional(readOnly = true)
     public org.openl.rules.security.User getUser(String username) {
         return Optional.ofNullable(userDao.getUserByName(username)).map(this::createSecurityUser).orElse(null);
+    }
+
+    /**
+     * Returns the details of the user: the names, the email and the flags of the profile.
+     *
+     * <p>The user has no groups and no privileges.
+     *
+     * @return the user, or {@code null} when no user has this name
+     */
+    @Transactional(readOnly = true)
+    public org.openl.rules.security.@Nullable User getUserDetails(String username) {
+        return Optional.ofNullable(userDao.getUserByName(username))
+                .map(user -> createSecurityUser(user, Set.of()))
+                .orElse(null);
     }
 
     /**

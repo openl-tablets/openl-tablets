@@ -113,8 +113,8 @@ interface HttpClientOptions {
     headers?: Record<string, string>
     /** Headers read anew for every request, on top of `headers`. */
     headersOf?: () => Record<string, string>
-    /** Called with every failed request before it is thrown. */
-    onError?: (error: HttpError) => void
+    /** Gets every failure of a request. The client throws the error it returns, or else the failure itself. */
+    onError?: (error: HttpError) => Error | undefined
 }
 
 /** The full address of a request: the base URL, the path and the query. */
@@ -254,8 +254,7 @@ export class HttpClient {
             return { status: raw.status, data: decodeBody(raw.body, request.responseType) as T, headers: raw.headers }
         } catch (error) {
             const failure = isHttpError(error) ? error : networkError(error, request)
-            this.options.onError?.(failure)
-            throw failure
+            throw this.options.onError?.(failure) ?? failure
         }
     }
 }

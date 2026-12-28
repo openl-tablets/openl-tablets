@@ -34,7 +34,7 @@ describe('HttpClient over fetch', () => {
     let received: Received[]
     let answer: (req: IncomingMessage, res: ServerResponse) => void
 
-    const client = (onError?: (error: HttpError) => void): HttpClient => new HttpClient({
+    const client = (onError?: (error: HttpError) => Error | undefined): HttpClient => new HttpClient({
         baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/rest`,
         timeout: 2000,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -124,7 +124,10 @@ describe('HttpClient over fetch', () => {
         }
         const reported: HttpError[] = []
 
-        const failure = await client((error) => reported.push(error))
+        const failure = await client((error) => {
+            reported.push(error)
+            return undefined
+        })
             .get('/projects/missing')
             .catch((error: unknown) => error)
 
@@ -132,6 +135,16 @@ describe('HttpClient over fetch', () => {
         expect(failure).toMatchObject({ kind: 'status', code: undefined })
         expect((failure as HttpError).response).toEqual({ status: 404, data: { message: 'The project is not found.' } })
         expect(reported).toEqual([failure])
+    })
+
+    it('fails with the error the one told of the failure answers', async () => {
+        answer = (_req, res) => {
+            res.writeHead(409)
+            res.end()
+        }
+        const instead = new Error('The profile is not complete.')
+
+        await expect(client(() => instead).get('/projects')).rejects.toBe(instead)
     })
 
     it('fails on a redirect instead of sending the headers of the call to the address it names', async () => {

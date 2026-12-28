@@ -89,7 +89,8 @@ class UsersRestTest {
 
     @Test
     void smoke() {
-        client.send("users-service/users-1.get");
+        client.send("users-service/users-info-update.put");
+        client.send("users-service/users-4.get");
         client.send("users-service/users-create-no-password.put");
         client.send("users-service/users-create.put");
         client.send("users-service/users-2.get");
@@ -108,20 +109,26 @@ class UsersRestTest {
 
         client.send("users-service/users-delete-1.delete");
         client.send("users-service/users-delete-2.delete");
-        client.send("users-service/users-1.get");
-        client.send("users-service/users-info-update.put");
         client.send("users-service/users-4.get");
 
         client.send("users-service/users-create-2.put");
     }
 
+    /** The administrator of the settings starts without an email and a display name. */
+    @Test
+    void aUserWithAnIncompleteProfileIsRefused() {
+        client.test("test-resources/EPBDS-17563_incomplete_profile_is_refused");
+    }
+
     @Test
     void removedUserSettingsAreRefused() {
+        client.send("users-service/users-info-update.put");
         client.test("test-resources/removed-user-settings");
     }
 
     @Test
     void testExternalGroups() throws SQLException {
+        client.send("users-service/users-info-update.put");
         client.send("users-service/users-create-1.put");
         client.send("users-service/users-5.get");
         client.send("users-service/users/groups/external/empty.jsmith.get");
@@ -146,6 +153,7 @@ class UsersRestTest {
 
     @Test
     void testMail() throws IOException, MessagingException {
+        client.send("users-service/users-info-update.put");
         client.send("users-service/mail/users-mail-config-1.get");
 
         var newMailConfig = new MailConfigRequest();
@@ -161,7 +169,7 @@ class UsersRestTest {
         assertEquals(mailUrl, mailConfig.url);
 
         var receivedMessagesCounter = 0;
-        client.send("users-service/users-1.get");
+        client.send("users-service/users-4.get");
         assertEquals(smtpServer.getReceivedMessages().length, receivedMessagesCounter);
 
         client.send("users-service/users-create.put");
@@ -179,6 +187,8 @@ class UsersRestTest {
         assertEquals(smtpServer.getReceivedMessages().length, ++receivedMessagesCounter);
 
         client.send("users-service/users-delete-1.delete");
+        client.send("users-service/users-info-change-email.put");
+        assertEquals(smtpServer.getReceivedMessages().length, ++receivedMessagesCounter);
         client.send("users-service/users-info-update.put");
         client.send("users-service/users-4.get");
         assertEquals(smtpServer.getReceivedMessages().length, ++receivedMessagesCounter);
@@ -207,6 +217,7 @@ class UsersRestTest {
 
     @Test
     void creatingUserWithoutFirstNameSendsVerificationMail() throws MessagingException, IOException {
+        client.send("users-service/users-info-update.put");
         var mailConfig = new MailConfigRequest();
         mailConfig.password = "password";
         mailConfig.url = mailUrl;

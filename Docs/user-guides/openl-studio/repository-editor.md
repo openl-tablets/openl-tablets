@@ -1435,5 +1435,6 @@ for the following actions:
 -   synchronize a project
 
 A deployment repository of another type, such as a database or AWS S3, records only the user name of who deploys.
-OpenL Studio does not check the email address and the display name for such a deploy, which matters for a deploy
-through the REST API or the MCP server.
+OpenL Studio nevertheless requires the email address and the display name for every type of repository. The REST API and
+the MCP server have the same rule. For more information, see
+[A User Profile Without an Email or a Display Name](administration/04-user-information/02-users.md#a-user-profile-without-an-email-or-a-display-name).

@@ -6,6 +6,7 @@ The following topics are included in this section:
 
 -   [The Agent Cannot Connect](#the-agent-cannot-connect)
 -   [The Token Is Refused](#the-token-is-refused)
+-   [The User Profile Is Not Complete](#the-user-profile-is-not-complete)
 -   [A Browser-Based Client Is Refused](#a-browser-based-client-is-refused)
 -   [Tools Are Missing](#tools-are-missing)
 -   [A Request Fails](#a-request-fails)
@@ -51,6 +52,21 @@ is not valid:
     or create a new one.
 
 An error with `403` means that the user of the token has no permission for the action, the same as in OpenL Studio.
+
+### The User Profile Is Not Complete
+
+The agent connects and lists the tools, but every tool that works with OpenL Studio fails. The error starts with
+`OpenL Studio refused the operation. The user profile has no email and no display name.`
+
+OpenL Studio does no work for a user whose email or display name is empty. The error names the empty fields and gives
+the address of **My Profile**. To complete the profile, proceed as follows:
+
+1.  Open the address, or click the user icon in OpenL Studio and select **My Profile**.
+2.  Enter **Email** and **Display Name**, and save the profile.
+3.  Ask the agent to repeat the request. The agent does not need to connect again.
+
+When an external system, such as an identity provider, controls an empty field, the user cannot enter it. The error
+then tells the user to contact the administrator of OpenL Studio.
 
 ### A Browser-Based Client Is Refused
 

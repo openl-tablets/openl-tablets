@@ -14,6 +14,7 @@ The following topics are included in this section:
 - [Viewing a List of Users](#viewing-a-list-of-users)
 - [Creating a User](#creating-a-user)
 - [Editing a User](#editing-a-user)
+- [A User Profile Without an Email or a Display Name](#a-user-profile-without-an-email-or-a-display-name)
 - [Deleting a User](#deleting-a-user)
 - [Managing Users in Case of Third Party Identity Provider](#managing-users-in-case-of-third-party-identity-provider)
 
@@ -129,6 +130,29 @@ To edit a user, proceed as follows:
    system are editable.
 
 3. Click **Save** to save the changes.
+
+##### A User Profile Without an Email or a Display Name
+
+OpenL Studio does no work for a user whose email or display name is empty. The rule applies to every user, also to
+administrators and viewers. It also applies to every way to work:
+
+- The screens show only the **Complete Your Profile** window until the user enters the values.
+- The REST API answers `409 Conflict` to every request, also to a read request, and names the empty fields.
+- The tools of the MCP server fail with the same reason and with the address of **My Profile**.
+
+The user can still sign in and out, read and change the own profile, and verify the email. The general information about
+OpenL Studio, such as its version, also stays available. After the profile is complete, the user continues with the
+same sign-in or token.
+
+A user can have an empty value for one of these reasons:
+
+- The user is an administrator from the `security.administrators` property who did not complete the profile.
+- The user comes from an upgrade of OpenL Tablets 5.x.
+- The identity provider sends no email or no display name.
+
+An administrator with a complete profile can fill **Email** and **Display Name** in the **Edit User** form. A script
+completes its own profile with the `PUT /rest/users/profile` request. This request keeps the values that it does not
+contain. When an external system controls the empty field, enter the value in that system.
 
 ##### Deleting a User
 
