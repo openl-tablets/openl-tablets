@@ -81,4 +81,4 @@ The following rules and limitations apply:
 
     In particular, all primary keys cannot be defined in the very beginning of the table.
 
-**Note:** All mentioned formats of specifying data for aggregated objects are applicable to the input values definition in the Test and Run tables. An expected result gives each element of an array by its index, such as `_res_.vehicles[1].make`.
+**Note:** All mentioned formats of specifying data for aggregated objects are applicable to the input values definition in the Test and Run tables. An expected result takes them too: `_res_.vehicles[1].make` checks one element, and `_res_.vehicles.make` checks an element in each row, as described in [Checking the Elements of an Array Result](../08-test-table/01-understanding-test-tables.md#checking-the-elements-of-an-array-result).

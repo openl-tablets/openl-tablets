@@ -2,6 +2,7 @@ package org.openl.rules.testmethod.result;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
@@ -67,6 +68,18 @@ public sealed interface Tolerance {
      * {@code 12.365}.
      */
     record ExpectedFraction(int denominator) implements Figures {
+    }
+
+    /**
+     * The agreement of each element of an array to the figures its own expected value is written with, by the index of
+     * the element.
+     */
+    record Elements(Map<Integer, Tolerance> elements) implements Tolerance {
+
+        /** The tolerance of an element. An element without written figures is taken as it reads. */
+        Tolerance of(int index) {
+            return elements.getOrDefault(index, new ExpectedFigures(null));
+        }
     }
 
     /**

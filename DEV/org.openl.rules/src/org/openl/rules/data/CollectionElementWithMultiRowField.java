@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -54,7 +55,7 @@ public class CollectionElementWithMultiRowField extends AOpenField {
         var elementIndex = context.getIndex(fieldPathFromRoot, target);
 
         Object res = null;
-        var v = field.get(target, env);
+        var v = getElements(target, context, env);
         if (collectionType.isArray()) {
             res = getForArray(elementIndex, v);
         }
@@ -86,8 +87,8 @@ public class CollectionElementWithMultiRowField extends AOpenField {
             return;
         }
 
-        var v = field.get(target, env);
         var context = (DatatypeArrayMultiRowElementContext) env.getLocalFrame()[0];
+        var v = getElements(target, context, env);
         var elementIndex = context.getIndex(fieldPathFromRoot, target);
         if (collectionType.isArray()) {
             setForArray(target, value, env, v, elementIndex);
@@ -153,8 +154,19 @@ public class CollectionElementWithMultiRowField extends AOpenField {
         return name + "[]";
     }
 
+    /** The elements of the collection. The default ones give place to those a test case expects. */
+    private @Nullable Object getElements(Object target, DatatypeArrayMultiRowElementContext context, IRuntimeEnv env) {
+        var elements = field.get(target, env);
+        var isDefault = context.getExpectedElements(fieldPathFromRoot) != null && !context.isValueOfRows(elements);
+        return isDefault ? null : elements;
+    }
+
     private void setIntoTarget(Object target, Object array, IRuntimeEnv env) {
         field.set(target, array, env);
+        var context = (DatatypeArrayMultiRowElementContext) env.getLocalFrame()[0];
+        if (context.getExpectedElements(fieldPathFromRoot) != null) {
+            context.addValueOfRows(array);
+        }
     }
 
 }

@@ -448,6 +448,87 @@ class MarkdownModuleWriterTest {
     }
 
     @Test
+    void expectedElementsOfSeveralLinesTakeAColumnEachWithTheirPrecision() throws IOException {
+        var workbook = workbook("Expected.xlsx", rules -> {
+            var model = rules.createSheet("Model");
+            row(model, 0, "Spreadsheet SpreadsheetResult rate(Double premium)");
+            row(model, 1, "Steps", "Value");
+            row(model, 2, "Premium", "= premium * 1.001");
+            row(model, 4, "Spreadsheet SpreadsheetResult rateAll(Double[] premiums)");
+            row(model, 5, "Steps", "Value");
+            row(model, 6, "Rates", "= rate(premiums)");
+            var tests = rules.createSheet("Tests");
+            row(tests, 0, "Test rateAll rateAllTest");
+            row(tests, 1, "_id_", "premiums", "_res_.$Rates.$Premium (0)");
+            row(tests, 2, "ID", "Premiums", "Premium");
+            row(tests, 3, "T1", 100.0, 100.0);
+            row(tests, 4, null, 200.0, 200.0);
+            row(tests, 5, "T2", 300.0, 300.0);
+            tests.addMergedRegion(new CellRangeAddress(3, 4, 0, 0));
+        });
+        var module = dir.resolve("md/Expected");
+
+        MarkdownModuleWriter.write(workbookNode(workbook), module);
+
+        assertEquals("""
+                | _id_ | premiums | _res_.$Rates[0].$Premium (0) | _res_.$Rates[1].$Premium (0) \
+                | _res_.$Rates[2].$Premium (0) |
+                |---|---|---|---|---|
+                | ID | Premiums | Premium | Premium | Premium |
+                | T1 | 100, 200 | 100 | 200 |  |
+                | T2 | 300 | 300 |  |  |
+                """, bodyOf(module.resolve("Tests/rateAllTest.md")));
+        assertEquals(0, failuresOf(module, "rateAllTest"));
+    }
+
+    @Test
+    void elementTheTestDoesNotExpectFailsTheWrittenTestToo() throws IOException {
+        var workbook = workbook("Extra.xlsx", rules -> {
+            var model = rules.createSheet("Model");
+            row(model, 0, "Datatype Car");
+            row(model, 1, "String", "make");
+            row(model, 3, "Method List carsOf(String first, String second)");
+            row(model, 4, "ArrayList cars = new ArrayList(); cars.add(new Car(first)); cars.add(new Car(second)); "
+                    + "return cars;");
+            var tests = rules.createSheet("Tests");
+            row(tests, 0, "Test carsOf passingTest");
+            row(tests, 1, "first", "second", "_res_:Car.make");
+            row(tests, 2, "First", "Second", "Make");
+            row(tests, 3, "Ford", "Audi", "Ford");
+            row(tests, 4, null, null, "Audi");
+            tests.addMergedRegion(new CellRangeAddress(3, 4, 0, 0));
+            tests.addMergedRegion(new CellRangeAddress(3, 4, 1, 1));
+            row(tests, 6, "Test carsOf failingTest");
+            row(tests, 7, "first", "second", "_res_:Car.make");
+            row(tests, 8, "First", "Second", "Make");
+            row(tests, 9, "Ford", "Audi", "Ford");
+            tests.addMergedRegion(new CellRangeAddress(6, 6, 0, 2));
+        });
+        var module = dir.resolve("md/Extra");
+
+        MarkdownModuleWriter.write(workbookNode(workbook), module);
+
+        assertEquals("""
+                | first | second | _res_[0]:Car.make | _res_[1]:Car.make | _res_[2]:Car.make |
+                |---|---|---|---|---|
+                | First | Second | Make | Make | Make |
+                | Ford | Audi | Ford | Audi |  |
+                """, bodyOf(module.resolve("Tests/passingTest.md")));
+        assertEquals(0, failuresOf(module, "passingTest"));
+        assertEquals(1, failuresOf(module, "failingTest"));
+    }
+
+    private static int failuresOf(Path module, String test) {
+        var compiled = new RulesEngineFactory<>(module.toString()).getCompiledOpenClass();
+        assertFalse(compiled.hasErrors(), () -> compiled.getAllMessages().toString());
+        var rules = compiled.getOpenClassWithErrors();
+        var env = new SimpleRulesVM().getRuntimeEnv();
+        var results = (TestUnitsResults) rules.getMethod(test, new IOpenClass[0])
+                .invoke(rules.newInstance(env), new Object[0], env);
+        return results.getNumberOfFailures();
+    }
+
+    @Test
     void elementsGivenCellByCellUnderAMergedTitleTakeAColumnEach() throws IOException {
         var workbook = workbook("Plans.xlsx", rules -> {
             var model = rules.createSheet("Model");

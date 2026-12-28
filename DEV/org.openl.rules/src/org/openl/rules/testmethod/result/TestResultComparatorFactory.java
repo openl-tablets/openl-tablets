@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Map;
+import java.util.function.IntFunction;
 
 import org.jspecify.annotations.Nullable;
 
@@ -37,6 +38,15 @@ public final class TestResultComparatorFactory {
         return GenericComparator.INSTANCE;
     }
 
+    /** The comparator of each element of an array or a collection, by the index of the element. */
+    static IntFunction<TestResultComparator> getElementComparators(Class<?> clazz, @Nullable Tolerance tolerance) {
+        if (tolerance instanceof Tolerance.Elements elements) {
+            return index -> getComparator(clazz, elements.of(index));
+        }
+        var comparator = getComparator(clazz, tolerance);
+        return index -> comparator;
+    }
+
     private static TestResultComparator getNumberComparator(Class<?> clazz, @Nullable Tolerance tolerance) {
         return switch (tolerance) {
             // let's use Comparable comparator
@@ -44,6 +54,8 @@ public final class TestResultComparatorFactory {
                     : NumberComparator.INSTANCE;
             case Tolerance.Delta(BigDecimal value) -> new NumberComparator(value);
             case Tolerance.Figures figures -> new FiguresComparator(figures);
+            case Tolerance.Elements elements ->
+                throw new IllegalArgumentException("A number has no elements to compare: " + elements);
         };
     }
 }

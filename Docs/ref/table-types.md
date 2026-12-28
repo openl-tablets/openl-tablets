@@ -415,6 +415,9 @@ Unit test table for any rule table. Executed by the Maven plugin's `test` goal a
 
 An argument of a datatype takes one column per field, addressed by path: `policy.driver.age`.
 
+A collection in a path takes an index, or an element in each row of the test case. The expected result takes both forms
+too: `_res_.$Rates[1].$Premium` checks one element, `_res_.$Rates.$Premium` checks all the elements in their order.
+
 ### Run (`Run` / `Runmethod`)
 
 Executes a rule table multiple times with different inputs; no result validation.

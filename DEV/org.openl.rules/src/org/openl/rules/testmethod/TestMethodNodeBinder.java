@@ -6,6 +6,7 @@ package org.openl.rules.testmethod;
 import static org.openl.util.TableNameChecker.NAME_ERROR_MESSAGE;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -168,7 +169,8 @@ public class TestMethodNodeBinder extends DataNodeBinder {
         var best = selection.best;
         var noErrorsCases = selection.noErrorsCases;
         if (noErrorsCases != null && noErrorsCases.size() > 1) {
-            best = findExactMatch(methodName, noErrorsCases);
+            var candidates = withoutExpectedElements(noErrorsCases);
+            best = candidates.size() == 1 ? candidates.getFirst() : findExactMatch(methodName, candidates);
         }
 
         if (best != null) {
@@ -269,6 +271,19 @@ public class TestMethodNodeBinder extends DataNodeBinder {
                 current.messages = List.of();
             }
         }
+    }
+
+    /**
+     * Leaves out the bindings that read a column such as {@code _res_.name} from each element of an array, when
+     * another tested method returns an object with that field: the name of the column means that object first.
+     */
+    private static List<TestedMethodBindingDetails> withoutExpectedElements(
+            List<TestedMethodBindingDetails> noErrorsCases) {
+        var ofObjects = noErrorsCases.stream()
+                .filter(details -> Arrays.stream(details.dataTable.getDataModel().getDescriptors())
+                        .noneMatch(column -> column != null && column.isExpectedElements()))
+                .toList();
+        return ofObjects.isEmpty() ? noErrorsCases : ofObjects;
     }
 
     /**

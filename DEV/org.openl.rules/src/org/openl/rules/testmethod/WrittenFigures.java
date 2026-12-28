@@ -2,7 +2,9 @@ package org.openl.rules.testmethod;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +15,7 @@ import org.apache.poi.ss.usermodel.DataFormatter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.convertor.NumberNotation;
+import org.openl.rules.helpers.ArraySplitter;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.ui.ICellStyle;
 import org.openl.rules.table.xls.formatters.FormatConstants;
@@ -75,6 +78,57 @@ final class WrittenFigures {
             case Number number -> shownFigures(number.doubleValue(), cell.getStyle(), formatter);
             case null, default -> null;
         };
+    }
+
+    /**
+     * Returns the figures of the expected value of each element, by the index of the element in each collection of its
+     * path. The values of an array that takes several cells have the figures of their own cell.
+     *
+     * @param cellsByElement the cells with the values of each element
+     * @param array          whether the value of an element is an array
+     */
+    static Tolerance.Elements figuresOfElements(Map<List<Integer>, List<ICell>> cellsByElement,
+                                                boolean array,
+                                                DataFormatter formatter) {
+        var elements = newElements();
+        cellsByElement.forEach((path, cells) -> {
+            if (array && cells.size() > 1) {
+                putFigures(elements, path, figuresOfValues(cells, formatter));
+            } else {
+                putFigures(elements, path, figuresOf(cells.getLast(), formatter));
+            }
+        });
+        return elements;
+    }
+
+    private static Tolerance.Elements newElements() {
+        return new Tolerance.Elements(new HashMap<>());
+    }
+
+    private static void putFigures(Tolerance.Elements elements, List<Integer> path, @Nullable Tolerance figures) {
+        if (figures == null) {
+            return;
+        }
+        var owner = elements;
+        for (var index : path.subList(0, path.size() - 1)) {
+            owner = (Tolerance.Elements) owner.elements().computeIfAbsent(index, k -> newElements());
+        }
+        owner.elements().put(path.getLast(), figures);
+    }
+
+    /** Returns the figures of each value of an array. A cell can list several values, apart by commas. */
+    private static Tolerance.Elements figuresOfValues(List<ICell> cells, DataFormatter formatter) {
+        var values = newElements();
+        var index = 0;
+        for (var cell : cells) {
+            var figures = figuresOf(cell, formatter);
+            var count = cell.getObjectValue() instanceof String text ? ArraySplitter.split(text).length : 1;
+            for (var i = 0; i < count; i++) {
+                putFigures(values, List.of(index), figures);
+                index++;
+            }
+        }
+        return values;
     }
 
     private static Tolerance.@Nullable Figures expectedFigures(@Nullable BigDecimal written) {

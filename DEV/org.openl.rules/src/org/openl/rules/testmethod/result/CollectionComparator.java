@@ -2,6 +2,7 @@ package org.openl.rules.testmethod.result;
 
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.function.IntFunction;
 
 import org.jspecify.annotations.Nullable;
 
@@ -14,10 +15,10 @@ final class CollectionComparator extends GenericComparator<Collection<?>> {
 
     static final TestResultComparator INSTANCE = new CollectionComparator(null);
 
-    private final TestResultComparator comparator;
+    private final IntFunction<TestResultComparator> elementComparators;
 
     CollectionComparator(@Nullable Tolerance tolerance) {
-        comparator = TestResultComparatorFactory.getComparator(Object.class, tolerance);
+        elementComparators = TestResultComparatorFactory.getElementComparators(Object.class, tolerance);
     }
 
     @Override
@@ -38,12 +39,14 @@ final class CollectionComparator extends GenericComparator<Collection<?>> {
         }
         Iterator<?> expectedItr = expected.iterator();
         Iterator<?> actualItr = actual.iterator();
+        var index = 0;
         while (expectedItr.hasNext() && actualItr.hasNext()) {
             var expectedVal = expectedItr.next();
             var actualVal = actualItr.next();
-            if (!comparator.isEqual(expectedVal, actualVal)) {
+            if (!elementComparators.apply(index).isEqual(expectedVal, actualVal)) {
                 return false;
             }
+            index++;
         }
         return !expectedItr.hasNext() && !actualItr.hasNext();
     }

@@ -10,6 +10,7 @@ import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
@@ -26,6 +27,7 @@ import org.openl.rules.binding.RuleRowHelper;
 import org.openl.rules.lang.xls.types.DatatypeOpenField;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
+import org.openl.rules.testmethod.TestMethodHelper;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -49,14 +51,11 @@ public class ColumnDescriptor {
     @Setter
     private boolean supportMultirows;
     /**
-     * Whether the column gives a field of the elements of one collection named without an index, such as
-     * {@code drivers.name} or {@code policy[0].drivers.name}: the lines of a record give the elements.
-     *
-     * <p>Unlike {@link #isSupportMultirows()}, it is not passed on to the columns before such a column. A path with
-     * two collections without an index, such as {@code policies.drivers.name}, gives no such field.
+     * The paths from the root object of the collections the column names without an index, the outer collection first:
+     * {@code policies} and {@code policies.drivers} for {@code policies.drivers.name}.
      */
-    @Getter
-    private final boolean elementField;
+    @Getter(AccessLevel.PACKAGE)
+    private final List<String> elementCollections;
 
     /**
      * Flag indicating that current column descriptor is a constructor.<br>
@@ -93,12 +92,11 @@ public class ColumnDescriptor {
         this.columnIdx = columnIdx;
         if (field == null) {
             this.valuesAnArray = false;
-            this.elementField = false;
+            this.elementCollections = List.of();
         } else {
             this.valuesAnArray = isValuesAnArray(field.getType());
-            var collectionsWithoutIndex = countCollectionsWithoutIndex(field);
-            this.elementField = collectionsWithoutIndex == 1;
-            this.supportMultirows = collectionsWithoutIndex > 0;
+            this.elementCollections = collectionsWithoutIndex(field);
+            this.supportMultirows = !elementCollections.isEmpty();
         }
     }
 
@@ -111,6 +109,28 @@ public class ColumnDescriptor {
             return chain.getFields();
         }
         return field == null ? new IOpenField[0] : new IOpenField[]{field};
+    }
+
+    /**
+     * Whether the column gives a field of the elements of one collection named without an index, such as
+     * {@code drivers.name} or {@code policy[0].drivers.name}: the lines of a record give the elements.
+     *
+     * <p>Unlike {@link #isSupportMultirows()}, it is not passed on to the columns before such a column. A path with
+     * two collections without an index, such as {@code policies.drivers.name}, gives no such field.
+     */
+    public boolean isElementField() {
+        return elementCollections.size() == 1;
+    }
+
+    /** Whether the column of a Test table gives the expected result or the expected error. */
+    public boolean isExpected() {
+        return field != null && (field.getName().startsWith(TestMethodHelper.EXPECTED_RESULT_NAME)
+                || field.getName().startsWith(TestMethodHelper.EXPECTED_ERROR));
+    }
+
+    /** Whether the column gives the expected result of each element of a collection it names without an index. */
+    public boolean isExpectedElements() {
+        return !elementCollections.isEmpty() && isExpected();
     }
 
     protected IRuntimeEnv getRuntimeEnv() {
@@ -127,17 +147,14 @@ public class ColumnDescriptor {
         return paramType.isAggregate();
     }
 
-    /**
-     * Counts the collections of the path of a field named without an index, such as {@code drivers} in
-     * {@code drivers.name}.
-     */
-    private static long countCollectionsWithoutIndex(IOpenField field) {
+    private static List<String> collectionsWithoutIndex(IOpenField field) {
         if (field instanceof FieldChain fieldChain) {
             return Arrays.stream(fieldChain.getFields())
                     .filter(CollectionElementWithMultiRowField.class::isInstance)
-                    .count();
+                    .map(collection -> ((CollectionElementWithMultiRowField) collection).getFieldPathFromRoot())
+                    .toList();
         }
-        return 0;
+        return List.of();
     }
 
     public ColumnGroupKey buildGroupKey() {
@@ -278,6 +295,11 @@ public class ColumnDescriptor {
         } else {
             field.get(literal, env); // Do not delete this line!!!
         }
+    }
+
+    /** Sets the expected value of the field. Without a value, the field expects none, not its default value. */
+    void setExpectedValue(Object literal, @Nullable Object value, IRuntimeEnv env) {
+        field.set(literal, value == null ? field.getType().nullObject() : value, env);
     }
 
     public @Nullable Object getFieldValue(Object literal, IRuntimeEnv env) {
