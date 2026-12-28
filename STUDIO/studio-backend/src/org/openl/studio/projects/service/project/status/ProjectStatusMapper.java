@@ -78,7 +78,7 @@ public interface ProjectStatusMapper {
 
     /**
      * The status of a project nobody compiled, with what the check of its localization files found. The check needs
-     * no compilation, and a compilation tells the same as its first step.
+     * no compilation, and a compilation tells the same before it compiles the modules.
      *
      * <p>A status that tells a compilation is returned as it is, and so is one without warnings to add.
      *

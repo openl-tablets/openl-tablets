@@ -177,7 +177,7 @@ class ProjectStatusMapperImplTest {
         var compilationStatus = mock(ProjectCompilationStatus.class);
         when(compilationStatus.getAllMessage()).thenReturn(List.of(mock(OpenLMessage.class), fileMessage));
         when(compilationStatus.getModulesCount()).thenReturn(2);
-        when(compilationStatus.getModulesCompiled()).thenReturn(1);
+        when(compilationStatus.getModulesCompiled()).thenReturn(0);
         when(model.getCompilationStatus()).thenReturn(compilationStatus);
 
         var status = mapper.mapProgress(project, model);

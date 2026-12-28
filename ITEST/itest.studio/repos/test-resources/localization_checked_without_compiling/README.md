@@ -1,9 +1,9 @@
 # The localization files are checked without compiling the project
 
-OpenL Studio checks the `message*.properties` files of the `i18n` folder of a project as the first step of its
-compilation, before any module, and again in place whenever they are written: a module does not read them when it is
-compiled. The calls of `msg` in the rules are checked against them as each module compiles, and their warnings belong
-to the tables the calls are written in.
+OpenL Studio checks the `message*.properties` files of the `i18n` folder of a project when it compiles the project,
+before any module, and again in place whenever they are written: a module does not read them when it is compiled. The
+calls of `msg` in the rules are checked against them as each module compiles, and their warnings belong to the tables
+the calls are written in.
 
 `localization.zip` is a project written for this: an empty `Main.xlsx` and three localization files.
 
@@ -33,8 +33,8 @@ to the tables the calls are written in.
 - `010-a-table-calling-msg` — writes the Spreadsheet `Greet`, whose steps call `msg`: with as many values as the text
   takes, with one too many, with a key no file has, and with a number for `total`.
 - `020-compile` — compiles `Main`.
-- `030-the-status` — the files count as a step of their own, before the module: 2 of 2. The warnings about the files
-  come first, then those about the calls.
+- `030-the-status` — the project has one module, 1 of 1: the localization files are not counted as a module. The
+  warnings about the files come first, then those about the calls.
 - `040-the-table-tells-its-calls` — the table lists the warnings about its calls, each on the cell of the call.
 - `050-its-cells-lead-to-the-keys` — each key a call writes is marked in its cell, with its default text, or with the
   fact that no default file has it.

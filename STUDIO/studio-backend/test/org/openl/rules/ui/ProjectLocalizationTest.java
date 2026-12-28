@@ -39,7 +39,7 @@ class ProjectLocalizationTest {
     Path folder;
 
     @Test
-    void theFilesOfAProjectAreTheFirstStepOfItsCompilation() throws IOException {
+    void theFilesOfAProjectAreCheckedAndNotCountedAsAModule() throws IOException {
         Files.createDirectories(folder.resolve("i18n"));
         Files.writeString(folder.resolve("i18n/message.properties"), "greeting=Hello\ngreeting=Hi\n");
         var localization = new ProjectLocalization();
@@ -47,8 +47,8 @@ class ProjectLocalizationTest {
         localization.checkFiles(project(), List.of(), Map.of(), List.of());
 
         var status = statusOf(localization);
-        assertEquals(1, status.getModulesCount());
-        assertEquals(1, status.getModulesCompiled());
+        assertEquals(0, status.getModulesCount());
+        assertEquals(0, status.getModulesCompiled());
         assertEquals(1, status.getWarningsCount());
         assertInstanceOf(OpenLFileMessage.class, status.getAllMessage().iterator().next());
         assertTrue(localization.isOf(folder));
@@ -120,13 +120,12 @@ class ProjectLocalizationTest {
     }
 
     @Test
-    void aProjectWithoutLocalizationFilesAddsNoStep() {
+    void aProjectWithoutLocalizationFilesHasNoWarnings() {
         var localization = new ProjectLocalization();
 
         localization.checkFiles(project(), List.of(), Map.of(), List.of());
 
         var status = statusOf(localization);
-        assertEquals(0, status.getModulesCount());
         assertEquals(0, status.getWarningsCount());
     }
 
@@ -135,10 +134,7 @@ class ProjectLocalizationTest {
         Files.createDirectories(folder.resolve("i18n"));
         Files.writeString(folder.resolve("i18n/message.properties"), "greeting=Hello\ngreeting=Hi\n");
 
-        var result = ProjectLocalization.check(project(), List.of());
-
-        assertTrue(result.files());
-        assertEquals(1, result.messages().size());
+        assertEquals(1, ProjectLocalization.check(project(), List.of()).size());
     }
 
     @Test
@@ -155,7 +151,6 @@ class ProjectLocalizationTest {
         localization.checkCalls(loader, claims, Map.of(), List.of(loader));
 
         var status = statusOf(localization);
-        assertEquals(0, status.getModulesCount());
         assertEquals(0, status.getWarningsCount());
         assertEquals(List.of(), missingKeys(localization, claims));
         assertFalse(localization.isOf(folder));

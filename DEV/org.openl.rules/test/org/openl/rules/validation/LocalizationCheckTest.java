@@ -1,7 +1,6 @@
 package org.openl.rules.validation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,10 +49,7 @@ class LocalizationCheckTest {
         Files.writeString(project.resolve("i18n/message_backup.properties"), "a=b\na=c\n");
         Files.writeString(project.resolve("i18n/message_d.properties"), "a=b\na=c\n");
 
-        var result = check();
-
-        assertFalse(result.files());
-        assertTrue(result.messages().isEmpty());
+        assertTrue(check().isEmpty());
     }
 
     @Test
@@ -61,7 +57,7 @@ class LocalizationCheckTest {
         // A path written with single backslashes reads "\\users" as a broken \\u escape.
         write("message.properties", "greeting = Hello\npath = C:\\users\\me \\u12G4\nfarewell = Bye\nfarewell = Bye\n");
 
-        var messages = check().messages();
+        var messages = check();
 
         assertEquals(2, messages.size(), () -> messages.stream().map(OpenLMessage::getSummary).toList().toString());
         var message = (OpenLFileMessage) messages.getFirst();
@@ -85,10 +81,7 @@ class LocalizationCheckTest {
     void warnsAboutAKeyWrittenTwiceOnTheLineThatWins() throws IOException {
         write("message.properties", "greeting = Hello\nfarewell = Bye\ngreeting = Hi\n");
 
-        var result = check();
-
-        assertTrue(result.files());
-        var message = single(result.messages());
+        var message = single(check());
         assertEquals("Written twice, on lines 1 and 3: the last text wins.", message.getSummary());
         assertEquals(Severity.WARN, message.getSeverity());
         assertEquals(3, message.getLine());
@@ -104,7 +97,7 @@ class LocalizationCheckTest {
         write("message.properties", "greeting = Hello\nonly key\nshared key\n");
         writeDependency("message.properties", "shared key = Shared\n");
 
-        var message = single(check().messages());
+        var message = single(check());
 
         assertEquals("""
                 No '=' or ':' on the line, so there is no text and the rule returns the key. Write 'only key =' for \
@@ -118,7 +111,7 @@ class LocalizationCheckTest {
         write("message.properties", "total = Total {0,number,0.##} of {1}\n");
         write("message_zh_TW.properties", "total = 總計{0，number，0.##}共{1}\n");
 
-        var messages = check().messages();
+        var messages = check();
 
         var message = single(messages);
         assertEquals("Full-width '，' instead of ',' in a placeholder. The rule fails when values are passed.",
@@ -140,7 +133,7 @@ class LocalizationCheckTest {
         write("message.properties", "greeting = Hello, {0} and {1}!\n");
         write("message_fr.properties", "greeting = Bonjour, {0} !\n");
 
-        var message = single(check().messages());
+        var message = single(check());
 
         assertEquals("Placeholders [0] differ from [0, 1] of the default language.", message.getSummary());
         assertEquals("fr", message.getLanguage());
@@ -154,7 +147,7 @@ class LocalizationCheckTest {
                 item = Pour l'article "{0}" et l'offre "{1}"
                 """);
 
-        var summaries = check().messages().stream().map(OpenLMessage::getSummary).toList();
+        var summaries = check().stream().map(OpenLMessage::getSummary).toList();
 
         assertEquals(List.of("""
                 The single quote in 'est pas connu is dropped when values are passed, so the text is printed without \
@@ -170,7 +163,7 @@ class LocalizationCheckTest {
         write("message_fr.properties", "greeting = Bonjour\nshared = Partagé {0}\norphan = Orphelin\n");
         writeDependency("message.properties", "shared = Shared {0} and {1}\n");
 
-        var messages = check().messages();
+        var messages = check();
 
         // The dependency gives the default text of 'shared', and with it the placeholders a translation takes.
         assertEquals(List.of(
@@ -190,7 +183,7 @@ class LocalizationCheckTest {
         // A regional language takes what its language translates.
         write("message_fr_CA.properties", "thanks = Merci\n");
 
-        var messages = check().messages()
+        var messages = check()
                 .stream()
                 .map(OpenLFileMessage.class::cast)
                 .filter(message -> message.getKey() == null)
@@ -207,7 +200,7 @@ class LocalizationCheckTest {
         });
     }
 
-    private LocalizationCheck.Result check() throws MalformedURLException {
+    private List<OpenLMessage> check() throws MalformedURLException {
         loader = new URLClassLoader(new URL[] {project.toUri().toURL(), dependency.toUri().toURL()}, null);
         return LocalizationCheck.check(project, new OpenLMessageSource(loader));
     }
