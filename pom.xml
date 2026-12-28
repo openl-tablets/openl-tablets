@@ -121,7 +121,7 @@
         <lz4.version>1.16.0</lz4.version>
         <!-- Newer snappy-java than kafka-clients pulls in by default, fixing CVE-2026-90559.
              Remove once Kafka ships this version by default. -->
-        <snappy.version>1.1.10.12</snappy.version>
+        <snappy.version>1.1.10.13</snappy.version>
 
         <!-- Open Telemetry -->
         <!-- !!! also in the Dockerfile !!! -->
