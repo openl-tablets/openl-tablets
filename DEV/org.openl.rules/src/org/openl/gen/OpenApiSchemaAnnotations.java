@@ -9,8 +9,8 @@ import org.objectweb.asm.Type;
 import org.openl.util.StringUtils;
 
 /**
- * Writes the OpenAPI annotations that describe a property of a generated bean: its description and example, and
- * the values a vocabulary type allows.
+ * Writes the OpenAPI annotations that describe a generated bean and its properties. A bean has a description. A
+ * property has a description, an example, and the values a vocabulary type allows.
  *
  * <p>The annotations are written by name, so the generator needs no OpenAPI package. A class loaded without one
  * on the class path carries them unread.
@@ -30,7 +30,7 @@ public final class OpenApiSchemaAnnotations {
     private static final String SCHEMA = "Lio/swagger/v3/oas/annotations/media/Schema;";
     private static final String ARRAY_SCHEMA = "Lio/swagger/v3/oas/annotations/media/ArraySchema;";
 
-    /** What the annotations are written on: a field or a method of the class being generated. */
+    /** The target of the annotations: the generated class, or a field or a method of it. */
     @FunctionalInterface
     public interface Target {
         AnnotationVisitor visitAnnotation(String descriptor, boolean visible);
@@ -74,6 +74,20 @@ public final class OpenApiSchemaAnnotations {
             default -> {
                 // an array of arrays keeps the erased element schema
             }
+        }
+    }
+
+    /**
+     * Writes the description of the generated class into its {@code @Schema}. A blank description writes nothing.
+     *
+     * @param target      the generated class
+     * @param description what the class holds, or {@code null}
+     */
+    public static void visitClassDescription(Target target, @Nullable String description) {
+        if (StringUtils.isNotBlank(description)) {
+            var schema = target.visitAnnotation(SCHEMA, true);
+            schema.visit("description", description);
+            schema.visitEnd();
         }
     }
 

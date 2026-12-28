@@ -10,6 +10,31 @@ To use Swagger, on the OpenL Rule Services main page, click the project name, se
 
 *Using Swagger UI*
 
+### Descriptions from the OpenAPI File of a Project
+
+OpenL Rule Services generate the OpenAPI document of a service from the rules. A project can also hold an OpenAPI file. The document then takes the descriptions from the operation of the file with the path and HTTP method of the rule:
+
+- **Operation** — the `description` of the operation, or of its path when the operation has none. Without both, the document takes the `description` property of the rule table.
+- **Request object** — the `description` of the schema of the `application/json` request body. The request object holds the parameters of a rule that has several of them.
+- **Fields of the request object** — the `description` of the field with the same name. A field of a datatype has no description of its own. The document shows only a reference to the schema of the datatype.
+
+In an OpenAPI 3.1 file, a `description` next to a `$ref` replaces the `description` of the schema that the reference leads to.
+
+For example, the file describes the request of the rule `Double mySpr(int a, Double b)`:
+
+```json
+"MySprRequest": {
+  "type": "object",
+  "description": "Input Datatype Description",
+  "properties": {
+    "a": { "type": "integer", "format": "int32", "description": "Number of items" },
+    "b": { "type": "number", "format": "double" }
+  }
+}
+```
+
+The schema `MySprRequest` of the document of the service and its field `a` have the same descriptions.
+
 ### Datatypes with Children
 
 A field, a parameter, or a result of a datatype that other datatypes extend may hold a value of any of them. The OpenAPI schema tells it as follows:

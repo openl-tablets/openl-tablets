@@ -1,0 +1,13 @@
+<project>
+    <name>RuleName</name>
+    <modules>
+        <module>
+            <name>RuleName</name>
+            <rules-root path="RuleName.xlsx"/>
+        </module>
+    </modules>
+    <openapi>
+        <path>openapi.json</path>
+        <mode>RECONCILIATION</mode>
+    </openapi>
+</project>
