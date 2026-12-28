@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.Opcodes;
@@ -12,12 +13,14 @@ import org.objectweb.asm.commons.GeneratorAdapter;
 import org.objectweb.asm.commons.Method;
 
 import org.openl.gen.FieldDescription;
+import org.openl.gen.OpenApiSchemaAnnotations;
 import org.openl.gen.POJOByteCodeGenerator;
 import org.openl.gen.TypeDescription;
 
 class WrapperBeanClassGenerator extends POJOByteCodeGenerator {
 
     private final String methodName;
+    private final @Nullable String description;
     private final Map<String, FieldDescription> originalMethodTypes;
 
     WrapperBeanClassGenerator(String beanName,
@@ -25,10 +28,12 @@ class WrapperBeanClassGenerator extends POJOByteCodeGenerator {
                               TypeDescription parentType,
                               Map<String, FieldDescription> parentFields,
                               Map<String, FieldDescription> originalMethodTypes,
-                              String methodName) {
+                              String methodName,
+                              @Nullable String description) {
         super(beanName, beanFields, parentType, parentFields, false, false, true);
         this.methodName = Objects.requireNonNull(methodName, "methodName cannot be null");
         this.originalMethodTypes = originalMethodTypes;
+        this.description = description;
     }
 
     private void addArgs(ClassWriter classWriter, Map<String, FieldDescription> beanFields) {
@@ -95,6 +100,11 @@ class WrapperBeanClassGenerator extends POJOByteCodeGenerator {
         mg.push(methodName);
         mg.returnValue();
         mg.endMethod();
+    }
+
+    @Override
+    protected void visitClassAnnotations(ClassWriter classWriter) {
+        OpenApiSchemaAnnotations.visitClassDescription(classWriter::visitAnnotation, description);
     }
 
     @Override

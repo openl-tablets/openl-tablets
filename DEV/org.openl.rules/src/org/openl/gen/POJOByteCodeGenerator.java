@@ -249,6 +249,10 @@ public class POJOByteCodeGenerator {
         annotationVisitor.visitEnd();
     }
 
+    protected void visitClassAnnotations(ClassWriter classWriter) {
+        // A hook for subclasses: the plain generator adds nothing.
+    }
+
     protected void visitExtraByteCodeGeneration(ClassWriter classWriter) {
         // A hook for subclasses: the plain generator adds nothing.
     }
@@ -263,6 +267,7 @@ public class POJOByteCodeGenerator {
         visitClassDescription(classWriter);
 
         visitJAXBAnnotations(classWriter);
+        visitClassAnnotations(classWriter);
 
         visitFields(classWriter);
 

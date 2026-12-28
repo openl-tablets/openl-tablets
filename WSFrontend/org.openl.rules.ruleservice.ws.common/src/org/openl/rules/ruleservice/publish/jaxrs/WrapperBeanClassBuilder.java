@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.SequencedMap;
 
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.gen.FieldDescription;
 import org.openl.rules.datatype.gen.JavaBeanClassBuilder;
@@ -12,12 +13,17 @@ import org.openl.rules.datatype.gen.JavaBeanClassBuilder;
 class WrapperBeanClassBuilder extends JavaBeanClassBuilder {
 
     private final String methodName;
+    private final @Nullable String description;
 
     private final LinkedHashMap<String, FieldDescription> originalMethodTypeFields = LinkedHashMap.newLinkedHashMap(0);
 
-    public WrapperBeanClassBuilder(String beanName, String methodName) {
+    /**
+     * @param description what the request holds, or {@code null}
+     */
+    public WrapperBeanClassBuilder(String beanName, String methodName, @Nullable String description) {
         super(beanName);
         this.methodName = Objects.requireNonNull(methodName);
+        this.description = description;
         if (StringUtils.isEmpty(this.methodName)) {
             throw new IllegalArgumentException("Method name cannot be empty.");
         }
@@ -39,6 +45,7 @@ class WrapperBeanClassBuilder extends JavaBeanClassBuilder {
                 parentType,
                 parentFields,
                 originalMethodTypeFields,
-                methodName).byteCode();
+                methodName,
+                description).byteCode();
     }
 }

@@ -248,19 +248,19 @@ public final class JAXRSOpenLServiceEnhancerHelper {
             var parameterTypes = resolveParameterTypes(openMember, originalMethod);
 
             var beanName = "org.openl.jaxrs." + registerRequestParameterName(originalMethod, suffix);
-            var openApiRequestBodyProperties = getOpenApiRequestBodyProperties(operation);
+            var openApiRequestBody = getOpenApiRequestBodySchema(operation);
+            Map<String, io.swagger.v3.oas.models.media.Schema> openApiRequestBodyProperties = openApiRequestBody != null
+                    ? this.openAPIRefResolver.resolveAllProperties(openApiRequestBody, new IdentityHashMap<>())
+                    : Map.of();
 
             var i = 0;
-            var beanClassBuilder = new WrapperBeanClassBuilder(beanName, originalMethod.getName());
+            var beanClassBuilder = new WrapperBeanClassBuilder(beanName,
+                    originalMethod.getName(),
+                    findDescription(openApiRequestBody));
             var originalMethodTypeFields = new LinkedHashMap<String, FieldDescription>();
             for (Parameter parameter : originalMethod.getParameters()) {
                 if (isParameterInWrapperClass(parameter)) {
-                    String description = null;
-                    if (openApiRequestBodyProperties.containsKey(parameterNames[i])) {
-                        io.swagger.v3.oas.models.media.Schema<?> schema = openApiRequestBodyProperties.get(parameterNames[i]);
-                        schema = this.openAPIRefResolver.resolve(schema, io.swagger.v3.oas.models.media.Schema::get$ref);
-                        description = schema.getDescription();
-                    }
+                    var description = findDescription(openApiRequestBodyProperties.get(parameterNames[i]));
 
                     // Generate enum description for vocabulary types in OpenAPI schema
                     var allowableValues = parameterTypes[i] != null && parameterTypes[i].getDomain() != null
@@ -272,7 +272,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                             null,
                             null,
                             null,
-                            StringUtils.isNotBlank(description) ? description : null,
+                            description,
                             allowableValues,
                             null,
                             false,
@@ -310,22 +310,37 @@ public final class JAXRSOpenLServiceEnhancerHelper {
             return nonConflictedRequestParameterName;
         }
 
-        private Map<String, io.swagger.v3.oas.models.media.Schema> getOpenApiRequestBodyProperties(
-                io.swagger.v3.oas.models.Operation operation) {
-            var openApiRequestBodyProperties = new HashMap<String, io.swagger.v3.oas.models.media.Schema>();
-            if (operation != null) {
-                var requestBody = this.openAPIRefResolver.resolve(operation.getRequestBody(), RequestBody::get$ref);
-                if (requestBody != null && requestBody.getContent() != null
-                        && requestBody.getContent().containsKey(MediaType.APPLICATION_JSON)) {
-                    var mediaType = requestBody.getContent().get(MediaType.APPLICATION_JSON);
-                    io.swagger.v3.oas.models.media.Schema<?> schema = this.openAPIRefResolver.resolve(
-                            mediaType.getSchema(),
-                            io.swagger.v3.oas.models.media.Schema::get$ref);
-                    openApiRequestBodyProperties.putAll(
-                            this.openAPIRefResolver.resolveAllProperties(schema, new IdentityHashMap<>()));
-                }
+        /**
+         * Returns the schema of the JSON request body of an operation of the OpenAPI file, or {@code null} if the
+         * operation has none. The schema may be a reference to another one.
+         */
+        private io.swagger.v3.oas.models.media.@Nullable Schema<?> getOpenApiRequestBodySchema(
+                io.swagger.v3.oas.models.@Nullable Operation operation) {
+            if (operation == null) {
+                return null;
             }
-            return openApiRequestBodyProperties;
+            var requestBody = this.openAPIRefResolver.resolve(operation.getRequestBody(), RequestBody::get$ref);
+            if (requestBody == null || requestBody.getContent() == null) {
+                return null;
+            }
+            var mediaType = requestBody.getContent().get(MediaType.APPLICATION_JSON);
+            return mediaType != null ? mediaType.getSchema() : null;
+        }
+
+        /**
+         * Returns the description of the schema, {@code null} or blank if it has none.
+         *
+         * <p>OpenAPI 3.1 allows a description next to a reference. It replaces the description of the schema the
+         * reference leads to.
+         */
+        private @Nullable String findDescription(io.swagger.v3.oas.models.media.@Nullable Schema<?> schema) {
+            if (schema == null) {
+                return null;
+            }
+            // Stop at the first schema with a description
+            var described = this.openAPIRefResolver.resolve(schema,
+                    s -> StringUtils.isBlank(s.getDescription()) ? s.get$ref() : null);
+            return described != null ? described.getDescription() : null;
         }
 
         Set<String> getUsedPaths() {
