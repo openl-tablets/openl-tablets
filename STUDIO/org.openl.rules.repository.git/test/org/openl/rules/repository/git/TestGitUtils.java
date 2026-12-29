@@ -14,6 +14,9 @@ import java.util.List;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.ObjectId;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.repository.api.FileData;
@@ -63,6 +66,14 @@ final class TestGitUtils {
         try (var writer = new PrintWriter(file, StandardCharsets.UTF_8.displayName())) {
             writer.append(text);
         }
+    }
+
+    /** Commits all new and changed files of the clone and pushes the branch. */
+    static ObjectId commitAndPush(Git git, String branch) throws GitAPIException {
+        git.add().addFilepattern(".").call();
+        var commit = git.commit().setMessage("Change of " + branch).setCommitter("User 1", "user1@email.to").call();
+        git.push().add(branch).call();
+        return commit.getId();
     }
 
     static void assertContains(List<FileData> files, String fileName) {
