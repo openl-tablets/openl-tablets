@@ -38,17 +38,6 @@ public class TransposedGridTable extends AGridTableDecorator {
     }
 
     @Override
-    public IGridRegion getRegion() {
-        var left = table.getRegion().getTop();
-        var top = table.getRegion().getLeft();
-
-        var right = table.getRegion().getBottom();
-        var bottom = table.getRegion().getRight();
-
-        return new GridRegion(top, left, bottom, right);
-    }
-
-    @Override
     public IGridTable transpose() {
         return table;
     }

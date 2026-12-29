@@ -316,6 +316,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   own values. The table returned a value for a key that it does not have, or it did not compile.
 * Fixed an array parameter of a Returns table that took too many columns in a Smart Rules table. This occurred when a
   value cell covered two or more columns, or when the Returns table had two array parameters.
+* Fixed a transposed SmartLookup table with the title of a Returns table. In most locations on a sheet, the table
+  returned no value for all keys, or it did not compile.
 * Fixed a Float `NaN` value found in a number range with no upper bound, such as `>= 5`.
 * Fixed a Data table declared in two dependencies and referenced in another letter case reported as not found instead of
   ambiguous.

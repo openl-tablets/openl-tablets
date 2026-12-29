@@ -83,13 +83,21 @@ class CompositeGridTest {
                 sheet.setCellValue(column, row, column + ":" + row);
             }
         }
-        // Once transposed, the first column of the sheet is a row of four cells
-        var part = new GridTable(0, 0, 3, 1, sheet).transpose().getRow(0);
-        var headers = new GridTable(0, 0, 0, 3, new VirtualGrid());
-        var grid = new CompositeGrid(new IGridTable[]{headers, part}, true);
+        sheet.addMergedRegion(new GridRegion(2, 1, 3, 1));
+        var transposed = new GridTable(0, 0, 3, 1, sheet).transpose();
+        assertEquals(new GridRegion(0, 0, 3, 1), transposed.getRegion(), "The location on the sheet does not change");
+        // In the transposed table, the second column of the sheet is a row of four cells
+        var part = transposed.getRow(1);
+        assertEquals(new GridRegion(0, 1, 3, 1), part.getRegion());
+        var grid = new CompositeGrid(new IGridTable[]{part}, true);
 
-        for (var column = 0; column < 4; column++) {
-            assertEquals("0:" + column, grid.getCell(column, 1).getStringValue());
-        }
+        assertEquals(4, grid.getWidth());
+        assertEquals(1, grid.getHeight());
+        assertEquals("1:0", grid.getCell(0, 0).getStringValue());
+        assertEquals("1:1", grid.getCell(1, 0).getStringValue());
+        assertEquals("1:2", grid.getCell(2, 0).getStringValue());
+        assertEquals(2, grid.getCell(2, 0).getWidth());
+        assertNull(grid.getRegionContaining(1, 0));
+        assertEquals(new GridRegion(0, 2, 0, 3), grid.getRegionContaining(3, 0));
     }
 }
