@@ -210,7 +210,8 @@ the body of the table.
   no workbook.
 - **A header wider than its table** — each parameter of a Returns table takes one column of the header. Thus the header
   of a lookup can be wider than the body below it. A row of a `VirtualGrid` continues to the last column of its merged
-  ranges, although the last cells have no text. The composed table is as wide as its widest part.
+  ranges, although the last cells have no text. The composed table is as wide as its widest part. The body continues
+  with blank cells there. The cells to the right of the table on the sheet are not a part of the composed table.
 
 - **Titles compared with fields word by word** — `OpenLFuzzyUtils` compares every title of a table with the names of all
   the fields it may stand for. A text that is split into words already is not split again, a `Token` keeps its words,

@@ -20,6 +20,9 @@ import org.openl.rules.lang.xls.XlsHelper;
 @NullMarked
 public final class VirtualGrid extends TextGrid {
 
+    /** A grid without texts and without merged ranges. All its cells are blank. */
+    static final IGrid EMPTY = new VirtualGrid();
+
     private final List<IGridRegion> merges = new ArrayList<>();
 
     /**
