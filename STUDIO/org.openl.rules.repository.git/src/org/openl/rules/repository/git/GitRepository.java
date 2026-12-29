@@ -1329,8 +1329,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    // A branch is configured by an administrator or checked by isValidRefName in forBranch; taint analysis misses it.
-    @SuppressWarnings({"javasecurity:S2083", "javasecurity:S6549"})
     private void pull(String commitToRevert, UserInfo mergeAuthor) throws GitAPIException, IOException {
         if (!remote) {
             return;
@@ -1345,39 +1343,73 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
 
         try {
-            var r = fetchResult.getAdvertisedRef(branch);
-            if (r == null) {
-                r = fetchResult.getAdvertisedRef(Constants.R_HEADS + branch);
-            }
-            if (r == null) {
-                r = git().getRepository().findRef(branch);
-            }
-
-            if (r == null) {
-                return;
-            }
-
-            var mergeResult = git().merge()
-                    .include(r.getObjectId())
-                    .setStrategy(MergeStrategy.RECURSIVE)
-                    .setCommit(false)
-                    .call();
-
-            validateNonConflictingMerge(mergeResult);
-            validateMergeConflict(mergeResult, true, branch, mergeAuthor);
-
-            applyMergeCommit(mergeResult, getMergeMessage(r), mergeAuthor);
-
+            mergeFetched(fetchResult, mergeAuthor);
         } catch (GitAPIException | IOException | RuntimeException e) {
             reset(commitToRevert);
-            throw e;
-        } finally {
             try {
-                doFastForward(fetchResult);
-            } catch (Exception e) {
-                // Don't override exception thrown in catch block.
-                log.error(e.getMessage(), e);
+                updateFetchedBranches(fetchResult);
+            } catch (GitAPIException | IOException | RuntimeException suppressed) {
+                e.addSuppressed(suppressed);
             }
+            throw e;
+        }
+        updateFetchedBranches(fetchResult);
+    }
+
+    // A branch is configured by an administrator or checked by isValidRefName in forBranch; taint analysis misses it.
+    @SuppressWarnings({"javasecurity:S2083", "javasecurity:S6549"})
+    private void mergeFetched(FetchResult fetchResult, UserInfo mergeAuthor) throws GitAPIException, IOException {
+        var r = fetchResult.getAdvertisedRef(branch);
+        if (r == null) {
+            r = fetchResult.getAdvertisedRef(Constants.R_HEADS + branch);
+        }
+        if (r == null) {
+            r = git().getRepository().findRef(branch);
+        }
+
+        if (r == null) {
+            return;
+        }
+
+        var mergeResult = git().merge()
+                .include(r.getObjectId())
+                .setStrategy(MergeStrategy.RECURSIVE)
+                .setCommit(false)
+                .call();
+
+        validateNonConflictingMerge(mergeResult);
+        validateMergeConflict(mergeResult, true, branch, mergeAuthor);
+
+        applyMergeCommit(mergeResult, getMergeMessage(r), mergeAuthor);
+    }
+
+    /**
+     * Updates the local branches after a pull and leaves the branch of this repository checked out.
+     *
+     * <p>A branch that cannot be updated does not fail the pull.
+     */
+    private void updateFetchedBranches(FetchResult fetchResult) throws GitAPIException, IOException {
+        try {
+            doFastForward(fetchResult);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+        }
+        returnToBranch();
+    }
+
+    /**
+     * Checks out the branch of this repository again when the update of the fetched branches has left another one
+     * checked out.
+     *
+     * <p>The commits, merges and resets that come after a pull go to the branch checked out. So HEAD returns to the
+     * branch even when its files cannot be written, and the reset of a failed change never moves another branch.
+     */
+    private void returnToBranch() throws GitAPIException, IOException {
+        var repository = git().getRepository();
+        // The branch is absent when the Git server has deleted it.
+        if (!branch.equals(repository.getBranch()) && localBranchExists(branch)) {
+            repository.updateRef(Constants.HEAD).link(Constants.R_HEADS + branch);
+            checkoutForced(branch);
         }
     }
 
