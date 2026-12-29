@@ -192,44 +192,17 @@ public class CompositeGrid extends AGrid {
      * the current grid.
      */
     private void addMovedMergedRegion(List<IGridRegion> mergedRegionsList, IGridRegion mergedRegion, int j) {
-        // the region of the table on its sheet, where the merged regions are: a transposed table states its region
-        // with the rows and the columns swapped, as transform() reads it
-        var tableRegion = gridTables[j].isNormalOrientation()
-                ? gridTables[j].getRegion()
-                : gridTables[j].transpose().getRegion();
-
-        // check if merged region on the sheet belongs to table
-        // region
-        IGridRegion intersection = GridRegionUtils.intersect(mergedRegion, tableRegion);
-
-        if (intersection != null) {
-            if (!gridTables[j].isNormalOrientation()) {
-                var left = intersection.getTop();
-                var top = intersection.getLeft();
-
-                var right = intersection.getBottom();
-                var bottom = intersection.getRight();
-
-                intersection = new GridRegion(top, left, bottom, right);
-            }
-            // there is an intersection between merged region and
-            // table region
-            // and we need to move merged region to current grid.
-            // calculate horizontal and vertical steps for moving.
-            int dx;
-            int dy;
-            if (!gridTables[j].isNormalOrientation()) {
-                dx = mappedRegions[j].getLeft() - tableRegion.getTop();
-                dy = mappedRegions[j].getTop() - tableRegion.getLeft();
-            } else {
-                dx = mappedRegions[j].getLeft() - tableRegion.getLeft();
-                dy = mappedRegions[j].getTop() - tableRegion.getTop();
-            }
-
-            // move intersection from one place to another.
-            IGridRegion moved = GridRegionUtils.move(intersection, dx, dy);
-            mergedRegionsList.add(moved);
+        var tableRegion = gridTables[j].getRegion();
+        var intersection = GridRegionUtils.intersect(mergedRegion, tableRegion);
+        if (intersection == null) {
+            return;
         }
+        var inTable = GridRegionUtils.move(intersection, -tableRegion.getLeft(), -tableRegion.getTop());
+        if (!gridTables[j].isNormalOrientation()) {
+            // The rows of the sheet are the columns of a transposed table
+            inTable = new GridRegion(inTable.getLeft(), inTable.getTop(), inTable.getRight(), inTable.getBottom());
+        }
+        mergedRegionsList.add(GridRegionUtils.move(inTable, mappedRegions[j].getLeft(), mappedRegions[j].getTop()));
     }
 
     private Set<IGrid> getGridSet() {
@@ -246,17 +219,16 @@ public class CompositeGrid extends AGrid {
         var h = 0;
 
         for (var i = 0; i < gridTables.length; i++) {
-            var reg = gridTables[i].getRegion();
             GridRegion mapped;
             int last = i == gridTables.length - 1 ? 1 : 0;
 
             if (vertical) {
-                var rh = GridRegionUtils.height(reg);
+                var rh = gridTables[i].getHeight();
                 mapped = new GridRegion(h, 0, h + rh - 1 + last, width);
 
                 h += rh;
             } else {
-                var rw = GridRegionUtils.width(reg);
+                var rw = gridTables[i].getWidth();
                 mapped = new GridRegion(0, w, height, w + rw - 1 + last);
 
                 w += rw;
@@ -271,13 +243,12 @@ public class CompositeGrid extends AGrid {
      */
     private void initWidthAndHeight() {
         for (IGridTable gridTable : gridTables) {
-            var reg = gridTable.getRegion();
             if (vertical) {
-                height += GridRegionUtils.height(reg);
-                width = Math.max(width, GridRegionUtils.width(reg));
+                height += gridTable.getHeight();
+                width = Math.max(width, gridTable.getWidth());
             } else {
-                width += GridRegionUtils.width(reg);
-                height = Math.max(height, GridRegionUtils.height(reg));
+                width += gridTable.getWidth();
+                height = Math.max(height, gridTable.getHeight());
             }
         }
     }
@@ -299,22 +270,15 @@ public class CompositeGrid extends AGrid {
         for (var i = 0; i < mappedRegions.length; i++) {
             // find the region to which this coordinates belong to
             if (GridRegionUtils.contains(mappedRegions[i], col, row)) {
-                // transform grid coordinates to table grid one: the region of a transposed table is read on its
-                // sheet, where the rows and the columns are swapped
-                int transformedCol;
-                int transformedRow;
-                if (gridTables[i].isNormalOrientation()) {
-                    var reg = gridTables[i].getRegion();
-                    transformedCol = reg.getLeft() + col - mappedRegions[i].getLeft();
-                    transformedRow = reg.getTop() + row - mappedRegions[i].getTop();
-                } else {
-                    var reg = gridTables[i].transpose().getRegion();
-                    transformedCol = reg.getLeft() + row - mappedRegions[i].getTop();
-                    transformedRow = reg.getTop() + col - mappedRegions[i].getLeft();
-                }
+                // The table gives the location of its cell on the sheet. The location is also correct for a
+                // transposed table and for a part of a table.
+                var tableCol = col - mappedRegions[i].getLeft();
+                var tableRow = row - mappedRegions[i].getTop();
+                var transformedCol = gridTables[i].getGridColumn(tableCol, tableRow);
+                var transformedRow = gridTables[i].getGridRow(tableCol, tableRow);
 
                 // return the transformer, with coordinates to source cell.
-                var besideTable = vertical && col >= gridTables[i].getWidth();
+                var besideTable = vertical && tableCol >= gridTables[i].getWidth();
                 return new Transform(gridTables[i], transformedCol, transformedRow, besideTable);
             }
         }
