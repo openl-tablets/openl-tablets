@@ -33,12 +33,24 @@ public final class VirtualGrid extends TextGrid {
                 value == null ? null : value instanceof Enum<?> constant ? constant.name() : value.toString());
     }
 
+    /**
+     * Merges a range of cells.
+     *
+     * <p>Each row of the range continues at least to the last column of the range. Only the first cell of the range
+     * has a text.
+     */
     public void addMergedRegion(IGridRegion region) {
         merges.add(region);
+        var lastColumn = region.getRight();
+        for (var row = region.getTop(); row <= region.getBottom(); row++) {
+            setText(lastColumn, row, valueAt(lastColumn, row));
+        }
     }
 
     /**
-     * Returns the index of the last cell written in a row, or {@code -1} for a row nothing was written into.
+     * Returns the index of the last cell of a row, or {@code -1} for a row without cells.
+     *
+     * <p>The last cell has a text, or it is a part of a merged range.
      */
     @Override
     public int getMaxColumnIndex(int row) {

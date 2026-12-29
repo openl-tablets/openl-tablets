@@ -17,7 +17,7 @@ import org.openl.util.StringUtils;
 @NullMarked
 public abstract class TextGrid extends AGrid {
 
-    /** The texts of the cells by row; a row ends at its last written cell. */
+    /** The texts of the cells by row. A row ends at its last cell. The last cell can have no text. */
     protected final List<List<@Nullable String>> rows = new ArrayList<>();
 
     /**
