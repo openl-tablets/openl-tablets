@@ -76,6 +76,26 @@ class VirtualGridTest {
         assertSame(range, topLeft.getAbsoluteRegion());
     }
 
+    /** Only the first cell of a merged header has a text, but the header takes the full range. */
+    @Test
+    void endsItsRowsWhereTheirMergedRangesEnd() {
+        var grid = new VirtualGrid();
+        grid.setCellValue(2, 0, "RET1");
+        grid.addMergedRegion(new GridRegion(0, 2, 1, 4));
+
+        assertEquals(4, grid.getMaxColumnIndex(0));
+        assertEquals(4, grid.getMaxColumnIndex(1));
+        assertEquals(1, grid.getMaxRowIndex());
+        assertEquals("RET1", grid.getCell(4, 0).getStringValue());
+
+        grid.setCellValue(6, 0, "RET2");
+        grid.addMergedRegion(new GridRegion(0, 5, 0, 6));
+        grid.addMergedRegion(new GridRegion(0, 0, 0, 1));
+
+        assertEquals(6, grid.getMaxColumnIndex(0));
+        assertFalse(grid.isEmpty(6, 0));
+    }
+
     /** A cell the engine wrote has no place in a file: its address is the one of the table under it. */
     @Test
     void givesTheAddressOfTheRealTableForItsCellsInAComposedTable() {
