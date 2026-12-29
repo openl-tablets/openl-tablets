@@ -55,8 +55,9 @@ flowchart LR
   `getValues(Colors)` is computed when the rules compile and a `ConstantArrayNode` with the array takes the place
   of the call (`ConstantFolding.fold`). Every run copies that array, as a rule may change the one it gets. Only an
   array of texts, numbers or booleans is computed, since the copies share its elements; a vocabulary of dates
-  gathers its values on every call. Passed to a pure function that gives a text, a number or a boolean, as in
-  `contains(getValues(Colors), code)`, the array is shared without a copy, like an array of constants.
+  gathers its values on every call. If a pure function that gives a text, a number or a boolean takes the array,
+  all runs use one array without a copy. An example is `contains(getValues(Colors), code)`. This applies to a
+  vocabulary of dates too.
 - **Constant conditions** — in the execution mode an `if` or `? :` with a constant condition is replaced by the
   branch it takes (`ConstantFolding.branch`). A branch that is a variable stays under its condition: a variable
   can be assigned to and a condition cannot.

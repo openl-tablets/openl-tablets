@@ -14,4 +14,13 @@ public interface IDomain<T> extends Iterable<T> {
      */
     boolean selectObject(T obj);
 
+    /**
+     * Gives the values of the domain, in its order, as a new array of the given type.
+     *
+     * <p>The type can be primitive: a domain of {@code Integer} values gives an {@code int[]}.
+     *
+     * @param componentType the type of the elements of the array
+     */
+    Object toArray(Class<?> componentType);
+
 }

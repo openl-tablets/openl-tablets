@@ -1,10 +1,13 @@
 package org.openl.domain;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+
+import org.openl.util.CollectionUtils;
 
 /**
  * Domain for range of dates.
@@ -114,7 +117,14 @@ public class DateRangeDomain implements IDomain<Date> {
     }
 
     public int size() {
-        return (int) daysBetween(min, max) + 1;
+        return max.before(min) ? 0 : (int) daysBetween(min, max) + 1;
+    }
+
+    @Override
+    public Object toArray(Class<?> componentType) {
+        var dates = new ArrayList<Date>();
+        forEach(dates::add);
+        return CollectionUtils.toArray(dates, componentType);
     }
 
     @Override

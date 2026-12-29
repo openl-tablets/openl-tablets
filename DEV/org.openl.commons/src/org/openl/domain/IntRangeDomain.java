@@ -5,10 +5,13 @@
  */
 package org.openl.domain;
 
+import java.lang.reflect.Array;
 import java.util.Iterator;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+
+import org.openl.util.ArrayElements;
 
 /**
  * @author snshor
@@ -83,6 +86,21 @@ public class IntRangeDomain implements IDomain<Integer> {
     @Override
     public Iterator<Integer> iterator() {
         return new RangeIterator(1);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws ArithmeticException if the range has more values than an array can hold
+     */
+    @Override
+    public Object toArray(Class<?> componentType) {
+        var size = Math.toIntExact(Math.max(0, (long) max - min + 1));
+        var array = Array.newInstance(componentType, size);
+        for (var i = 0; i < size; i++) {
+            ArrayElements.set(array, i, min + i);
+        }
+        return array;
     }
 
     @Override

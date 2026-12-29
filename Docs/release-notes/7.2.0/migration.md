@@ -250,6 +250,10 @@ their own, as listed for the developers.
 * **`IDependencyManager` loses `isExecutionMode()`, `getExternalParameters()` and `reset(ResolvedDependency)`.** Keep
   the execution mode passed to the constructor of the manager, and call `resetOthers(...)` or `resetAll()` instead of
   `reset`.
+* **`org.openl.domain.IDomain` declares `toArray(Class<?> componentType)`.** A domain of its own must add this method,
+  which gives the values of the domain as a new array of the given type. The type can be primitive. If the domain has
+  its values in a collection, return `CollectionUtils.toArray(values, componentType)` of `org.openl.util`. Rules do not
+  change.
 * **`org.openl.runtime.IRuntimeEnvBuilder` is removed.** The constructor of
   `org.openl.rules.runtime.OpenLRulesMethodHandler` takes a `Supplier<IRuntimeEnv>` in its place, such as
   `() -> new SimpleRulesVM().getRuntimeEnv()`. `RulesEngineFactory` builds its proxies as before.

@@ -42,7 +42,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * The operators of formulas, such as `+` and `==`, and functions of one or two arguments, such as `round` and `isEmpty`,
   no longer put their arguments into an array: the rules of real projects allocate a quarter to 40% less memory.
 * The `getValues` function gathers the values of a vocabulary when the rules compile instead of on every call, so it
-  runs faster.
+  runs faster. For a vocabulary of dates, this applies only when a function reads the values, as in
+  `contains(getValues(Holidays), day)`.
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
 * A decision table where many rules leave a condition blank runs many times faster.
 * Rules with many versions overloaded by business dimension properties compile faster.
@@ -1458,4 +1459,6 @@ This section summarizes changes that may require action before or after upgradin
 * **`====` finds equal texts of the rules equal** — two equal texts written in formulas, such as
   `"abc" ==== "abc"`, or in cells, up to 500 characters long, are strictly equal, and `!===` is `false` for them. A rule
   that told them apart gets another result.
+* **`IDomain` has a new method `toArray`** — Java code with its own implementation of `org.openl.domain.IDomain` no
+  longer compiles until it adds this method.
 * **`org.openl.util.StringPool` is removed** — Java code that calls `StringPool.intern(text)` no longer compiles.

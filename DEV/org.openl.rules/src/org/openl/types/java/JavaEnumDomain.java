@@ -7,6 +7,7 @@ import java.util.Objects;
 import lombok.Getter;
 
 import org.openl.domain.IDomain;
+import org.openl.util.CollectionUtils;
 
 public class JavaEnumDomain implements IDomain<Object> {
 
@@ -25,6 +26,11 @@ public class JavaEnumDomain implements IDomain<Object> {
 
     public int size() {
         return enumClass.getInstanceClass().getEnumConstants().length;
+    }
+
+    @Override
+    public Object toArray(Class<?> componentType) {
+        return CollectionUtils.toArray(Arrays.asList(enumClass.getInstanceClass().getEnumConstants()), componentType);
     }
 
     @Override
