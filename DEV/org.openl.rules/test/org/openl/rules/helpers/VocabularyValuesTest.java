@@ -9,12 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Date;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.runtime.RulesEngineFactory;
+import org.openl.rules.util.Dates;
 
 /**
  * {@code getValues} of a vocabulary is computed when the rules compile, and still gives every call an array of its
@@ -36,6 +38,10 @@ class VocabularyValuesTest {
         Boolean known(String code);
 
         Integer count();
+
+        Date[] holidays();
+
+        Boolean isHoliday(Date day);
     }
 
     private static Rules rules;
@@ -62,6 +68,11 @@ class VocabularyValuesTest {
         Files.writeString(project.resolve("known.md"),
                 sheet("Boolean known(String code)", "= contains(getValues(Region), code)"));
         Files.writeString(project.resolve("count.md"), sheet("Integer count()", "= length(getValues(Region))"));
+        Files.writeString(project.resolve("Holiday.md"),
+                vocabulary("Holiday <Date>", "01/01/2026", "12/25/2026"));
+        Files.writeString(project.resolve("holidays.md"), sheet("Date[] holidays()", "= getValues(Holiday)"));
+        Files.writeString(project.resolve("isHoliday.md"),
+                sheet("Boolean isHoliday(Date day)", "= contains(getValues(Holiday), day)"));
         rules = new RulesEngineFactory<>(project.toString(), Rules.class).newEngineInstance();
     }
 
@@ -128,5 +139,19 @@ class VocabularyValuesTest {
         assertFalse(rules.known("West"));
         assertFalse(rules.known(null));
         assertEquals(3, rules.count());
+    }
+
+    @Test
+    void aVocabularyOfDatesGivesItsValues() {
+        var newYear = Dates.Date(2026, 1, 1);
+        var christmas = Dates.Date(2026, 12, 25);
+
+        var first = rules.holidays();
+        assertArrayEquals(new Date[]{newYear, christmas}, first);
+        first[0] = null;
+        assertArrayEquals(new Date[]{newYear, christmas}, rules.holidays());
+
+        assertTrue(rules.isHoliday(christmas));
+        assertFalse(rules.isHoliday(Dates.Date(2026, 12, 26)));
     }
 }

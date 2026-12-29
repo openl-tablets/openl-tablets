@@ -1585,17 +1585,14 @@ public final class RulesUtils {
      *
      * <p>The values never change after the rules compile, so a call in a rule is computed once, when the rules
      * compile. Every run gets an array of its own, which the rule may change.
+     *
+     * <p>A vocabulary of dates is different: a rule gets a new array on every call. Only a function that reads the
+     * values, such as {@code contains}, gets the same array on every call.
      */
     @Pure
     @MethodSearchTuner(wrapper = GetValuesMethodCallerWrapper.class)
     public static Object getValues(StaticDomainOpenClass staticDomainOpenClass) {
-        var values = new ArrayList<Object>();
-        staticDomainOpenClass.getDomain().forEach(values::add);
-        var result = Array.newInstance(staticDomainOpenClass.getDelegate().getInstanceClass(), values.size());
-        for (var i = 0; i < values.size(); i++) {
-            ArrayElements.set(result, i, values.get(i));
-        }
-        return result;
+        return staticDomainOpenClass.getDomain().toArray(staticDomainOpenClass.getDelegate().getInstanceClass());
     }
 
     public static boolean instanceOf(@Nullable Object o, @Nullable Class<?> clazz) {

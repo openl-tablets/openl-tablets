@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -72,14 +73,8 @@ final class ConstantFolding {
      * @return the computed constant, or the given node when it is not computed
      */
     static IBoundNode fold(MethodBoundNode node, IBindingContext bindingContext) {
-        var caller = node.getMethodCaller();
-        if (!isPure(caller)) {
+        if (!isRepeatable(node)) {
             return node;
-        }
-        for (var i = 0; i < node.getChildren().length; i++) {
-            if (!isSafe(conversionOf(caller, i))) {
-                return node;
-            }
         }
         return isArrayOfTypes(node) ? array(node, bindingContext) : compute(node, bindingContext);
     }
@@ -157,6 +152,19 @@ final class ConstantFolding {
     }
 
     /**
+     * Whether the node is a call of a pure function with types alone that {@link #fold} does not compute.
+     *
+     * <p>An example is {@code getValues(Holidays)} of a vocabulary of dates.
+     *
+     * <p>A call of a method of an object does not count, because the object can give another array on the next run.
+     * An operator and an assignment do not count, because they can have no method.
+     */
+    private static boolean isUncomputedArrayOfTypes(IBoundNode node) {
+        return node.getClass() == MethodBoundNode.class && node.getTargetNode() == null && isArrayOfTypes(node)
+                && isRepeatable((MethodBoundNode) node);
+    }
+
+    /**
      * Whether the call takes types alone and gives an array, as {@code getValues(Colors)} does: a pure function
      * gives an equal array for it every time.
      */
@@ -198,12 +206,16 @@ final class ConstantFolding {
 
     /**
      * Builds the arrays written with constants only among the arguments of a call once, so every run passes the same
-     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile. So is an
-     * array computed already, as in {@code contains(getValues(Colors), code)}.
+     * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile.
+     *
+     * <p>A call of a pure function with types alone also gives one array to all runs. An example is
+     * {@code contains(getValues(Colors), code)}. This applies to a vocabulary of dates too.
      *
      * <p>Only a pure function that gives a text, a number or a boolean takes a shared array: it changes no argument
      * and its result holds no part of one, so nothing can change the array. An array that a conversion of a project
      * takes first is built on every run, since that conversion could change it.
+     *
+     * <p>If the build of an array fails, the argument does not change and the call fails at runtime.
      *
      * @return the arguments with the built arrays, or the given ones when no array is built
      */
@@ -215,15 +227,30 @@ final class ConstantFolding {
         }
         var shared = arguments;
         for (var i = 0; i < arguments.length; i++) {
-            if (isConstantArray(arguments[i]) && isSafe(conversionOf(caller, i))) {
+            var array = isSafe(conversionOf(caller, i)) ? sharedArray(arguments[i]) : null;
+            if (array != null) {
                 shared = shared == arguments ? arguments.clone() : shared;
-                shared[i] = ConstantBoundNode.built(arguments[i],
-                        arguments[i].evaluate(new SimpleRuntimeEnv()),
-                        arguments[i].getType(),
-                        bindingContext);
+                shared[i] = ConstantBoundNode.built(arguments[i], array, arguments[i].getType(), bindingContext);
             }
         }
         return shared;
+    }
+
+    /**
+     * The array that the node gives on every run.
+     *
+     * <p>The result is {@code null} when the runs can get different arrays, or when the node fails. This method does
+     * not report the failure.
+     */
+    private static @Nullable Object sharedArray(IBoundNode node) {
+        if (!isConstantArray(node) && !isUncomputedArrayOfTypes(node)) {
+            return null;
+        }
+        try {
+            return node.evaluate(new SimpleRuntimeEnv());
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /**
@@ -295,6 +322,13 @@ final class ConstantFolding {
      */
     private static boolean isSafe(@Nullable IOpenCast cast) {
         return cast == null || cast instanceof CompiledValueCast || CastFactory.isBuiltIn(cast);
+    }
+
+    /** Whether the function of the call is pure and all the conversions of its arguments are safe. */
+    private static boolean isRepeatable(MethodBoundNode call) {
+        var caller = call.getMethodCaller();
+        return isPure(caller) && IntStream.range(0, call.getChildren().length)
+                .allMatch(i -> isSafe(conversionOf(caller, i)));
     }
 
     private static String reasonOf(Throwable failure) {

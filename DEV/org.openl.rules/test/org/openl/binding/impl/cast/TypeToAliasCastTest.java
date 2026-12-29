@@ -155,5 +155,10 @@ class TypeToAliasCastTest {
         public Iterator<Object> iterator() {
             return domain.iterator();
         }
+
+        @Override
+        public Object toArray(Class<?> componentType) {
+            return domain.toArray(componentType);
+        }
     }
 }

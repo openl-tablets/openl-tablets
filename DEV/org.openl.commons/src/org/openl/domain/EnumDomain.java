@@ -12,6 +12,8 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+import org.openl.util.CollectionUtils;
+
 /**
  * @author snshor
  */
@@ -36,6 +38,11 @@ public class EnumDomain<T> implements IDomain<T> {
     @Override
     public Iterator<T> iterator() {
         return Collections.unmodifiableSet(index).iterator();
+    }
+
+    @Override
+    public Object toArray(Class<?> componentType) {
+        return CollectionUtils.toArray(index, componentType);
     }
 
     @Override

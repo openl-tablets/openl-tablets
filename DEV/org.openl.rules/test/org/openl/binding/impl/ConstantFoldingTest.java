@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -410,6 +412,69 @@ class ConstantFoldingTest {
         assertEquals("The expression always fails: no values", messages.get(0).getSummary());
     }
 
+    /** A plain assignment calls no method. An operand or an argument can be an assignment. */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {"abs(i = -5); 5", "(i = 5) + 1; 6", "round(x = 2.5, 0); 3.0",
+            "length(s = \"abc\"); 3", "!(b = false); true", "(b = true) && b; true"})
+    void computesACallWithAnAssignmentInIt(String expression, String result) {
+        for (var executionMode : new boolean[]{false, true}) {
+            assertEquals(result, String.valueOf(compile(expression, executionMode).run(ARGUMENTS)), expression);
+        }
+    }
+
+    /** A function that only reads an array changes no element of it, so every run can pass the same dates. */
+    @Test
+    void sharesAnArrayOfDatesWithAFunctionThatOnlyReadsIt() throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var arguments = new IBoundNode[]{callOf("dates")};
+
+        var shared = ConstantFolding.share(reader("count"), arguments, bindingContext)[0];
+
+        assertInstanceOf(ConstantBoundNode.class, shared);
+        assertArrayEquals(new Date[]{new Date(0)}, (Date[]) shared.evaluate(new SimpleRuntimeEnv()));
+        assertSame(shared.evaluate(new SimpleRuntimeEnv()), shared.evaluate(new SimpleRuntimeEnv()));
+        assertSame(arguments, ConstantFolding.share(reader("first"), arguments, bindingContext));
+    }
+
+    @Test
+    void sharesNoArrayThatFails() throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var arguments = new IBoundNode[]{callOf("failing")};
+
+        assertSame(arguments, ConstantFolding.share(reader("count"), arguments, bindingContext));
+    }
+
+    /** A rule can change a date, so every run computes a value that comes from the dates. */
+    @Test
+    void computesNoValueOfAnArrayOfDates() throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var dates = callOf("dates");
+        var count = new MethodBoundNode(dates.getSyntaxNode(), reader("count"), dates);
+
+        assertSame(count, ConstantFolding.fold(count, bindingContext));
+    }
+
+    /** An object and a conversion of a project can give another array on the next run. */
+    @Test
+    void sharesNoArrayThatDependsOnMoreThanTheType() throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var dates = callOf("dates");
+        var written = dates.getSyntaxNode();
+        var type = dates.getChildren()[0];
+        var ofAnObject = new IBoundNode[]{new MethodBoundNode(written,
+                new LiteralBoundNode(written, "owner", JavaOpenClass.STRING), dates.getMethodCaller(), type)};
+        var converting = new IBoundNode[]{new MethodBoundNode(written,
+                new CastingMethodCaller(dates.getMethodCaller().getMethod(), new IOpenCast[]{PROJECT_CAST}), type)};
+
+        assertSame(ofAnObject, ConstantFolding.share(reader("count"), ofAnObject, bindingContext));
+        assertSame(converting, ConstantFolding.share(reader("count"), converting, bindingContext));
+    }
+
+    /** The pure function of {@link ArraysOfTypes} that takes an array. */
+    private static JavaOpenMethod reader(String function) throws NoSuchMethodException {
+        return new JavaOpenMethod(ArraysOfTypes.class.getMethod(function, Object[].class));
+    }
+
     /** The call of a pure function of {@link ArraysOfTypes} with a type alone. */
     private static MethodBoundNode callOf(String function) throws NoSuchMethodException {
         var method = new JavaOpenMethod(ArraysOfTypes.class.getMethod(function, IOpenClass.class));
@@ -417,14 +482,12 @@ class ConstantFoldingTest {
         return new MethodBoundNode(written, method, new TypeBoundNode(written, JavaOpenClass.STRING));
     }
 
-    /** Pure functions of the test, which give an array for a type alone. */
+    /** Pure functions of the test. They give an array for a type alone, or they read an array. */
     // The type is what makes the call one of types alone: the functions give the same array for any type
     @SuppressWarnings("java:S1172")
     @Pure
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class ArraysOfTypes {
-
-        private ArraysOfTypes() {
-        }
 
         public static int[][] nested(IOpenClass type) {
             return new int[][]{{1, 2}};
@@ -441,6 +504,14 @@ class ConstantFoldingTest {
 
         public static String[] failing(IOpenClass type) {
             throw new IllegalStateException("no values");
+        }
+
+        public static int count(Object[] array) {
+            return array.length;
+        }
+
+        public static Object first(Object[] array) {
+            return array[0];
         }
     }
 
