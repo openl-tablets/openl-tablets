@@ -1274,6 +1274,12 @@ To create a table:
      an IntRange, and for a vocabulary the first value that vocabulary offers — so a table created untouched is a
      table that works. A cell of another datatype or of a collection has no example value and opens empty. If the
      table needs a value there, **Create** stays disabled until you enter it.
+   - While you do not change the grid, the example follows the types. For example, the Output cell changes from `TRUE`
+     to `1` when you change **Result Type** from Boolean to Integer. After you change the grid, your values stay when you
+     change one of these types.
+   - Some changes replace the whole grid, with your values. They are another table type, **Datatype**, tested table or
+     type of a Vocabulary. In a Smart Rules, Simple Rules or lookup table, the dialog also replaces it when
+     you add or remove an argument. An argument without a type or a name counts as removed.
    - A Test, Run or Data table can be created without a row of values. So can a Smart Rules or Simple Rules table when
      no column has an example value. When **Result Type** is a datatype, each of its fields is a column. If you clear an
      example row that had values, **Create** stays disabled. Every other table needs at least one filled row.

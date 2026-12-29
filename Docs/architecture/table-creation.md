@@ -202,6 +202,14 @@ reference to a row of a Data table there. No table holds that row yet, so the cr
 The dialog applies this rule to each cell. The rule covers Vocabulary values, a Test table's arguments, a Data table's
 fields, a lookup's axes and a signature's result.
 
+The example follows the signature. When the result type or the type of an argument changes, the dialog writes a new
+example, unless the author changed the grid. The values that the author entered then stay in the columns that remain.
+
+Some changes replace the whole grid, with the values of the author. These are another table type, Datatype, tested table
+or Vocabulary type. In a Smart Rules, Simple Rules or lookup table, a different number of complete arguments does this
+too. The columns move then, and the values no longer match them. An argument without a type or a name is not complete.
+The author who clears the type of an argument thus also replaces the grid.
+
 The whole example row can stay empty. For example, a Test of a Spreadsheet without arguments has only a column of the
 type `SpreadsheetResult`. The dialog then creates a Test, Run or Data table without a row of values. The names and the
 titles of the fields already make a table that compiles. A Smart Rules or Simple Rules table without any example value
