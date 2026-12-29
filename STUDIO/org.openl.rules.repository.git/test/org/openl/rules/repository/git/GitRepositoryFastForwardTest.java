@@ -1,7 +1,10 @@
 package org.openl.rules.repository.git;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.openl.rules.repository.git.TestGitUtils.commitAndPush;
 import static org.openl.rules.repository.git.TestGitUtils.createFileData;
@@ -17,6 +20,7 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.transport.RefSpec;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +57,7 @@ class GitRepositoryFastForwardTest {
         otherFolder = new File(root, "other");
         other = Git.cloneRepository().setURI(uri).setDirectory(otherFolder).call();
         createNewFile(otherFolder, "changed.txt", "old");
+        createNewFile(otherFolder, "deleted.txt", "old");
         commitAndPush(other, MASTER);
         other.branchCreate().setName(UNRELATED).call();
         other.push().add(UNRELATED).call();
@@ -65,6 +70,121 @@ class GitRepositoryFastForwardTest {
         repo = TestGitUtils.openRepository("design", uri, localFolder, repositoriesFolder.getAbsolutePath(), MASTER,
                 true, true);
         local = Git.open(localFolder);
+    }
+
+    @Test
+    void aBranchFollowsTheServerWithoutACheckout() throws IOException, GitAPIException {
+        saveMine("mine");
+        var masterTip = tip(MASTER);
+        var pushed = changeFeature("new");
+
+        assertEquals(masterTip, repo.getLastRevision());
+
+        assertEquals(pushed, tip(FEATURE));
+        assertEquals("new", read(repo.forBranch(FEATURE), "feature.txt"));
+        assertEquals(MASTER, local.getRepository().getBranch(), "The work tree stays on its branch");
+        assertFalse(new File(workTree(), "feature.txt").exists());
+        var reflog = local.reflog().setRef(Constants.R_HEADS + FEATURE).call().iterator().next();
+        assertEquals(pushed, reflog.getNewId());
+        assertEquals("fast-forward from origin", reflog.getComment());
+    }
+
+    @Test
+    void aSaveKeepsTheChangesOfAFastForwardedBranch() throws IOException, GitAPIException {
+        // The work tree and the index stand on the branch the server moves.
+        saveMine("mine");
+        var pushed = changeMaster();
+        assertEquals(pushed, repo.getLastRevision());
+
+        saveMine("saved");
+
+        var saved = local.getRepository().parseCommit(tip(MASTER));
+        assertEquals(1, saved.getParentCount());
+        assertEquals(pushed, saved.getParent(0));
+        assertEquals("saved", read(repo, "mine.txt"));
+        assertEquals("new", read(repo, "changed.txt"));
+        assertEquals("new", read(repo, "added.txt"));
+        assertNull(repo.check("deleted.txt"));
+        assertTrue(local.status().call().isClean());
+    }
+
+    @Test
+    void aSaveFollowsAFileReplacedByAFolderAndBack() throws IOException, GitAPIException {
+        saveMine("1");
+        var untracked = createNewFile(workTree(), "untracked.txt", "kept");
+        other.checkout().setName(MASTER).call();
+        other.pull().call();
+        other.rm().addFilepattern("changed.txt").call();
+        createNewFile(new File(otherFolder, "changed.txt/in"), "z.txt", "in a folder");
+        commitAndPush(other, MASTER);
+        repo.getLastRevision();
+
+        saveMine("2");
+
+        assertEquals("2", read(repo, "mine.txt"));
+        assertEquals("in a folder", read(repo, "changed.txt/in/z.txt"));
+
+        other.pull().call();
+        other.rm().addFilepattern("changed.txt/in/z.txt").call();
+        createNewFile(otherFolder, "changed.txt", "a file again");
+        commitAndPush(other, MASTER);
+        repo.getLastRevision();
+
+        saveMine("3");
+
+        assertEquals("3", read(repo, "mine.txt"));
+        assertEquals("a file again", read(repo, "changed.txt"));
+        assertTrue(untracked.exists(), "Only the files of the repository are written anew");
+    }
+
+    @Test
+    void aBranchLeftBehindAFetchedCommitCatchesUp() throws IOException, GitAPIException {
+        var pushed = changeMaster();
+        local.fetch().call();
+
+        assertEquals(pushed, repo.getLastRevision());
+
+        assertEquals("new", read(repo, "changed.txt"));
+    }
+
+    @Test
+    void aBranchWithItsOwnCommitsIsNotMoved() throws IOException, GitAPIException {
+        local.checkout().setName(FEATURE).call();
+        var unpushed = local.commit().setAllowEmpty(true).setMessage("Not pushed").call();
+        local.checkout().setName(MASTER).call();
+        changeFeature("new");
+
+        repo.getLastRevision();
+
+        assertEquals(unpushed, tip(FEATURE));
+    }
+
+    @Test
+    void aBranchKnownOnlyOnTheServerDoesNotStopTheOthers() throws IOException, GitAPIException {
+        local.branchDelete().setBranchNames(FEATURE).setForce(true).call();
+        var feature = changeFeature("new");
+        var master = changeMaster();
+
+        assertEquals(master, repo.getLastRevision());
+
+        assertNull(tip(FEATURE));
+        assertEquals(feature, repo.forBranch(FEATURE).getLastRevision());
+    }
+
+    @Test
+    void anOperationOnABranchDeletedOnTheServerLeavesTheOthersReadable() throws IOException, GitAPIException {
+        var feature = repo.forBranch(FEATURE);
+        other.checkout().setName(MASTER).call();
+        other.push().setRefSpecs(new RefSpec(":" + Constants.R_HEADS + FEATURE)).call();
+        repo.getLastRevision();
+
+        // Leaves the work tree on the branch that has no commits any more
+        assertFalse(feature.delete(createFileData("feature.txt", "old")));
+
+        assertEquals("old", read(repo, "changed.txt"));
+        saveMine("mine");
+        assertEquals("mine", read(repo, "mine.txt"));
+        assertNull(tip(FEATURE));
     }
 
     @Test
@@ -99,6 +219,7 @@ class GitRepositoryFastForwardTest {
 
         assertEquals(before, tip(MASTER));
         assertEquals(rewritten, tip(FEATURE), "The other branch is not reset");
+        assertTrue(new File(workTree(), "deleted.txt").exists(), "The files are written anew only when it helps");
     }
 
     @Test
@@ -164,8 +285,21 @@ class GitRepositoryFastForwardTest {
         return commitAndPush(other, FEATURE);
     }
 
+    private ObjectId changeMaster() throws IOException, GitAPIException {
+        other.checkout().setName(MASTER).call();
+        other.pull().call();
+        writeText(new File(otherFolder, "changed.txt"), "new");
+        createNewFile(otherFolder, "added.txt", "new");
+        other.rm().addFilepattern("deleted.txt").call();
+        return commitAndPush(other, MASTER);
+    }
+
     private ObjectId tip(String branch) throws IOException {
         return local.getRepository().resolve(Constants.R_HEADS + branch);
+    }
+
+    private File workTree() {
+        return local.getRepository().getWorkTree();
     }
 
     private static String read(GitRepository repository, String path) throws IOException {

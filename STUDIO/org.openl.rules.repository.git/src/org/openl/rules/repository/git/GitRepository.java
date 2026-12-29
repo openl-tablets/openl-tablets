@@ -36,6 +36,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -62,6 +64,7 @@ import org.eclipse.jgit.api.MergeCommand;
 import org.eclipse.jgit.api.MergeResult;
 import org.eclipse.jgit.api.PushCommand;
 import org.eclipse.jgit.api.ResetCommand;
+import org.eclipse.jgit.api.errors.CheckoutConflictException;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.JGitInternalException;
 import org.eclipse.jgit.api.errors.RefAlreadyExistsException;
@@ -69,6 +72,7 @@ import org.eclipse.jgit.api.errors.TransportException;
 import org.eclipse.jgit.diff.DiffEntry;
 import org.eclipse.jgit.diff.DiffFormatter;
 import org.eclipse.jgit.dircache.DirCache;
+import org.eclipse.jgit.dircache.DirCacheCheckout;
 import org.eclipse.jgit.errors.AmbiguousObjectException;
 import org.eclipse.jgit.errors.CorruptObjectException;
 import org.eclipse.jgit.errors.IncorrectObjectTypeException;
@@ -83,6 +87,7 @@ import org.eclipse.jgit.internal.storage.file.GC;
 import org.eclipse.jgit.internal.storage.file.LockFile;
 import org.eclipse.jgit.lfs.BuiltinLFS;
 import org.eclipse.jgit.lfs.LfsBlobFilter;
+import org.eclipse.jgit.lfs.LfsPointer;
 import org.eclipse.jgit.lib.AnyObjectId;
 import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.lib.ConfigConstants;
@@ -120,6 +125,8 @@ import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.treewalk.AbstractTreeIterator;
 import org.eclipse.jgit.treewalk.CanonicalTreeParser;
 import org.eclipse.jgit.treewalk.EmptyTreeIterator;
+import org.eclipse.jgit.treewalk.FileTreeIterator;
+import org.eclipse.jgit.treewalk.NameConflictTreeWalk;
 import org.eclipse.jgit.treewalk.TreeWalk;
 import org.eclipse.jgit.treewalk.filter.AndTreeFilter;
 import org.eclipse.jgit.treewalk.filter.PathFilter;
@@ -248,6 +255,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private ReadWriteLock repositoryLock = new ReentrantReadWriteLock();
     private ReentrantLock remoteRepoLock = new ReentrantLock();
+    /** The locks of the LFS files by their ids. A lock is kept for each file read since the start. */
+    private ConcurrentMap<String, Lock> lfsDownloadLocks = new ConcurrentHashMap<>();
 
     private boolean closed;
     /** Whether this is a view of a branch, which shares the Git and the monitor of the repository it is made from. */
@@ -1070,9 +1079,17 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return folderCommits;
     }
 
+    /**
+     * Whether the repository has no commits.
+     *
+     * <p>HEAD without a commit does not tell it alone: an operation on a branch the Git server has deleted leaves HEAD
+     * on that branch, while the other branches keep their commits.
+     */
     private boolean isEmpty() throws IOException {
-        var headRef = git().getRepository().exactRef(Constants.HEAD);
-        return headRef == null || headRef.getObjectId() == null;
+        var repository = git().getRepository();
+        var headRef = repository.exactRef(Constants.HEAD);
+        return (headRef == null || headRef.getObjectId() == null)
+                && repository.getRefDatabase().getRefsByPrefix(Constants.R_HEADS).isEmpty();
     }
 
     private ObjectId resolveBranchId() throws IOException {
@@ -1211,21 +1228,33 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return branchesChanged;
     }
 
-    /**
-     * @return true if the fast-forwarded branch is not the branch of this repository
-     */
-    private boolean fastForward(TrackingRefUpdate refUpdate) throws GitAPIException, IOException {
-        if (!isEmpty()) {
-            checkoutForced(refUpdate.getRemoteName());
-        }
-        // It's assumed that we don't have unpushed commits at this point so there must be no additional
-        // merge
-        // while checking last revision. Accept only fast forwards.
-        git().merge()
-                .include(refUpdate.getNewObjectId())
-                .setFastForward(MergeCommand.FastForwardMode.FF_ONLY)
-                .call();
+    /** @return true if the fast-forwarded branch is not the branch of this repository */
+    private boolean fastForward(TrackingRefUpdate refUpdate) throws IOException {
+        moveForward(refUpdate.getRemoteName(), refUpdate.getNewObjectId());
         return isOtherBranch(refUpdate.getRemoteName());
+    }
+
+    /**
+     * Moves the local branch to the fetched commit.
+     *
+     * <p>Only the reference moves. The shared work tree and its index stay as they are, even when they stand on this
+     * branch, so every change must check its branch out by force first.
+     *
+     * <p>A branch that already has the commit, or has commits of its own, stays where it is. A branch without a local
+     * one is not created: that happens when it is first used.
+     */
+    private void moveForward(String refName, ObjectId fetched) throws IOException {
+        var update = git().getRepository().updateRef(refName);
+        var local = update.getOldObjectId();
+        if (local == null || isMergedInto(fetched, local, false)) {
+            return;
+        }
+        update.setNewObjectId(fetched);
+        update.setRefLogMessage("fast-forward from origin", false);
+        var result = update.update();
+        if (result != RefUpdate.Result.FAST_FORWARD) {
+            log.warn("Cannot fast-forward '{}' from {} to {}: {}", refName, local.name(), fetched.name(), result);
+        }
     }
 
     /**
@@ -1273,7 +1302,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      *
      * @return true if the updated branch is not the branch of this repository
      */
-    private boolean forceUpdateBranch(TrackingRefUpdate refUpdate) throws GitAPIException {
+    private boolean forceUpdateBranch(TrackingRefUpdate refUpdate) throws GitAPIException, IOException {
         if (!refUpdate.getRemoteName().startsWith(Constants.R_HEADS)) {
             return false;
         }
@@ -1298,7 +1327,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return !(Constants.R_HEADS + branch).equals(remoteName);
     }
 
-    private void fastForwardNotMergedCommits(FetchResult fetchResult) throws IOException, GitAPIException {
+    private void fastForwardNotMergedCommits(FetchResult fetchResult) throws IOException {
         // Support the case when for some reason commits were fetched but not merged to current branch earlier.
         // In this case fetchResult.getTrackingRefUpdates() can be empty.
         // If everything is merged into current branch, this method does nothing.
@@ -1323,8 +1352,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                         branch,
                         heads.local().name(),
                         heads.advertised().name());
-                checkoutForced(branch);
-                git().merge().include(heads.advertised()).setFastForward(MergeCommand.FastForwardMode.FF_ONLY).call();
+                moveForward(Constants.R_HEADS + branch, heads.advertised());
             }
         }
     }
@@ -2222,7 +2250,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             if (ObjectId.isId(fullBranch)) {
                 // Detached HEAD. Just checkout to current branch and reset working dir.
                 log.debug("Found detached HEAD: {}.", fullBranch);
-                git().checkout().setName(branch).setForced(true).call();
+                checkoutForced(branch);
             } else {
                 var resetCommand = git().reset().setMode(ResetCommand.ResetType.HARD);
                 // If commit is not merged to our branch, it's detached - in this case no need to reset commit tree.
@@ -2328,8 +2356,55 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         git().clean().setCleanDirectories(true).setForce(true).setIgnore(false).call();
     }
 
-    private void checkoutForced(String branch) throws GitAPIException {
-        git().checkout().setName(branch).setForced(true).call();
+    /**
+     * Checks out the branch or the revision and discards the changes of the work tree.
+     *
+     * <p>Git cannot replace a file by a folder of the same name, or a folder by a file, when the work tree is left at
+     * another revision. All files of the repository are written anew then.
+     */
+    private void checkoutForced(String branch) throws GitAPIException, IOException {
+        try {
+            git().checkout().setName(branch).setForced(true).call();
+        } catch (CheckoutConflictException | JGitInternalException e) {
+            if (!hasFileFolderConflict(branch)) {
+                throw e;
+            }
+            log.warn("Cannot check out '{}' over the current work tree, its files are written anew.", branch, e);
+            removeTrackedFiles();
+            git().checkout().setName(branch).setForced(true).call();
+        }
+    }
+
+    /** Whether a file of the work tree has the name of a folder of the branch, or a folder has the name of a file. */
+    private boolean hasFileFolderConflict(String branch) throws IOException {
+        var repository = git().getRepository();
+        try (var walk = new NameConflictTreeWalk(repository)) {
+            walk.addTree(repository.resolve(branch + "^{tree}"));
+            walk.addTree(new FileTreeIterator(repository));
+            while (walk.next()) {
+                if (walk.isDirectoryFileConflict()) {
+                    return true;
+                }
+                if (walk.isSubtree()) {
+                    walk.enterSubtree();
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Removes the files of the index from the work tree and from the index. The other files stay. */
+    private void removeTrackedFiles() throws IOException {
+        var repository = git().getRepository();
+        var dirCache = repository.lockDirCache();
+        try {
+            // No tree to check out: every file of the index is removed
+            var checkout = new DirCacheCheckout(repository, dirCache, null);
+            checkout.setFailOnConflict(false);
+            checkout.checkout();
+        } finally {
+            dirCache.unlock();
+        }
     }
 
     // A branch is configured by an administrator or checked by isValidRefName in forBranch; taint analysis misses it.
@@ -4141,6 +4216,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         repo.git.set(git());
         repo.repositoryLock = repositoryLock; // must be common for all instances because git
         // repository is same
+        repo.lfsDownloadLocks = lfsDownloadLocks; // must be common for all instances because LFS files are same
         repo.remoteRepoLock = remoteRepoLock; // must be common for all instances because git
         // repository is same
         repo.monitor = monitor;
@@ -4480,11 +4556,30 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
+    /**
+     * The content of a file kept in LFS in place of its pointer, or the file itself when it is no pointer.
+     *
+     * <p>The first read of the content downloads it. The other reads of the same content wait, as they would find a
+     * part of it otherwise.
+     */
     private ObjectLoader downloadLfs(ObjectLoader loader) throws IOException {
-        if (!useLFS) {
+        var pointer = useLFS ? lfsPointerOf(loader) : null;
+        if (pointer == null) {
             return loader;
         }
-        return LfsBlobFilter.smudgeLfsBlob(git().getRepository(), loader);
+        var lock = lfsDownloadLocks.computeIfAbsent(pointer.getOid().name(), id -> new ReentrantLock());
+        lock.lock();
+        try {
+            return LfsBlobFilter.smudgeLfsBlob(git().getRepository(), loader);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private static @Nullable LfsPointer lfsPointerOf(ObjectLoader loader) throws IOException {
+        try (var stream = loader.openStream()) {
+            return LfsPointer.parseLfsPointer(stream);
+        }
     }
 
     private void configureBuiltInLFS(Repository repository) throws IOException {
