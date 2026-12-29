@@ -532,8 +532,8 @@ describe('CreateTableModal', () => {
         const country = screen.getByTestId('create-table-cell-0-0')
         expect(within(country).getAllByRole('option').map(option => option.getAttribute('value')))
             .toEqual(['', 'USA', 'Canada'])
-        // An empty condition is a legal one, so nothing keeps the table from being created.
-        expect(country).toHaveValue('')
+        // The untouched example takes a value of the new type.
+        expect(country).toHaveValue('USA')
         expect(createButton()).toBeEnabled()
     })
     it('offers the values of a vocabulary selected as the Rules result type', async () => {
@@ -562,6 +562,7 @@ describe('CreateTableModal', () => {
         await user.clear(screen.getByTestId('create-table-result-type'))
         await user.type(screen.getByTestId('create-table-result-type'), 'Customer')
         expect(await screen.findByTestId('create-table-cell-0-1')).toBeInTheDocument()
+        await user.type(screen.getByTestId('create-table-cell-0-0'), 'Mine')
 
         await user.clear(screen.getByTestId('create-table-result-type'))
         await user.type(screen.getByTestId('create-table-result-type'), 'ExternalResult')
@@ -572,8 +573,47 @@ describe('CreateTableModal', () => {
         expect(mockCreateTable.mock.calls[0]![1].table.source.map(row => row.map(cell => cell.value))).toEqual([
             ['SmartRules ExternalResult NewTable()'],
             ['Output'],
-            ['TRUE'],
+            ['Text1Mine'],
         ])
+    })
+    // The value of the previous type does not compile, or keeps Create disabled. See EPBDS-17593.
+    it.each(['rules', 'simpleRules', 'simpleLookup'])(
+        'lets the untouched example of a %s table follow the Result Type', async preset => {
+            const user = userEvent.setup({ delay: null })
+            render(<CreateTableModal />)
+            await openModal()
+            await waitFor(() => expect(screen.getByTestId('create-table-type')).toHaveValue('datatype'))
+
+            await enterTableName(user)
+            await user.selectOptions(screen.getByTestId('create-table-type'), preset)
+            await user.type(screen.getByTestId('create-table-argument-type-0'), 'String')
+            await user.type(screen.getByTestId('create-table-argument-name-0'), 'code')
+            const output = () => screen.getByTestId('create-table-cell-0-1')
+            expect(output()).toHaveValue('TRUE')
+
+            await user.clear(screen.getByTestId('create-table-result-type'))
+            await user.type(screen.getByTestId('create-table-result-type'), 'Integer')
+            expect(output()).toHaveValue(1)
+            expect(createButton()).toBeEnabled()
+
+            await user.type(screen.getByTestId('create-table-result-type'), '[[]')
+            expect(output()).toHaveValue('')
+            expect(createButton()).toBeEnabled()
+        }
+    )
+    it('keeps the values the author entered when the Result Type changes', async () => {
+        const user = userEvent.setup({ delay: null })
+        render(<CreateTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('create-table-type')).toHaveValue('datatype'))
+
+        await enterTableName(user)
+        await user.selectOptions(screen.getByTestId('create-table-type'), 'rules')
+        await user.selectOptions(screen.getByTestId('create-table-cell-0-1'), 'FALSE')
+        await user.clear(screen.getByTestId('create-table-result-type'))
+        await user.type(screen.getByTestId('create-table-result-type'), 'String')
+
+        expect(screen.getByTestId('create-table-cell-0-1')).toHaveValue('FALSE')
     })
 
     it('spreads Lookup arguments over both axes and merges the corner they meet in', async () => {

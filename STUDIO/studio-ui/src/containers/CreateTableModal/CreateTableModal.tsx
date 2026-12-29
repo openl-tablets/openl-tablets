@@ -143,6 +143,8 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
      */
     const setRows = useCallback((next: SetStateAction<TableCellValue[][]>) => setGrid(current =>
         regrid(typeof next === 'function' ? next(current.rows) : next, current.keys, current.nextKey)), [])
+    // The example the dialog wrote last. The grid holds these very rows until the author changes it.
+    const example = useRef<TableCellValue[][] | null>(null)
     const sheetLoader = useSheetLoader(t('project:create_table_modal.options_load_failed'))
     const { sheets, sheetName, setSheetName } = sheetLoader
     // Identifies the latest choice of a table to exercise: the list of callable tables asked for by a type the
@@ -228,14 +230,19 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         return normalizeRows(grown, width, minimumRows(forPreset, nextContext))
     }
 
-    /** `seed` replaces the current rows; left out, the rows already entered are kept and only re-measured. */
-    const resizeRows = (
-        forPreset: TablePreset,
-        nextContext: TableBuildContext,
-        seed?: TableCellValue[][]
-    ) => {
-        setRows(current => measureRows(forPreset, nextContext, seed ?? current))
+    /** Replaces the rows with the example of the table type. */
+    const showExample = (forPreset: TablePreset, nextContext: TableBuildContext) => {
+        example.current = measureRows(forPreset, nextContext, initialRows(forPreset, nextContext))
+        setRows(example.current)
     }
+
+    /** Fits the rows the author entered to the columns of the table type. */
+    const resizeRows = (forPreset: TablePreset, nextContext: TableBuildContext) => {
+        setRows(current => measureRows(forPreset, nextContext, current))
+    }
+
+    /** Whether the grid still shows the example as the dialog wrote it. */
+    const isExampleUntouched = () => rows === example.current
 
     /** `index` is the dialog's own, unless the types have just arrived. */
     const resetRowsForPreset = (nextPreset: TablePreset, nextDatatypeName: string, index = typeIndex) => {
@@ -251,7 +258,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
             targetColumns: [],
             vocabularyValues: index.vocabularyValues,
         }
-        resizeRows(nextPreset, nextContext, initialRows(nextPreset, nextContext))
+        showExample(nextPreset, nextContext)
     }
 
     /**
@@ -275,7 +282,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
             targetColumns: structure.columns,
             vocabularyValues: index.vocabularyValues,
         }
-        setRows(measureRows(nextPreset, nextContext, initialRows(nextPreset, nextContext)))
+        showExample(nextPreset, nextContext)
         if (updateTableName) {
             // A generated table is named after the table it exercises; the author is free to rename it.
             const generated = targetTableName(table.name, nextPreset)
@@ -555,7 +562,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         }
     }
 
-    // Only these derive their columns from the signature; every other type keeps the grid it already has.
+    // Only these derive their columns from the signature.
     const columnsFollowSignature = preset === 'smartRules' || preset === 'simpleRules' || isLookup(preset)
 
     const resizeRowsForArguments = (nextArguments: TableArgument[]) => {
@@ -569,11 +576,11 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         // Re-measuring only pads or truncates at the right edge, which would leave every value one column from
         // where it was typed — an output read as an input. So the example is rebuilt instead. Renaming an argument
         // changes nothing about the shape, and rebuilding then would throw away everything typed so far, one
-        // keystroke at a time.
+        // keystroke at a time. An example the author has not changed holds nothing to lose, so it always follows.
         const shapeChanged = completeNextArguments.length !== currentArguments.length
-        if (shapeChanged) {
+        if (shapeChanged || isExampleUntouched()) {
             // Each column of the rebuilt example holds a value of its argument's type, a vocabulary's among them.
-            resizeRows(preset, nextContext, initialRows(preset, nextContext))
+            showExample(preset, nextContext)
             return
         }
         const typesChanged = completeNextArguments.some((argument, index) =>
@@ -600,20 +607,17 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
 
     const handleResultTypeChange = (value: string) => {
         setResultType(value)
-        if (!columnsFollowSignature) {
-            return
+        const nextContext = { ...context, resultType: value, resultFields: typeIndex.fieldsOf(value) ?? [] }
+        if (isExampleUntouched()) {
+            // The value of the previous type may not compile.
+            showExample(preset, nextContext)
+        } else if (columnsFollowSignature && namesAType(value)) {
+            // The field is free text, so every keystroke on the way to a name arrives here. A name the project does
+            // not declare yet has no fields, and resizing to it would narrow the grid to the single fallback column
+            // and drop whatever was typed in the others for good. The columns follow a name that resolves; the rest
+            // just type.
+            resizeRows(preset, nextContext)
         }
-        // The field is free text, so every keystroke on the way to a name arrives here. A name the project does not
-        // declare yet has no fields, and resizing to it would narrow the grid to the single fallback column and drop
-        // whatever was typed in the others for good. The columns follow a name that resolves; the rest just type.
-        if (!namesAType(value)) {
-            return
-        }
-        // Trimmed, exactly as `namesAType` accepted it: types are keyed on the name the project declares, and looking
-        // one up with the author's trailing space would find no fields and collapse the grid to its one fallback
-        // column, discarding whatever was typed in the others.
-        const declared = value.trim()
-        resizeRows(preset, { ...context, resultType: declared, resultFields: typeIndex.fieldsOf(declared) ?? [] })
     }
 
     /**
@@ -702,13 +706,13 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
     const handleDatatypeChange = (value: string) => {
         setDatatypeName(value)
         const nextContext = { ...context, datatypeName: value, dataFields: typeIndex.fieldsOf(value) ?? [] }
-        resizeRows('data', nextContext, initialRows('data', nextContext))
+        showExample('data', nextContext)
     }
 
     const handleVocabularyTypeChange = (value: string) => {
         setVocabularyType(value)
         const nextContext = { ...context, vocabularyType: value }
-        resizeRows('vocabulary', nextContext, initialRows('vocabulary', nextContext))
+        showExample('vocabulary', nextContext)
     }
 
     const handleTargetChange = (tableId: string) => {

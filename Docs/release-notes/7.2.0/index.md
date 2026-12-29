@@ -570,6 +570,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the example values of a new Data table cleared when another **Datatype** was selected for it.
 * Fixed a new table with a datatype or an array that did not compile when it was created without changes. Its example
   value was a reference to a row that did not exist. The cell of such a value is now empty.
+* Fixed the example value of a new Rules, Smart Rules, Simple Rules or lookup table that kept the previous type when
+  **Result Type** or the type of an argument changed. Such a table did not compile, or **Create** stayed disabled.
 * Fixed a new project from an archive suggesting the name of a dependency when its `rules.xml` lists the
   dependencies before the name of the project.
 * Fixed typing a part of a name into **Tested Table** of a new Test or Run table finding no table.
