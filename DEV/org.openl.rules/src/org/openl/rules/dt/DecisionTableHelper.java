@@ -706,7 +706,7 @@ public final class DecisionTableHelper {
                 var parameters = dtColumnsDefinition.getParameters(title);
                 var parameterNames = new ArrayList<String>();
                 var typeOfColumns = new ArrayList<IOpenClass>();
-                var totalColumnsUnder = getTotalColumnsUnder(originalTable, c);
+                var excessColumns = Math.max(0, getTotalColumnsUnder(originalTable, c) - parameters.size());
                 for (var param : parameters) {
                     IOpenClass paramType = writeReturnParameter(grid,
                             declaredReturn,
@@ -715,12 +715,13 @@ public final class DecisionTableHelper {
                             parameterNames,
                             module);
                     typeOfColumns.add(paramType);
-                    c = nextReturnParameterColumn(originalTable,
-                            grid,
-                            c,
-                            paramType,
-                            totalColumnsUnder - parameters.size(),
-                            lookupReturnHeader);
+                    var columns = 1;
+                    if (paramType != null && paramType.isArray()) {
+                        // The first array takes all the remaining columns
+                        columns += excessColumns;
+                        excessColumns = 0;
+                    }
+                    c = nextReturnParameterColumn(originalTable, grid, c, columns, lookupReturnHeader);
                 }
                 if (!bindingContext.isExecutionMode()) {
                     writeMetaInfoForDeclaredReturn(tableSyntaxNode,
@@ -783,35 +784,28 @@ public final class DecisionTableHelper {
     }
 
     /**
-     * Merges the cells of a return parameter. An array typed parameter also takes the columns that are left over
-     * after every parameter got its own.
+     * Merges the cells of a return parameter.
      *
+     * @param columns the number of table columns that the parameter takes. A merged cell is one column.
      * @return the column that follows the columns of the parameter
      */
     private static int nextReturnParameterColumn(ILogicalTable originalTable,
                                                  VirtualGrid grid,
                                                  int c,
-                                                 IOpenClass paramType,
-                                                 int excessColumns,
+                                                 int columns,
                                                  boolean lookupReturnHeader) {
         if (lookupReturnHeader) {
             return c + 1;
         }
         var h = originalTable.getSource().getCell(c, 0).getHeight();
-        var w1 = originalTable.getSource().getCell(c, h).getWidth();
-        if (paramType != null && paramType.isArray()) {
-            // If we have more columns than parameters use excess columns for array typed parameter
-            var tmpC = c;
-            for (var i = 0; i < excessColumns; i++) {
-                var w2 = originalTable.getSource().getCell(tmpC, h).getWidth();
-                w1 += w2;
-                tmpC += w2;
-            }
+        var width = 0;
+        for (var i = 0; i < columns; i++) {
+            width += originalTable.getSource().getCell(c + width, h).getWidth();
         }
-        if (w1 > 1) {
-            grid.addMergedRegion(new GridRegion(2, c, 2, c + w1 - 1));
+        if (width > 1) {
+            grid.addMergedRegion(new GridRegion(2, c, 2, c + width - 1));
         }
-        return c + w1;
+        return c + width;
     }
 
     private static void writeMetaInfoForDeclaredReturn(TableSyntaxNode tableSyntaxNode,
