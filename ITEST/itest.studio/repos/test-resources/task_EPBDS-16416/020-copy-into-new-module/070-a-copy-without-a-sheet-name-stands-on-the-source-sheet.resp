@@ -1,0 +1,14 @@
+HTTP/1.1 201
+Content-Type: application/json
+
+{
+  "id": "***",
+  "tableType": "Rules",
+  "kind": "Rules",
+  "name": "BankLimitIndexNext",
+  "returnType": "Double",
+  "signature": "BankLimitIndexNext (Bank bank, RatingGroup bankRatingGroup)",
+  "file": "${PROJECT_BUSINESS_NAME}/Bank Rating.xlsx",
+  "sheet": "Limit",
+  "pos": "***"
+}
