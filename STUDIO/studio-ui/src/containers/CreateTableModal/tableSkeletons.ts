@@ -510,26 +510,17 @@ const EXAMPLE_VALUES: Readonly<Record<string, string>> = {
 /** The column a Test table compares the call's result against. OpenL knows it by this name. */
 export const EXPECTED_RESULT = '_res_'
 
-/** What an example value is named after: the last segment of a column path, the expected result reading as one. */
-const placeholderName = (path: string): string =>
-    path === EXPECTED_RESULT ? 'result' : path.split('.').at(-1) ?? path
-
 /**
  * The example value a cell of the given type opens with.
  *
- * <p>A scalar gets a value of its own type and a vocabulary the first value it offers, so a table created untouched
- * is a table that compiles. Everything else is a value no cell can spell out — another datatype, a collection, a
- * type this project does not declare — and is written as a reference to the row of a Data table holding it, named
- * after the field that points at it.
+ * <p>A scalar gets a value of its own type. A vocabulary gets the first value it offers.
+ *
+ * <p>Any other type gets an empty cell: another datatype, a collection, a type this project does not declare. A
+ * reference to a row of a Data table does not compile there, because no table holds that row yet.
  */
-const exampleValue = (
-    type: string,
-    path: string,
-    vocabularies: Record<string, string[]> = {}
-): string => {
+const exampleValue = (type: string, vocabularies: Record<string, string[]>): string => {
     const declared = type.trim()
-    return ownValue(EXAMPLE_VALUES, declared) ?? ownValue(vocabularies, declared)?.[0]
-        ?? `${placeholderName(path)}_id_1`
+    return ownValue(EXAMPLE_VALUES, declared) ?? ownValue(vocabularies, declared)?.[0] ?? ''
 }
 
 /** The example row for the table types whose columns are fixed, written out cell by cell. */
@@ -546,24 +537,24 @@ const exampleCells = (forPreset: TablePreset, context: TableBuildContext): Table
     const preset = geometryOf(forPreset, context)
     switch (preset) {
         case 'vocabulary':
-            return [exampleValue(context.vocabularyType, 'value', known)]
+            return [exampleValue(context.vocabularyType, known)]
         case 'rules':
             // The condition the skeleton declares is a Boolean; the result is whatever the signature returns.
-            return ['TRUE', exampleValue(context.resultType, 'result', known)]
+            return ['TRUE', exampleValue(context.resultType, known)]
         case 'smartRules':
         case 'simpleRules': {
             const inputs = completeArguments(context.arguments)
-                .map(argument => exampleValue(argument.type, argument.name, known))
+                .map(argument => exampleValue(argument.type, known))
             const outputs = context.resultFields.length
-                ? context.resultFields.map(field => exampleValue(field.type, field.name, known))
-                : [exampleValue(context.resultType, 'result', known)]
+                ? context.resultFields.map(field => exampleValue(field.type, known))
+                : [exampleValue(context.resultType, known)]
             return [...inputs, ...outputs]
         }
         case 'test':
         case 'run':
-            return context.targetColumns.map(column => exampleValue(column.type, column.name, known))
+            return context.targetColumns.map(column => exampleValue(column.type, known))
         case 'data':
-            return context.dataFields.map(field => exampleValue(field.type, field.name, known))
+            return context.dataFields.map(field => exampleValue(field.type, known))
         default:
             // The rest declare rather than carry values, so their example is written out cell by cell.
             return [...EXAMPLE_ROWS[preset as keyof typeof EXAMPLE_ROWS] ?? []]
@@ -575,7 +566,7 @@ const exampleCells = (forPreset: TablePreset, context: TableBuildContext): Table
  *
  * <p>The example is a placeholder to write over, not a suggestion. An empty grid says nothing about what a row of
  * this table looks like, and a filled one does. Every value matches the type its column declares, so a table
- * created untouched is a table that works.
+ * created untouched is a table that works. A cell stays empty when its type has no example value.
  *
  * <p>A Properties table is the exception: `scope` is not an example but the row without which OpenL rejects the
  * table.
@@ -592,14 +583,14 @@ export const initialRows = (forPreset: TablePreset, context: TableBuildContext):
             const argument = declared[keys + index]
             return [
                 ...new Array<TableCellValue>(keys).fill(''),
-                argument ? exampleValue(argument.type, argument.name, known) : 'Value1',
+                argument ? exampleValue(argument.type, known) : 'Value1',
             ]
         })
         const lookedUpBy = Array.from({ length: keys }, (_, index) => {
             const argument = declared[index]
-            return argument ? exampleValue(argument.type, argument.name, known) : 'Key1'
+            return argument ? exampleValue(argument.type, known) : 'Key1'
         })
-        return [...band, [...lookedUpBy, exampleValue(context.resultType, 'result', known)]]
+        return [...band, [...lookedUpBy, exampleValue(context.resultType, known)]]
     }
     if (preset === 'spreadsheet') {
         return [['Steps', 'Formula'], ['Step1', '= 1']]
@@ -620,6 +611,29 @@ const hasDistinctValues = (rows: TableCellValue[][], column = 0): boolean => {
     return new Set(written).size === written.length
 }
 
+/**
+ * Whether the author has to fill a row of values before the table can be written.
+ *
+ * <p>A Test, Run or Data table needs none. The names and the titles of its fields are rows of their own, and OpenL
+ * compiles the table with only them.
+ *
+ * <p>A Smart Rules or a Simple Rules table needs none when no column has an example value. OpenL compiles its row of
+ * column titles and warns that the table has no rules.
+ */
+const needsRowOfValues = (preset: TablePreset, context: TableBuildContext): boolean => {
+    switch (preset) {
+        case 'test':
+        case 'run':
+        case 'data':
+            return false
+        case 'smartRules':
+        case 'simpleRules':
+            return !isEmptyRow(exampleCells(preset, context))
+        default:
+            return true
+    }
+}
+
 /** The column a Datatype or Constants row names the field it declares in. */
 const FIELD_NAME_COLUMN = 1
 
@@ -629,10 +643,24 @@ const hasFieldNames = (rows: TableCellValue[][]): boolean => rows
     .every(row => Boolean(String(row[FIELD_NAME_COLUMN] ?? '').trim()))
 
 /**
+ * Whether every top row that the table type owns holds a value. A lookup has one for each argument across the top, a
+ * Spreadsheet has the one that names its columns. True for a type that owns no row.
+ */
+const topRowsAreFilled = (
+    preset: TablePreset,
+    context: TableBuildContext,
+    rows: TableCellValue[][]
+): boolean => {
+    const { rows: bandHeight, keys } = headerBand(preset, context)
+    const band = rows.slice(0, bandHeight)
+    return band.length === bandHeight && band.every(row => !isEmptyRow(row.slice(keys)))
+}
+
+/**
  * Tells whether the body carries what the table type needs.
  *
  * <p>Blank rows are never written, so a table whose fixed rows do not already form a legal body would reach OpenL as
- * a lone header. Every type needs a body of some kind: a Datatype its fields, a Vocabulary its values, a Properties
+ * a lone header. Most types need a body of some kind: a Datatype its fields, a Vocabulary its values, a Properties
  * table the row without which OpenL rejects it, a Spreadsheet at least one step.
  *
  * <p>A Datatype or Constants row declares one field, so it has to name it, and no two rows may name the same one.
@@ -655,6 +683,9 @@ export const bodyIsValid = (
         // before the table is written, so that first cell is the one of the first row carrying anything.
         return !isEmptyCell(dropEmptyRows(rows)[0]?.[0] ?? '')
     }
+    if (!needsRowOfValues(preset, context)) {
+        return true
+    }
     if (preset === 'vocabulary') {
         // A vocabulary compiles to a set, so a value repeated in two rows is dropped on compilation with nothing
         // reported anywhere — the row would stay in the sheet meaning nothing. Rejected here instead.
@@ -667,16 +698,28 @@ export const bodyIsValid = (
             && hasFieldNames(rows)
             && hasDistinctValues(rows, FIELD_NAME_COLUMN)
     }
-    const { rows: bandHeight, keys } = headerBand(preset, context)
-    if (!bandHeight) {
-        // A header alone is not a table: a Datatype declares no field, a Vocabulary no value, and a Properties
-        // table is rejected outright by OpenL without the row its JavaDoc below describes.
-        return rows.some(row => !isEmptyRow(row))
+    // A header alone is not a table, so a row below the ones the type owns has to carry something.
+    return topRowsAreFilled(preset, context, rows)
+        && rows.slice(headerBand(preset, context).rows).some(row => !isEmptyRow(row))
+}
+
+/** What keeps the body of a table from being written. */
+export type BodyProblem = 'lookup_top_rows' | 'body'
+
+/**
+ * Tells why the body cannot be written yet.
+ *
+ * <p>An empty top row of a lookup is a problem of its own, because the row of values below it may be filled.
+ */
+export const bodyProblemOf = (
+    preset: TablePreset,
+    context: TableBuildContext,
+    rows: TableCellValue[][]
+): BodyProblem | undefined => {
+    if (isLookup(preset) && !topRowsAreFilled(preset, context, rows)) {
+        return 'lookup_top_rows'
     }
-    const band = rows.slice(0, bandHeight)
-    return band.length === bandHeight
-        && band.every(row => row.slice(keys).some(cell => !isEmptyCell(cell)))
-        && rows.slice(bandHeight).some(row => !isEmptyRow(row))
+    return bodyIsValid(preset, context, rows) ? undefined : 'body'
 }
 
 /**

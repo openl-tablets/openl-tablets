@@ -22,7 +22,7 @@ import type {
     ProjectType,
 } from 'types/tables'
 import {
-    bodyIsValid,
+    bodyProblemOf,
     buildTableColumns,
     buildTableHeader,
     buildTableRegions,
@@ -441,7 +441,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
     // A compiled table's name becomes an OpenL identifier; a type that carries no name imposes nothing.
     const tableNameValid = !hasTableName(preset) || IDENTIFIER.test(tableName.trim())
     // Blank rows are stripped before the table is written, so a preset that needs a body needs a filled row.
-    const bodyValid = useMemo(() => bodyIsValid(preset, context, rows), [context, preset, rows])
+    const bodyProblem = useMemo(() => bodyProblemOf(preset, context, rows), [context, preset, rows])
     const typedValuesValid = useMemo(() => rows.every((row, rowIndex) =>
         columns.every((column, columnIndex) => {
             if (column.editor !== 'value') {
@@ -487,7 +487,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         datatypeName,
         dataFields: context.dataFields,
         target,
-        bodyValid,
+        bodyProblem,
         submittedName,
         typedValuesValid,
         propertyValuesValid,

@@ -222,10 +222,11 @@ describe('tableSkeletons', () => {
         expect(deriveTableName('freeForm', 'x'.repeat(60))).toBe(`${'x'.repeat(57)}...`)
     })
 
-    it('requires a filled row of every table type', () => {
-        // A header alone is not a table for any type: a Datatype declares no field, a free-form table starts at a
+    it('requires a filled row of every table type whose own rows are not a table yet', () => {
+        // A header alone is not a table: a Datatype declares no field, a free-form table starts at a
         // first cell that is not there, and OpenL rejects a Properties table carrying no property row.
-        expect(TABLE_PRESETS.filter(preset => bodyIsValid(preset, context(), [['', '']]))).toEqual([])
+        const needRow = TABLE_PRESETS.filter(preset => !['test', 'run', 'data'].includes(preset))
+        expect(needRow.filter(preset => bodyIsValid(preset, context(), [['', '']]))).toEqual([])
         expect(bodyIsValid('datatype', context(), [['String', 'name']])).toBe(true)
         expect(bodyIsValid('properties', context(), [['scope', 'Module']])).toBe(true)
         expect(bodyIsValid('freeForm', context(), [['Cell 1', '']])).toBe(true)
@@ -234,6 +235,33 @@ describe('tableSkeletons', () => {
         // A Spreadsheet names its columns in the first row, so a step below them is what makes it a table.
         expect(bodyIsValid('spreadsheet', context(), [['Steps', 'Formula']])).toBe(false)
         expect(bodyIsValid('spreadsheet', context(), [['Steps', 'Formula'], ['Premium', '= 10']])).toBe(true)
+    })
+
+    it('accepts a Test, Run or Data table with no row of values', () => {
+        // The names and the titles of the fields are rows of their own, so OpenL compiles the table without values.
+        const noArguments = context({
+            targetColumns: [{ name: '_res_', title: 'Result', type: 'SpreadsheetResult' }],
+        })
+        const rows = initialRows('test', noArguments)
+
+        expect(rows).toEqual([['']])
+        expect(bodyIsValid('test', noArguments, rows)).toBe(true)
+        expect(buildTableSource('test', 'Test calc calcTest', noArguments, dropEmptyRows(rows)))
+            .toEqual([['Test calc calcTest'], ['_res_'], ['Result']])
+        expect(bodyIsValid('run', context(), [['', '']])).toBe(true)
+        expect(bodyIsValid('data', context(), [['', '']])).toBe(true)
+    })
+
+    it('accepts a Smart or Simple Rules table with no row only when no column has an example value', () => {
+        const datatypesOnly = context({ resultType: 'Policy', arguments: [{ type: 'Policy', name: 'policy' }] })
+        for (const preset of ['smartRules', 'simpleRules'] as const) {
+            expect(bodyIsValid(preset, datatypesOnly, initialRows(preset, datatypesOnly))).toBe(true)
+            expect(buildTableSource(preset, 'Header', datatypesOnly, [])).toEqual([['Header'], ['policy', 'Output']])
+            // One column with an example is enough to ask the author for a row.
+            expect(bodyIsValid(preset, { ...datatypesOnly, resultType: 'Integer' }, [['', '']])).toBe(false)
+        }
+        // A lookup of one argument has no row of titles, so it would reach OpenL as a lone header.
+        expect(bodyIsValid('simpleLookup', datatypesOnly, initialRows('simpleLookup', datatypesOnly))).toBe(false)
     })
 
     it('requires every Datatype and Constants row to name a field, once', () => {
@@ -455,27 +483,43 @@ describe('tableSkeletons', () => {
     })
 
     it('opens a vocabulary cell on the first value the vocabulary offers', () => {
-        // A vocabulary accepts a fixed set of values, so one of them is a better example than a reference to a row.
+        // A vocabulary accepts a fixed set of values, so its example is one of them.
         expect(initialRows('data', context({
             dataFields: [{ name: 'origin', type: 'Country' }],
         }))).toEqual([['USA']])
         expect(initialRows('vocabulary', context({ vocabularyType: 'Country' }))).toEqual([['USA']])
-        // A vocabulary whose values were not read is a type like any other the modal cannot spell out.
+        // A vocabulary whose values were not read has no example to offer.
         expect(initialRows('data', context({
             dataFields: [{ name: 'origin', type: 'Region' }],
-        }))).toEqual([['origin_id_1']])
+        }))).toEqual([['']])
     })
 
-    it('writes an example a cell cannot spell out as a reference to a Data table row', () => {
-        // A datatype the modal could not open up, a collection, a type this project does not declare: the value
-        // lives in a Data table of its own, and the cell points at the row holding it.
+    // A made-up reference to a row of a Data table does not compile, because no such row exists. See EPBDS-17589.
+    it('leaves an example cell empty when a cell cannot hold a value of its type', () => {
         expect(initialRows('data', context({
-            dataFields: [{ name: 'driver', type: 'Driver' }, { name: 'history', type: 'Claim[]' }],
-        }))).toEqual([['driver_id_1', 'history_id_1']])
-        // The expected result is named after what it is rather than after the column OpenL knows it by.
-        expect(initialRows('test', context({
-            targetColumns: [{ name: '_res_', title: 'Result', type: 'Policy' }],
-        }))).toEqual([['result_id_1']])
+            dataFields: [
+                { name: 'name', type: 'String' },
+                { name: 'driver', type: 'Driver' },
+                { name: 'history', type: 'Claim[]' },
+            ],
+        }))).toEqual([['Text1', '', '']])
+        const targetColumns = [
+            { name: 'policy.name', title: 'Policy Name', type: 'String' },
+            { name: 'policy.vehicles', title: 'Policy Vehicles', type: 'Vehicle[]' },
+            { name: '_res_', title: 'Result', type: 'Policy' },
+        ]
+        expect(initialRows('test', context({ targetColumns }))).toEqual([['Text1', '', '']])
+        expect(initialRows('run', context({ targetColumns: targetColumns.slice(0, 2) }))).toEqual([['Text1', '']])
+    })
+
+    it('leaves such a cell empty in the tables built from a signature too', () => {
+        const signature = context({
+            resultType: 'Policy',
+            arguments: [{ type: 'Driver', name: 'driver' }, { type: 'Integer', name: 'year' }],
+        })
+        expect(initialRows('smartRules', signature)).toEqual([['', '1', '']])
+        expect(initialRows('rules', signature)).toEqual([['TRUE', '']])
+        expect(initialRows('smartLookup', signature)).toEqual([['', '1'], ['', '']])
     })
 
     it('capitalizes every word in a generated Test, Run, or Data title', () => {
