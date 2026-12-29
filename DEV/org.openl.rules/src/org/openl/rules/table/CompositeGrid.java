@@ -17,6 +17,8 @@ import org.openl.rules.table.xls.XlsSheetGridModel;
  * An {@link IGrid} implementation that composes several {@link IGridTable} together.<br>
  * It is possible to compose from top to bottom and from left to right by {@link #vertical} flag.<br>
  * Tables are composing one by one, without gaps.<br>
+ * When this grid composes the tables from top to bottom, it adds blank cells to the right of a narrow table.<br>
+ * When this grid composes the tables from left to right, it reads the cells below a short table from the sheet.<br>
  *
  * @author snshor
  */
@@ -64,8 +66,9 @@ public class CompositeGrid extends AGrid {
         if (t == null) {
             return null;
         }
-        var delegate = t.grid().getCell(t.getCol(), t.getRow());
-        return new CompositeCell(column, row, getRegionContaining(column, row), delegate, t.getGridTable());
+        // These cells of the sheet can belong to a different table
+        var delegate = (t.besideTable() ? VirtualGrid.EMPTY : t.grid()).getCell(t.col(), t.row());
+        return new CompositeCell(column, row, getRegionContaining(column, row), delegate, t.gridTable());
     }
 
     @Override
@@ -128,11 +131,11 @@ public class CompositeGrid extends AGrid {
                         g1 = transform(w, rowStart);
                         g2 = transform(w, rowEnd);
                     }
-                    return g1.grid().getRangeUri(g1.getCol(), g1.getRow(), g2.getCol(), g2.getRow());
+                    return g1.grid().getRangeUri(g1.col(), g1.row(), g2.col(), g2.row());
                 }
             }
         }
-        return t1.grid().getRangeUri(t1.getCol(), t1.getRow(), t2.getCol(), t2.getRow());
+        return t1.grid().getRangeUri(t1.col(), t1.row(), t2.col(), t2.row());
     }
 
     private boolean isGenerated(IGrid grid) {
@@ -282,7 +285,7 @@ public class CompositeGrid extends AGrid {
     @Override
     public boolean isEmpty(int col, int row) {
         var t = transform(col, row);
-        return t == null || t.grid().isEmpty(t.getCol(), t.getRow());
+        return t == null || t.besideTable() || t.grid().isEmpty(t.col(), t.row());
     }
 
     /**
@@ -311,7 +314,8 @@ public class CompositeGrid extends AGrid {
                 }
 
                 // return the transformer, with coordinates to source cell.
-                return new Transform(gridTables[i].getGrid(), gridTables[i], transformedCol, transformedRow);
+                var besideTable = vertical && col >= gridTables[i].getWidth();
+                return new Transform(gridTables[i], transformedCol, transformedRow, besideTable);
             }
         }
 
@@ -319,38 +323,15 @@ public class CompositeGrid extends AGrid {
     }
 
     /**
-     * Handles the grid and coordinates of the cell in this grid.
+     * The location of a cell of this grid on the sheet of its table.
+     *
+     * @param besideTable {@code true} if the cell is to the right of a narrow table. Such a cell is not a part of the
+     *                    table.
      */
-    protected static class Transform {
-        /**
-         * grid
-         */
-        private final IGrid grid;
-
-        /**
-         * column index on grid
-         */
-        @Getter
-        private final int col;
-
-        /**
-         * row index on grid.
-         */
-        @Getter
-        private final int row;
-
-        @Getter
-        private final IGridTable gridTable;
-
-        public Transform(IGrid grid, IGridTable gridTable, int col, int row) {
-            this.grid = grid;
-            this.gridTable = gridTable;
-            this.col = col;
-            this.row = row;
-        }
+    protected record Transform(IGridTable gridTable, int col, int row, boolean besideTable) {
 
         public IGrid grid() {
-            return grid;
+            return gridTable.getGrid();
         }
     }
 }

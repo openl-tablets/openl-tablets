@@ -19,7 +19,7 @@ class HorizontalTablePartsCompositeGrid extends CompositeGrid {
         if (t == null) {
             return null;
         }
-        var firstRowCell = t.grid().getCell(t.getCol(), t.getRow());
+        var firstRowCell = t.grid().getCell(t.col(), t.row());
         if (row < firstRowCell.getHeight()) {
             var reg = getRegionContaining(0, 0);
             IGridRegion region;
@@ -28,7 +28,7 @@ class HorizontalTablePartsCompositeGrid extends CompositeGrid {
             } else {
                 region = new GridRegion(row, column, row, column + getWidth() - 1);
             }
-            return new CompositeCell(column, row, region, firstRowCell, t.getGridTable());
+            return new CompositeCell(column, row, region, firstRowCell, t.gridTable());
         }
         var propertyValueCell = findPropertyValueCell(column, row, firstRowCell);
         if (propertyValueCell != null) {
@@ -46,7 +46,7 @@ class HorizontalTablePartsCompositeGrid extends CompositeGrid {
     private ICell findPropertyValueCell(int column, int row, ICell firstRowCell) {
         var t1 = transform(0, firstRowCell.getHeight());// Properties parsing and merge
         if (t1 != null) {
-            var propertiesCell = t1.grid().getCell(t1.getCol(), t1.getRow());
+            var propertiesCell = t1.grid().getCell(t1.col(), t1.row());
             if (row < firstRowCell.getHeight() + propertiesCell.getHeight() && PropertiesHelper.PROPERTIES_HEADER
                     .equals(propertiesCell.getStringValue())) {
                 return findPropertyValueCellInRow(column, row, propertiesCell);
@@ -61,10 +61,10 @@ class HorizontalTablePartsCompositeGrid extends CompositeGrid {
     private ICell findPropertyValueCellInRow(int column, int row, ICell propertiesCell) {
         var t2 = transform(propertiesCell.getWidth(), row);
         if (t2 != null) {
-            var propertiesNameCell = t2.grid().getCell(t2.getCol(), t2.getRow());
+            var propertiesNameCell = t2.grid().getCell(t2.col(), t2.row());
             var t3 = transform(propertiesCell.getWidth() + propertiesNameCell.getWidth(), row);
             if (t3 != null) {
-                var propertiesValueCell = t3.grid().getCell(t3.getCol(), t3.getRow());
+                var propertiesValueCell = t3.grid().getCell(t3.col(), t3.row());
                 if (column >= propertiesCell.getWidth() + propertiesNameCell.getWidth()) {
                     var reg = getRegionContaining(
                             propertiesCell.getWidth() + propertiesNameCell.getWidth(),
@@ -83,7 +83,7 @@ class HorizontalTablePartsCompositeGrid extends CompositeGrid {
                                 column + getWidth() - 1 - (propertiesCell.getWidth() + propertiesNameCell
                                         .getWidth()));
                     }
-                    return new CompositeCell(column, row, region, propertiesValueCell, t3.getGridTable());
+                    return new CompositeCell(column, row, region, propertiesValueCell, t3.gridTable());
                 }
             }
         }
