@@ -1,5 +1,6 @@
 import type { DatatypeField, ProjectType, RawTableCellInput, SummaryTable } from 'types/tables'
 import {
+    type BodyProblem,
     ENVIRONMENT_KEYS,
     isLookup,
     isTargeted,
@@ -147,7 +148,7 @@ interface TableDraft {
     datatypeName: string
     dataFields: DatatypeField[]
     target: TargetStructure | null
-    bodyValid: boolean
+    bodyProblem: BodyProblem | undefined
     submittedName: string
     typedValuesValid: boolean
     propertyValuesValid: boolean
@@ -173,7 +174,7 @@ export const blockingOf = (draft: TableDraft) => ([
     [draft.preset === 'vocabulary' && !draft.vocabularyType, 'vocabulary_type'],
     [draft.preset === 'data' && !(draft.datatypeName && draft.dataFields.length), 'datatype'],
     [isTargeted(draft.preset) && !draft.target?.columns.length, 'target'],
-    [!draft.bodyValid, 'body'],
+    [!!draft.bodyProblem, draft.bodyProblem],
     // A Free Form table is named after its first cell, so an empty grid leaves it nameless.
     [!draft.submittedName, 'body'],
     [!draft.typedValuesValid, 'values'],

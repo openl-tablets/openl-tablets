@@ -1269,11 +1269,14 @@ To create a table:
 
    - Every body cell can be edited. The header cell at the top is a read-only preview generated from the settings.
      A Datatype parent is set with **Extends**, which builds a header such as `Datatype Policy extends Base`.
-   - The first row opens filled in as an example. It is a placeholder to write over: every cell holds a value of
+   - The first row opens filled in as an example. It is a placeholder to write over: a cell holds a value of
      the type its column declares — `1` for an Integer, `TRUE` for a Boolean, `2026-06-15` for a Date, `1-10` for
      an IntRange, and for a vocabulary the first value that vocabulary offers — so a table created untouched is a
-     table that works. A cell whose value no single cell can spell out, such as another datatype or a collection,
-     opens on `<field>_id_1`, the way a Data table row holding that value is referenced.
+     table that works. A cell of another datatype or of a collection has no example value and opens empty. If the
+     table needs a value there, **Create** stays disabled until you enter it.
+   - A Test, Run or Data table can be created without a row of values. So can a Smart Rules or Simple Rules table when
+     no column has an example value. When **Result Type** is a datatype, each of its fields is a column. If you clear an
+     example row that had values, **Create** stays disabled. Every other table needs at least one filled row.
    - A value cell uses the editor for the type its table definition gives it. Boolean cells offer `TRUE`, `FALSE`
      and an empty value. Vocabulary cells use a closed dropdown that offers their declared values and empty, without
      accepting typed text. Numeric cells use a number input, Date cells a date picker that displays the user's locale

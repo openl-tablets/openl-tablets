@@ -192,21 +192,28 @@ as cells of the section rather than as part of the value.
 ## The grid
 
 The grid opens filled in. A first row of example data says more about the shape of a row than an empty grid does,
-and every cell holds a value of the type its own column declares — so a table created untouched is a table that
+and every filled cell holds a value of the type its own column declares — so a table created untouched is a table that
 works. The example is a placeholder to write over, not a suggestion.
 
 A type the dialog knows how to spell out gets a value of it: `1`, `1.0`, `TRUE`, `Text1`, `A`, a date stored as
-ISO 8601 `yyyy-MM-dd`, a range written as one. A vocabulary gets the first value it offers. Everything else is a
-value no single cell can hold — another datatype, a collection, a type this project does not declare — and is
-written the way such a value is referenced in OpenL: `<field>_id_1`, the row of a Data table that holds it. Which of
-the three applies is decided per cell, so the same rule covers Datatype defaults and examples, Constants,
-Vocabulary values, a Test table's arguments, a Data table's fields, a lookup's axes and a signature's result.
+ISO 8601 `yyyy-MM-dd`, a range written as one. A vocabulary gets the first value it offers. The cell of any other
+type stays empty: another datatype, a collection, a type this project does not declare. The dialog does not write a
+reference to a row of a Data table there. No table holds that row yet, so the created table does not compile with it.
+The dialog applies this rule to each cell. The rule covers Vocabulary values, a Test table's arguments, a Data table's
+fields, a lookup's axes and a signature's result.
+
+The whole example row can stay empty. For example, a Test of a Spreadsheet without arguments has only a column of the
+type `SpreadsheetResult`. The dialog then creates a Test, Run or Data table without a row of values. The names and the
+titles of the fields already make a table that compiles. A Smart Rules or Simple Rules table without any example value
+needs no row either. OpenL compiles its column titles and warns that the table has no rules. Every other table waits
+for the author to fill a row. A lookup also waits for a value in every row across the top, and the dialog names these
+rows as the reason.
 
 The editor follows that declared type too. Boolean cells are a three-state selection — `TRUE`, `FALSE`, or empty —
 and vocabularies use a dropdown that allows only their declared values or empty, without a text input. Numeric values
 use a numeric input; Byte, Short, Integer and Long values stay within the range of their declared Java type. Dates use
 a date picker, and Character values accept one UTF-16 character, matching OpenL's Character converter. String values
-and types represented by a Data-row reference remain text. Changing a Datatype or Constants field type clears its old
+and the types without an example remain text. Changing a Datatype or Constants field type clears its old
 default and example instead of carrying a value into a type that may reject it. A Datatype's Mandatory cell is a check
 box: checked writes `true`, while unchecked leaves the cell empty.
 

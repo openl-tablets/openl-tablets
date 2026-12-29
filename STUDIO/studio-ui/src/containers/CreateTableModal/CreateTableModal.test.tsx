@@ -532,7 +532,9 @@ describe('CreateTableModal', () => {
         const country = screen.getByTestId('create-table-cell-0-0')
         expect(within(country).getAllByRole('option').map(option => option.getAttribute('value')))
             .toEqual(['', 'USA', 'Canada'])
-        expect(createButton()).toBeDisabled()
+        // An empty condition is a legal one, so nothing keeps the table from being created.
+        expect(country).toHaveValue('')
+        expect(createButton()).toBeEnabled()
     })
     it('offers the values of a vocabulary selected as the Rules result type', async () => {
         const user = userEvent.setup({ delay: null })
@@ -677,6 +679,30 @@ describe('CreateTableModal', () => {
         ])
     })
 
+    // The row of values is there, so asking for one would send the author to the wrong place.
+    it('names the empty top row of a Lookup whose argument across the top has no example value', async () => {
+        const user = userEvent.setup({ delay: null })
+        render(<CreateTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('create-table-type')).toHaveValue('datatype'))
+
+        await enterTableName(user)
+        await user.selectOptions(screen.getByTestId('create-table-type'), 'smartLookup')
+        for (const [index, [type, name]] of [['String', 'code'], ['int', 'age']].entries()) {
+            await user.type(screen.getByTestId(`create-table-argument-type-${index}`), type!)
+            await user.type(screen.getByTestId(`create-table-argument-name-${index}`), name!)
+        }
+
+        expect(screen.getByTestId('create-table-cell-0-1')).toHaveValue('')
+        expect(screen.getByTestId('create-table-cell-1-0')).toHaveValue('Text1')
+        expect(createButton()).toBeDisabled()
+        expect(screen.getByTestId('create-table-blocked'))
+            .toHaveTextContent('project:create_table_modal.blocked.lookup_top_rows')
+
+        await user.type(screen.getByTestId('create-table-cell-0-1'), '18')
+        expect(createButton()).toBeEnabled()
+    })
+
     // A lookup looks its result up by its arguments; with none there is nothing to look up by at all.
     it('refuses a Lookup with no arguments, and says so', async () => {
         const user = userEvent.setup({ delay: null })
@@ -772,6 +798,53 @@ describe('CreateTableModal', () => {
         // Back on the first datatype, its example comes back rather than an empty row.
         await user.selectOptions(screen.getByTestId('create-table-datatype'), datatypeName)
         expect(firstRow()).toEqual(example)
+    })
+    // A made-up reference to a row of a Data table does not compile. See EPBDS-17589.
+    it('creates an untouched Data table with the cells of datatypes and arrays empty', async () => {
+        mockGetTypes.mockResolvedValue([
+            ...projectTypes,
+            datatype('Policy', [field('number', 'String'), field('holder', 'Customer'), field('claims', 'Claim[]')]),
+        ])
+        const user = userEvent.setup({ delay: null })
+        render(<CreateTableModal />)
+        await openModal()
+        await waitFor(() => expect(screen.getByTestId('create-table-type')).toHaveValue('datatype'))
+
+        await enterTableName(user)
+        await user.selectOptions(screen.getByTestId('create-table-type'), 'data')
+        await user.selectOptions(screen.getByTestId('create-table-datatype'), 'Policy')
+        await user.click(createButton())
+
+        await waitFor(() => expect(mockCreateTable).toHaveBeenCalledTimes(1))
+        expect(mockCreateTable.mock.calls[0]![1].table.source.map(row => row.map(cell => cell.value))).toEqual([
+            ['Data Policy NewTable', null, null],
+            ['number', 'holder', 'claims'],
+            ['Number', 'Holder', 'Claims'],
+            ['Text1', null, null],
+        ])
+    })
+    it('creates an untouched Test table that has no example value to show', async () => {
+        mockGetTables.mockResolvedValue([{
+            id: 'calc-id',
+            tableType: 'Spreadsheet',
+            name: 'calc',
+            returnType: 'SpreadsheetResult',
+            signature: 'calc()',
+        }])
+        const user = userEvent.setup({ delay: null })
+        render(<CreateTableModal />)
+        await openModal({ sourceTableId: 'calc-id' })
+        await waitFor(() => expect(screen.getByTestId('create-table-type')).toHaveValue('test'))
+
+        expect(screen.getByTestId('create-table-cell-0-0')).toHaveValue('')
+        await user.click(createButton())
+
+        await waitFor(() => expect(mockCreateTable).toHaveBeenCalledTimes(1))
+        expect(mockCreateTable.mock.calls[0]![1].table.source.map(row => row.map(cell => cell.value))).toEqual([
+            ['Test calc calcTest'],
+            ['_res_'],
+            ['Result'],
+        ])
     })
     it('lets a Spreadsheet name its own columns and add more of them', async () => {
         const user = userEvent.setup({ delay: null })

@@ -91,6 +91,7 @@ i18next.addResourceBundle('en', 'project', {
             vocabulary_type: 'Choose the type the vocabulary holds.',
             datatype: 'Choose a datatype with at least one field.',
             target: 'Choose the table to test.',
+            lookup_top_rows: 'Enter a value in every top row of the lookup: each one belongs to an argument across the top.',
             body: 'Fill in the table below: it needs at least one row of values.',
             values: 'Correct the highlighted cells: a value does not match the type its column declares.',
             property_values: 'Correct the highlighted values: a property does not accept them.',
