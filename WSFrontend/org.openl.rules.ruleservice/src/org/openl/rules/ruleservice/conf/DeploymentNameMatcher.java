@@ -65,15 +65,10 @@ final class DeploymentNameMatcher {
             if (last < literal.length()) {
                 return false;
             }
-            WildcardMatcher.star(name, last, matches, matches, DeploymentNameMatcher::isWildcardCharacter);
+            WildcardMatcher.star(name, last, matches, matches, WildcardMatcher::isNameCharacter);
             WildcardMatcher.literal(name, last, matches, matches, literal);
             last -= literal.length();
         }
         return matches[0] != null;
-    }
-
-    private static boolean isWildcardCharacter(int ch) {
-        // Preserve the line terminators excluded by the Java regex dot.
-        return "\n\r\u0085\u2028\u2029".indexOf(ch) < 0;
     }
 }
