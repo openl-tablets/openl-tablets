@@ -867,6 +867,22 @@ With this option on, OpenL Studio applies the OpenL table style before it stores
 This includes workbooks that match the working copy.
 See [Reformatting Excel Files](rules-editor.md#reformatting-excel-files).
 
+These formatting rules also apply to folder uploads and project updates from files or ZIP archives.
+In a working copy, OpenL Studio writes only new files, changed files and workbooks that require formatting.
+If another program deletes a file that the project still lists, a folder or ZIP upload can restore it.
+For a full replacement, each target path must stay inside the working copy and contain no symbolic links.
+A full replacement deletes unprotected files that the upload omits.
+This includes files that another program added after you opened the project.
+If the file system ignores case, a full replacement keeps the existing folder and file names.
+For example, uploading `Notes.txt` updates the existing `notes.txt` on such a system.
+
+If an upload changes nothing in the working copy, OpenL Studio keeps the project status, unsaved changes and
+execution results.
+If the project has no pending changes, **Save** creates no revision.
+
+If you edit a project in place, OpenL Studio writes files without comparing their contents.
+Even an identical upload can reset the compiled session and clear the execution results.
+
 #### Creating a Folder
 
 To create a new folder in the project structure, proceed as follows:

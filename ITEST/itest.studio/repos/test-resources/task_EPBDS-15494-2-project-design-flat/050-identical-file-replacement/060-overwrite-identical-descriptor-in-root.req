@@ -1,0 +1,10 @@
+POST /rest/projects/{PROJECT_ID}/files/?conflictPolicy=OVERWRITE HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+Content-Type: multipart/form-data; boundary=UPLOAD
+
+--UPLOAD
+Content-Disposition: form-data; name="file"; filename="rules.xml"
+Content-Type: application/octet-stream
+
+&rules.xml.dat
+--UPLOAD--

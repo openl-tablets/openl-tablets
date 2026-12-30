@@ -97,7 +97,7 @@ class ProjectFilesIgnoredPathsTest {
 
         var uploaded = service.uploadFiles(root, "", files, ConflictPolicy.OVERWRITE);
 
-        assertEquals(List.of("P/rules.xml"), uploaded);
+        assertEquals(List.of("P/rules.xml"), uploaded.written());
         ArgumentCaptor<List<FileItem>> items = ArgumentCaptor.forClass(List.class);
         verify(root).writeBatch(eq(""), items.capture(), eq(ChangesetType.DIFF), anyString());
         assertEquals(List.of("P/rules.xml"), items.getValue().stream().map(item -> item.getData().getName()).toList());

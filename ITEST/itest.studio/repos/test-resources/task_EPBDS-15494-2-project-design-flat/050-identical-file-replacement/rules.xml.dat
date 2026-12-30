@@ -1,0 +1,8 @@
+<project>
+	<name>EPBDS-15494</name>
+	<modules>
+		<module>
+			<rules-root path="rules/*.xlsx"/>
+		</module>
+	</modules>
+</project>

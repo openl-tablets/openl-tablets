@@ -1,10 +1,13 @@
 package org.openl.studio.projects.service.files;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.abort;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -21,6 +24,9 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.security.acls.domain.BasePermission;
 
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectArtefact;
@@ -38,9 +44,11 @@ import org.openl.rules.workspace.WorkspaceUserImpl;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
+import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.projects.model.files.FsNode;
+import org.openl.studio.projects.service.files.ProjectFilesService.UploadedFile;
 import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
 import org.openl.studio.projects.service.tables.TableFormatting;
 import org.openl.studio.projects.service.tables.UploadFormatting;
@@ -61,6 +69,7 @@ class ProjectFilesWorkingCopyTest {
     private ProjectFileRoot root;
     private ProjectFilesServiceImpl service;
     private FileSearchSupport search;
+    private final AclProjectsHelper acl = mock(AclProjectsHelper.class);
     private final TableFormatting formatting = mock(TableFormatting.class);
 
     @BeforeEach
@@ -70,7 +79,6 @@ class ProjectFilesWorkingCopyTest {
         local.initialize();
         save(local, PROJECT + "/rules.xml", "<project><name>Rating</name></project>");
         save(local, PROJECT + "/rules/Main.xlsx", "workbook");
-        var acl = mock(AclProjectsHelper.class);
         when(acl.hasPermission(any(AProject.class), any())).thenReturn(true);
         when(acl.hasPermission(any(AProjectArtefact.class), any())).thenReturn(true);
         var project = new RulesProject(new WorkspaceUserImpl("admin", UserInfo::new), local, local.check(PROJECT),
@@ -126,14 +134,182 @@ class ProjectFilesWorkingCopyTest {
         assertEquals("openl.error.400.file.content.damaged.message", error.getErrorCode());
     }
 
-    @Test
-    void identicalReplacementLeavesTheWorkingCopyCleanAndKeepsOtherEdits() throws Exception {
+    private UploadedFile storedDescriptor() throws IOException {
+        return new UploadedFile("rules.xml", Files.readAllBytes(userDir.resolve(PROJECT).resolve("rules.xml")));
+    }
+
+    private void saveBaseline() throws IOException {
         var project = root.getProject();
         var local = project.getLocalRepository();
         var revision = local.check(PROJECT);
         revision.setVersion("rev-1");
         local.getProjectState(PROJECT).saveSnapshot("design", revision, Map.of(
                 "/rules.xml", baseline("rules.xml"), "/rules/Main.xlsx", baseline("rules/Main.xlsx")));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ConflictPolicy.class, names = {"OVERWRITE", "REPLACE"})
+    void folderUploadRestoresAnExternallyDeletedFile(ConflictPolicy policy) throws IOException {
+        var descriptor = storedDescriptor();
+        var folder = userDir.resolve(PROJECT);
+        Files.delete(folder.resolve("rules.xml"));
+        var note = new UploadedFile("notes.txt", "new".getBytes(StandardCharsets.UTF_8));
+
+        var result = service.uploadFiles(root, "", List.of(descriptor, note), policy);
+
+        assertEquals(List.of("rules.xml", "notes.txt"), result.written());
+        assertArrayEquals(descriptor.content(), Files.readAllBytes(folder.resolve("rules.xml")));
+        assertEquals("new", Files.readString(folder.resolve("notes.txt")));
+    }
+
+    @Test
+    void mixedUploadKeepsOnlyTheWorkbookForFormattingWhenAllFilesMatch() throws IOException {
+        var workbook = new UploadedFile("rules/Main.xlsx", storeWorkbook());
+        var files = List.of(storedDescriptor(), workbook);
+        assertTrue(service.uploadFiles(root, "", files, ConflictPolicy.OVERWRITE).written().isEmpty());
+
+        when(formatting.onSave()).thenReturn(true);
+        var result = service.uploadFiles(root, "", files, ConflictPolicy.OVERWRITE);
+
+        assertEquals(List.of("rules/Main.xlsx"), result.written());
+        assertTrue(result.deleted().isEmpty());
+    }
+
+    @Test
+    void mixedUploadWritesOnlyChangedFilesAndPreservesUnsavedEdits() throws Exception {
+        saveBaseline();
+        var descriptor = storedDescriptor();
+        var note = new UploadedFile("notes.txt", "edited".getBytes(StandardCharsets.UTF_8));
+        service.createResource(root, "other.txt", content("local"), false);
+
+        var result = service.uploadFiles(root, "", List.of(descriptor, note), ConflictPolicy.OVERWRITE);
+
+        assertEquals(List.of("notes.txt"), result.written());
+        assertTrue(result.deleted().isEmpty());
+        var changes = root.getProject().getLocalChanges();
+        assertEquals(List.of("/notes.txt", "/other.txt"), changes.added());
+        assertTrue(changes.modified().isEmpty());
+        assertEquals("edited", Files.readString(userDir.resolve(PROJECT).resolve("notes.txt")));
+        assertTrue(service.uploadFiles(root, "", List.of(note), ConflictPolicy.OVERWRITE).written().isEmpty());
+    }
+
+    @Test
+    void replaceRejectsLinkedFoldersBeforeItChangesTheWorkingCopy() throws IOException {
+        var project = userDir.resolve(PROJECT);
+        var outside = Files.createDirectory(userDir.resolve("outside"));
+        try {
+            Files.createSymbolicLink(project.resolve("linked"), outside);
+        } catch (IOException | UnsupportedOperationException e) {
+            abort("Cannot create a symbolic link: " + e.getMessage());
+        }
+        var note = new UploadedFile("linked/new.txt", "new".getBytes(StandardCharsets.UTF_8));
+
+        var files = List.of(note);
+        var error = assertThrows(BadRequestException.class,
+                () -> service.uploadFiles(root, "", files, ConflictPolicy.REPLACE));
+
+        assertEquals("openl.error.400.file.path.invalid.message", error.getErrorCode());
+        assertFalse(Files.exists(outside.resolve("new.txt")));
+        assertTrue(Files.exists(project.resolve("rules/Main.xlsx")));
+    }
+
+    @Test
+    void replaceUsesTheStoredFolderNameWhenTheFileSystemIgnoresCase() throws IOException {
+        service.createResource(root, "rules/notes.txt", content("same"), false);
+        var project = userDir.resolve(PROJECT);
+        var sameFolder = Files.exists(project.resolve("Rules"));
+        var note = new UploadedFile("notes.txt", "same".getBytes(StandardCharsets.UTF_8));
+        var added = new UploadedFile("new.txt", "new".getBytes(StandardCharsets.UTF_8));
+
+        var result = service.uploadFiles(root, "Rules", List.of(note, added), ConflictPolicy.REPLACE);
+
+        assertEquals(sameFolder ? List.of("rules/Main.xlsx") : List.of(), result.deleted());
+        assertEquals(!sameFolder, Files.exists(project.resolve("rules/Main.xlsx")));
+        assertEquals(sameFolder ? List.of("rules/new.txt") : List.of("Rules/notes.txt", "Rules/new.txt"),
+                result.written());
+        assertEquals("same", Files.readString(project.resolve("Rules/notes.txt")));
+    }
+
+    @Test
+    void replaceDeletesFilesAddedAfterTheFolderWasRead() throws IOException {
+        service.createResource(root, "data/notes.txt", content("same"), true);
+        assertEquals(List.of("notes.txt"), namesUnder("data"));
+        var other = Files.writeString(userDir.resolve(PROJECT).resolve("data/other.txt"), "external");
+        var note = new UploadedFile("notes.txt", "same".getBytes(StandardCharsets.UTF_8));
+
+        var result = service.uploadFiles(root, "data", List.of(note), ConflictPolicy.REPLACE);
+
+        assertTrue(result.written().isEmpty());
+        assertEquals(List.of("data/other.txt"), result.deleted());
+        assertFalse(Files.exists(other));
+    }
+
+    @Test
+    void replaceChecksDeletePermissionForFilesAddedAfterTheFolderWasRead() throws IOException {
+        service.createResource(root, "data/notes.txt", content("same"), true);
+        assertEquals(List.of("notes.txt"), namesUnder("data"));
+        var other = Files.writeString(userDir.resolve(PROJECT).resolve("data/other.txt"), "external");
+        when(acl.hasPermission(any(AProjectArtefact.class), eq(BasePermission.DELETE))).thenReturn(false);
+        var files = List.of(new UploadedFile("notes.txt", "changed".getBytes(StandardCharsets.UTF_8)));
+
+        assertThrows(ForbiddenException.class, () -> service.uploadFiles(root, "data", files, ConflictPolicy.REPLACE));
+
+        assertEquals("external", Files.readString(other));
+        assertEquals("same", Files.readString(other.resolveSibling("notes.txt")));
+    }
+
+    @Test
+    void replaceKeepsTheUploadedFileWhenOnlyTheNameCaseDiffers() throws IOException {
+        service.createResource(root, "notes.txt", content("old"), false);
+        var original = userDir.resolve(PROJECT).resolve("notes.txt");
+        var target = original.resolveSibling("Notes.txt");
+        var sameFile = Files.exists(target) && Files.isSameFile(original, target);
+        var upload = new UploadedFile("Notes.txt", "new".getBytes(StandardCharsets.UTF_8));
+
+        var result = service.uploadFiles(root, "", List.of(upload), ConflictPolicy.REPLACE);
+
+        assertEquals("new", Files.readString(target));
+        assertEquals(sameFile, Files.exists(original));
+        assertEquals(!sameFile, result.deleted().contains("notes.txt"));
+    }
+
+    @Test
+    void replaceComparesTheStoredFileAndWritesNewFiles() throws IOException {
+        service.createResource(root, "rules/notes.txt", content("same"), false);
+        var folder = userDir.resolve(PROJECT).resolve("rules");
+        var target = folder.resolve("Notes.txt");
+        var sameFile = Files.exists(target);
+        var note = new UploadedFile("Notes.txt", "same".getBytes(StandardCharsets.UTF_8));
+        var added = new UploadedFile("new.txt", "new".getBytes(StandardCharsets.UTF_8));
+
+        var result = service.uploadFiles(root, "rules", List.of(note, added), ConflictPolicy.REPLACE);
+
+        assertEquals("same", Files.readString(target));
+        assertEquals("new", Files.readString(folder.resolve("new.txt")));
+        assertEquals(sameFile ? List.of("rules/new.txt") : List.of("rules/Notes.txt", "rules/new.txt"),
+                result.written());
+        assertTrue(result.deleted().contains("rules/Main.xlsx"));
+    }
+
+    @Test
+    void replaceDeletesOmittedFilesEvenWhenEveryUploadedFileIsUnchanged() throws Exception {
+        saveBaseline();
+        var descriptor = storedDescriptor();
+
+        var result = service.uploadFiles(root, "", List.of(descriptor), ConflictPolicy.REPLACE);
+
+        assertTrue(result.written().isEmpty());
+        assertEquals(List.of("rules/Main.xlsx"), result.deleted());
+        var changes = root.getProject().getLocalChanges();
+        assertEquals(List.of("/rules/Main.xlsx"), changes.deleted());
+        assertTrue(changes.modified().isEmpty());
+        assertFalse(Files.exists(userDir.resolve(PROJECT).resolve("rules/Main.xlsx")));
+    }
+
+    @Test
+    void identicalReplacementLeavesTheWorkingCopyCleanAndKeepsOtherEdits() throws Exception {
+        saveBaseline();
+        var project = root.getProject();
         var descriptor = Files.readString(userDir.resolve(PROJECT).resolve("rules.xml"));
 
         service.updateResource(root, "rules.xml", content(descriptor));

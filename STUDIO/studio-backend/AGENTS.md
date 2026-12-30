@@ -446,6 +446,10 @@ Other (`XLS_OTHER`, and `XLS_TABLEPART`, which the screen shows as Other) is lai
   If the bytes match, the service returns `FileWriteOutcome.KEPT` and keeps the session.
   If another program deleted the file, the service writes the upload. Other read errors stop the upload.
   The same size limit applies to temporary copies of all file types.
+- **Folder and ZIP uploads.** Skip identical files only in a working copy and only if they need no formatting.
+  Write files that another program deleted. Stop the upload if a comparison fails for any other reason.
+  For a full replacement, read the current file list and use stored folder and file names.
+  Refresh the session if the upload deletes files, even if it writes no files.
 - **Projects with a working copy.** OpenL Studio first writes the files to the working copy.
   After the session reset, the controller calls `WorkspaceProjectService.formatUploaded` from `postUpload`.
   `UploadFormatting.compiledIn` checks if the open module contains all uploaded workbooks.

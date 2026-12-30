@@ -7,6 +7,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.channels.Channels;
 import java.nio.channels.SeekableByteChannel;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -67,6 +70,7 @@ import org.openl.studio.projects.validator.file.ProjectDescriptorValidator;
 import org.openl.util.FileLockedException;
 import org.openl.util.FileUtils;
 import org.openl.util.StringUtils;
+import org.openl.util.formatters.FileNameFormatter;
 
 /**
  * Implementation of {@link ProjectFilesService}.
@@ -89,6 +93,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      * can claim stays small however many writes arrive at once.
      */
     private static final int MAX_DESCRIPTOR_SIZE = 1024 * 1024;
+    private static final String FILE_READ_FAILED = "file.read.failed.message";
     /** A file stands where the path names a folder. */
     private static final String PATH_NOT_FOLDER = "file.path.not.folder.message";
 
@@ -430,7 +435,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     }
 
     @Override
-    public List<String> uploadArchive(@NotNull FileRoot root,
+    public UploadResult uploadArchive(@NotNull FileRoot root,
                                       @NotNull String path,
                                       @NotNull InputStream archive,
                                       boolean createParents,
@@ -442,7 +447,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     }
 
     @Override
-    public List<String> uploadFiles(@NotNull FileRoot root,
+    public UploadResult uploadFiles(@NotNull FileRoot root,
                                     @NotNull String path,
                                     @NotNull List<UploadedFile> files,
                                     @NotNull ConflictPolicy conflictPolicy) {
@@ -486,9 +491,9 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      *
      * @param createBase whether a base folder the mount does not hold is created; without it such a base folder
      *                   is refused
-     * @return the mount-relative paths of the files written
+     * @return the paths that the upload writes or deletes, including workbooks that require formatting
      */
-    private List<String> writeEntries(FileRoot root,
+    private UploadResult writeEntries(FileRoot root,
                                       String basePath,
                                       List<FileEntry> uploaded,
                                       boolean createBase,
@@ -496,6 +501,14 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                                       String comment) {
         uploaded.forEach(entry -> validateResourcePath(entry.fullPath()));
         var entries = uploaded.stream().filter(entry -> isImported(root, entry.fullPath())).toList();
+        if (conflictPolicy == ConflictPolicy.REPLACE && root instanceof ProjectFileRoot projectRoot
+                && !projectRoot.writesThrough()) {
+            var replacement = replacementPaths(projectRoot, basePath, entries);
+            basePath = replacement.basePath();
+            entries = replacement.entries();
+            // Another program can add files after the project caches its file list.
+            projectRoot.forgetFiles();
+        }
         if (conflictPolicy == ConflictPolicy.REPLACE && entries.isEmpty()) {
             throw new BadRequestException("file.archive.empty.message");
         }
@@ -514,7 +527,55 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         }
     }
 
-    private List<String> writeEntries(FileRoot root,
+    private record Replacement(String basePath, List<FileEntry> entries) {
+    }
+
+    /** Use the stored names for both the folder to replace and the files to keep. */
+    private Replacement replacementPaths(ProjectFileRoot root, String basePath, List<FileEntry> entries) {
+        var local = root.getProject().getLocalFolder();
+        if (local == null) {
+            return new Replacement(basePath, entries);
+        }
+        try {
+            var folder = local.toRealPath(LinkOption.NOFOLLOW_LINKS);
+            var base = basePath.isEmpty() ? basePath : storedPath(folder, basePath);
+            var result = new ArrayList<FileEntry>(entries.size());
+            for (var entry : entries) {
+                var name = storedPath(folder, entry.fullPath());
+                if (name.equals(entry.fullPath())) {
+                    result.add(entry);
+                } else if (isImported(root, name)) {
+                    result.add(new FileEntry(name, entry.data()));
+                }
+            }
+            return new Replacement(base, result);
+        } catch (IOException e) {
+            throw new ConflictException(FILE_READ_FAILED).causedBy(e);
+        }
+    }
+
+    /** Keep the stored spelling of existing folders even when the uploaded file is new. */
+    private static String storedPath(Path folder, String path) throws IOException {
+        var target = folder.resolve(path).normalize();
+        if (!target.startsWith(folder) || target.equals(folder)) {
+            throw new BadRequestException("file.path.invalid.message");
+        }
+        var existing = folder;
+        for (var part : folder.relativize(target)) {
+            var next = existing.resolve(part);
+            if (Files.isSymbolicLink(next)) {
+                throw new BadRequestException("file.path.invalid.message");
+            }
+            if (Files.notExists(next, LinkOption.NOFOLLOW_LINKS)) {
+                break;
+            }
+            existing = next;
+        }
+        var stored = existing.toRealPath(LinkOption.NOFOLLOW_LINKS).resolve(existing.relativize(target));
+        return FileNameFormatter.normalizePath(folder.relativize(stored));
+    }
+
+    private UploadResult writeEntries(FileRoot root,
                                       String basePath,
                                       List<FileEntry> entries,
                                       ConflictPolicy conflictPolicy,
@@ -531,20 +592,41 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         }
         requireWritable(current, written.keySet());
         var replace = conflictPolicy == ConflictPolicy.REPLACE;
-        var kept = replace ? keptOnReplace(root, current, basePath, entries) : List.<AProjectArtefact>of();
+        var deleted = new ArrayList<String>();
+        var kept = replace ? keptOnReplace(root, current, basePath, written.keySet(), deleted)
+                : List.<AProjectArtefact>of();
+        var workingCopy = root instanceof ProjectFileRoot projectRoot && !projectRoot.writesThrough();
+        if (workingCopy) {
+            written.entrySet().removeIf(entry -> !uploadFormatting.formats(List.of(entry.getKey()))
+                    && hasSameContent(current, entry.getKey(), entry.getValue()));
+        }
         var items = new ArrayList<FileItem>();
         formatted(root, current, basePath, written, replace)
                 .forEach((path, data) -> items.add(new FileItem(path, new ByteArrayInputStream(data))));
-        for (var file : kept) {
-            // A full replace deletes every file it is not given: the protected ones are given as they are.
-            items.add(new FileItem(file.getInternalPath(), new ByteArrayInputStream(contentOf(file))));
-        }
-        if (replace) {
+        if (replace && !workingCopy) {
+            for (var file : kept) {
+                items.add(new FileItem(file.getInternalPath(), new ByteArrayInputStream(contentOf(file))));
+            }
             root.writeBatch(basePath, items, ChangesetType.FULL, comment);
-        } else if (!items.isEmpty()) {
-            root.writeBatch(basePath, items, ChangesetType.DIFF, comment);
+        } else {
+            // A full changeset would delete the identical files that we skipped.
+            deleted.forEach(path -> items.add(new FileItem(path, null)));
+            if (!items.isEmpty()) {
+                root.writeBatch(basePath, items, ChangesetType.DIFF, comment);
+            }
         }
-        return List.copyOf(written.keySet());
+        return new UploadResult(List.copyOf(written.keySet()), List.copyOf(deleted));
+    }
+
+    private static boolean hasSameContent(AProjectFolder current, String path, byte[] data) {
+        if (!(findArtefactByPath(current, path) instanceof AProjectResource file)) {
+            return false;
+        }
+        try {
+            return hasSameContent(file, new ByteArrayInputStream(data));
+        } catch (IOException | ProjectException e) {
+            throw new ConflictException(FILE_READ_FAILED).causedBy(e);
+        }
     }
 
     /**
@@ -606,12 +688,12 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     private List<AProjectArtefact> keptOnReplace(FileRoot root,
                                                  AProjectFolder current,
                                                  String basePath,
-                                                 List<FileEntry> entries) {
+                                                 Set<String> uploaded,
+                                                 List<String> deleted) {
         AProjectArtefact base = basePath.isEmpty() ? current : findArtefactByPath(current, basePath);
         if (!(base instanceof AProjectFolder folder)) {
             return List.of();
         }
-        Set<String> uploaded = entries.stream().map(FileEntry::fullPath).collect(Collectors.toSet());
         var kept = new ArrayList<AProjectArtefact>();
         for (var file : folder.filesUnder()) {
             var path = file.getInternalPath();
@@ -619,6 +701,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                 kept.add(file);
             } else if (!uploaded.contains(path)) {
                 requirePermission(file, BasePermission.DELETE);
+                deleted.add(path);
             }
         }
         for (var file : kept) {
@@ -634,7 +717,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         try (var content = ((AProjectResource) file).getContent()) {
             return content.readAllBytes();
         } catch (IOException | ProjectException e) {
-            throw new ConflictException("file.read.failed.message").causedBy(e);
+            throw new ConflictException(FILE_READ_FAILED).causedBy(e);
         }
     }
 
