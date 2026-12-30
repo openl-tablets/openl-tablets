@@ -27,7 +27,7 @@ vi.mock('react-i18next', () => {
 const onSaved = vi.fn()
 
 /** The hook hands back two pieces, which the overview places in one row; the test renders both. */
-const Host = ({ canEdit = true, tags = {} }: { canEdit?: boolean, tags?: Record<string, string> }) => {
+const Host = ({ canEdit = true, tags }: { canEdit?: boolean, tags?: Record<string, string> }) => {
     const { action, content } = useProjectTags({ canEdit, onSaved, projectId: 'p1', tags })
     return <div>{action}{content}</div>
 }
@@ -36,6 +36,12 @@ const Host = ({ canEdit = true, tags = {} }: { canEdit?: boolean, tags?: Record<
 const renderRead = async (ui: ReactElement) => {
     render(ui)
     await act(async () => {})
+}
+
+const setFirstValue = async (value: string) => {
+    const field = screen.getByTestId('edit-tag-0-value')
+    await userEvent.clear(within(field).getByRole('combobox'))
+    await userEvent.type(field, value)
 }
 
 describe('useProjectTags', () => {
@@ -84,9 +90,10 @@ describe('useProjectTags', () => {
 
         // The editor starts from the same order, so saving writes the file in it.
         await userEvent.click(screen.getByTestId('edit-tags'))
+        await setFirstValue('45')
         await userEvent.click(screen.getByTestId('tags-save'))
         await waitFor(() => expect(writeRootFile).toHaveBeenCalledWith(
-            'p1', 'tags.properties', 'Region=4\ndomain=2\nZeta=1\nAlpha=3\n', 'overwrite'
+            'p1', 'tags.properties', 'Region=45\ndomain=2\nZeta=1\nAlpha=3\n', 'overwrite'
         ))
     })
 
@@ -121,16 +128,54 @@ describe('useProjectTags', () => {
         expect(screen.queryByTestId('edit-tags')).toBeNull()
     })
 
+    it.each([{}, { Region: 'EU' }, { '': 'EU' }])('closes without file access if the user keeps the original tags %j', async tags => {
+        await renderRead(<Host tags={tags} />)
+
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+
+        expect(screen.queryByTestId('project-tags-editor')).toBeNull()
+        expect(rootFileExists).not.toHaveBeenCalled()
+        expect(writeRootFile).not.toHaveBeenCalled()
+        expect(deleteFile).not.toHaveBeenCalled()
+        expect(onSaved).not.toHaveBeenCalled()
+    })
+
+    it('deletes an imported tag with a blank key when the user deletes its row', async () => {
+        await renderRead(<Host tags={{ '': 'EU' }} />)
+
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await userEvent.click(screen.getByTestId('edit-tag-0-remove'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+
+        await waitFor(() => expect(deleteFile).toHaveBeenCalledWith('p1', 'tags.properties'))
+        expect(onSaved).toHaveBeenCalled()
+    })
+
+    it('ignores edits that the user reverses and new rows with missing values', async () => {
+        await renderRead(<Host tags={{ Region: 'EU' }} />)
+
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await setFirstValue('US')
+        await setFirstValue('EU ')
+        await userEvent.click(screen.getByTestId('edit-tag-add'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+
+        expect(screen.queryByTestId('project-tags-editor')).toBeNull()
+        expect(rootFileExists).not.toHaveBeenCalled()
+    })
+
     it('saves the edited tags as the tags.properties file', async () => {
         render(<Host tags={{ Region: 'EU' }} />)
 
         await userEvent.click(screen.getByTestId('edit-tags'))
         expect(screen.getByTestId('project-tags-editor')).toBeInTheDocument()
 
+        await setFirstValue('US')
         await userEvent.click(screen.getByTestId('tags-save'))
 
         await waitFor(() => expect(writeRootFile).toHaveBeenCalledWith(
-            'p1', 'tags.properties', 'Region=EU\n', 'overwrite'
+            'p1', 'tags.properties', 'Region=US\n', 'overwrite'
         ))
         expect(onSaved).toHaveBeenCalled()
         await waitFor(() => expect(screen.queryByTestId('project-tags-editor')).toBeNull())
@@ -235,6 +280,7 @@ describe('useProjectTags', () => {
         render(<Host tags={{ Region: 'EU' }} />)
 
         await userEvent.click(screen.getByTestId('edit-tags'))
+        await setFirstValue('US')
         await userEvent.click(screen.getByTestId('tags-save'))
 
         await waitFor(() => expect(writeRootFile).toHaveBeenCalled())
@@ -369,11 +415,39 @@ describe('useProjectTags', () => {
 
         await userEvent.click(screen.getByTestId('edit-tags'))
         expect(await screen.findByTestId('tag-not-allowed-Region')).toBeInTheDocument()
+        await setFirstValue('Venus')
         await userEvent.click(screen.getByTestId('tags-save'))
 
         await waitFor(() => expect(writeRootFile).toHaveBeenCalledWith(
-            'p1', 'tags.properties', 'Region=Mars\n', 'overwrite'
+            'p1', 'tags.properties', 'Region=Venus\n', 'overwrite'
         ))
+    })
+
+    it.each(['write', 'delete'])('saves the original tags after a failed %s request', async operation => {
+        await renderRead(<Host tags={{ Region: 'EU' }} />)
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        if (operation === 'write') {
+            vi.mocked(writeRootFile).mockRejectedValueOnce(new Error('response lost'))
+            await setFirstValue('US')
+        } else {
+            vi.mocked(deleteFile).mockRejectedValueOnce(new Error('response lost'))
+            await userEvent.click(screen.getByTestId('edit-tag-0-remove'))
+        }
+        await userEvent.click(screen.getByTestId('tags-save'))
+        expect(await screen.findByTestId('tags-error')).toHaveTextContent('response lost')
+
+        if (operation === 'delete') {
+            vi.mocked(rootFileExists).mockResolvedValue(false)
+            await userEvent.click(screen.getByTestId('edit-tag-add'))
+            await userEvent.type(screen.getByTestId('edit-tag-0'), 'Region')
+        }
+        await setFirstValue('EU')
+        await userEvent.click(screen.getByTestId('tags-save'))
+
+        expect(writeRootFile).toHaveBeenLastCalledWith(
+            'p1', 'tags.properties', 'Region=EU\n', operation === 'write' ? 'overwrite' : 'create'
+        )
+        expect(onSaved).toHaveBeenCalledOnce()
     })
 
     it('says when the file could not be written', async () => {
@@ -381,6 +455,7 @@ describe('useProjectTags', () => {
         render(<Host tags={{ Region: 'EU' }} />)
 
         await userEvent.click(screen.getByTestId('edit-tags'))
+        await setFirstValue('US')
         await userEvent.click(screen.getByTestId('tags-save'))
 
         expect(await screen.findByTestId('tags-error')).toHaveTextContent('locked by someone')
@@ -388,16 +463,43 @@ describe('useProjectTags', () => {
         expect(screen.getByTestId('project-tags-editor')).toBeInTheDocument()
     })
 
-    it('takes the failure of a save away with the edit it was told of', async () => {
-        vi.mocked(writeRootFile).mockRejectedValue(new Error('locked by someone'))
+    it('uses fresh project tags after a failed save and cancel', async () => {
+        vi.mocked(writeRootFile).mockRejectedValueOnce(new Error('response lost'))
+        const view = render(<Host tags={{ Region: 'EU' }} />)
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await setFirstValue('US')
+        await userEvent.click(screen.getByTestId('tags-save'))
+        await screen.findByTestId('tags-error')
+        await userEvent.click(screen.getByTestId('tags-cancel'))
+
+        view.rerender(<Host tags={{ Region: 'US' }} />)
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+
+        expect(writeRootFile).toHaveBeenCalledOnce()
+        expect(onSaved).not.toHaveBeenCalled()
+    })
+
+    it('clears the error on cancel but retries the save after the editor reopens', async () => {
+        vi.mocked(writeRootFile).mockRejectedValueOnce(new Error('locked by someone'))
         render(<Host tags={{ Region: 'EU' }} />)
 
         await userEvent.click(screen.getByTestId('edit-tags'))
+        await setFirstValue('US')
         await userEvent.click(screen.getByTestId('tags-save'))
         expect(await screen.findByTestId('tags-error')).toBeInTheDocument()
         await userEvent.click(screen.getByTestId('tags-cancel'))
 
         expect(screen.queryByTestId('tags-error')).not.toBeInTheDocument()
         expect(screen.getByTestId('project-tags')).toBeInTheDocument()
+
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+        expect(writeRootFile).toHaveBeenLastCalledWith('p1', 'tags.properties', 'Region=EU\n', 'overwrite')
+        expect(onSaved).toHaveBeenCalledOnce()
+
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+        expect(writeRootFile).toHaveBeenCalledTimes(2)
     })
 })

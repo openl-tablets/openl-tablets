@@ -709,24 +709,41 @@ The tags of a project are stored in the `tags.properties` file located in the ro
 
 Tags are shown in the **Tags** section of the **Overview** tab, and they can be used for filtering and grouping projects. The tag groups of the **Filters** view and the tag types offered by **Group projects** follow the order an administrator arranged the tag types in, as described in [Managing Tags](administration/06-tags.md#managing-tags). The tag types not defined in OpenL Studio follow them.
 
-The **Tags** section lists the tags in this order, followed by the tags of types not defined in OpenL Studio. The editor starts in the same order, so saving the tags writes the `tags.properties` file in it. To tag a project, proceed as follows:
+The **Tags** section and the editor use the same order. Both show tags with undefined types last.
 
-1.  Open the project and its **Overview** tab.
-1.  Click the pencil icon **Edit tags** next to **Tags**. The icon is shown only while the project can be modified.
-1.  Click **Add**, and enter the tag type in the first field and the tag value in the second one.
+To edit the tags of a project:
 
-    The fields suggest the tag types and values defined in OpenL Studio, the way the type fields of **Create Table** do: opening a field lists every suggestion, even when the field already holds a value, and typing narrows the list. Any name and value can be entered. Each tag type can be used only once in a project.
+1.  Open the project.
+1.  Select the **Overview** tab.
+1.  Click the pencil icon **Edit tags** next to **Tags**. The icon appears only if you can edit the project.
+1.  To add a tag, click **Add**.
+1.  Enter the tag type in the first field.
+1.  Enter the tag value in the second field.
+
+    The fields suggest the tag types and values from OpenL Studio. The type fields in **Create Table** work the same way.
+    Each field shows all suggestions when you open it, even if it contains a value.
+    As you type, the list shows only matching suggestions.
+    You can enter any name and value. Use each tag type only once per project.
 
     ![Editing the tags of a project](images/project-tags-edit.png "Editing the tags of a project")
 
     *Editing the tags of a project*
 
-1.  To remove a tag, click the trash icon at the end of its line.
-1.  Click the check mark to save the tags, or the cross to cancel the changes.
+1.  To delete a tag, click the trash icon at the end of its row.
+1.  Click the check mark to save the tags. To cancel your changes, click the cross.
 
-    A tag with an empty type or an empty value is left out.
+If you make no changes, the check mark closes the editor.
+OpenL Studio keeps the project status and creates no revision.
 
-The tags are written to the `tags.properties` file, and the project status changes to **In Editing**. When every tag is removed, the file is deleted. Save the project to store the tags in Design repository.
+If a save request fails, the server can still have your changes.
+Check the tags in the editor before you retry. OpenL Studio sends the current tags again, even if you restored the original values.
+
+If you cancel and reopen the editor before the project refreshes, the next save also sends the tags again.
+
+If you change the tags, OpenL Studio writes them to `tags.properties` in the order you see in the editor.
+OpenL Studio deletes the file if you delete the last tag.
+In both cases, OpenL Studio sets the project status to **In Editing**.
+Save the project to store your changes in the Design repository.
 
 The **Tags** section checks the tags against the tag types defined in OpenL Studio, both while the tags are viewed and while they are edited:
 
