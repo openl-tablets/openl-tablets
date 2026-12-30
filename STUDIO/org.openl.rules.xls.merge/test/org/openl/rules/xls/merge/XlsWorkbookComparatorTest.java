@@ -91,6 +91,98 @@ class XlsWorkbookComparatorTest {
     }
 
     @Test
+    void growthUsesOneEmptyRowAndPushesBothTablesByOneRow() throws IOException {
+        assertDiscountShift(14, 0, ChangeStatus.CHANGED, ChangeStatus.EQUAL, ChangeStatus.EQUAL);
+    }
+
+    @Test
+    void growthPushesSideTableStartingBeforeTheTableThatRequiresRoom() throws IOException {
+        assertDiscountShift(7, 5, ChangeStatus.CHANGED, ChangeStatus.EQUAL, ChangeStatus.EQUAL);
+    }
+
+    @Test
+    void growthDoesNotPushSideTableOnTheRowAlreadyUsedByTheFirstInsert() throws IOException {
+        assertDiscountShift(6, 5, ChangeStatus.CHANGED, ChangeStatus.MOVED, ChangeStatus.EQUAL);
+    }
+
+    private void assertDiscountShift(int row, int column, ChangeStatus... statuses) throws IOException {
+        var discount = "SmartRules Double discount(String country)";
+        assertBothDirections(sheet -> {
+            base(sheet);
+            rates(sheet, row, column, discount, RATES);
+        }, sheet -> {
+            largerRates(sheet);
+            ages(sheet, 9);
+            rates(sheet, row + 1, column, discount, RATES);
+        }, statuses);
+    }
+
+    @Test
+    void growthInUnrelatedColumns_doesNotExplainAMove() throws IOException {
+        assertBothDirections(sheet -> {
+            rates(sheet, 0, RATE, RATES);
+            ages(sheet, 8, 4);
+        }, sheet -> {
+            largerRates(sheet);
+            ages(sheet, 9, 4);
+        }, ChangeStatus.CHANGED, ChangeStatus.MOVED);
+    }
+
+    @Test
+    void tablesMovedTogetherWithoutGrowthAbove_areBothMoved() throws IOException {
+        assertBothDirections(sheet -> {
+            rates(sheet, 0, RATE, RATES);
+            ages(sheet, 0, 4);
+        }, sheet -> {
+            rates(sheet, 1, RATE, RATES);
+            ages(sheet, 1, 4);
+        }, ChangeStatus.MOVED, ChangeStatus.MOVED);
+    }
+
+    @Test
+    void tableInAdjacentColumn_pushesTheWholeRowIncludingTablesToItsLeft() throws IOException {
+        assertBothDirections(sheet -> {
+            ages(sheet, 0, 5);
+            rates(sheet, 6, RATE, RATES);
+            set(sheet, 6, 4, "Datatype Vehicle");
+        }, sheet -> {
+            ages(sheet, 0, 5);
+            set(sheet, 4, 5, "IT");
+            set(sheet, 5, 5, "PT");
+            rates(sheet, 7, RATE, RATES);
+            set(sheet, 7, 4, "Datatype Vehicle");
+        }, ChangeStatus.CHANGED, ChangeStatus.EQUAL, ChangeStatus.EQUAL);
+    }
+
+    private void assertBothDirections(Consumer<Sheet> original, Consumer<Sheet> edited, ChangeStatus... statuses)
+            throws IOException {
+        var expected = List.of(statuses);
+        var first = writeSheet("first.xlsx", original);
+        var second = writeSheet("second.xlsx", edited);
+        try (var forward = XlsWorkbookComparator.compare(first, second)) {
+            assertEquals(expected, sheet(forward).tables().stream().map(TableComparison::status).toList());
+        }
+        try (var reverse = XlsWorkbookComparator.compare(second, first)) {
+            assertEquals(expected, sheet(reverse).tables().stream().map(TableComparison::status).toList());
+        }
+    }
+
+    @Test
+    void tableMovedDownDespiteEnoughSpaceForGrowth_isMoved() throws IOException {
+        assertBothDirections(sheet -> {
+            rates(sheet, 0, RATE, RATES);
+            ages(sheet, 10);
+        }, sheet -> {
+            largerRates(sheet);
+            ages(sheet, 11);
+        }, ChangeStatus.CHANGED, ChangeStatus.MOVED);
+    }
+
+    private static void largerRates(Sheet sheet) {
+        rates(sheet, 0, RATE, new Object[][]{RATES[0], RATES[1], RATES[2], RATES[3], {"IT", 1.4}, {"PT", 1.5}});
+    }
+
+    @Test
     void rowDeleted_andTheNextChanged_areRemovedAndChanged() throws IOException {
         try (var comparison = compare(XlsWorkbookComparatorTest::base, sheet -> {
             rates(sheet, 0, RATE, new Object[][]{{"US", 1.0}, {"FR", 9.9}, {"ES", 1.3}});
@@ -709,12 +801,16 @@ class XlsWorkbookComparatorTest {
     }
 
     private static void rates(Sheet sheet, int row, String header, Object[][] rates) {
-        set(sheet, row, 0, header);
-        set(sheet, row + 1, 0, "Country");
-        set(sheet, row + 1, 1, "Rate");
+        rates(sheet, row, 0, header, rates);
+    }
+
+    private static void rates(Sheet sheet, int row, int column, String header, Object[][] rates) {
+        set(sheet, row, column, header);
+        set(sheet, row + 1, column, "Country");
+        set(sheet, row + 1, column + 1, "Rate");
         for (var i = 0; i < rates.length; i++) {
-            set(sheet, row + i + 2, 0, rates[i][0]);
-            set(sheet, row + i + 2, 1, rates[i][1]);
+            set(sheet, row + i + 2, column, rates[i][0]);
+            set(sheet, row + i + 2, column + 1, rates[i][1]);
         }
     }
 
@@ -763,8 +859,11 @@ class XlsWorkbookComparatorTest {
     }
 
     private WorkbookComparison compare(Consumer<Sheet> first, Consumer<Sheet> second) throws IOException {
-        return compareWorkbooks(workbook -> first.accept(workbook.createSheet(RULES)),
-                workbook -> second.accept(workbook.createSheet(RULES)));
+        return XlsWorkbookComparator.compare(writeSheet("first.xlsx", first), writeSheet("second.xlsx", second));
+    }
+
+    private File writeSheet(String name, Consumer<Sheet> content) throws IOException {
+        return write(name, book -> content.accept(book.createSheet(RULES)));
     }
 
     private WorkbookComparison compareWorkbooks(Consumer<Workbook> first, Consumer<Workbook> second)

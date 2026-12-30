@@ -46,8 +46,10 @@ import org.openl.rules.xls.merge.compare.WorkbookComparison;
  * share a header and are not found otherwise are paired in their order from top to bottom. A table renamed and moved
  * at once is found by the rest of its header and by the values it keeps.
  *
- * <p>A table pushed by rows inserted or deleted above it is not moved. A table above it grew or shrank by as many
- * rows, or a table was added where it stood, or removed from where it stands now.
+ * <p>A table pushed by rows inserted or deleted above it is not moved. A growing table can use empty rows first,
+ * leaving one blank row above a table in the same or adjacent columns. Further inserts shift all rows
+ * below the growing table, including tables in other columns.
+ * A table added where another stood or removed from where it stands now can also explain a shift.
  *
  * <p>The rows and the columns of a table are lined up the way a text comparison lines up lines. A table that keeps its
  * width lines up its rows, and one that keeps its height its columns. A table that changes both pairs its columns by
@@ -327,16 +329,18 @@ public final class XlsWorkbookComparator {
                                                         List<CellRangeAddress> added,
                                                         List<CellRangeAddress> removed) {
         var kept = firstTables.stream().filter(pairs::containsKey).toList();
+        var firstPushedRowByShift = firstRowsPushedByGrowth(pairs);
         var moved = new HashSet<CellRangeAddress>();
-        for (var i = 0; i < kept.size(); i++) {
-            var table = kept.get(i);
+        for (var table : kept) {
             var place = pairs.get(table);
             var shift = place.getFirstRow() - table.getFirstRow();
             var pushed = place.getFirstColumn() == table.getFirstColumn()
                     && (shift == 0
+                    || table.getFirstRow() >= firstPushedRowByShift.getOrDefault(shift, Integer.MAX_VALUE)
                     || explains(-1, -1, 0, table, place, added, removed)
-                    || kept.subList(0, i).stream().anyMatch(above -> explains(above, pairs.get(above), table, place,
-                    added, removed)));
+                    || kept.stream()
+                    .takeWhile(above -> above.getFirstRow() < table.getFirstRow())
+                    .anyMatch(above -> explains(above, pairs.get(above), table, place, added, removed)));
             if (!pushed) {
                 moved.add(table);
             }
@@ -345,8 +349,35 @@ public final class XlsWorkbookComparator {
     }
 
     /**
+     * For each partial shift, finds the first row it affects in the first version. The blank row immediately
+     * above the table that forced the shift moves too, along with every table starting on it or below it.
+     */
+    private static Map<Integer, Integer> firstRowsPushedByGrowth(Map<CellRangeAddress, CellRangeAddress> pairs) {
+        var firstRows = new HashMap<Integer, Integer>();
+        for (var pair : pairs.entrySet()) {
+            var above = pair.getKey();
+            var after = pair.getValue();
+            var topShift = after.getFirstRow() - above.getFirstRow();
+            var bottomShift = after.getLastRow() - above.getLastRow();
+            // A partial shift needs at least one row taken from the gap and one row pushed.
+            if (Math.abs(bottomShift - topShift) < 2) {
+                continue;
+            }
+            pairs.forEach((below, place) -> {
+                var shift = place.getFirstRow() - below.getFirstRow();
+                var pushed = topShift < shift && shift < bottomShift && limitsGrowth(after, place);
+                var pulled = bottomShift < shift && shift < topShift && limitsGrowth(above, below);
+                if ((pushed || pulled) && below.getFirstColumn() == place.getFirstColumn()) {
+                    firstRows.merge(shift, below.getFirstRow() - 1, Math::min);
+                }
+            });
+        }
+        return firstRows;
+    }
+
+    /**
      * Tells whether a table above explains the rows a table moved by. It does when that table moved as far, or as far
-     * once it grew or shrank. It does as well when the rows between the two hold a table added or removed.
+     * once it grew or shrank. A table added or removed between the two can also explain the shift.
      */
     private static boolean explains(CellRangeAddress other,
                                     CellRangeAddress otherPlace,
@@ -355,11 +386,16 @@ public final class XlsWorkbookComparator {
                                     List<CellRangeAddress> added,
                                     List<CellRangeAddress> removed) {
         var otherShift = otherPlace.getFirstRow() - other.getFirstRow();
-        var growth = XlsTableMerger.height(otherPlace) - XlsTableMerger.height(other);
         var shift = place.getFirstRow() - table.getFirstRow();
-        var expected = otherShift + growth;
+        var expected = otherPlace.getLastRow() - other.getLastRow();
         return shift == otherShift
                 || explains(other.getLastRow(), otherPlace.getLastRow(), expected, table, place, added, removed);
+    }
+
+    private static boolean limitsGrowth(CellRangeAddress above, CellRangeAddress below) {
+        return below.getFirstRow() - above.getLastRow() == 2
+                && below.getFirstColumn() <= above.getLastColumn() + 1
+                && below.getLastColumn() >= above.getFirstColumn() - 1;
     }
 
     /**
