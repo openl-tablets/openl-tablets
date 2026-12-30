@@ -1,9 +1,13 @@
 package org.openl.rules.repository.git;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -11,7 +15,9 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -19,20 +25,30 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.ResetCommand;
+import org.eclipse.jgit.lfs.Lfs;
 import org.eclipse.jgit.lfs.LfsPointer;
 import org.eclipse.jgit.lfs.lib.LongObjectId;
+import org.eclipse.jgit.util.LfsFactory;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.rules.repository.api.ConflictResolveData;
+import org.openl.rules.repository.api.FileItem;
 import org.openl.util.HashingUtils;
+import org.openl.util.IOUtils;
 
-/** A file kept in Git LFS is downloaded by the first read of it. */
+/** An interrupted LFS download must not affect later reads, saves or merges. */
+@NullMarked
 @Timeout(20)
 class GitRepositoryLfsReadTest {
 
@@ -49,6 +65,7 @@ class GitRepositoryLfsReadTest {
     @TempDir
     private File root;
     private HttpServer server;
+    private Path cachedWorkbook;
     @AutoClose
     private Git other;
     @AutoClose
@@ -63,13 +80,14 @@ class GitRepositoryLfsReadTest {
         var url = "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort();
         server.createContext("/objects/batch", exchange -> {
             var request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            var asked = request.contains(HashingUtils.sha256Hex(content)) ? content : smallContent;
+            var workbook = request.contains(HashingUtils.sha256Hex(content));
+            var asked = workbook ? content : smallContent;
             var answer = """
                     {"objects":[{"oid":"%s","size":%d,"actions":{"download":{"href":"%s/%s"}}}]}\
                     """.formatted(HashingUtils.sha256Hex(asked),
                     asked.length,
                     url,
-                    asked == content ? "slow" : "small");
+                    workbook ? "slow" : "small");
             send(exchange, answer.getBytes(StandardCharsets.UTF_8));
         });
         server.createContext("/slow", this::sendInTwoHalves);
@@ -90,12 +108,15 @@ class GitRepositoryLfsReadTest {
         repo = TestGitUtils.openRepository("design", remoteFolder.toURI().toString(), localFolder,
                 localFolder.getParent(), "master", true, true);
         try (var local = Git.open(localFolder)) {
+            cachedWorkbook = new Lfs(local.getRepository())
+                    .getMediaFile(LongObjectId.fromString(HashingUtils.sha256Hex(content)));
             var config = local.getRepository().getConfig();
             config.setString("lfs", null, "url", url);
             config.save();
         }
+    }
 
-        // Another user pushes the workbooks
+    private void pushWorkbooks() throws Exception {
         writePointer(WORKBOOK, content);
         writePointer(SMALL_WORKBOOK, smallContent);
         TestGitUtils.commitAndPush(other, "master");
@@ -116,8 +137,10 @@ class GitRepositoryLfsReadTest {
 
     @Test
     void readersOfAFileBeingDownloadedWaitForTheWholeOfIt() throws Exception {
+        pushWorkbooks();
         var first = CompletableFuture.supplyAsync(() -> read(WORKBOOK));
         assertTrue(halfSent.await(10, TimeUnit.SECONDS));
+        assertFalse(Files.exists(cachedWorkbook));
         var second = CompletableFuture.supplyAsync(() -> read(WORKBOOK));
 
         // The other files are read meanwhile, in LFS or not
@@ -130,6 +153,159 @@ class GitRepositoryLfsReadTest {
         assertArrayEquals(content, first.join());
         assertArrayEquals(content, second.join());
         assertEquals(1, downloads.get());
+    }
+
+    @Test
+    void retriesAfterConnectionBreaks() throws Exception {
+        assertRetry(this::interruptDownload);
+    }
+
+    private void interruptDownload(HttpExchange exchange) throws IOException {
+        try (exchange) {
+            halfSent.countDown();
+            exchange.sendResponseHeaders(200, content.length);
+            exchange.getResponseBody().write(content, 0, content.length / 2);
+        }
+    }
+
+    @Test
+    void retriesAfterShortResponse() throws Exception {
+        assertRetry(exchange -> send(exchange, Arrays.copyOf(content, content.length / 2)));
+    }
+
+    @Test
+    void retriesAfterReceivingWrongContentOfExpectedSize() throws Exception {
+        assertRetry(exchange -> send(exchange, new byte[content.length]));
+    }
+
+    private void assertRetry(HttpHandler failedDownload) throws Exception {
+        pushWorkbooks();
+        server.removeContext("/slow");
+        server.createContext("/slow", failedDownload);
+        assertThrows(IOException.class, () -> repo.read(WORKBOOK));
+        assertFalse(Files.exists(cachedWorkbook));
+        try (var files = Files.list(cachedWorkbook.getParent())) {
+            assertEquals(0, files.count());
+        }
+        restoreConnection();
+        assertArrayEquals(content, read(WORKBOOK));
+        assertArrayEquals(content, read(WORKBOOK));
+        assertEquals(1, downloads.get());
+    }
+
+    @Test
+    void replacesIncompleteFileLeftByEarlierVersions() throws Exception {
+        pushWorkbooks();
+        Files.createDirectories(cachedWorkbook.getParent());
+        Files.write(cachedWorkbook, Arrays.copyOf(content, content.length / 2));
+        sendTheRest.countDown();
+        assertArrayEquals(content, read(WORKBOOK));
+        assertEquals(1, downloads.get());
+    }
+
+    @Test
+    void retriesInterruptedDownloadWhenResolvingSaveConflict() throws Exception {
+        var base = repo.check(TEXT).getVersion();
+        var incoming = pushConflict("master");
+        assertRetryWithoutReading(() -> {
+            var data = TestGitUtils.createFileData(TEXT, "ours");
+            data.setVersion(base);
+            data.addAdditionalData(resolution(incoming));
+            repo.save(data, IOUtils.toInputStream("ours"));
+        });
+    }
+
+    @Test
+    void retriesInterruptedDownloadWhenMergingBranches() throws Exception {
+        assertRetryWithoutReading(prepareMerge());
+    }
+
+    @Test
+    void savesTheSameWorkbookAfterInterruptedMerge() throws Exception {
+        interrupt(prepareMerge());
+        restoreConnection();
+        var data = TestGitUtils.createFileData(WORKBOOK, "");
+        data.setSize(content.length);
+        repo.save(data, new ByteArrayInputStream(content));
+        assertArrayEquals(content, Files.readAllBytes(cachedWorkbook));
+    }
+
+    private Executable prepareMerge() throws Exception {
+        var ours = TestGitUtils.createFileData(TEXT, "ours");
+        repo.save(ours, IOUtils.toInputStream("ours"));
+        other.checkout().setCreateBranch(true).setName("incoming").call();
+        var incoming = pushConflict("incoming");
+        repo.forBranch("incoming").getLastRevision();
+        return () -> repo.merge("incoming", ours.getAuthor(), resolution(incoming));
+    }
+
+    private String pushConflict(String branch) throws Exception {
+        Files.writeString(other.getRepository().getWorkTree().toPath().resolve(TEXT), "theirs");
+        writePointer(WORKBOOK, content);
+        var incoming = TestGitUtils.commitAndPush(other, branch);
+        repo.getLastRevision();
+        return incoming.name();
+    }
+
+    private static ConflictResolveData resolution(String incoming) {
+        var resolved = new FileItem(TEXT, IOUtils.toInputStream("resolved"));
+        return new ConflictResolveData(incoming, List.of(resolved), "Resolve conflict");
+    }
+
+    private void interrupt(Executable operation) {
+        server.removeContext("/slow");
+        server.createContext("/slow", this::interruptDownload);
+        assertThrows(IOException.class, operation);
+        assertEquals(0, halfSent.getCount());
+        assertFalse(Files.exists(cachedWorkbook));
+    }
+
+    private void restoreConnection() {
+        server.removeContext("/slow");
+        server.createContext("/slow", this::sendInTwoHalves);
+        sendTheRest.countDown();
+    }
+
+    private void assertRetryWithoutReading(Executable operation) throws Exception {
+        interrupt(operation);
+        restoreConnection();
+        assertDoesNotThrow(operation);
+        try (var remote = Git.open(new File(root, "remote"))) {
+            var db = remote.getRepository();
+            var text = db.open(db.resolve("master:" + TEXT)).getBytes();
+            assertEquals("resolved", new String(text, StandardCharsets.UTF_8));
+            try (var input = db.open(db.resolve("master:" + WORKBOOK)).openStream()) {
+                var pointer = LfsPointer.parseLfsPointer(input);
+                assertEquals(content.length, pointer.getSize());
+                assertEquals(HashingUtils.sha256Hex(content), pointer.getOid().name());
+            }
+        }
+        assertEquals(1, downloads.get());
+    }
+
+    @Test
+    void jgitBlobFilterRetriesAfterInterruptedDownload() throws Exception {
+        pushWorkbooks();
+        try (var git = repo.getClosableGit()) {
+            var db = git.getRepository();
+            var loader = db.open(db.resolve("master:" + WORKBOOK));
+            var factory = LfsFactory.getInstance();
+            interrupt(() -> factory.applySmudgeFilter(db, loader, null));
+            restoreConnection();
+            assertArrayEquals(content, factory.applySmudgeFilter(db, loader, null).getBytes());
+        }
+    }
+
+    @Test
+    void checkoutPreservesUnfilteredContentMatchingLfsPattern() throws Exception {
+        Files.write(other.getRepository().getWorkTree().toPath().resolve(WORKBOOK), content);
+        TestGitUtils.commitAndPush(other, "master");
+        repo.getLastRevision();
+        try (var git = repo.getClosableGit()) {
+            git.reset().setMode(ResetCommand.ResetType.HARD).call();
+            var workbook = git.getRepository().getWorkTree().toPath().resolve(WORKBOOK);
+            assertArrayEquals(content, Files.readAllBytes(workbook));
+        }
     }
 
     private byte[] readInTime(String path) throws Exception {
