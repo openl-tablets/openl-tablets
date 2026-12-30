@@ -208,9 +208,7 @@ final class FileNamePattern {
             suffix = result;
             result = old;
             Arrays.fill(result, 0, last + 1, null);
-            while (last >= 0 && suffix[last] == null) {
-                last--;
-            }
+            last = WildcardMatcher.lastMatch(suffix, last);
             return last >= 0;
         }
 
@@ -251,20 +249,8 @@ final class FileNamePattern {
         }
 
         private void text(List<String> names) {
-            int end = -1;
-            int next = last;
-            while (next > 0) {
-                int i = path.offsetByCodePoints(next, -1);
-                if (path.charAt(i) == '/') {
-                    end = -1;
-                } else if (suffix[next] != null) {
-                    end = next;
-                }
-                if (end >= 0) {
-                    result[i] = new Capture(names, i, end, suffix[end]);
-                }
-                next = i;
-            }
+            WildcardMatcher.capture(path, last, suffix, result, ch -> ch != '/', false,
+                    (start, end, tail) -> new Capture(names, start, end, tail));
         }
 
         private void enumeration(List<String> names, boolean array) {

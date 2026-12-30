@@ -73,6 +73,11 @@ Tag values can be derived from project names. Proceed as follows:
     -   `*` stands for any text of any length.
     -   Each template must be defined on its own line. Templates are evaluated in order: the first template has the highest priority, the last has the lowest.
 
+    A template must match the whole project name. Each tag takes at least one character. When several matches
+    are possible, each tag or `*` takes the longest text that still lets the rest of the template match, from left
+    to right. For example, `%Domain%-%LOB%` matches `North-America-Auto` with **North-America** as **Domain**
+    and **Auto** as **LOB**.
+
     **Example:** For the `%Domain%-%LOB%-*` template, the project named `Policy-L&A-rules` receives the tag **Policy** for the **Domain** tag type and **L&A** for **LOB**.
 
 10. To save project name templates, click **Save Templates**.
