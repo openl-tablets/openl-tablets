@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { formatLocalDateTime } from '../../utils/dateFormat'
 import { CellValueEditor } from './CellValueEditor'
 
 vi.mock('react-i18next', () => {
@@ -12,7 +13,7 @@ vi.mock('react-i18next', () => {
  */
 describe('CellValueEditor', () => {
     /** Draws the editor of the given kind holding the given value, and hands back what it reports a change to. */
-    const editor = (kind: 'boolean' | 'text', value = 'true') => {
+    const editor = (kind: 'boolean' | 'text' | 'date', value = 'true') => {
         const onChange = vi.fn()
         const { container } = render(
             <CellValueEditor
@@ -32,6 +33,14 @@ describe('CellValueEditor', () => {
         const { container } = editor('text')
 
         expect(container.querySelector('.field')).toBe(screen.getByTestId('table-cell-input'))
+    })
+
+    it.each(['', '.1', '.12', '.123'])('opens a date cell with its time and fraction "%s" (EPBDS-17567)', fraction => {
+        const value = `2026-12-28T10:31:29${fraction}`
+        const { onChange } = editor('date', value)
+
+        expect(screen.getByRole('textbox')).toHaveValue(formatLocalDateTime(value))
+        expect(onChange).not.toHaveBeenCalled()
     })
 
     it('lets a number cell of a module with constants take the name of one (EPBDS-13456)', () => {

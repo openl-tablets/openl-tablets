@@ -83,8 +83,10 @@ const DATE_FORMATS = DATE_SHAPES.flatMap(shape => [shape, widened(shape)])
 
 /** The date the cell holds and whether it carries a time of day, or nothing where it holds no date. */
 const dateOf = (text: string) => {
+    // The table API omits trailing zeros in fractional seconds. Strict SSS parsing needs all three digits.
+    const normalized = text.replace(/\.\d{1,2}$/, fraction => fraction.padEnd(4, '0'))
     for (const format of DATE_FORMATS) {
-        const read = dayjs(text, format, true)
+        const read = dayjs(normalized, format, true)
         if (read.isValid()) {
             return { read, timed: format.includes('H') || format.includes('h') }
         }

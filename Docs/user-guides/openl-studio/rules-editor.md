@@ -722,6 +722,8 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
     from a calendar, a value of a known set is chosen from a list — and it keeps that way of writing wherever a
     row or a column laid down since has moved it.
 
+    The calendar opens on the date stored in the cell. If the value includes a time, the editor shows it too.
+
     A Boolean cell is a check box with three states: selected for `true`, cleared for `false`, and partly selected
     for an empty cell, such as a condition that matches any value. A click moves the check box to the next state —
     from empty to `true`, from `true` to `false`, and from `false` back to empty — and **Delete** or **Backspace**
