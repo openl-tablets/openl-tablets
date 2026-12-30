@@ -36,8 +36,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -85,9 +83,6 @@ import org.eclipse.jgit.hooks.PrePushHook;
 import org.eclipse.jgit.internal.storage.file.FileRepository;
 import org.eclipse.jgit.internal.storage.file.GC;
 import org.eclipse.jgit.internal.storage.file.LockFile;
-import org.eclipse.jgit.lfs.BuiltinLFS;
-import org.eclipse.jgit.lfs.LfsBlobFilter;
-import org.eclipse.jgit.lfs.LfsPointer;
 import org.eclipse.jgit.lib.AnyObjectId;
 import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.lib.ConfigConstants;
@@ -255,8 +250,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private ReadWriteLock repositoryLock = new ReentrantReadWriteLock();
     private ReentrantLock remoteRepoLock = new ReentrantLock();
-    /** The locks of the LFS files by their ids. A lock is kept for each file read since the start. */
-    private ConcurrentMap<String, Lock> lfsDownloadLocks = new ConcurrentHashMap<>();
 
     private boolean closed;
     /** Whether this is a view of a branch, which shares the Git and the monitor of the repository it is made from. */
@@ -692,7 +685,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
 
             // If LFS is enabled, we will use only built-in LFS.
-            BuiltinLFS.register();
+            LfsDownloads.register();
 
             @SuppressWarnings("PathTraversal") //Both URI and localRepositoriesFolder only could be changed by administrators
             var gitRoot = gitRootFactory.create(id, uri, localRepositoriesFolder);
@@ -2248,7 +2241,11 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         try {
             var fullBranch = git().getRepository().getFullBranch();
             if (ObjectId.isId(fullBranch)) {
-                // Detached HEAD. Just checkout to current branch and reset working dir.
+                // A failed LFS download can also prevent checkout of the branch. Clear the failed merge first
+                // so the next save cannot pick up its MERGE_HEAD as an extra parent.
+                if (git().getRepository().readMergeHeads() != null) {
+                    callReset(git().reset().setMode(ResetCommand.ResetType.MIXED));
+                }
                 log.debug("Found detached HEAD: {}.", fullBranch);
                 checkoutForced(branch);
             } else {
@@ -4216,7 +4213,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         repo.git.set(git());
         repo.repositoryLock = repositoryLock; // must be common for all instances because git
         // repository is same
-        repo.lfsDownloadLocks = lfsDownloadLocks; // must be common for all instances because LFS files are same
         repo.remoteRepoLock = remoteRepoLock; // must be common for all instances because git
         // repository is same
         repo.monitor = monitor;
@@ -4556,30 +4552,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    /**
-     * The content of a file kept in LFS in place of its pointer, or the file itself when it is no pointer.
-     *
-     * <p>The first read of the content downloads it. The other reads of the same content wait, as they would find a
-     * part of it otherwise.
-     */
     private ObjectLoader downloadLfs(ObjectLoader loader) throws IOException {
-        var pointer = useLFS ? lfsPointerOf(loader) : null;
-        if (pointer == null) {
-            return loader;
-        }
-        var lock = lfsDownloadLocks.computeIfAbsent(pointer.getOid().name(), id -> new ReentrantLock());
-        lock.lock();
-        try {
-            return LfsBlobFilter.smudgeLfsBlob(git().getRepository(), loader);
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    private static @Nullable LfsPointer lfsPointerOf(ObjectLoader loader) throws IOException {
-        try (var stream = loader.openStream()) {
-            return LfsPointer.parseLfsPointer(stream);
-        }
+        return useLFS ? LfsDownloads.load(git().getRepository(), loader) : loader;
     }
 
     private void configureBuiltInLFS(Repository repository) throws IOException {

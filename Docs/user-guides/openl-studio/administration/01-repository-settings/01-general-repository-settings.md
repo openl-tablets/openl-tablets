@@ -82,3 +82,7 @@ To enable storing large files in a Git repository, Git Large File Support (LFS) 
     5.  Start OpenL Studio.
     OpenL Studio will re-clone the directory.
     6.  Recreate the required deployment configuration settings that were deleted previously.
+
+OpenL Studio checks the size and SHA-256 checksum of each Git LFS download before caching the file.
+If a download fails while opening or saving a project or merging branches, restore the connection and repeat the operation.
+OpenL Studio downloads the file again, even if an earlier version left an incomplete copy in the cache.
