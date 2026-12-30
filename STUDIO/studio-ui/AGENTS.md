@@ -234,6 +234,8 @@ The build writes two pages (`build.rollupOptions.input`):
   thousands of date cells hung the page for seconds when each cell read the regional settings anew. A date picker
   shows its date in `datePickerFormat()` and sends it in ISO 8601. The table API omits trailing zeros in
   fractional seconds, so the cell editor accepts one, two or three digits after the decimal point.
+  Keep the date object passed to the cell's date picker stable while the cell value stays the same. Calendar
+  clicks also redraw the table, and a new date object resets the calendar to the selected month.
   Every component that writes a date — through these functions, `versionLabel` or a picker — calls
   `useDateFormats()`, which subscribes it to the date and time settings so a change redraws it at once. A `useMemo`
   that formats a date hands the patterns `useDateFormats()` answers to the functions that write it and names them
