@@ -6,6 +6,7 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.channels.Channels;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -143,19 +144,47 @@ public final class FileIntegrityValidator {
         if (!isVerified(fileName)) {
             return content;
         }
+        return Channels.newInputStream(verifiedCopy(fileName, content));
+    }
+
+    /**
+     * Creates a private copy of the upload for comparison and a possible write.
+     * The size limit applies to all file types. Close the channel to delete the copy.
+     *
+     * @throws InvalidContentException if the format check fails
+     * @throws IOException if the validator cannot create, write or open the temporary copy
+     */
+    public static SeekableByteChannel verifiedCopy(String fileName, InputStream content) throws IOException {
         Path buffered = null;
-        try (content) {
-            buffered = FileUtils.copyToPrivateTempFile(content, "openl-verify", null, MAX_BUFFERED_BYTES);
-            verify(fileName, buffered);
-            return Files.newInputStream(buffered, StandardOpenOption.READ, StandardOpenOption.DELETE_ON_CLOSE);
+        try {
+            try (content) {
+                buffered = FileUtils.copyToPrivateTempFile(content, "openl-verify", null, MAX_BUFFERED_BYTES);
+            }
+            verifyTemporaryCopy(fileName, buffered);
+            return Files.newByteChannel(buffered, StandardOpenOption.READ, StandardOpenOption.DELETE_ON_CLOSE);
         } catch (IOException | RuntimeException e) {
             FileUtils.deleteQuietly(buffered);
-            // An upload longer than the check may copy is refused as such, not read as damaged content.
+            // Report the size limit if the upload exceeds it.
             if (e instanceof FileUtils.ContentTooLargeException limit) {
                 throw new BadRequestException("file.content.too-large.message",
                         new Object[]{fileName, limit.getMaxBytes()});
             }
             throw e;
+        }
+    }
+
+    private static void verifyTemporaryCopy(String fileName, Path copy) throws InvalidContentException {
+        try {
+            verify(fileName, copy);
+        } catch (IOException e) {
+            throw new InvalidContentException(e);
+        }
+    }
+
+    /** The content of the temporary copy failed the format check. */
+    public static final class InvalidContentException extends IOException {
+        private InvalidContentException(IOException cause) {
+            super(cause.getMessage(), cause);
         }
     }
 

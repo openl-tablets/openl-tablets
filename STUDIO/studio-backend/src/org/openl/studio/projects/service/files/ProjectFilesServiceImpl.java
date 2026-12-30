@@ -1,9 +1,12 @@
 package org.openl.studio.projects.service.files;
 
 import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.channels.Channels;
+import java.nio.channels.SeekableByteChannel;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,6 +28,7 @@ import jakarta.validation.constraints.NotNull;
 import com.google.common.util.concurrent.Striped;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
@@ -148,17 +152,17 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     }
 
     @Override
-    public void updateResource(@NotNull FileRoot root,
-                               @NotBlank String path,
-                               @NotNull InputStream content,
-                               @Nullable String expectedVersion) {
+    public FileWriteOutcome updateResource(@NotNull FileRoot root,
+                                           @NotBlank String path,
+                                           @NotNull InputStream content,
+                                           @Nullable String expectedVersion) {
         root.requireModifiable();
         lockIfClosed(root);
         lockIfVersioned(expectedVersion);
         try {
             var resource = findFileArtefact(root.readFolder(null), path);
             refuseOutdated(resource, path, expectedVersion);
-            replaceFile(root, resource, path, content);
+            return replaceFile(root, resource, path, content);
         } finally {
             unlockIfVersioned(expectedVersion);
             unlockIfClosed(root);
@@ -168,9 +172,14 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     /**
      * Replaces the content of a file. The caller has checked the mount and reserved a closed project.
      */
-    private void replaceFile(FileRoot root, AProjectResource resource, String path, InputStream content) {
+    private FileWriteOutcome replaceFile(FileRoot root, AProjectResource resource, String path, InputStream content) {
         requirePermission(resource, BasePermission.WRITE);
         try {
+            // Formatting can change a workbook even when its uploaded bytes match the working copy.
+            if (root instanceof ProjectFileRoot projectRoot && !projectRoot.writesThrough()
+                    && !uploadFormatting.formats(List.of(path))) {
+                return replaceWorkingCopy(projectRoot, resource, path, content);
+            }
             // Validated before the project is reserved, so a rejected write leaves no lock behind. The
             // validated content is closed here as well, so a write that never happens leaves nothing behind.
             try (var validatedContent = validateContent(root, path, content)) {
@@ -178,8 +187,48 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                 resource.setContent(formatted(root, path, validatedContent));
             }
             root.awaitIndex();
+            return FileWriteOutcome.REPLACED;
         } catch (ProjectException | IOException e) {
             throw failed(e, "file.update.failed.message");
+        }
+    }
+
+    /** Compare the upload with the working copy before you lock the project. Include unsaved edits. */
+    private FileWriteOutcome replaceWorkingCopy(ProjectFileRoot root, AProjectResource resource,
+                                                String path, InputStream content) throws IOException, ProjectException {
+        try (var upload = verifiedUpload(root, path, content);
+             var input = Channels.newInputStream(upload)) {
+            if (hasSameContent(resource, input)) {
+                return FileWriteOutcome.KEPT;
+            }
+            upload.position(0);
+            root.lockForEditing();
+            resource.setContent(input);
+            return FileWriteOutcome.REPLACED;
+        }
+    }
+
+    /** The file list can still contain a file that another program deleted. */
+    private static boolean hasSameContent(AProjectResource file, InputStream input)
+            throws IOException, ProjectException {
+        try (var current = file.getContent()) {
+            return IOUtils.contentEquals(current, input);
+        } catch (ProjectException e) {
+            if (e.getCause() instanceof FileNotFoundException) {
+                return false;
+            }
+            throw e;
+        }
+    }
+
+    private SeekableByteChannel verifiedUpload(ProjectFileRoot root, String path, InputStream content)
+            throws IOException {
+        var name = fileName(path);
+        var upload = descriptorOwner(root, path) == null ? content : validateDescriptor(root, content);
+        try {
+            return FileIntegrityValidator.verifiedCopy(name, upload);
+        } catch (FileIntegrityValidator.InvalidContentException e) {
+            throw FileIntegrityValidator.damagedContent(name, e);
         }
     }
 
@@ -343,8 +392,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
             if (skipsExisting(conflictPolicy, path)) {
                 return FileWriteOutcome.KEPT;
             }
-            replaceFile(root, (AProjectResource) existing, path, content);
-            return FileWriteOutcome.REPLACED;
+            return replaceFile(root, (AProjectResource) existing, path, content);
         } finally {
             unlockIfClosed(root);
         }
@@ -994,7 +1042,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      *
      * @return a stream positioned at the beginning (after validation), to be closed by the caller
      */
-    private InputStream validateContent(FileRoot root, String path, InputStream content) {
+    private InputStream validateContent(FileRoot root, String path, InputStream content) throws IOException {
         var project = descriptorOwner(root, path);
         if (project != null) {
             return validateDescriptor(project, content);
@@ -1091,10 +1139,10 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      * @return a stream of the verified content, positioned at the beginning; it must be closed by
      * the caller, because a verified stream holds a temporary copy of the content
      */
-    private InputStream verifyFileContent(String fileName, InputStream content) {
+    private InputStream verifyFileContent(String fileName, InputStream content) throws IOException {
         try {
             return FileIntegrityValidator.verify(fileName, content);
-        } catch (IOException e) {
+        } catch (FileIntegrityValidator.InvalidContentException e) {
             throw FileIntegrityValidator.damagedContent(fileName, e);
         }
     }

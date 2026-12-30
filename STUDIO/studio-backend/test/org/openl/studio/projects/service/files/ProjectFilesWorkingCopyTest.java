@@ -1,7 +1,9 @@
 package org.openl.studio.projects.service.files;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -10,9 +12,11 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +28,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.impl.local.LockEngineImpl;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
+import org.openl.rules.project.impl.local.ProjectMetainfo.FileBaseline;
 import org.openl.rules.repository.IgnoredPaths;
 import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.repository.api.FileData;
@@ -31,6 +36,7 @@ import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.workspace.WorkspaceUserImpl;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.validation.BeanValidationProvider;
@@ -55,6 +61,7 @@ class ProjectFilesWorkingCopyTest {
     private ProjectFileRoot root;
     private ProjectFilesServiceImpl service;
     private FileSearchSupport search;
+    private final TableFormatting formatting = mock(TableFormatting.class);
 
     @BeforeEach
     void openTheProject() throws IOException {
@@ -76,7 +83,77 @@ class ProjectFilesWorkingCopyTest {
         search = new FileSearchSupport(acl, mapper);
         service = new ProjectFilesServiceImpl(acl, mapper, mock(FileSearchSupport.class),
                 new FileArchiveSupport(acl), new ProjectDescriptorCleaner(acl), new BeanValidationProvider(List.of()),
-                new UploadFormatting(mock(TableFormatting.class)), IgnoredPaths.of(null), ProjectFiles.of(null, null), false);
+                new UploadFormatting(formatting), IgnoredPaths.of(null), ProjectFiles.of(null, null), false);
+    }
+
+    private byte[] storeWorkbook() throws IOException {
+        var bytes = Files.readAllBytes(Path.of("test-resources/unused-styles.xlsx"));
+        Files.write(userDir.resolve(PROJECT).resolve("rules/Main.xlsx"), bytes);
+        return bytes;
+    }
+
+    @Test
+    void identicalWorkbookIsReplacedOnlyWhenFormattingIsEnabled() throws IOException {
+        var bytes = storeWorkbook();
+        var path = "rules/Main.xlsx";
+        assertEquals(FileWriteOutcome.KEPT,
+                service.updateResource(root, path, new ByteArrayInputStream(bytes), null));
+
+        when(formatting.onSave()).thenReturn(true);
+        assertEquals(FileWriteOutcome.REPLACED,
+                service.updateResource(root, path, new ByteArrayInputStream(bytes), null));
+    }
+
+    @Test
+    void updateRestoresAnExternallyDeletedFile() throws IOException {
+        var descriptor = userDir.resolve(PROJECT).resolve("rules.xml");
+        var original = Files.readString(descriptor);
+        Files.delete(descriptor);
+
+        var result = service.updateResource(root, "rules.xml", content(original), null);
+
+        assertEquals(FileWriteOutcome.REPLACED, result);
+        assertEquals(original, Files.readString(descriptor));
+    }
+
+    @Test
+    void evenIdenticalBytesMustPassWorkbookValidation() {
+        var invalid = content("workbook");
+
+        var error = assertThrows(BadRequestException.class,
+                () -> service.updateResource(root, "rules/Main.xlsx", invalid));
+
+        assertEquals("openl.error.400.file.content.damaged.message", error.getErrorCode());
+    }
+
+    @Test
+    void identicalReplacementLeavesTheWorkingCopyCleanAndKeepsOtherEdits() throws Exception {
+        var project = root.getProject();
+        var local = project.getLocalRepository();
+        var revision = local.check(PROJECT);
+        revision.setVersion("rev-1");
+        local.getProjectState(PROJECT).saveSnapshot("design", revision, Map.of(
+                "/rules.xml", baseline("rules.xml"), "/rules/Main.xlsx", baseline("rules/Main.xlsx")));
+        var descriptor = Files.readString(userDir.resolve(PROJECT).resolve("rules.xml"));
+
+        service.updateResource(root, "rules.xml", content(descriptor));
+
+        assertFalse(project.isModified());
+        assertTrue(project.getLocalChanges().isEmpty());
+
+        service.createResource(root, "notes.txt", content("first"), false);
+        service.updateResource(root, "notes.txt", content("other"));
+        service.updateResource(root, "rules.xml", content(descriptor));
+
+        assertTrue(project.isModified());
+        assertEquals(List.of("/notes.txt"), project.getLocalChanges().added());
+        assertTrue(project.getLocalChanges().modified().isEmpty());
+        assertEquals("other", Files.readString(userDir.resolve(PROJECT).resolve("notes.txt")));
+    }
+
+    private FileBaseline baseline(String name) throws IOException {
+        var path = userDir.resolve(PROJECT).resolve(name);
+        return new FileBaseline(null, Files.size(path), Files.getLastModifiedTime(path).toMillis());
     }
 
     @Test

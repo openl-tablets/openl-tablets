@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import jakarta.servlet.http.HttpServletResponse;
 
 import lombok.RequiredArgsConstructor;
@@ -50,10 +51,10 @@ public abstract class AbstractFilesController {
     protected final FileCriteriaQueryValidator queryValidator;
 
     /**
-     * Refreshes state derived from the mount after a write. The default does nothing; a mount backed
-     * by a working copy overrides it.
+     * Refreshes the state of the mount after a write. The default method does nothing.
+     * A mount with a working copy overrides this method.
      *
-     * <p>It is called whether the write succeeded or failed.
+     * <p>The controller also requests a refresh if a write fails. It skips the refresh if the file stays unchanged.
      *
      * @param root    the mount written to
      * @param path    the path the request wrote: a file, or a folder for an upload, a new folder or a delete
@@ -110,14 +111,8 @@ public abstract class AbstractFilesController {
     protected ResponseEntity<Void> handleCreateRaw(FileRoot root, String path, boolean createFolders,
                                                    ConflictPolicy conflictPolicy, InputStream content) {
         var filePath = stripLeadingSlash(path);
-        FileWriteOutcome outcome;
-        try {
-            outcome = filesService.writeResource(root, filePath, content, createFolders, conflictPolicy);
-        } finally {
-            postWrite(root, path, List.of(filePath));
-        }
-        // A file left as it is was not uploaded, so nothing of it is followed up.
-        postUpload(root, outcome == FileWriteOutcome.KEPT ? List.of() : List.of(filePath));
+        var outcome = writeFile(root, path, filePath,
+                () -> filesService.writeResource(root, filePath, content, createFolders, conflictPolicy));
         return ResponseEntity.status(outcome == FileWriteOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.NO_CONTENT)
                 .build();
     }
@@ -216,13 +211,25 @@ public abstract class AbstractFilesController {
      * Updates a resource from a raw octet stream.
      */
     protected void handleUpdateRaw(FileRoot root, String path, InputStream content, @Nullable String ifMatch) {
+        var filePath = stripLeadingSlash(path);
+        writeFile(root, path, filePath,
+                () -> filesService.updateResource(root, filePath, content, EntityVersions.expectedVersion(ifMatch)));
+    }
+
+    /** An unchanged file leaves the compiled project and its execution results intact. */
+    private FileWriteOutcome writeFile(FileRoot root, String path, String filePath, Supplier<FileWriteOutcome> write) {
+        FileWriteOutcome outcome = null;
         try {
-            filesService.updateResource(root, stripLeadingSlash(path), content,
-                    EntityVersions.expectedVersion(ifMatch));
+            outcome = write.get();
         } finally {
-            postWrite(root, path, List.of(stripLeadingSlash(path)));
+            if (outcome != FileWriteOutcome.KEPT) {
+                postWrite(root, path, List.of(filePath));
+            }
         }
-        postUpload(root, List.of(stripLeadingSlash(path)));
+        if (outcome != FileWriteOutcome.KEPT) {
+            postUpload(root, List.of(filePath));
+        }
+        return outcome;
     }
 
     /**

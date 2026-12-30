@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,14 +41,17 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.LockedException;
 import org.openl.studio.common.exception.PreconditionFailedException;
 import org.openl.studio.common.validation.BeanValidationProvider;
+import org.openl.studio.common.validation.FileIntegrityValidator;
 import org.openl.studio.projects.service.tables.TableFormatting;
 import org.openl.studio.projects.service.tables.UploadFormatting;
 import org.openl.studio.projects.validator.ProjectStateValidator;
 import org.openl.util.FileLockedException;
+import org.openl.util.FileUtils;
 import org.openl.util.HashingUtils;
 
 /**
@@ -89,9 +93,72 @@ class ProjectFilesVersionTest {
     }
 
     @Test
+    void aPlainTextReplacementHasTheSameTemporaryCopyLimitAsAWorkbook() throws Exception {
+        var upload = content("oversized");
+        var limit = FileIntegrityValidator.MAX_BUFFERED_BYTES;
+        var tooLarge = mock(FileUtils.ContentTooLargeException.class);
+        when(tooLarge.getMaxBytes()).thenReturn(limit);
+        try (var files = mockStatic(FileUtils.class)) {
+            files.when(() -> FileUtils.copyToPrivateTempFile(upload, "openl-verify", null, limit))
+                    .thenThrow(tooLarge);
+
+            var error = assertThrows(BadRequestException.class,
+                    () -> service.updateResource(root, "data.txt", upload));
+
+            assertEquals("openl.error.400.file.content.too-large.message", error.getErrorCode());
+            verify(project, never()).tryLockOrThrow();
+        }
+    }
+
+    @Test
+    void aTemporaryDiskFailureIsAnUpdateFailure() throws Exception {
+        var upload = content("edited");
+        var failure = new IOException("disk full");
+        try (var files = mockStatic(FileUtils.class)) {
+            files.when(() -> FileUtils.copyToPrivateTempFile(upload, "openl-verify", null,
+                    FileIntegrityValidator.MAX_BUFFERED_BYTES)).thenThrow(failure);
+
+            var error = assertThrows(ConflictException.class, () -> service.updateResource(root, "data.txt", upload));
+
+            assertEquals("openl.error.409.file.update.failed.message", error.getErrorCode());
+            assertSame(failure, ExceptionUtils.getRootCause(error));
+            verify(project, never()).tryLockOrThrow();
+        }
+    }
+
+    @Test
+    void overwritingWithIdenticalBytesKeepsTheFile() throws IOException {
+        var outcome = service.writeResource(root, "data.txt", content("on disk"), false, ConflictPolicy.OVERWRITE);
+
+        assertEquals(FileWriteOutcome.KEPT, outcome);
+        verify(repository, never()).save(any(FileData.class), any(InputStream.class));
+    }
+
+    @Test
+    void identicalContentNeedsNeitherALockNorAWrite() throws Exception {
+        service.updateResource(root, "data.txt", content("on disk"), service.getVersion(file));
+
+        verify(project, never()).tryLockOrThrow();
+        verify(repository, never()).save(any(FileData.class), any(InputStream.class));
+    }
+
+    @Test
     void theVersionOfAFileIsADigestOfItsContent() throws IOException {
         assertEquals(HashingUtils.sha256Hex(content("on disk")), service.getVersion(file));
         assertNotEquals(HashingUtils.sha256Hex(content("read before")), service.getVersion(file));
+    }
+
+    @Test
+    void aReadFailurePreventsTheReplacement() throws IOException {
+        var failure = new IOException("disk error");
+        when(repository.read("Project1/data.txt")).thenThrow(failure);
+
+        var upload = content("edited");
+        var error = assertThrows(ConflictException.class,
+                () -> service.updateResource(root, "data.txt", upload));
+
+        assertSame(failure, ExceptionUtils.getRootCause(error));
+        verify(repository, never()).save(any(FileData.class), any(InputStream.class));
     }
 
     @Test

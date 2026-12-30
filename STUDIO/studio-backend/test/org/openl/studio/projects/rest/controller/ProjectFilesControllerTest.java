@@ -136,6 +136,22 @@ class ProjectFilesControllerTest {
     }
 
     @Test
+    void keptFileLeavesTheCompiledSessionIntact() {
+        var project = mock(RulesProject.class);
+        when(project.isOpened()).thenReturn(true);
+        var files = mock(ProjectFilesService.class);
+        when(files.updateResource(any(), any(), any(), any())).thenReturn(FileWriteOutcome.KEPT);
+        var workspace = mock(WorkspaceProjectService.class);
+        var studio = mock(WebStudio.class);
+        var controller = controller(files, project, workspace, studio);
+
+        controller.updateResourceRaw(project, "/Main.xlsx", null, new ByteArrayInputStream(new byte[]{1}), null);
+
+        verify(studio, never()).reset(any());
+        verify(workspace, never()).formatUploaded(any(), any());
+    }
+
+    @Test
     void formatsTheFilesOfEveryUploadIntoAnOpenedProjectOnceTheSessionIsRefreshed() throws IOException {
         var project = mock(RulesProject.class);
         when(project.isOpened()).thenReturn(true);
@@ -323,7 +339,7 @@ class ProjectFilesControllerTest {
         // A file left as it is was not uploaded, so it is not formatted either.
         verify(workspace).formatUploaded(project, List.of("New.xlsx"));
         verify(workspace).formatUploaded(project, List.of("Main.xlsx"));
-        verify(workspace).formatUploaded(project, List.of());
+        verify(workspace, never()).formatUploaded(project, List.of());
     }
 
     @Test

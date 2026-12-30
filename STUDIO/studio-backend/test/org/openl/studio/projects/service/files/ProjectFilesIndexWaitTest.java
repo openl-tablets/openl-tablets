@@ -143,11 +143,12 @@ class ProjectFilesIndexWaitTest {
     }
 
     @Test
-    void openedProjectWaitsForNothing() {
+    void openedProjectWaitsForNothing() throws IOException {
         when(project.isOpened()).thenReturn(true);
         projectWithFile("data.txt");
+        when(repository.read("Project1/data.txt")).thenReturn(item("data.txt"));
 
-        service.updateResource(root, "data.txt", new ByteArrayInputStream(new byte[0]));
+        service.updateResource(root, "data.txt", new ByteArrayInputStream(new byte[]{1}));
 
         verifyNoInteractions(designTimeRepository);
     }

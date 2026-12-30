@@ -62,10 +62,12 @@ Every path that accepts uploaded content and writes it to a project or a reposit
 The central directory is read in one seek; verifying the entries costs one pass over the uncompressed content.
 Every bound the check applies is listed here, because each one narrows what it promises:
 
-- **An upload of more than 1000 MB is refused**, not checked. Content that arrives as a stream has to be copied
-  to a temporary file before it can be read at random, and the copy stops at that bound rather than filling the
-  file system; the client is told so by `file.content.too-large.message`. It is the same bound the other upload
-  paths of OpenL Studio apply.
+- **The validator rejects uploads larger than 1000 MB when it needs a temporary copy.**
+  The validator copies the stream to a temporary file for random access.
+  It stops at the limit and returns `file.content.too-large.message` to the client.
+  The same limit applies when OpenL Studio compares a single file with the working copy, even for plain text.
+  If OpenL Studio cannot create, write or open the temporary file, it reports a file operation error.
+  Only a failed format check causes OpenL Studio to report damaged content.
 - **An archive that unpacks to more than 2 GB keeps the structural check and skips the per-entry checksums.**
   Reading it would turn the verification into a decompression bomb of its own. The archive is still refused when
   it lost its tail — the damage an interrupted upload leaves — but a change inside an entry of such an archive is
@@ -92,12 +94,19 @@ Three more bounds keep an entry that lies about its size from being read without
   archive says so, and bytes of any other encoding would name the written file after characters nobody can
   address.
 
-Random access needs a file, while the REST layer hands over a stream, so a verified upload is copied to a
-temporary file that only its owner can read. A file API upload keeps that copy as the content to write: it is
-opened with `DELETE_ON_CLOSE` and removed as soon as the write closes the stream, and on POSIX systems it is
-unlinked the moment it is opened, so an interrupted request leaves nothing behind. An expanded archive holds its
-copy only while its entries are read and deletes it afterwards. Content that is already held in memory — the
-entries of an uploaded archive — is verified in place, without a copy.
+The REST layer supplies a stream. For random access, the validator copies the stream to a temporary file.
+Only the owner can read this file.
+
+The files API opens the copy with `DELETE_ON_CLOSE`.
+The file system deletes the copy when the API closes the stream after the write.
+On POSIX systems, the file system unlinks the copy when the API opens it.
+Thus, an interrupted request leaves no temporary file.
+
+If a replacement requires no formatting, the files API compares the temporary file with the file in the working copy.
+The API rewinds the stream only if the files differ.
+
+The validator deletes the temporary archive after it reads the entries.
+It checks entries that are already in memory without making another copy.
 
 ## What is out of scope
 
