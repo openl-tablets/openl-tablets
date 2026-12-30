@@ -339,10 +339,12 @@ To enable the Deployment Filter, set the exact deployment names using a comma se
 
 `ruleservice.datasource.deployments = foo-deployment, bar-*`
 
-The wildcard character “\*” matches any characters in the deployment name as follows:
+Each pattern matches the entire deployment name. A star (`*`) matches zero or more characters. All other characters
+in a pattern are literal. For example, `foo-*`, `*deployment` and `*deploy*` all match `foo-deployment`.
+OpenL Rule Services checks the parts between stars without retrying combinations of wildcard lengths.
 
--   If a single asterisk is used, any of the `foo-*` and `*deployment` patterns detect `foo-deployment`.
--   If multiple asterisks are used, any of the `*deploy*` and `*deployment*` patterns detect `foo-deployment`.
+A standalone `*` anywhere in the list selects all deployments. OpenL Rule Services skips empty entries and warns
+about patterns with consecutive stars (`**`). If no valid patterns remain, it loads all deployments.
 
 #### Service Exposing Methods
 

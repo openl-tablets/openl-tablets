@@ -1,74 +1,79 @@
 package org.openl.rules.ruleservice.conf;
 
-import java.util.Arrays;
-import java.util.StringJoiner;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+import org.openl.util.WildcardMatcher;
 
 /**
- * The matcher provides ability to split deployments between several applications by deployment name
+ * Selects deployments by a comma-separated list of names with optional wildcards.
+ * An empty list, a standalone star or a list without valid patterns selects all deployments.
  *
  * @author Vladyslav Pikus
  * @since 5.21.4
  */
 @Slf4j
+@NullMarked
 final class DeploymentNameMatcher {
 
-    private static final Pattern WILDCARD_REDUNDANT_OCCUR = Pattern.compile("\\*{2,}");
-    public static final DeploymentNameMatcher DEFAULT = new DeploymentNameMatcher(null);
+    static final DeploymentNameMatcher DEFAULT = new DeploymentNameMatcher(null);
 
-    private final Pattern pattern;
+    private final List<String[]> patterns;
 
-    public DeploymentNameMatcher(String source) {
-        if (source == null) {
-            this.pattern = null;
-        } else {
-            this.pattern = compilePattern(source);
-        }
+    DeploymentNameMatcher(@Nullable String source) {
+        patterns = source == null ? List.of() : compilePatterns(source);
     }
 
-    /**
-     * Compiles RegEx pattern from string
-     * <p>
-     * Examples:
-     *
-     * <pre>
-     *  compilePattern("") = null
-     *  compilePattern("*") = null
-     *  compilePattern("foo") = foo
-     *  compilePattern("foo-*") = \Qfoo-\E.*
-     *  compilePattern("*-foo-*") = .*\Q-foo-\E.*
-     *  compilePattern("foo, bar-*") = (\Qfoo\E)|(\Qbar-\E.*)
-     *  compilePattern("foo, *") = null
-     *  compilePattern("foo-**") = null
-     * </pre>
-     *
-     * @param source name patterns with coma separator
-     * @return compiled RegEx pattern, {@code null} if any name matches: the source is empty, has a single wildcard
-     *         among its patterns or does not contain valid patterns
-     */
-    private static Pattern compilePattern(String source) {
-        var regex = new StringJoiner("|");
-        for (String namePattern : source.split(",")) {
-            var name = namePattern.trim();
+    private static List<String[]> compilePatterns(String source) {
+        var patterns = new ArrayList<String[]>();
+        for (String part : source.split(",")) {
+            var name = part.trim();
             if ("*".equals(name)) {
-                return null;
+                return List.of();
             }
-            if (WILDCARD_REDUNDANT_OCCUR.matcher(name).find()) {
+            if (name.contains("**")) {
                 log.warn("Rule name pattern '{}' cannot have more than one wildcard letter in a row", name);
             } else if (!name.isEmpty()) {
-                regex.add(Arrays.stream(name.split("\\*", -1))
-                        .map(Pattern::quote)
-                        .collect(Collectors.joining(".*", "(", ")")));
+                patterns.add(name.split("\\*", -1));
             }
         }
-        return regex.length() > 0 ? Pattern.compile(regex.toString()) : null;
+        return patterns;
     }
 
-    public boolean hasMatches(String deploymentName) {
-        return pattern == null || pattern.matcher(deploymentName).matches();
+    boolean hasMatches(String deploymentName) {
+        return patterns.isEmpty() || patterns.stream().anyMatch(parts -> matches(parts, deploymentName));
     }
 
+    private static boolean matches(String[] parts, String name) {
+        if (parts.length == 1) {
+            return name.equals(parts[0]);
+        }
+        var end = parts[parts.length - 1];
+        int last = name.length() - end.length();
+        if (!name.endsWith(end) || !name.startsWith(parts[0])) {
+            return false;
+        }
+
+        var matches = new @Nullable Boolean[last + 1];
+        matches[last] = true;
+        for (int i = parts.length - 2; i >= 0; i--) {
+            var literal = parts[i];
+            if (last < literal.length()) {
+                return false;
+            }
+            WildcardMatcher.star(name, last, matches, matches, DeploymentNameMatcher::isWildcardCharacter);
+            WildcardMatcher.literal(name, last, matches, matches, literal);
+            last -= literal.length();
+        }
+        return matches[0] != null;
+    }
+
+    private static boolean isWildcardCharacter(int ch) {
+        // Preserve the line terminators excluded by the Java regex dot.
+        return "\n\r\u0085\u2028\u2029".indexOf(ch) < 0;
+    }
 }

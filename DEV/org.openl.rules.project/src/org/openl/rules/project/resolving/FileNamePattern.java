@@ -14,6 +14,8 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.util.WildcardMatcher;
+
 /**
  * Matches a module path and extracts its properties. Wildcards and counted repetitions take the longest match
  * that leaves a matching suffix. A free-text property takes the shortest non-empty match within a path component.
@@ -227,13 +229,7 @@ final class FileNamePattern {
         }
 
         private void wildcard() {
-            result[last] = suffix[last];
-            int next = last;
-            while (next > 0) {
-                int i = path.offsetByCodePoints(next, -1);
-                result[i] = path.charAt(i) != '/' && result[next] != null ? result[next] : suffix[i];
-                next = i;
-            }
+            WildcardMatcher.star(path, last, suffix, result, ch -> ch != '/');
         }
 
         private void folders(boolean anyDepth) {
@@ -341,12 +337,7 @@ final class FileNamePattern {
         }
 
         private void literal(String text) {
-            for (int i = last - text.length(); i >= 0; i--) {
-                var tail = suffix[i + text.length()];
-                if (tail != null && path.startsWith(text, i)) {
-                    result[i] = tail;
-                }
-            }
+            WildcardMatcher.literal(path, last, suffix, result, text);
         }
 
         private void expression(Pattern pattern, List<String> names) {

@@ -1,7 +1,10 @@
 package org.openl.rules.ruleservice.conf;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
@@ -80,4 +83,39 @@ class DeploymentNameMatcherTest {
         assertTrue(matcher.hasMatches("bar"));
     }
 
+
+    @Test
+    void manyWildcardsDoNotDelayFiltering() {
+        var name = "a".repeat(50);
+        var suffix = new DeploymentNameMatcher("*a*a*a*a*a*a*a*a*b");
+        var middle = new DeploymentNameMatcher("*a*a*a*a*a*a*a*a*b*");
+        assertTimeout(Duration.ofSeconds(1), () -> {
+            assertFalse(suffix.hasMatches(name));
+            assertFalse(middle.hasMatches(name));
+            assertTrue(suffix.hasMatches(name + "b"));
+            assertTrue(middle.hasMatches(name + "ba"));
+        });
+    }
+
+    @Test
+    void literalPartsMustNotOverlap() {
+        var matcher = new DeploymentNameMatcher("ab*bc*cd");
+        assertFalse(matcher.hasMatches("abcd"));
+        assertFalse(matcher.hasMatches("abbcd"));
+        assertTrue(matcher.hasMatches("abbccd"));
+        assertTrue(matcher.hasMatches("ab/bc😺cd"));
+    }
+
+    @Test
+    void onlyStarsAreWildcards() {
+        var matcher = new DeploymentNameMatcher(" ,a*?.[b]*, ");
+        assertTrue(matcher.hasMatches("a?.[b]"));
+        assertFalse(matcher.hasMatches("axb"));
+        assertFalse(matcher.hasMatches("a\n?.[b]"));
+    }
+
+    @Test
+    void noValidPatternAllowsAllDeployments() {
+        assertTrue(new DeploymentNameMatcher(" ,foo**,**bar").hasMatches("any"));
+    }
 }
