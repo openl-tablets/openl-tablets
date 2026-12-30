@@ -100,6 +100,8 @@ docker compose up --build                  # Studio :8080, Rule Services :8081 (
   matrix, against the artifacts of its `build` job. Give a new module with a `src` or `test` folder exactly one
   leg there; the `build` job fails while such a module is in none or in two. A new ITEST suite takes an `itest` leg
   instead (see `ITEST/AGENTS.md`), and openl-maven-plugin, studio-ui and studio-mcp are tested by jobs of their own
+- **Quick Build of a pull request** — a new push cancels the build of the previous push. No push cancels a
+  build of `main` or a manual build. A re-run does not cancel the build in progress, but waits for its end
 - **Maven in the workflows** — a job that runs `./mvnw` starts with the `.github/actions/setup-maven` action, never
   with `actions/setup-java` and its `cache: 'maven'`. The action reads Maven Central through the copy that Google
   hosts and restores the cache of third-party artifacts. No job saves that cache: a Quick Build job that runs Maven

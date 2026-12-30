@@ -62,6 +62,14 @@ on:
       - 'Docs/user-guides/**'
   workflow_dispatch:
 
+# A new push to a pull request cancels the build of the previous push: nobody needs its result.
+# Each other run has a group of its own, so it is never cancelled: these runs save the Maven cache.
+# The number identifies the pull request, because the branches of two forks can have the same name.
+# A re-run waits for the build in progress: a re-run of an old build must not cancel the build of the last push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
+
 jobs:
   build:
 
