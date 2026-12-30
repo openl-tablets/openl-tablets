@@ -119,7 +119,7 @@ class ProjectFilesProtectedTest {
                 upload("rules.xml", "pom.xml", "rules/pom.xml", ".DS_Store", "META-INF/MANIFEST.MF"),
                 ConflictPolicy.OVERWRITE);
 
-        assertEquals(List.of("rules.xml", "rules/pom.xml"), uploaded);
+        assertEquals(List.of("rules.xml", "rules/pom.xml"), uploaded.written());
         assertEquals(List.of("rules.xml", "rules/pom.xml"), List.copyOf(written(ChangesetType.DIFF).keySet()));
     }
 
@@ -128,7 +128,7 @@ class ProjectFilesProtectedTest {
         var uploaded = service.uploadFiles(root, "", upload("rules.xml", "pom.xml", "META-INF/MANIFEST.MF"),
                 ConflictPolicy.REPLACE);
 
-        assertEquals(List.of("rules.xml"), uploaded);
+        assertEquals(List.of("rules.xml"), uploaded.written());
         assertEquals(Map.of("rules.xml", "<uploaded/>", "pom.xml", "<kept/>",
                 "META-INF/MANIFEST.MF", "Manifest-Version: 1.0"), written(ChangesetType.FULL));
     }
@@ -149,7 +149,7 @@ class ProjectFilesProtectedTest {
 
         var uploaded = service.uploadFiles(root, "", upload("rules.xml", "pom.xml"), ConflictPolicy.OVERWRITE);
 
-        assertEquals(List.of("rules.xml", "pom.xml"), uploaded);
+        assertEquals(List.of("rules.xml", "pom.xml"), uploaded.written());
     }
 
     @Test

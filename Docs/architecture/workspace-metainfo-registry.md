@@ -98,11 +98,22 @@ stateDiagram-v2
   is written. The source stamp of a file the save leaves as it is stays the one its workspace copy was taken from,
   so a change made there before an earlier save is still told apart. A project whose folder was deleted or moved
   there is written whole again.
-- **Single-file replacements in a working copy.** The files API checks permissions, the file version and the content.
+- **File replacements in a working copy.** The files API checks permissions, the file version and the content.
   Unless the workbook requires formatting, the API compares the upload with the file in the working copy.
+  If the bytes match and the file needs no formatting, the API skips the write.
+  The comparison does not read the design repository.
   If another program deleted a file that the project still lists, the upload restores it.
-  Other read errors stop the upload. The API does not read the design repository.
-  If the bytes match, the API skips the write and takes no edit lock.
+  Other read errors stop the upload.
+- **Folder and ZIP uploads in a working copy.** The API writes new files, changed files and workbooks that
+  require formatting.
+  A full replacement checks each target path before it reads the stored file name.
+  The API rejects paths outside the working copy and paths that contain symbolic links.
+  If the file system ignores case, a full replacement uses the stored names of folders and files.
+  On a case-sensitive file system, `Notes.txt` and `notes.txt` identify different files.
+  For a full replacement, the API reads the current file list from the working copy.
+  It checks the user's permission to delete each unprotected file that the upload omits.
+  It deletes those files even if all uploaded files match the working copy.
+- **Uploads without changes.** If the API neither writes nor deletes files, it takes no edit lock.
   The project keeps its compiled session, execution results, baseline and pending changes.
 - **Per project, on the status path.** An in-memory dirty-set is fed by every save and delete going through
   the local repository, so the project `modified` status is an O(1) lookup without IO.

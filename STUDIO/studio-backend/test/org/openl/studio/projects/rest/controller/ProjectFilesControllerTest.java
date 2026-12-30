@@ -52,6 +52,7 @@ import org.openl.studio.projects.service.files.FileWriteOutcome;
 import org.openl.studio.projects.service.files.ProjectFileRoot;
 import org.openl.studio.projects.service.files.ProjectFileRootFactory;
 import org.openl.studio.projects.service.files.ProjectFilesService;
+import org.openl.studio.projects.service.files.ProjectFilesService.UploadResult;
 import org.openl.studio.projects.service.localization.LocalizationCache;
 import org.openl.studio.projects.service.project.compile.CompilationJob;
 import org.openl.studio.projects.service.project.compile.CompilationJobRegistry;
@@ -136,6 +137,27 @@ class ProjectFilesControllerTest {
     }
 
     @Test
+    void onlyAReplacementThatDeletesFilesResetsTheSessionWhenNoFileIsWritten() throws IOException {
+        var project = mock(RulesProject.class);
+        when(project.isOpened()).thenReturn(true);
+        var files = mock(ProjectFilesService.class);
+        when(files.uploadFiles(any(), any(), any(), any())).thenReturn(new UploadResult(List.of(), List.of()));
+        when(files.uploadArchive(any(), any(), any(), anyBoolean(), any()))
+                .thenReturn(new UploadResult(List.of(), List.of("Old.xlsx")));
+        var studio = mock(WebStudio.class);
+        var workspace = mock(WorkspaceProjectService.class);
+        var controller = controller(files, project, workspace, studio);
+        var file = new MockMultipartFile("file", "rules.xml", null, new byte[]{1});
+
+        controller.createResource(project, "/", List.of(file), true, ConflictPolicy.OVERWRITE, null);
+        verify(studio, never()).reset(any());
+
+        controller.uploadArchive(project, "/", true, ConflictPolicy.REPLACE, null, file.getInputStream());
+        verify(studio).reset(any());
+        verify(workspace, never()).formatUploaded(any(), any());
+    }
+
+    @Test
     void keptFileLeavesTheCompiledSessionIntact() {
         var project = mock(RulesProject.class);
         when(project.isOpened()).thenReturn(true);
@@ -157,9 +179,9 @@ class ProjectFilesControllerTest {
         when(project.isOpened()).thenReturn(true);
         var files = mock(ProjectFilesService.class);
         when(files.uploadFiles(any(), eq("rules"), any(), eq(ConflictPolicy.FAIL)))
-                .thenReturn(List.of("rules/Main.xlsx"));
+                .thenReturn(new UploadResult(List.of("rules/Main.xlsx"), List.of()));
         when(files.uploadArchive(any(), eq(""), any(), eq(true), eq(ConflictPolicy.REPLACE)))
-                .thenReturn(List.of("Main.xlsx", "rules.xml"));
+                .thenReturn(new UploadResult(List.of("Main.xlsx", "rules.xml"), List.of()));
         when(files.writeResource(any(), any(), any(), anyBoolean(), any())).thenReturn(FileWriteOutcome.CREATED);
         var workspace = mock(WorkspaceProjectService.class);
         var studio = mock(WebStudio.class);
@@ -196,7 +218,8 @@ class ProjectFilesControllerTest {
         var files = mock(ProjectFilesService.class);
         when(files.writeResource(any(), any(), any(), anyBoolean(), any())).thenReturn(FileWriteOutcome.REPLACED);
         when(files.uploadFiles(any(), any(), any(), any()))
-                .thenAnswer(upload -> List.of(upload.getArgument(1) + "/message.properties"));
+                .thenAnswer(upload -> new UploadResult(
+                        List.of(upload.getArgument(1) + "/message.properties"), List.of()));
         var model = mock(ProjectModel.class);
         var job = mock(CompilationJob.class);
         when(job.project()).thenReturn(model);
@@ -228,7 +251,7 @@ class ProjectFilesControllerTest {
         var files = mock(ProjectFilesService.class);
         // A workbook a wildcard of the descriptor makes a module, uploaded beside the localization files.
         when(files.uploadFiles(any(), any(), any(), any()))
-                .thenReturn(List.of("i18n/message.properties", "i18n/Texts.xlsx"));
+                .thenReturn(new UploadResult(List.of("i18n/message.properties", "i18n/Texts.xlsx"), List.of()));
         var model = mock(ProjectModel.class);
         var job = mock(CompilationJob.class);
         when(job.project()).thenReturn(model);
@@ -257,7 +280,8 @@ class ProjectFilesControllerTest {
         var project = mock(RulesProject.class);
         when(project.isOpened()).thenReturn(true);
         var files = mock(ProjectFilesService.class);
-        when(files.uploadFiles(any(), any(), any(), any())).thenReturn(List.of("i18n/message.properties"));
+        when(files.uploadFiles(any(), any(), any(), any()))
+                .thenReturn(new UploadResult(List.of("i18n/message.properties"), List.of()));
         var compilations = mock(CompilationJobRegistry.class);
         when(compilations.find(any(), any())).thenReturn(Optional.empty());
         var cache = mock(LocalizationCache.class);
@@ -284,7 +308,8 @@ class ProjectFilesControllerTest {
         var files = mock(ProjectFilesService.class);
         var compilations = mock(CompilationJobRegistry.class);
         when(compilations.find(any(), any())).thenReturn(Optional.empty());
-        when(files.uploadFiles(any(), any(), any(), any())).thenReturn(List.of("i18n/message.properties"));
+        when(files.uploadFiles(any(), any(), any(), any()))
+                .thenReturn(new UploadResult(List.of("i18n/message.properties"), List.of()));
         var studio = mock(WebStudio.class);
         var workspace = mock(WorkspaceProjectService.class);
         var controller = controller(files, project, workspace, studio, compilations);

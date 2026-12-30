@@ -30,6 +30,7 @@ import org.openl.studio.projects.service.files.FileRoot;
 import org.openl.studio.projects.service.files.FileViewMode;
 import org.openl.studio.projects.service.files.FileWriteOutcome;
 import org.openl.studio.projects.service.files.ProjectFilesService;
+import org.openl.studio.projects.service.files.ProjectFilesService.UploadResult;
 import org.openl.studio.projects.service.files.ProjectFilesService.UploadedFile;
 import org.openl.studio.projects.validator.file.FileCriteriaQueryValidator;
 
@@ -87,13 +88,12 @@ public abstract class AbstractFilesController {
                                                 boolean createFolders, ConflictPolicy conflictPolicy)
             throws IOException {
         if (isFolderPath(path)) {
-            List<String> uploaded = null;
+            UploadResult uploaded = null;
             try {
                 uploaded = filesService.uploadFiles(root, stripSlashes(path), toUploadedFiles(files), conflictPolicy);
             } finally {
-                postWrite(root, path, uploaded);
+                afterUpload(root, path, uploaded);
             }
-            postUpload(root, uploaded);
             return ResponseEntity.status(HttpStatus.CREATED).build();
         }
         if (files == null || files.isEmpty()) {
@@ -125,13 +125,28 @@ public abstract class AbstractFilesController {
         if (!isFolderPath(path)) {
             throw new BadRequestException("file.path.requires.content.message");
         }
-        List<String> uploaded = null;
+        UploadResult uploaded = null;
         try {
             uploaded = filesService.uploadArchive(root, stripSlashes(path), content, createFolders, conflictPolicy);
         } finally {
-            postWrite(root, path, uploaded);
+            afterUpload(root, path, uploaded);
         }
-        postUpload(root, uploaded);
+    }
+
+    /** Refreshes the session if the upload fails, writes files or deletes files. */
+    private void afterUpload(FileRoot root, String path, @Nullable UploadResult uploaded) {
+        if (uploaded == null) {
+            postWrite(root, path, null);
+            return;
+        }
+        var changed = new ArrayList<>(uploaded.written());
+        changed.addAll(uploaded.deleted());
+        if (!changed.isEmpty()) {
+            postWrite(root, path, changed);
+        }
+        if (!uploaded.written().isEmpty()) {
+            postUpload(root, uploaded.written());
+        }
     }
 
     /**

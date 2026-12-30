@@ -219,6 +219,9 @@ public interface ProjectFilesService {
      * files absent from the archive are deleted, so the archive must not be empty and the user must
      * be allowed to delete the removed files.
      *
+     * <p>In a working copy, {@code REPLACE} uses the current file list and the stored folder and file names.
+     * It rejects target paths outside the project and paths with symbolic links.
+     *
      * <p>The user must be allowed to write every file the archive replaces and to add files to every
      * folder receiving a new one.
      *
@@ -228,13 +231,14 @@ public interface ProjectFilesService {
      * @param createParents  if {@code true}, the target folder and missing parents are created; if {@code false},
      *                       a target folder the mount does not hold is refused and nothing is written
      * @param conflictPolicy how to handle an entry whose target file already exists
-     * @return the mount-relative paths of the files written; an entry the policy skips is not among them
+     * @return the files that the upload writes or deletes. In a working copy, the service skips identical files
+     *         unless they require formatting.
      */
-    List<String> uploadArchive(@NotNull FileRoot root,
-                       @NotNull String path,
-                       @NotNull InputStream archive,
-                       boolean createParents,
-                       @NotNull ConflictPolicy conflictPolicy) throws IOException;
+    UploadResult uploadArchive(@NotNull FileRoot root,
+                               @NotNull String path,
+                               @NotNull InputStream archive,
+                               boolean createParents,
+                               @NotNull ConflictPolicy conflictPolicy) throws IOException;
 
     /**
      * Upload several files into a folder as one atomic changeset. Each file's name is resolved
@@ -245,6 +249,9 @@ public interface ProjectFilesService {
      * files absent from the upload are deleted, so the user must be allowed to delete the removed
      * files.
      *
+     * <p>In a working copy, {@code REPLACE} uses the current file list and the stored folder and file names.
+     * It rejects target paths outside the project and paths with symbolic links.
+     *
      * <p>The user must be allowed to write every file the upload replaces and to add files to every
      * folder receiving a new one.
      *
@@ -252,12 +259,17 @@ public interface ProjectFilesService {
      * @param path           mount-relative target folder (e.g. "folder"); empty for the mount root
      * @param files          the files to upload, each carrying a name and content
      * @param conflictPolicy how to handle a file whose target already exists
-     * @return the mount-relative paths of the files written; a file the policy skips is not among them
+     * @return the files that the upload writes or deletes. In a working copy, the service skips identical files
+     *         unless they require formatting.
      */
-    List<String> uploadFiles(@NotNull FileRoot root,
-                     @NotNull String path,
-                     @NotNull List<UploadedFile> files,
-                     @NotNull ConflictPolicy conflictPolicy);
+    UploadResult uploadFiles(@NotNull FileRoot root,
+                             @NotNull String path,
+                             @NotNull List<UploadedFile> files,
+                             @NotNull ConflictPolicy conflictPolicy);
+
+    /** Paths relative to the mount. Only files that the upload writes can require formatting. */
+    record UploadResult(List<String> written, List<String> deleted) {
+    }
 
     /**
      * A file to upload: its folder-relative name and content bytes.

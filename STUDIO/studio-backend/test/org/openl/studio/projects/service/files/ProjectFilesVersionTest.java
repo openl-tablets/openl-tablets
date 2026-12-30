@@ -162,6 +162,19 @@ class ProjectFilesVersionTest {
     }
 
     @Test
+    void aReadFailureStopsTheFolderUpload() throws IOException {
+        var failure = new IOException("disk error");
+        when(repository.read("Project1/data.txt")).thenThrow(failure);
+        var files = List.of(new ProjectFilesService.UploadedFile("data.txt", "new".getBytes(StandardCharsets.UTF_8)));
+
+        var error = assertThrows(ConflictException.class,
+                () -> service.uploadFiles(root, "", files, ConflictPolicy.OVERWRITE));
+
+        assertEquals("openl.error.409.file.read.failed.message", error.getErrorCode());
+        assertSame(failure, ExceptionUtils.getRootCause(error));
+    }
+
+    @Test
     void aFileThatCannotBeReadHasNoVersion() throws IOException {
         when(repository.read("Project1/data.txt")).thenThrow(new IOException("gone"));
 
