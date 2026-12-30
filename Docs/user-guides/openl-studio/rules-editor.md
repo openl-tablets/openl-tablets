@@ -723,6 +723,8 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
     row or a column laid down since has moved it.
 
     The calendar opens on the date stored in the cell. If the value includes a time, the editor shows it too.
+    Use the single arrows to move by month or the double arrows to move by year. Browsing the calendar leaves
+    the cell unchanged until you select a date.
 
     A Boolean cell is a check box with three states: selected for `true`, cleared for `false`, and partly selected
     for an empty cell, such as a condition that matches any value. A click moves the check box to the next state —

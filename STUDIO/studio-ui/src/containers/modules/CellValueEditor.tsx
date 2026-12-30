@@ -91,7 +91,7 @@ const dateOf = (text: string) => {
             return { read, timed: format.includes('H') || format.includes('h') }
         }
     }
-    return { read: null, timed: false }
+    return null
 }
 
 /**
@@ -160,6 +160,8 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
     // Whether the calendar a date cell drops stands open, so the focus it takes is not read as the reader
     // leaving the cell. Nothing is drawn from it, so it is not worth a render of its own.
     const calendar = useRef(false)
+    // Calendar clicks also redraw the table. A new value object resets the panel to the selected month.
+    const date = useMemo(() => kind === 'date' ? dateOf(value) : null, [kind, value])
     const choices = useMemo(() => choicesOf(asked), [asked])
     // The values a cell is chosen from, headed by the choice standing for none of them.
     const listed = useMemo(() => [NO_CHOICE, ...choices], [choices])
@@ -332,8 +334,7 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
                 />
             )
         case 'date': {
-            const { read, timed } = dateOf(value)
-            const shown = datePickerFormat(timed)
+            const shown = datePickerFormat(date?.timed)
             return (
                 <DatePicker
                     {...shared}
@@ -347,8 +348,8 @@ export const CellValueEditor: React.FC<CellValueEditorProps> = ({
                     onKeyDown={emptying}
                     // A time is offered only where the cell already carries one: picking a day must neither
                     // invent a time nor drop the one its author wrote.
-                    showTime={timed}
-                    value={read}
+                    showTime={date?.timed ?? false}
+                    value={date?.read ?? null}
                     // Leaving the field leaves the cell, as it does wherever the reader is writing. Going to
                     // the calendar takes the focus off the field too, and that is not leaving the cell: what
                     // closes it then is the calendar closing, below.

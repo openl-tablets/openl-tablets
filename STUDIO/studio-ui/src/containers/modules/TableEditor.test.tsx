@@ -352,7 +352,7 @@ describe('TableEditor', () => {
         await waitFor(() => expect(screen.getByTestId('table-cell-input')).toHaveValue('03/07/2024'))
     })
 
-    it('writes a picked date in ISO 8601, whatever format the cell was written in and the reader reads it in', async () => {
+    it('navigates months and years and saves the picked date in ISO 8601 (EPBDS-17561)', async () => {
         const dated: RawTableCell[][] = [
             [{ cell: 'B4', value: 'Rules String Greeting(Date on)', colspan: 2 }, { covered: true }],
             [{ cell: 'B5', value: '3/7/2024' }, { cell: 'C5', value: 'Good Morning' }],
@@ -370,12 +370,25 @@ describe('TableEditor', () => {
 
         // The calendar is the field's to drop when the reader goes to it, not the cell's to open unasked.
         await userEvent.click(screen.getByTestId('table-cell-input'))
-        await userEvent.click(await screen.findByTitle('2024-03-14'))
+        for (const [arrow, day] of [
+            ['Next month', '2024-04-14'],
+            ['Previous month', '2024-03-14'],
+            ['Last year', '2023-03-14'],
+            ['Next year', '2024-03-14'],
+        ] as const) {
+            await userEvent.click(await screen.findByLabelText(arrow))
+            expect(await screen.findByTitle(day)).toBeInTheDocument()
+        }
+        await userEvent.click(screen.getByText('Mar'))
+        await userEvent.click(screen.getByLabelText('Next year'))
+        expect(screen.getByTestId('table-cell-input')).toHaveValue('07.03.2024')
+        await userEvent.click(await screen.findByTitle('2025-04'))
+        await userEvent.click(await screen.findByTitle('2025-04-14'))
         await userEvent.click(screen.getByTestId('table-edit-save'))
 
         // The server is sent a date in ISO 8601, and stores it as a date.
         await waitFor(() => expect(applyTableActions).toHaveBeenCalledWith('repo:Rating', 'table-1', [
-            { operation: 'update', target: { type: 'cell', row: 1, column: 0, value: '2024-03-14' } },
+            { operation: 'update', target: { type: 'cell', row: 1, column: 0, value: '2025-04-14' } },
         ], 'Claims', undefined))
     })
 
