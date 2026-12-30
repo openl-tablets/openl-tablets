@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
@@ -19,6 +21,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junitpioneer.jupiter.DefaultLocale;
 
 import org.openl.rules.enumeration.CurrenciesEnum;
 import org.openl.rules.enumeration.UsStatesEnum;
@@ -130,6 +134,179 @@ class DefaultPropertyFileNameProcessorTest {
         assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.FL}, properties.getState());
 
         assertEquals(dateFormat.parse("01012016"), properties.getStartRequestDate());
+    }
+
+    @Test
+    void manyWildcardsKeepTheLastMatchingSuffix() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("*a*a*a*a*a*a*a*a*-%lob%-%state%");
+        var properties = processor.process("rules/" + "a".repeat(50) + "-OLD-AUTO-NY.xlsx");
+
+        assertArrayEquals(new String[]{"AUTO"}, properties.getLob());
+        assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, properties.getState());
+    }
+
+    @Test
+    void wildcardsAndTextPropertiesKeepWholeCodePoints() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("*%lob%*");
+        assertArrayEquals(new String[]{"😺"}, processor.process("rules/A😺").getLob());
+    }
+
+    @Test
+    void aVariableWidthPrefixLeavesRoomForTheProperty() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("D\\d{1,4}%lob%");
+        assertArrayEquals(new String[]{"4"}, processor.process("D1234").getLob());
+    }
+
+    @Test
+    void dateFormatCanIncludeFolderSeparators() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("%effectiveDate:yyyy/MM/dd%");
+        assertEquals(date(2026, 12, 30), processor.process("rules/2026/12/30.xlsx").getEffectiveDate());
+    }
+
+    @Test
+    void repeatedFolderWildcardsKeepTheLastMatchingFolder() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("/**/%lob%/**/%state%");
+        var properties = processor.process("old/AUTO/NY.xlsx");
+        assertArrayEquals(new String[]{"AUTO"}, properties.getLob());
+        assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, properties.getState());
+    }
+
+    @Test
+    @DefaultLocale("en-US")
+    void readsMonthNames() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("*-%effectiveDate:dd-MMM-yyyy%");
+        assertEquals(date(2025, 6, 23), processor.process("Rates-23-Jun-2025.xlsx").getEffectiveDate());
+    }
+
+    @Test
+    void aBooleanPropertyCanPrecedeTheExtensionWildcard() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("*/%active%.*");
+        assertEquals(Boolean.TRUE, processor.process("rules/true.xlsx").getActive());
+    }
+
+    @Test
+    void reportsAnInvalidDateFormatInThePropertyReference() {
+        var error = assertThrows(InvalidFileNamePatternException.class,
+                () -> new DefaultPropertiesFileNameProcessor("%effectiveDate:yyyy-QQ%"));
+        assertEquals("Invalid file name pattern at: %effectiveDate:yyyy-QQ%.", error.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\\w{0,}a", "\\w{1,40}", "a{0,}"})
+    void adjacentRepetitionsRejectAMissingSuffixPromptly(String part) throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor(part.repeat(6) + "-%state%");
+        assertTimeout(Duration.ofSeconds(1), () -> assertNotMatch(processor, "a".repeat(50) + ".xlsx"));
+        var properties = processor.process("a".repeat(50) + "-NY.xlsx");
+        assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, properties.getState());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            a{0,}a{2}%lob%       | aaaaAUTO | AUTO
+            a{0,}b%lob%          | bAUTO    | AUTO
+            a{1,2}%lob%          | aaaAUTO  | aAUTO
+            ?{2}%lob%            | 😺😺AUTO | AUTO
+            .{2}%lob%            | ..AUTO   | AUTO
+            \\p{L}{2}%lob%        | ЯaAUTO   | AUTO
+            \\w{0,2147483647}%lob% | abc      | c
+            """)
+    void countsCharactersAndKeepsTheLongestMatchingPrefix(String pattern, String path, String lob) throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor(pattern);
+        assertArrayEquals(new String[]{lob}, processor.process(path).getLob());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', textBlock = """
+            \\pL{2}           ; ab
+            \\PN{2}           ; ab
+            \\uD83D\\uDE3A{2} ; 😺😺
+            \\0141{2}         ; aa
+            \\\\X{2}          ; \\XX
+            \\Qaa\\E{2}       ; aaa
+            \\Q😺\\E{2}       ; 😺😺
+            \\Q\\1\\E{2}      ; \\11
+            \\Q|\\E{2}        ; ||
+            \\|{2}            ; ||
+            """)
+    void repeatsTheLastCompleteCharacter(String prefix, String name) throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("/" + prefix + "-%state%");
+        assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, processor.process(name + "-NY.xlsx").getState());
+        assertNotMatch(processor, name + name + "-NY.xlsx");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\\X{2}", "\\R{1,2}", "\\b{0,}", "\\B{2}", "\\A{2}", "\\G{2}", "\\Z{2}", "\\z{2}"})
+    void rejectsCountedExpressionsThatDoNotConsumeOneCodePoint(String expression) {
+        var error = assertThrows(InvalidFileNamePatternException.class,
+                () -> new DefaultPropertiesFileNameProcessor("/" + expression + "-%state%"));
+        assertTrue(error.getMessage().contains("exactly one Unicode code point"));
+    }
+
+    @Test
+    void uncountedEscapesCanConsumeSeveralCodePoints() throws Exception {
+        var grapheme = new DefaultPropertiesFileNameProcessor("/\\X-%state%");
+        var accent = "e\u0301";
+        assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, grapheme.process(accent + "-NY.xlsx").getState());
+        assertNotMatch(grapheme, accent + accent + "-NY.xlsx");
+
+        var lineBreak = new DefaultPropertiesFileNameProcessor("/\\R-%state%");
+        assertArrayEquals(new UsStatesEnum[]{UsStatesEnum.NY}, lineBreak.process("\r\n-NY.xlsx").getState());
+    }
+
+    @Test
+    void rejectsAlternationWhenReadingThePattern() {
+        var error = assertThrows(InvalidFileNamePatternException.class,
+                () -> new DefaultPropertiesFileNameProcessor("/A|AB-%state%"));
+        assertTrue(error.getMessage().contains("Alternation is not supported"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\\Q\\E{2}", "a{", "a{,2}", "a{2}{3}", "a{2147483648}"})
+    void rejectsMalformedRepetitions(String pattern) {
+        assertThrows(InvalidFileNamePatternException.class, () -> new DefaultPropertiesFileNameProcessor(pattern));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/%lob%_\\1", "/%lob%_\\1{2}", "/%lob%_\\k<lob>"})
+    void rejectsBackReferencesWhenReadingThePattern(String pattern) {
+        var error = assertThrows(InvalidFileNamePatternException.class,
+                () -> new DefaultPropertiesFileNameProcessor(pattern));
+        assertTrue(error.getMessage().contains("Backreferences are not supported"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/%lob%_\\\\1", "/%lob%_\\Q\\1\\E"})
+    void aLiteralBackslashBeforeADigitIsNotAReference(String pattern) throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor(pattern);
+        assertArrayEquals(new String[]{"AUTO"}, processor.process("AUTO_\\1.xlsx").getLob());
+    }
+
+    @Test
+    void questionMarkCannotSplitASupplementaryCharacter() throws Exception {
+        var processor = new DefaultPropertiesFileNameProcessor("/%lob%?");
+        assertNotMatch(processor, "😺");
+        assertArrayEquals(new String[]{"A"}, processor.process("A😺").getLob());
+    }
+
+    @Test
+    void wordBoundariesSeeTheCharactersOnBothSidesOfAProperty() throws Exception {
+        var boundary = new DefaultPropertiesFileNameProcessor("/%lob%\\bX");
+        assertNotMatch(boundary, "AUTOX.xlsx");
+        assertArrayEquals(new String[]{"AUTO-"}, boundary.process("AUTO-X.xlsx").getLob());
+
+        var inside = new DefaultPropertiesFileNameProcessor("/%lob%\\BX");
+        assertArrayEquals(new String[]{"AUTO"}, inside.process("AUTOX.xlsx").getLob());
+        assertNotMatch(inside, "AUTO-X.xlsx");
+
+        assertNotMatch(new DefaultPropertiesFileNameProcessor("/AUTO\\b%lob%"), "AUTOX.xlsx");
+        assertNotMatch(new DefaultPropertiesFileNameProcessor("/%lob%\\AX"), "AUTOX.xlsx");
+    }
+
+    @Test
+    void rejectsInvalidRepetitionRange() {
+        var error = assertThrows(InvalidFileNamePatternException.class,
+                () -> new DefaultPropertiesFileNameProcessor("D\\d{4,2}-%state%"));
+        assertTrue(error.getMessage().startsWith("Invalid file name pattern at: "));
     }
 
     @Test
