@@ -98,6 +98,12 @@ stateDiagram-v2
   is written. The source stamp of a file the save leaves as it is stays the one its workspace copy was taken from,
   so a change made there before an earlier save is still told apart. A project whose folder was deleted or moved
   there is written whole again.
+- **Single-file replacements in a working copy.** The files API checks permissions, the file version and the content.
+  Unless the workbook requires formatting, the API compares the upload with the file in the working copy.
+  If another program deleted a file that the project still lists, the upload restores it.
+  Other read errors stop the upload. The API does not read the design repository.
+  If the bytes match, the API skips the write and takes no edit lock.
+  The project keeps its compiled session, execution results, baseline and pending changes.
 - **Per project, on the status path.** An in-memory dirty-set is fed by every save and delete going through
   the local repository, so the project `modified` status is an O(1) lookup without IO.
 - **Reconstruction.** When the registry is loaded, the dirty-set is rebuilt by comparing project files

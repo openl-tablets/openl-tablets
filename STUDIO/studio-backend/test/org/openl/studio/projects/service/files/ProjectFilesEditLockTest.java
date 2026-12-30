@@ -214,7 +214,8 @@ class ProjectFilesEditLockTest {
     void updateInProjectLockedByAnotherUserIsRejected() throws Exception {
         lockedByAnotherUser();
         projectWithFile("data.txt");
-        var content = new ByteArrayInputStream(new byte[0]);
+        when(repository.read("Project1/data.txt")).thenReturn(item("data.txt"));
+        var content = new ByteArrayInputStream(new byte[]{1});
 
         var ex = assertThrows(ConflictException.class, () -> service.updateResource(root, "data.txt", content));
 

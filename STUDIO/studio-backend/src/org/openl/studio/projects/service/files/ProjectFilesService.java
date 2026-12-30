@@ -79,7 +79,8 @@ public interface ProjectFilesService {
     }
 
     /**
-     * Update a file resource with new content.
+     * Updates a file. If the bytes match the working copy, the service skips the write unless the file
+     * requires formatting.
      *
      * @param root    the file root
      * @param path    mount-relative path to the resource (e.g. "folder/rules.xlsx")
@@ -97,12 +98,14 @@ public interface ProjectFilesService {
      * @param content         new file content
      * @param expectedVersion the version of the file the write is based on, or {@code null} to write whatever the
      *                        file holds
+     * @return {@link FileWriteOutcome#KEPT} if the bytes match the working copy and the file needs no formatting,
+     *         otherwise {@link FileWriteOutcome#REPLACED}
      * @throws PreconditionFailedException when the file has another version: it changed since the client read it
      */
-    void updateResource(@NotNull FileRoot root,
-                        @NotBlank String path,
-                        @NotNull InputStream content,
-                        @Nullable String expectedVersion);
+    FileWriteOutcome updateResource(@NotNull FileRoot root,
+                                    @NotBlank String path,
+                                    @NotNull InputStream content,
+                                    @Nullable String expectedVersion);
 
     /**
      * Delete a resource (file or folder) by its path.

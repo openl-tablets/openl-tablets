@@ -852,18 +852,20 @@ files and folders are not shown otherwise. **Add** in the pane of a folder adds 
 actions of the project adds to the folder shown, beside the file shown, or at the root of the project while a tab is
 shown.
 
-Every change is made in the workspace copy of the project. The project status changes to **In Editing**, and the
-added, modified and deleted files are marked in the tree. Save the project to store the changes in Design repository, as
-described in [Saving a Project](#saving-a-project); the **Save** window lists them.
+If the project has a working copy, OpenL Studio records your changes there.
+The project status changes to **In Editing**. The tree shows which files you added, changed or deleted.
+The **Save** window lists these files. [Save the project](#saving-a-project) to store the changes in the Design repository.
+If you edit a project in place, OpenL Studio writes directly to the Design repository.
 
-An uploaded Excel workbook or ZIP archive is checked for completeness before it is stored. A file that did not
-arrive in full — an upload interrupted halfway, or content damaged on its way — is rejected with an error, so a
-module nobody can open never reaches the project. Files of any other type are stored as they arrive, and an
-upload larger than 1000 MB is refused rather than checked.
+OpenL Studio checks Excel workbooks and ZIP archives before it stores them.
+It rejects incomplete or damaged uploads of these types. The size limit for this check is 1000 MB.
+OpenL Studio skips this format check for other file types.
 
-While **Format tables on save** is selected in [System Settings](administration/02-system-settings.md), an uploaded
-`.xlsx` file is formatted with the OpenL table style before it is stored, as described in
-[Reformatting Excel Files](rules-editor.md#reformatting-excel-files).
+The **Format tables on save** option in [System Settings](administration/02-system-settings.md) also applies to
+uploaded `.xlsx` files.
+With this option on, OpenL Studio applies the OpenL table style before it stores each workbook.
+This includes workbooks that match the working copy.
+See [Reformatting Excel Files](rules-editor.md#reformatting-excel-files).
 
 #### Creating a Folder
 
@@ -940,6 +942,13 @@ To replace the content of a file of the project, proceed as follows:
 4.  Click **Update** to end the action.
 
 The file keeps its path and name.
+In a working copy, the 1000 MB limit applies to replacements of all file types.
+If another program deletes a file that the project still lists, **Update** restores it from the upload.
+If the file matches the working copy, OpenL Studio keeps the project status, execution results and unsaved changes.
+If you select **Format tables on save**, OpenL Studio still updates and formats matching `.xlsx` files.
+
+If you edit a project in place, OpenL Studio skips the comparison.
+The 1000 MB limit for the comparison does not apply. The size limit for Excel and ZIP format checks still applies.
 
 #### Viewing a File
 

@@ -438,16 +438,27 @@ Other (`XLS_OTHER`, and `XLS_TABLEPART`, which the screen shows as Other) is lai
   module open, so it has `ProjectModel.initProjectHistory(TableSyntaxNode, Module)` listen to the workbook of each
   table first. Each workbook is saved once; a table gathered from partial tables is reported in `skipped`. It notes no
   edit on the tables: no value changes.
-- **An upload is formatted after one compile** (`UploadFormatting`), only its `.xlsx` files, while
-  `table.format-on-save` is on. An upload into an opened project is written to the working copy first: the files
-  controller's `postUpload` hook, after the session reset, has `WorkspaceProjectService.formatUploaded` format the
-  tables whose workbook is an uploaded file in the compile of the module open when it holds them all
-  (`UploadFormatting.compiledIn`, as Update replaces the module's own workbook), or else in a compile of the whole
-  project. The workbooks are saved with `XlsWorkbookSourceCodeModule.saveLook`, which leaves the compile answering
-  for them. An upload into a closed project (`ProjectFilesServiceImpl`), and a ZIP archive that overwrites a project
-  (`ZipProjectSaveStrategy`), are staged in a temporary folder, each module holding an uploaded workbook compiled
-  there with the dependency manager of a project opened in the session, and the formatted files committed once. A
-  workbook that cannot be formatted is written as uploaded and the failure logged: formatting never fails an upload.
+- **Workbook uploads.** When `table.format-on-save` is on, `UploadFormatting` formats only uploaded `.xlsx` files
+  after one compilation.
+  OpenL Studio writes these workbooks even if their bytes match the working copy.
+- **Single-file replacements.** Compare files only in an open project with a working copy.
+  Skip the comparison for closed projects, projects that users edit in place and workbooks that require formatting.
+  If the bytes match, the service returns `FileWriteOutcome.KEPT` and keeps the session.
+  If another program deleted the file, the service writes the upload. Other read errors stop the upload.
+  The same size limit applies to temporary copies of all file types.
+- **Projects with a working copy.** OpenL Studio first writes the files to the working copy.
+  After the session reset, the controller calls `WorkspaceProjectService.formatUploaded` from `postUpload`.
+  `UploadFormatting.compiledIn` checks if the open module contains all uploaded workbooks.
+  If so, OpenL Studio uses the compiled module, as it does for **Update** on the module workbook.
+  Otherwise, OpenL Studio compiles the whole project.
+  `XlsWorkbookSourceCodeModule.saveLook` saves each workbook without invalidating the compilation.
+- **Closed projects and ZIP replacements.** `ProjectFilesServiceImpl` stages uploads to closed projects
+  in a temporary folder.
+  `ZipProjectSaveStrategy` does the same when a ZIP archive overwrites a project.
+  In that folder, OpenL Studio compiles each module that contains an uploaded workbook.
+  It uses the dependency manager of a project open in the session.
+  OpenL Studio commits the formatted files in one revision.
+- **Formatting errors.** OpenL Studio logs the error and stores the original workbook. The upload still succeeds.
 - **A style edit follows the setting and the palette.** While `table.format-on-save` is on, `RawTableWriter` refuses
   a `style` operation that names anything but `indent` (`TableWriter.isFormattingOnSave`, set by
   `formatOnSave(boolean)` even when the save formats nothing this time). A colour (`RawCellColor`) is a theme colour,
