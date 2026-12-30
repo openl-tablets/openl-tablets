@@ -1123,7 +1123,7 @@ export const OverviewPanel = ({
         canEdit: canEditTags,
         onSaved: () => onChanged?.(),
         projectId: project.id,
-        tags: project.tags ?? {},
+        tags: project.tags,
     })
     // The sections turn into fields off the edit alone, so an edit under way always keeps the toolbar
     // that ends it: a re-read that fails, a migration that becomes due or a write right lost in between

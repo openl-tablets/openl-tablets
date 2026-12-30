@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Tooltip, Typography } from 'antd'
@@ -61,7 +61,7 @@ const missingMandatory = (types: TagType[], entries: TagEntry[]): string[] => ty
 
 interface ProjectTagsOptions {
     projectId: string
-    tags: Record<string, string>
+    tags: Record<string, string> | undefined
     /** Whether the user may retag the project — the same right that lets them edit any project file. */
     canEdit: boolean
     /** Called after the tags were saved, so the screen reads the project again. */
@@ -72,10 +72,9 @@ interface ProjectTagsOptions {
  * The tags of a project, and the way to change them: what to put beside the heading of the tags row, and
  * what to put in the row itself.
  *
- * The tags.properties file of the project is the source of truth: every tag it names is shown, in the order
- * an administrator arranged the tag types in, and editing writes the file back through the files API, the way
- * rules.xml is edited. Any key and any value can be entered; the tag types an administrator configured are
- * offered as suggestions.
+ * The editor shows all tags from tags.properties in the order the administrator specifies.
+ * The editor saves changes to complete tags. It also saves deletions of incomplete tags from the file.
+ * Users can enter any key and value. The editor suggests the configured tag types and values.
  *
  * The tags are checked against the configured tag types, both while viewed and while edited: a tag type
  * that is not configured, a mandatory type left without a value, and a value a non-extensible type does
@@ -87,8 +86,12 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
     // Read once for every tag the section draws, and handed down to them.
     const ui = useStyles()
     const { styles, cx } = ui
-    const [editing, setEditing] = useState(false)
+    // Keep the initial tag order if the tag types change during editing.
+    const [initialEntries, setInitialEntries] = useState<TagEntry[] | null>(null)
+    const editing = initialEntries !== null
     const [entries, setEntries] = useState<TagEntry[]>([])
+    // Cancel hides the error. Only a successful save or a fresh set of project tags confirms the file contents.
+    const failedSave = useRef<Pick<ProjectTagsOptions, 'projectId' | 'tags'> | null>(null)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -101,7 +104,8 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
     const typeNames = useMemo(() => shared ?? (tagTypes ?? []).map(type => type.name), [shared, tagTypes])
     // The tags in the order an administrator arranged the tag types in. The tags of types that are not configured
     // follow, in the order the file names them.
-    const assigned = inTagTypeOrder(typeNames, Object.entries(tags).map(([key, value]) => ({ key, value })), entry => entry.key)
+    const projectTags = Object.entries(tags ?? {}).map(([key, value]) => ({ key, value }))
+    const assigned = inTagTypeOrder(typeNames, projectTags, entry => entry.key)
     // A repeated key cannot be written to the properties file, so saving waits until it is resolved.
     const duplicates = editing ? duplicateKeys(entries) : new Set<string>()
     // The warnings follow what is on the screen: the edited tags while editing, so a fix clears them at once.
@@ -125,15 +129,27 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
 
     const startEditing = () => {
         setError(null)
+        if (failedSave.current?.projectId !== projectId || failedSave.current.tags !== tags) {
+            failedSave.current = null
+        }
         setEntries(assigned)
-        setEditing(true)
+        setInitialEntries(assigned)
     }
 
     const save = async () => {
-        setSaving(true)
         setError(null)
+        const content = serializeTagsProperties(entries)
+        // The serializer skips incomplete rows. Check separately for imported rows that the user deleted.
+        const removedIncomplete = initialEntries?.some(({ key, value }) =>
+            (!key.trim() || !value.trim()) && !entries.some(entry => entry.key === key && entry.value === value))
+        // The server can apply a change even if the save request fails. Retry with the current entries.
+        const unchanged = initialEntries && !removedIncomplete && content === serializeTagsProperties(initialEntries)
+        if (!failedSave.current && unchanged) {
+            setInitialEntries(null)
+            return
+        }
+        setSaving(true)
         try {
-            const content = serializeTagsProperties(entries)
             const exists = await rootFileExists(projectId, TAGS_FILE_NAME)
             if (content) {
                 await writeRootFile(projectId, TAGS_FILE_NAME, content, exists ? 'overwrite' : 'create')
@@ -141,9 +157,11 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
                 // Every tag was removed: the file says nothing any more, so it goes away entirely.
                 await deleteFile(projectId, TAGS_FILE_NAME)
             }
-            setEditing(false)
+            setInitialEntries(null)
+            failedSave.current = null
             onSaved()
         } catch (e) {
+            failedSave.current = { projectId, tags }
             setError(errorMessage(e))
         } finally {
             setSaving(false)
@@ -188,7 +206,7 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
                     onClick={() => {
                         // The failure of a save is told of the tags being edited, which are let go.
                         setError(null)
-                        setEditing(false)
+                        setInitialEntries(null)
                     }}
                 />
             </Tooltip>
