@@ -18,11 +18,10 @@ import org.openl.exception.OpenLRuntimeException;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.message.OpenLErrorMessage;
 import org.openl.message.OpenLWarnMessage;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.SourceRange;
 import org.openl.source.impl.CompositeSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.util.text.IPosition;
 import org.openl.util.text.LocationUtils;
@@ -90,11 +89,11 @@ class SourceCodeURLToolTest {
     private static final String A6 = "file:/wb.xlsx?sheet=Main&cell=A6";
 
     /** The code after the '=' a cell begins with. */
-    private static final IOpenSourceCodeModule FORMULA = new SubTextSourceCodeModule(
+    private static final ITextSourceCodeModule FORMULA = new StringSourceCodeModule(
             new StringSourceCodeModule("= format(x)", B2), 1);
 
     /** A Method table body of two cells, the first of which holds two lines. */
-    private static final IOpenSourceCodeModule BODY = new CompositeSourceCodeModule(new IOpenSourceCodeModule[]{
+    private static final ITextSourceCodeModule BODY = new CompositeSourceCodeModule(new ITextSourceCodeModule[]{
             new StringSourceCodeModule("int a = 1;\nint b = 2;", A5),
             null,
             new StringSourceCodeModule("return format(a);", A6)}, "\n");
@@ -110,7 +109,7 @@ class SourceCodeURLToolTest {
 
     @Test
     void aPieceOfAPartOfAPartIsCountedInTheSource() {
-        var inner = new SubTextSourceCodeModule(FORMULA, 1);
+        var inner = new StringSourceCodeModule(FORMULA, 1);
 
         assertEquals(new SourceRange(B2, "= format(x)", 2, 8),
                 SourceCodeURLTool.rangeOf(LocationUtils.createTextInterval(0, 5), inner));

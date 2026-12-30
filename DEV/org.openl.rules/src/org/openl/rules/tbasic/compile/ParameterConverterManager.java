@@ -6,7 +6,7 @@ import java.util.Map;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 
@@ -69,7 +69,7 @@ public class ParameterConverterManager {
             if (labelManager.isLabelInstruction(operationParam)) {
                 return labelManager.getLabelByInstruction(operationParam);
             } else if (AlgorithmCompilerTool.isOperationFieldInstruction(operationParam)) {
-                IOpenSourceCodeModule content = AlgorithmCompilerTool
+                ITextSourceCodeModule content = AlgorithmCompilerTool
                         .getCellContent(nodesToCompile, operationParam, bindingContext);
 
                 return content.getCode();
@@ -99,7 +99,7 @@ public class ParameterConverterManager {
                 return null;
             }
 
-            IOpenSourceCodeModule cellContent = AlgorithmCompilerTool
+            ITextSourceCodeModule cellContent = AlgorithmCompilerTool
                     .getCellContent(nodesToCompile, operationParam, bindingContext);
 
             AlgorithmTreeNode executionNode = AlgorithmCompilerTool

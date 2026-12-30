@@ -44,9 +44,8 @@ import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
-import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
@@ -83,7 +82,7 @@ public class Condition extends FunctionalRow implements ICondition {
     @Getter
     @Setter
     private IConditionEvaluator conditionEvaluator;
-    private IOpenSourceCodeModule userDefinedOpenSourceCodeModule;
+    private ITextSourceCodeModule userDefinedOpenSourceCodeModule;
     @Setter
     private boolean conditionParametersUsed;
     @Getter
@@ -207,7 +206,7 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     @Override
-    public IOpenSourceCodeModule getUserDefinedExpressionSource() {
+    public ITextSourceCodeModule getUserDefinedExpressionSource() {
         if (userDefinedOpenSourceCodeModule == null) {
             return getSourceCodeModule();
         }
@@ -215,7 +214,7 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     @Override
-    protected IOpenSourceCodeModule getExpressionSource(TableSyntaxNode tableSyntaxNode,
+    protected ITextSourceCodeModule getExpressionSource(TableSyntaxNode tableSyntaxNode,
                                                         IMethodSignature signature,
                                                         IOpenClass methodParamType,
                                                         IOpenClass declaringClass,
@@ -257,8 +256,8 @@ public class Condition extends FunctionalRow implements ICondition {
 
     }
 
-    private IOpenSourceCodeModule getSingleParamExpressionSource(TableSyntaxNode tableSyntaxNode,
-                                                                 IOpenSourceCodeModule source,
+    private ITextSourceCodeModule getSingleParamExpressionSource(TableSyntaxNode tableSyntaxNode,
+                                                                 ITextSourceCodeModule source,
                                                                  IOpenClass inputType,
                                                                  IBindingContext bindingContext) {
         var containsInArraySource = getContainsInArrayExpressionSource(tableSyntaxNode,
@@ -292,8 +291,8 @@ public class Condition extends FunctionalRow implements ICondition {
      * @return the expression, or {@code null} when the condition parameter is not an array of values compatible with
      * the input
      */
-    private IOpenSourceCodeModule getContainsInArrayExpressionSource(TableSyntaxNode tableSyntaxNode,
-                                                                     IOpenSourceCodeModule source,
+    private ITextSourceCodeModule getContainsInArrayExpressionSource(TableSyntaxNode tableSyntaxNode,
+                                                                     ITextSourceCodeModule source,
                                                                      IOpenClass inputType,
                                                                      IBindingContext bindingContext) {
         if (params[0].getType()
@@ -317,7 +316,7 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     private String getContainsInArrayExpression(TableSyntaxNode tableSyntaxNode,
-                                                IOpenSourceCodeModule source,
+                                                ITextSourceCodeModule source,
                                                 IOpenClass methodType,
                                                 IParameterDeclaration param,
                                                 ConditionCasts conditionCasts,
@@ -348,7 +347,7 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     private String getRangeExpression(TableSyntaxNode tableSyntaxNode,
-                                      IOpenSourceCodeModule source,
+                                      ITextSourceCodeModule source,
                                       IOpenClass methodType,
                                       IParameterDeclaration param,
                                       IBindingContext bindingContext) {
@@ -558,12 +557,11 @@ public class Condition extends FunctionalRow implements ICondition {
     @SuppressWarnings("java:S1168")
     private static List<String> argumentTexts(MethodBoundNode call) {
         var syntaxNode = call.getSyntaxNode();
-        var module = syntaxNode.getModule();
         var children = call.getChildren();
-        if (module == null || children == null) {
+        if (children == null) {
             return null;
         }
-        var sourceCode = module.getCode();
+        var sourceCode = syntaxNode.getTextModule().getCode();
         var info = new TextInfo(sourceCode);
         var texts = new ArrayList<String>();
         for (var i = 0; i < syntaxNode.getNumberOfChildren(); i++) {
@@ -724,10 +722,10 @@ public class Condition extends FunctionalRow implements ICondition {
         if (ifNode.getElseNode() == null) {
             return false;
         }
-        var module = ifNode.getSyntaxNode().getModule();
+        var module = ifNode.getSyntaxNode().getTextModule();
         var questionMark = ifNode.getSyntaxNode().getSourceLocation();
         var elseLocation = ifNode.getElseNode().getSyntaxNode().getSourceLocation();
-        if (module == null || questionMark == null || elseLocation == null) {
+        if (questionMark == null || elseLocation == null) {
             return false;
         }
         var sourceCode = module.getCode();
@@ -739,14 +737,14 @@ public class Condition extends FunctionalRow implements ICondition {
             return false;
         }
 
-        var testMethod = compileStaticSource(new SubTextSourceCodeModule(module, 0, questionMarkStart),
+        var testMethod = compileStaticSource(new StringSourceCodeModule(module, 0, questionMarkStart),
                 signature,
                 openl);
         if (testMethod == null || isDependentOnInputParams(testMethod)) {
             return false;
         }
-        var thenSource = new SubTextSourceCodeModule(module, questionMarkEnd + 1, colon);
-        var elseSource = new SubTextSourceCodeModule(module, colon + 1);
+        var thenSource = new StringSourceCodeModule(module, questionMarkEnd + 1, colon);
+        var elseSource = new StringSourceCodeModule(module, colon + 1);
         return splitTernaryParts(testMethod, thenSource, elseSource, true, signature, openl, bindingContext)
                 || splitTernaryParts(testMethod, elseSource, thenSource, false, signature, openl, bindingContext);
     }
@@ -757,8 +755,8 @@ public class Condition extends FunctionalRow implements ICondition {
      * <p>Returns {@code false} when the parts are written the other way round.
      */
     private boolean splitTernaryParts(CompositeMethod testMethod,
-                                      IOpenSourceCodeModule lookedUp,
-                                      IOpenSourceCodeModule answered,
+                                      ITextSourceCodeModule lookedUp,
+                                      ITextSourceCodeModule answered,
                                       boolean lookedUpWhenTestHolds,
                                       IMethodSignature signature,
                                       OpenL openl,
@@ -807,12 +805,12 @@ public class Condition extends FunctionalRow implements ICondition {
                                                   IMethodSignature signature,
                                                   OpenL openl,
                                                   IBindingContext bindingContext) {
-        IOpenSourceCodeModule indexSourceCodeModule;
+        ITextSourceCodeModule indexSourceCodeModule;
         if (rightBoundNode instanceof BinaryOpNode || rightBoundNode instanceof BinaryOpNodeOr) {
-            var module = operator.getModule();
+            var module = operator.getTextModule();
             var location = operator.getSourceLocation();
             var sourceCode = module.getCode();
-            indexSourceCodeModule = new SubTextSourceCodeModule(module,
+            indexSourceCodeModule = new StringSourceCodeModule(module,
                     location.getEnd().getAbsolutePosition(new TextInfo(sourceCode)) + 1);
         } else if (rightBoundNode instanceof MethodBoundNode) {
             indexSourceCodeModule = rightBoundNode.getSyntaxNode().getSourceCodeModule();
@@ -822,7 +820,7 @@ public class Condition extends FunctionalRow implements ICondition {
         return compileIndexSource(indexSourceCodeModule, signature, openl, bindingContext);
     }
 
-    private CompositeMethod compileIndexSource(IOpenSourceCodeModule source,
+    private CompositeMethod compileIndexSource(ITextSourceCodeModule source,
                                                IMethodSignature signature,
                                                OpenL openl,
                                                IBindingContext bindingContext) {
@@ -843,12 +841,12 @@ public class Condition extends FunctionalRow implements ICondition {
                                                    IBoundNode leftBoundNode,
                                                    IMethodSignature signature,
                                                    OpenL openl) {
-        IOpenSourceCodeModule staticSourceCodeModule;
+        ITextSourceCodeModule staticSourceCodeModule;
         if (leftBoundNode instanceof BinaryOpNode) {
-            var module = operator.getModule();
+            var module = operator.getTextModule();
             var location = operator.getSourceLocation();
             var sourceCode = module.getCode();
-            staticSourceCodeModule = new SubTextSourceCodeModule(module,
+            staticSourceCodeModule = new StringSourceCodeModule(module,
                     0,
                     location.getStart().getAbsolutePosition(new TextInfo(sourceCode)));
         } else if (leftBoundNode instanceof MethodBoundNode
@@ -861,7 +859,7 @@ public class Condition extends FunctionalRow implements ICondition {
         return compileStaticSource(staticSourceCodeModule, signature, openl);
     }
 
-    private CompositeMethod compileStaticSource(IOpenSourceCodeModule source,
+    private CompositeMethod compileStaticSource(ITextSourceCodeModule source,
                                                 IMethodSignature signature,
                                                 OpenL openl) {
         var returnType = JavaOpenClass.getOpenClass(Boolean.class);
@@ -872,7 +870,7 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     @Override
-    public IOpenSourceCodeModule getIndexSourceCodeModule() {
+    public ITextSourceCodeModule getIndexSourceCodeModule() {
         return getSourceCodeModule(getIndexMethod());
     }
 

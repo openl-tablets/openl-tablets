@@ -24,7 +24,7 @@ import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.tbasic.TableParserSpecificationBean.ValueNecessity;
 import org.openl.rules.tbasic.compile.AlgorithmCompiler;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.impl.DomainOpenClass;
@@ -228,7 +228,7 @@ public class AlgorithmBuilder {
         return "";
     }
 
-    private void setRowField(AlgorithmRow row, String column, IOpenSourceCodeModule sv) throws SyntaxNodeException {
+    private void setRowField(AlgorithmRow row, String column, ITextSourceCodeModule sv) throws SyntaxNodeException {
         if (LABEL.equalsIgnoreCase(column)) {
             row.setLabel(sv);
         } else if (DESCRIPTION.equalsIgnoreCase(column)) {

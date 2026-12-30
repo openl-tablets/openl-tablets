@@ -35,7 +35,7 @@ import org.openl.rules.dt.element.IAction;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.element.IDecisionRow;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.IMethodSignature;
@@ -251,7 +251,7 @@ public class DecisionTableAlgorithmBuilder {
      * empty expression already.
      */
     private static void reportEmptyExpression(ICondition condition,
-                                              IOpenSourceCodeModule source,
+                                              ITextSourceCodeModule source,
                                               IBindingContext bindingContext) {
         if (Arrays.stream(condition.getParams()).noneMatch(param -> param.getType() == NullOpenClass.the)) {
             BindHelper.processError("Column '%s' has no expression.".formatted(condition.getName()),
@@ -308,7 +308,7 @@ public class DecisionTableAlgorithmBuilder {
         condition.setRuleIdOrRuleNameUsed(checkRuleIdOrRuleNameInExpression(condition));
         condition.setDependentOnOtherColumnsParams(checkOtherColumnParametersInExpression((Condition) condition));
 
-        var source = methodNode.getSyntaxNode().getModule();
+        var source = methodNode.getSyntaxNode().getTextModule();
         if (StringUtils.isEmpty(source.getCode())) {
             reportEmptyExpression(condition, source, bindingContext);
             return DefaultConditionEvaluator.INSTANCE;
@@ -378,7 +378,7 @@ public class DecisionTableAlgorithmBuilder {
     private IConditionEvaluator prepareConditionDependentOnOtherColumns(ICondition condition,
                                                                         int index,
                                                                         IOpenClass methodType,
-                                                                        IOpenSourceCodeModule source,
+                                                                        ITextSourceCodeModule source,
                                                                         IBindingContext bindingContext) {
         if (isBooleanType(methodType)) {
             // a lookup that reads the values of several columns is the only shape indexed here

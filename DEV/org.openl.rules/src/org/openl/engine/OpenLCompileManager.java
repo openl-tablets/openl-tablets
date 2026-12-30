@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.CompiledOpenClass;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
@@ -58,21 +60,23 @@ public class OpenLCompileManager {
      */
     CompiledOpenClass compileModuleWithErrors(IOpenSourceCodeModule source,
                                               boolean executionMode,
-                                              IDependencyManager dependencyManager) {
-        var processedCode = getProcessedCode(source, executionMode, dependencyManager);
+                                              IDependencyManager dependencyManager,
+                                              @Nullable Map<String, Object> externalParams) {
+        var processedCode = getProcessedCode(source, executionMode, dependencyManager, externalParams);
         var openClass = processedCode.getBoundCode().getTopNode().getType();
         return new CompiledOpenClass(openClass, processedCode.getAllMessages(), processedCode.getMessages());
     }
 
     private ProcessedCode getProcessedCode(IOpenSourceCodeModule source,
                                            boolean executionMode,
-                                           IDependencyManager dependencyManager) {
+                                           IDependencyManager dependencyManager,
+                                           @Nullable Map<String, Object> externalParams) {
         IBindingContext bindingContext = null;
         if (executionMode) {
             bindingContext = openl.getBinder().makeBindingContext();
             bindingContext.setExecutionMode(true);
         }
-        return processSource(source, bindingContext, dependencyManager);
+        return processSource(source, bindingContext, dependencyManager, externalParams);
     }
 
     private static final Comparator<IDependency> COMP = Comparator.comparing(a -> a.getNode().getIdentifier());
@@ -84,7 +88,8 @@ public class OpenLCompileManager {
      */
     private ProcessedCode processSource(IOpenSourceCodeModule source,
                                         IBindingContext bindingContext,
-                                        IDependencyManager dependencyManager) {
+                                        IDependencyManager dependencyManager,
+                                        @Nullable Map<String, Object> externalParams) {
 
         var parsedCode = openl.getParser().parseAsModule(source);
 
@@ -95,7 +100,7 @@ public class OpenLCompileManager {
         // compile source dependencies
         var failures = new LinkedHashSet<OpenLMessage>();
         var references = new ArrayList<DependencyReference>();
-        var dependencies = resolveDependencies(source, parsedCode, dependencyManager, failures, references);
+        var dependencies = resolveDependencies(externalParams, parsedCode, dependencyManager, failures, references);
         allMessages.addAll(failures);
 
         var sortedResolvedDependencies = new ArrayList<>(dependencies);
@@ -108,8 +113,6 @@ public class OpenLCompileManager {
                 failures);
 
         parsedCode.setCompiledDependencies(compiledDependencies);
-
-        Map<String, Object> externalParams = source.getParams();
 
         if (externalParams != null) {
             parsedCode.setExternalParams(externalParams);
@@ -161,7 +164,7 @@ public class OpenLCompileManager {
      * @param failures   takes the errors of the names that find nothing, or too much
      * @param references takes what each {@code dependency} row of the source finds
      */
-    private Set<ResolvedDependency> resolveDependencies(IOpenSourceCodeModule source,
+    private Set<ResolvedDependency> resolveDependencies(@Nullable Map<String, Object> externalParams,
                                                         IParsedCode parsedCode,
                                                         IDependencyManager dependencyManager,
                                                         Set<OpenLMessage> failures,
@@ -170,7 +173,7 @@ public class OpenLCompileManager {
         if (dependencyManager != null) {
             var rows = Arrays.asList(parsedCode.getDependencies());
             var allDeps = new LinkedHashSet<>(rows);
-            allDeps.addAll(getExternalDependencies(source));
+            allDeps.addAll(getExternalDependencies(externalParams));
             for (IDependency dependency : allDeps) {
                 Collection<ResolvedDependency> found = List.of();
                 var ambiguous = false;
@@ -279,9 +282,8 @@ public class OpenLCompileManager {
     }
 
     @SuppressWarnings("unchecked")
-    private Collection<IDependency> getExternalDependencies(IOpenSourceCodeModule source) {
+    private Collection<IDependency> getExternalDependencies(@Nullable Map<String, Object> params) {
         List<IDependency> dependencies = null;
-        Map<String, Object> params = source.getParams();
         if (params != null) {
             dependencies = (List<IDependency>) params.get(EXTERNAL_DEPENDENCIES_KEY);
 

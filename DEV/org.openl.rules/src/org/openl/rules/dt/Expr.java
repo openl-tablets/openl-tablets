@@ -36,7 +36,7 @@ public class Expr {
         asWritten.pushMessages();
         try {
             written = OpenLManager
-                    .makeMethod(openl, compiled.getSyntaxNode().getModule(), method.getHeader(), asWritten);
+                    .makeMethod(openl, compiled.getSyntaxNode().getTextModule(), method.getHeader(), asWritten);
         } finally {
             asWritten.popMessages();
             errors = asWritten.popErrors();

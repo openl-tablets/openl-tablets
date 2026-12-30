@@ -6,15 +6,9 @@
  */
 package org.openl.source.impl;
 
-import java.io.InputStream;
-import java.io.Reader;
-import java.util.Map;
-
 import lombok.Getter;
-import lombok.Setter;
 
-import org.openl.source.IOpenSourceCodeModule;
-import org.openl.util.fast.FastStringReader;
+import org.openl.source.ITextSourceCodeModule;
 
 /**
  * @author snshor
@@ -23,18 +17,15 @@ import org.openl.util.fast.FastStringReader;
 // Method tables still join their cell sources through this module; it has no replacement yet.
 @SuppressWarnings("java:S1133")
 @Deprecated(since = "5.23.10")
-public class CompositeSourceCodeModule implements IOpenSourceCodeModule {
+public class CompositeSourceCodeModule implements ITextSourceCodeModule {
 
     @Getter
-    private final IOpenSourceCodeModule[] modules;
+    private final ITextSourceCodeModule[] modules;
     private String source;
 
     private final int[] modulesCount;
-    @Getter
-    @Setter
-    private Map<String, Object> params;
 
-    public CompositeSourceCodeModule(IOpenSourceCodeModule[] modules, String separator) {
+    public CompositeSourceCodeModule(ITextSourceCodeModule[] modules, String separator) {
         this.modules = modules;
         this.modulesCount = new int[modules.length];
 
@@ -59,23 +50,8 @@ public class CompositeSourceCodeModule implements IOpenSourceCodeModule {
     }
 
     @Override
-    public InputStream getByteStream() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Reader getCharacterStream() {
-        return new FastStringReader(source);
-    }
-
-    @Override
     public String getCode() {
         return source;
-    }
-
-    @Override
-    public int getStartPosition() {
-        return 0;
     }
 
     @Override

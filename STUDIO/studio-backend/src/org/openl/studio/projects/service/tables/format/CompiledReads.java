@@ -21,7 +21,7 @@ import org.openl.rules.lang.xls.types.meta.DtColumnsDefinitionMetaInfoReader;
 import org.openl.rules.lang.xls.types.meta.PropertyTableMetaInfoReader;
 import org.openl.rules.lang.xls.types.meta.SpreadsheetMetaInfoReader;
 import org.openl.rules.table.ILogicalTable;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 
 /**
  * How the compiler read a table of each kind that is laid out in roles: whether it read the table with its rows and
@@ -132,7 +132,7 @@ final class CompiledReads {
      * @param algorithm the name of the algorithm the header names, or {@code null} for a header naming none
      * @return the count of the rows, or {@code -1} for an algorithm the compiler does not know
      */
-    static int specialRowsOf(@Nullable IOpenSourceCodeModule algorithm) {
+    static int specialRowsOf(@Nullable ITextSourceCodeModule algorithm) {
         return specialRowsOf(algorithm == null ? null : algorithm.getCode());
     }
 

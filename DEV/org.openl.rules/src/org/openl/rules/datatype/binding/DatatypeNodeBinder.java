@@ -26,7 +26,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.DatatypeMetaInfo;
 import org.openl.rules.lang.xls.types.DatatypeOpenClass;
 import org.openl.rules.table.ILogicalTable;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.exception.CompositeOpenlException;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
@@ -62,7 +62,7 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
                                     XlsModuleOpenClass module) throws Exception {
 
         ILogicalTable table = tsn.getTable();
-        IOpenSourceCodeModule tableSource = tsn.getHeader().getModule();
+        ITextSourceCodeModule tableSource = tsn.getHeader().getModule();
 
         IdentifierNode[] parsedHeader = Tokenizer.headerTokens(tableSource);
         if (parsedHeader.length < 2) {
@@ -141,7 +141,7 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
                                                String typeName,
                                                IdentifierNode aliasTypeNode) throws SyntaxNodeException {
         ILogicalTable table = tsn.getTable();
-        IOpenSourceCodeModule tableSource = tsn.getHeader().getModule();
+        ITextSourceCodeModule tableSource = tsn.getHeader().getModule();
 
         int beginIndex = 1;
         int endIndex = aliasTypeNode.getIdentifier().length() - 1;

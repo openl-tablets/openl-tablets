@@ -6,7 +6,7 @@ package org.openl.syntax.grammar;
 
 import java.io.Reader;
 
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 
@@ -29,6 +29,6 @@ public interface IGrammar {
 
     void parseAsParamDeclaration(Reader reader);
 
-    void setModule(IOpenSourceCodeModule module);
+    void setModule(ITextSourceCodeModule module);
 
 }

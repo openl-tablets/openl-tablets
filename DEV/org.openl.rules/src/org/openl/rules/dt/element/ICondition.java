@@ -5,7 +5,7 @@ import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.rules.dt.IBaseCondition;
 import org.openl.rules.dt.algorithm.evaluator.IConditionEvaluator;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.types.IMethodSignature;
 import org.openl.types.Invokable;
 import org.openl.types.impl.CompositeMethod;
@@ -23,7 +23,7 @@ public interface ICondition extends IBaseCondition, IDecisionRow {
 
     int getNumberOfEmptyRules(int paramIndex);
 
-    IOpenSourceCodeModule getUserDefinedExpressionSource();
+    ITextSourceCodeModule getUserDefinedExpressionSource();
 
     /**
      * Identifier to detect whatever condition parameter is used in expression
@@ -50,7 +50,7 @@ public interface ICondition extends IBaseCondition, IDecisionRow {
      */
     Boolean evaluateStaticDecision(Object[] params, IRuntimeEnv env);
 
-    IOpenSourceCodeModule getIndexSourceCodeModule();
+    ITextSourceCodeModule getIndexSourceCodeModule();
 
     CompositeMethod getIndexMethod();
 

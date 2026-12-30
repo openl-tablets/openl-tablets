@@ -6,7 +6,7 @@ import org.openl.domain.IIntSelector;
 import org.openl.rules.dt.IBaseCondition;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.index.ARuleIndex;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -19,7 +19,7 @@ public final class DefaultConditionEvaluator implements IConditionEvaluator {
     }
 
     @Override
-    public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+    public ITextSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
         return condition.getSourceCodeModule();
     }
 

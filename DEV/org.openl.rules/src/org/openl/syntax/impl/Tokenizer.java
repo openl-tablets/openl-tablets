@@ -18,8 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.exception.OpenLCompilationException;
-import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
 import org.openl.util.StringUtils;
+import org.openl.util.fast.FastStringReader;
 import org.openl.util.text.ILocation;
 import org.openl.util.text.LocationUtils;
 import org.openl.util.text.TextInterval;
@@ -60,9 +61,9 @@ public final class Tokenizer {
      *
      * @return {@link IdentifierNode} object that represents first token in source
      */
-    private IdentifierNode firstToken(IOpenSourceCodeModule source) throws OpenLCompilationException {
+    private IdentifierNode firstToken(ITextSourceCodeModule source) throws OpenLCompilationException {
         try {
-            var reader = source.getCharacterStream();
+            var reader = new FastStringReader(source.getCode());
 
             var position = -1;
             int character;
@@ -87,12 +88,12 @@ public final class Tokenizer {
         }
     }
 
-    public IdentifierNode[] parse(IOpenSourceCodeModule source,
+    public IdentifierNode[] parse(ITextSourceCodeModule source,
                                   ILocation textLocation) throws OpenLCompilationException {
         var nodes = new ArrayList<IdentifierNode>();
 
         try {
-            var reader = source.getCharacterStream();
+            var reader = new FastStringReader(source.getCode());
 
             var position = -1;
 
@@ -156,25 +157,25 @@ public final class Tokenizer {
      *
      * <p>Every reader of a table header takes its words here, so that all of them split a header alike.
      */
-    public static IdentifierNode[] headerTokens(IOpenSourceCodeModule header) throws OpenLCompilationException {
+    public static IdentifierNode[] headerTokens(ITextSourceCodeModule header) throws OpenLCompilationException {
         return tokenize(header, HEADER_DELIMITERS);
     }
 
     /**
      * Gives the first word of the header of a table: the keyword that tells the type of the table.
      *
-     * @see #headerTokens(IOpenSourceCodeModule)
+     * @see #headerTokens(ITextSourceCodeModule)
      */
-    public static IdentifierNode firstHeaderToken(IOpenSourceCodeModule header) throws OpenLCompilationException {
+    public static IdentifierNode firstHeaderToken(ITextSourceCodeModule header) throws OpenLCompilationException {
         return firstToken(header, HEADER_DELIMITERS);
     }
 
-    public static IdentifierNode firstToken(IOpenSourceCodeModule source,
+    public static IdentifierNode firstToken(ITextSourceCodeModule source,
                                             String delimiter) throws OpenLCompilationException {
         return getTokenizer(delimiter).firstToken(source);
     }
 
-    public static IdentifierNode[] tokenize(IOpenSourceCodeModule source,
+    public static IdentifierNode[] tokenize(ITextSourceCodeModule source,
                                             String delimiter) throws OpenLCompilationException {
         return getTokenizer(delimiter).parse(source, null);
     }
@@ -183,7 +184,7 @@ public final class Tokenizer {
         return tokenizers.computeIfAbsent(delimiter, Tokenizer::new);
     }
 
-    public static IdentifierNode[] tokenize(IOpenSourceCodeModule source,
+    public static IdentifierNode[] tokenize(ITextSourceCodeModule source,
                                             String delimiter,
                                             ILocation location) throws OpenLCompilationException {
         return getTokenizer(delimiter).parse(source, location);
@@ -195,7 +196,7 @@ public final class Tokenizer {
      */
     @RequiredArgsConstructor
     private final class TokenReader {
-        private final IOpenSourceCodeModule source;
+        private final ITextSourceCodeModule source;
         private StringBuilder buffer;
         private int startToken;
         private boolean escaped;

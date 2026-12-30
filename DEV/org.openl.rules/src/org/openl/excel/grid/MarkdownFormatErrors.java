@@ -1,5 +1,6 @@
 package org.openl.excel.grid;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,8 @@ import org.openl.rules.lang.xls.syntax.WorksheetSyntaxNode;
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
+import org.openl.source.ITextSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.util.TextRange;
 import org.openl.util.text.ILocation;
@@ -46,11 +49,14 @@ final class MarkdownFormatErrors {
         if (problems.isEmpty()) {
             return List.of();
         }
-        var text = new TextInfo(file.getCode());
-        return problems.stream().map(problem -> of(problem, text, file, sheets)).toList();
+        var content = new String(file.readFile(), StandardCharsets.UTF_8);
+        var text = new TextInfo(content);
+        // An error that no cell shows points at a line of the file, so its source is the text of the file
+        var source = new StringSourceCodeModule(content, file.getUri());
+        return problems.stream().map(problem -> of(problem, text, source, sheets)).toList();
     }
 
-    private static SyntaxNodeException of(MarkdownProblem problem, TextInfo text, XlsWorkbookSourceCodeModule file,
+    private static SyntaxNodeException of(MarkdownProblem problem, TextInfo text, ITextSourceCodeModule file,
                                           WorksheetSyntaxNode[] sheets) {
         var message = problem.problem();
         var shown = Shown.of(text, problem.line());

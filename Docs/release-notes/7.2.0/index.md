@@ -1472,3 +1472,6 @@ This section summarizes changes that may require action before or after upgradin
 * **`IDomain` has a new method `toArray`** — Java code with its own implementation of `org.openl.domain.IDomain` no
   longer compiles until it adds this method.
 * **`org.openl.util.StringPool` is removed** — Java code that calls `StringPool.intern(text)` no longer compiles.
+* **`IOpenSourceCodeModule` no longer reads the content of a source** — Java code that reads a text, a stream or the
+  parameters of a compilation through `org.openl.source.IOpenSourceCodeModule` no longer compiles. Rules and projects
+  are not affected.
