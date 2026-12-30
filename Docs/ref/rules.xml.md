@@ -116,6 +116,19 @@
 
 - **Document type** — a file with a `<!DOCTYPE>` is refused as not valid; the error says that DOCTYPE is disallowed.
 
+## File Name Patterns
+
+- A `properties-file-name-pattern` can use several wildcards, for example `*-*-%state%` for `Rates-AUTO-NY.xlsx`.
+- Each `*` takes the longest part of a name that lets the rest of the pattern match. A text property takes the
+  shortest non-empty part that does so. Neither crosses a folder separator.
+- After a character, `{n}` means exactly n repetitions, `{n,m}` from n to m and `{n,}` at least n. For example,
+  `D\d{1,4}-%state%` reads `NY` from `D123-NY.xlsx`.
+- Counts require a single Unicode code point per match. They cannot follow `\X`, `\R`, anchors or boundaries.
+- A count after `\Q...\E` repeats the last quoted character. For example, `\Qaa\E{2}` matches `aaa`.
+- Alternation (`|`) is invalid. Use `\|` for a literal vertical bar.
+- Word boundaries (`\b`) are checked against the full path. Backreferences such as `\1` and `\k<lob>` are invalid.
+- If no pattern matches, the module gets a warning and the project still opens.
+
 ## Module Names
 
 A module is known by its name across the project: an `Environment` table depends on it by name, and OpenL Studio,

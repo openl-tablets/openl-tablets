@@ -14,6 +14,21 @@ The file name pattern can include the following:
 
 -   wildcards, or characters that may be substituted for any of a defined subset of all possible characters
 
+A pattern can contain several wildcards. For example, `*-*-%state%` reads `NY` from `Rates-AUTO-NY.xlsx`.
+If no pattern matches a module, OpenL reports a warning for that module and continues reading the project.
+
+To repeat a character, use `{n}` for an exact count, `{n,m}` for a range or `{n,}` for a minimum.
+For example, `D\d{1,4}-%state%` accepts one to four digits after `D` and reads `NY` from `D123-NY.xlsx`.
+A count applies to an expression that matches exactly one Unicode code point. For example, `\pL{2}` matches two letters.
+OpenL rejects counts on grapheme clusters (`\X`), line breaks (`\R`), anchors and word boundaries.
+After quoted text, the count applies to the last character inside the quotes, so `\Qaa\E{2}` matches `aaa`.
+A repetition takes as many characters as possible while leaving enough for the rest of the pattern.
+
+A word boundary (`\b`) depends on the characters on both sides in the full path.
+For example, `%lob%\bX` matches `AUTO-X.xlsx` but does not match `AUTOX.xlsx`.
+Use `\|` for a literal vertical bar. OpenL rejects an unescaped `|` used for alternation.
+OpenL rejects patterns that use backreferences such as `\1` or `\k<lob>` to repeat a captured value.
+
 For the wildcards that can be used in a pattern, see [Properties Defined in the Folder Name](09-properties-defined-in-the-folder-name.md#properties-defined-in-the-folder-name).
 
 If a table property value is supposed to be a date, the **Date** format must be specified right after the property name and colon as follows:

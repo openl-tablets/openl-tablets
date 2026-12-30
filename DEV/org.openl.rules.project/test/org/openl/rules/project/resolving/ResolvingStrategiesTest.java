@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -11,6 +12,7 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -130,6 +132,30 @@ class ResolvingStrategiesTest {
                 () -> strategy.resolveProject(projectFolder));
 
         assertEquals("Project descriptor is not found. File 'rules.xml' is missed.", failure.getMessage());
+    }
+
+    @Test
+    void manyWildcardsReportAMismatchWithoutDelayingProjectResolution(@TempDir Path projectFolder) throws Exception {
+        var path = "a".repeat(50) + ".xlsx";
+        var pattern = "*a*a*a*a*a*a*a*a*-%state%";
+        Files.writeString(projectFolder.resolve("rules.xml"), """
+                <project>
+                    <name>Versions</name>
+                    <modules>
+                        <module>
+                            <name>Main</name>
+                            <rules-root path="%s"/>
+                        </module>
+                    </modules>
+                    <properties-file-name-pattern>%s</properties-file-name-pattern>
+                </project>
+                """.formatted(path, pattern));
+
+        var project = assertTimeout(Duration.ofSeconds(3),
+                () -> new ProjectDescriptorBasedResolvingStrategy().resolveProject(projectFolder));
+
+        assertEquals(Set.of("File '%s' does not match file name pattern '%s'.".formatted(path, pattern)),
+                project.getModules().getFirst().getProperties().get(OpenLCompileManager.ADDITIONAL_WARN_MESSAGES_KEY));
     }
 
     /** A module that declares no path has no file to compile: it is left out with a warning, not with a failure. */

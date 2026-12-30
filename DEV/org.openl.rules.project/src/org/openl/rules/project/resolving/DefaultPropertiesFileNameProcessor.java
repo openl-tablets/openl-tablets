@@ -4,10 +4,10 @@ import java.lang.reflect.Array;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -23,18 +23,22 @@ import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.util.BooleanUtils;
 
+/**
+ * Extracts module properties from a path. Each wildcard takes the longest match that allows the rest of the
+ * pattern to match. A text property takes the shortest non-empty match.
+ */
 public class DefaultPropertiesFileNameProcessor implements PropertiesFileNameProcessor {
 
     private static final String ARRAY_SEPARATOR = ",";
-    private static final String DEFAULT_PATTERN = "[^/]+?";
-    private static final Pattern PROPERTY_REFERENCE = Pattern.compile("(%[^%]+%)");
+    private static final String ASCII_LETTERS_PATTERN = "[a-zA-Z]+";
+    private static final Pattern TOKEN = Pattern.compile("%[^%]+%|(?<=/)\\*\\*?/|\\.?\\*");
     private static final String STATE_PROPERTY_NAME = "state";
     private static final String CW_STATE_VALUE = "CW";
     private static final String ALL_KEYWORD = "Any";
 
     private final Set<String> propertyNames = LinkedHashSet.newLinkedHashSet(0);
     private final Map<String, SimpleDateFormat> dateFormats;
-    private final Pattern fileNameRegexpPattern;
+    private final FileNamePattern fileName = new FileNamePattern();
     private final String pattern;
     private final PropertyDefinitions definitions;
 
@@ -54,8 +58,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         this.pattern = pattern;
         this.definitions = definitions;
         try {
-            var regex = buildRegexpPattern(pattern);
-            this.fileNameRegexpPattern = Pattern.compile(regex);
+            parsePattern();
         } catch (PatternSyntaxException e) {
             throw new InvalidFileNamePatternException(
                     "Invalid file name pattern at: " + pattern + "\n" + e.getMessage());
@@ -88,15 +91,15 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
     @Override
     public ITableProperties process(String modulePath) throws NoMatchFileNameException {
 
-        var fileNameMatcher = fileNameRegexpPattern.matcher(modulePath);
-        if (!fileNameMatcher.matches()) {
+        var values = fileName.match(modulePath);
+        if (values == null) {
             throw new NoMatchFileNameException(
                     "File '%s' does not match file name pattern '%s'.".formatted(modulePath, pattern));
         }
         var props = new TableProperties();
         props.useDefinitions(definitions);
         for (String propertyName : propertyNames) {
-            var group = fileNameMatcher.group(propertyName);
+            var group = values.get(propertyName);
             try {
                 var value = convert(propertyName, group);
                 props.setPropertyValue(propertyName, value);
@@ -112,140 +115,109 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         return props;
     }
 
-    private String buildRegexpPattern(String fileNamePattern) throws InvalidFileNamePatternException {
-        var matcher = PROPERTY_REFERENCE.matcher(fileNamePattern);
-        var start = 0;
-        var regex = markSpecialCharacters(fileNamePattern);
-
-        while (start < fileNamePattern.length()) {
-            if (matcher.find(start)) {
-                var propertyMatch = matcher.group();
-                var multyPropertyNames = propertyMatch.substring(1, propertyMatch.length() - 1);
-                String format = null;
-                if (multyPropertyNames.contains(":")) {
-                    var t = multyPropertyNames.indexOf(':');
-                    format = multyPropertyNames.substring(t + 1);
-                    multyPropertyNames = multyPropertyNames.substring(0, t);
+    private void parsePattern() throws InvalidFileNamePatternException {
+        int start = pattern.startsWith("/") ? 1 : 0;
+        if (start == 0) {
+            fileName.folders(true);
+        }
+        var matcher = TOKEN.matcher(pattern);
+        while (matcher.find()) {
+            addText(start, matcher.start());
+            switch (matcher.group()) {
+                case "**/" -> fileName.folders(true);
+                case "*/" -> fileName.folders(false);
+                case "*" -> fileName.wildcard();
+                case ".*" -> {
+                    // A trailing .* requires one character before the wildcard, as in *.*.
+                    if (matcher.end() == pattern.length()) {
+                        fileName.expression(".", List.of());
+                    }
+                    fileName.wildcard();
                 }
-                final var propertyGroup = multyPropertyNames.split(",");
-                var groupPattern = buildGroupPattern(fileNamePattern, propertyMatch, propertyGroup, format);
-
-                regex = regex.replace(markSpecialCharacters(propertyMatch), groupPattern);
-                start = matcher.end();
-            } else {
-                start = fileNamePattern.length();
+                default -> addProperty(matcher.group());
             }
+            start = matcher.end();
         }
-
-        regex = regex.replaceAll("(?<=/)\uffff/", "[^/]+/"); // Ant /*/
-        regex = regex.replaceAll("(?<=/)\uffff\uffff/", "(?:[^/]+/)*"); // Ant /**/
-        regex = regex.replaceAll("\ufffe\uffff$", "\\.[^/]*");// File .*
-        regex = regex.replace("\ufffe\uffff", "[^/]*");// Regexp .*
-        regex = regex.replace("\uffff", "[^/]*"); // File *
-        regex = regex.replace("\ufffe", "\\."); // File .
-        regex = regex.replace("\ufffd", "[^/]"); // File ?
-        regex = regex.replace("\ufffc", "\\+"); // Just +
-        regex = regex.replace("\ufffb", "\\^"); // Just ^
-
-        regex = regex.replace("$", "\\$"); // Just $
-
-        if (regex.startsWith("/")) {
-            regex = regex.replaceFirst("^/", "^");
-        } else {
-            regex = "^(?:[^/]+/)*" + regex;
-        }
-
-        return regex + "(?:\\.[^.]*)??$";
+        addText(start, pattern.length());
     }
 
-    /**
-     * Replaces the wildcards of a file name pattern with placeholders and escapes the brackets, so that the rest of
-     * the pattern can be turned into a regular expression.
-     */
-    private static String markSpecialCharacters(String text) {
-        return text.replace('*', '\uffff')
-                .replace('.', '\ufffe')
-                .replace('?', '\ufffd')
-                .replace('+', '\ufffc')
-                .replace('^', '\ufffb')
-                .replace("(", "\\(")
-                .replace(")", "\\)")
-                .replace("[", "\\[")
-                .replace("]", "\\]");
+    private void addText(int start, int end) {
+        if (start < end) {
+            var expression = pattern.substring(start, end)
+                    .replace(".", "\\.")
+                    .replace("+", "\\+")
+                    .replace("^", "\\^")
+                    .replace("$", "\\$")
+                    .replace("(", "\\(")
+                    .replace(")", "\\)")
+                    .replace("[", "\\[")
+                    .replace("]", "\\]")
+                    .replace("?", "[^/]");
+            fileName.fragment(expression);
+        }
     }
 
-    /**
-     * Builds the regular expression of a group of properties that share one place in the file name pattern. Every
-     * property of the group gets a named capturing group, nested around the value pattern of the first property.
-     */
-    private String buildGroupPattern(String fileNamePattern,
-                                     String propertyMatch,
-                                     String[] propertyGroup,
-                                     @Nullable String format) throws InvalidFileNamePatternException {
-        Class<?> returnType = null;
-        String propertyPattern;
-        StringBuilder finalPattern = null;
-        for (String propertyName : propertyGroup) {
-            var definition = definitions.byName(propertyName);
+    /** Properties sharing one position must have the same type and read the same value. */
+    private void addProperty(String reference) throws InvalidFileNamePatternException {
+        var colon = reference.indexOf(':');
+        var format = colon < 0 ? null : reference.substring(colon + 1, reference.length() - 1);
+        var group = reference.substring(1, colon < 0 ? reference.length() - 1 : colon);
+        var names = List.of(group.split(ARRAY_SEPARATOR, -1));
+        Class<?> type = null;
+        for (var name : names) {
+            var definition = definitions.byName(name);
             if (definition == null) {
-                throw new UnknownFileNamePropertyException(propertyName);
+                throw new UnknownFileNamePropertyException(name);
             }
-            if (!propertyNames.add(propertyName)) {
+            if (!propertyNames.add(name)) {
                 throw new InvalidFileNamePatternException(
-                        "Property '%s' is declared in pattern '%s' several times.".formatted(
-                                propertyName,
-                                fileNamePattern));
+                        "Property '%s' is declared in pattern '%s' several times.".formatted(name, pattern));
             }
-            var currentReturnType = definition.getType().getInstanceClass();
-            if (returnType != null && (currentReturnType != returnType)) {
-                throw new InvalidFileNamePatternException(
-                        "Incompatible properties in the group: %s.".formatted(Arrays.toString(propertyGroup)));
+            var current = definition.getType().getInstanceClass();
+            if (type != null && current != type) {
+                throw new InvalidFileNamePatternException("Incompatible properties in the group: " + names + ".");
             }
-            returnType = currentReturnType;
-            try {
-                propertyPattern = getPattern(propertyName, format, returnType);
-            } catch (RuntimeException e) {
-                throw new InvalidFileNamePatternException(
-                        "Invalid file name pattern at: %s.".formatted(propertyMatch));
-            }
-            if (finalPattern == null) {
-                finalPattern = new StringBuilder(propertyPattern);
-            }
-            finalPattern = new StringBuilder("(?<" + propertyName + ">" + finalPattern + ")");
+            type = current;
         }
-        return finalPattern.toString();
+        try {
+            addValue(names, type, format);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidFileNamePatternException("Invalid file name pattern at: %s.".formatted(reference));
+        }
     }
 
-    private String getPattern(String propertyName, String format, Class<?> returnType) {
-        var valuePattern = DEFAULT_PATTERN; // Default pattern for non-restricted values.
-        if (Boolean.class == returnType) {
-            valuePattern = "[a-zA-Z]+";
-        } else if (Integer.class == returnType) {
-            valuePattern = "-?\\d+";
-        } else if (Date.class == returnType) {
-            if (format == null) {
-                format = "yyyyMMdd"; // default pattern for easier declaration and be ordered by date naturally
-            }
-            dateFormats.put(propertyName, createDateFormat(format));
-            valuePattern = dateFormatToPattern(format);
-        } else if (returnType.isEnum()) {
-            valuePattern = "[a-zA-Z$_][\\w$_]*";
-        } else if (returnType.isArray()) {
-            Class<?> componentClass = returnType.getComponentType();
-            if (componentClass.isArray()) {
-                throw new OpenlNotCheckedException("Two dim arrays are not supported.");
-            }
-            valuePattern = getPattern(propertyName, format, componentClass);
-            if (!DEFAULT_PATTERN.equals(valuePattern)) {
-                valuePattern = "(?:%s)(?:%s(?:%s))*".formatted(valuePattern, ARRAY_SEPARATOR, valuePattern);
-            }
+    private void addValue(List<String> names, Class<?> type, @Nullable String format) {
+        var item = type.isArray() ? type.componentType() : type;
+        if (item.isEnum()) {
+            fileName.enumeration(names, type.isArray());
+            return;
         }
-        return valuePattern;
+        String expression;
+        if (item == Boolean.class) {
+            expression = ASCII_LETTERS_PATTERN;
+        } else if (item == Integer.class) {
+            expression = "-?\\d+";
+        } else if (item == Date.class) {
+            var dateFormat = format == null ? "yyyyMMdd" : format;
+            for (var name : names) {
+                dateFormats.put(name, createDateFormat(dateFormat));
+            }
+            expression = dateFormatToPattern(dateFormat);
+        } else if (item.isArray()) {
+            throw new IllegalArgumentException("Two dim arrays are not supported.");
+        } else {
+            fileName.text(names);
+            return;
+        }
+        if (type.isArray()) {
+            expression = "(?:%s)(?:%s(?:%s))*".formatted(expression, ARRAY_SEPARATOR, expression);
+        }
+        fileName.expression(expression, names);
     }
 
     private String dateFormatToPattern(String format) {
         var datePattern = format.replaceAll("[ydDwWHkmsSuF]", "\\\\d");
-        datePattern = datePattern.replaceAll("MMM+", "\\\\p{Alpha}+");
+        datePattern = datePattern.replaceAll("MMM+", ASCII_LETTERS_PATTERN);
         datePattern = datePattern.replace("MM", "\\d{2}");
         datePattern = datePattern.replace("M", "\\d{1,2}");
         return datePattern;
