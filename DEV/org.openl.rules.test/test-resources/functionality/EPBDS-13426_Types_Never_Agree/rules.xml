@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-13426_Types_Never_Agree</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

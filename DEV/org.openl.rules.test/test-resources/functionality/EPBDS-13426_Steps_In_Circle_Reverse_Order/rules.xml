@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-13426_Steps_In_Circle_Reverse_Order</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

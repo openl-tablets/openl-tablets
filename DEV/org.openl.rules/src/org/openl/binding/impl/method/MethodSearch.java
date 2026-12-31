@@ -24,6 +24,7 @@ import org.openl.binding.impl.cast.CastsLinkageCast;
 import org.openl.binding.impl.cast.IArrayOneElementCast;
 import org.openl.binding.impl.cast.IOneElementArrayCast;
 import org.openl.binding.impl.cast.IOpenCast;
+import org.openl.binding.impl.cast.JavaIdentityCast;
 import org.openl.binding.impl.cast.MethodCallerWrapper;
 import org.openl.binding.impl.cast.MethodFilter;
 import org.openl.binding.impl.cast.MethodSearchTuner;
@@ -345,14 +346,20 @@ public final class MethodSearch {
          * Finds the cast of the return type of a Java method to its generic return type resolved from the call
          * parameters.
          *
+         * <p>A method such as {@code T max(T, T)} called with nothing but {@code null} values returns a {@code null}
+         * too, so the call has the type of the {@code null}.
+         *
          * @return {@code false} when there is no such cast
          */
         private boolean matchGenericReturnType(JavaOpenMethod javaOpenMethod, Map<String, IOpenClass> genericTypes) {
             String returnTypeName = JavaGenericsUtils
                     .getGenericTypeName(javaOpenMethod.getJavaMethod().getGenericReturnType());
 
-            if (returnTypeName != null && genericTypes.containsKey(returnTypeName)) {
-                int dim = JavaGenericsUtils.getGenericTypeDim(javaOpenMethod.getJavaMethod().getGenericReturnType());
+            if (returnTypeName == null) {
+                return true;
+            }
+            var dim = JavaGenericsUtils.getGenericTypeDim(javaOpenMethod.getJavaMethod().getGenericReturnType());
+            if (genericTypes.containsKey(returnTypeName)) {
                 IOpenClass type = genericTypes.get(returnTypeName);
                 if (dim > 0) {
                     type = type.getArrayType(dim);
@@ -362,6 +369,10 @@ public final class MethodSearch {
                     return false;
                 }
                 returnType = type;
+            } else if (dim == 0 && callParam.length > 0
+                    && Arrays.stream(callParam).allMatch(NullOpenClass::isAnyNull)) {
+                returnCast = JavaIdentityCast.NO_CAST;
+                returnType = NullOpenClass.the;
             }
             return true;
         }

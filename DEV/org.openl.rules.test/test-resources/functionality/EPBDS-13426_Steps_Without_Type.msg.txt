@@ -1,0 +1,1 @@
+ERROR: Operator 'multiply(java.lang.Object, int)' is not found.

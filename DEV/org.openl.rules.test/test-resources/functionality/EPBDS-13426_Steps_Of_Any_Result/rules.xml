@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-13426_Steps_Of_Any_Result</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-13426_Steps_Read_Themselves</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

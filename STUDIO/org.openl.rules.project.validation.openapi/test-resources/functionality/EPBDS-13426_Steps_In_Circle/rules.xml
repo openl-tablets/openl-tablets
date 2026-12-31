@@ -1,0 +1,15 @@
+<project>
+    <name>EPBDS-13426_Steps_In_Circle</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+    <openapi>
+        <path>openapi.json</path>
+        <mode>RECONCILIATION</mode>
+    </openapi>
+    <exposed-methods>
+        <include>CompanyPremium</include>
+    </exposed-methods>
+</project>
