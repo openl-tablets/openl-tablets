@@ -133,6 +133,8 @@ Evaluates multiple conditions and returns a result. The most common table type.
 - **Condition columns:** `C1`, `C2`, ... — each maps to an input parameter expression
 - **Return column:** `RET` — the return value
 - **Action columns:** `A1`, `A2`, ... — side-effect actions (no return)
+- **Comment columns:** no header, or a header that starts with `//` — ignored. An expression under an empty header
+  gets a warning, unless the expression starts with `//` too
 - **Horizontal conditions:** `HC1`, `HC2`, ... — conditions along the column axis (lookup-style), after the vertical
   conditions; an `HC` header takes one column
 - A lookup part in the first column, with no `C` or Rule column before it: the `HC` values take one row per `HC`, and
@@ -181,6 +183,8 @@ Decision table with smart condition matching — supports ranges, collections, a
 - **Header:** `SmartRules Double getDiscount(Integer age, String region)`
 - Conditions can be ranges (`18-65`), comma-separated values (`US, CA`), or `*` (wildcard/any)
 - No explicit condition row declarations needed
+- A column without a title before the result column hides the result of each rule where it has a value. When this
+  occurs in each rule, it gets the error `Smart table has unmatched title ''.` Otherwise, it gets a warning
 - Best for human-authored tables with natural value expressions
 
 ```

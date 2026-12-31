@@ -1,0 +1,14 @@
+<project>
+    <name>P1</name>
+    <modules>
+        <module>
+            <rules-root path="rules/First"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>P2</name>
+            <autoIncluded>false</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

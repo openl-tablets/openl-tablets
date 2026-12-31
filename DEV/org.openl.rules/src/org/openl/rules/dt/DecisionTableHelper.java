@@ -112,6 +112,7 @@ import org.openl.util.OpenClassUtils;
 public final class DecisionTableHelper {
 
     private static final String RETURN_PREFIX = "Return: ";
+    static final String UNMATCHED_TITLE = "Smart table has unmatched title '%s'.";
 
     public static final String HORIZONTAL_VERTICAL_CONDITIONS_SPLITTER = "/";
     private static final String RET1_COLUMN_NAME = DecisionTableColumnHeaders.RETURN.getHeaderKey() + "1";
@@ -1738,7 +1739,7 @@ public final class DecisionTableHelper {
                     firstColumnHeight - 1,
                     bindingContext);
             BindHelper.processError(
-                    "Smart table has unmatched title '%s'.".formatted(eGridCellSourceCodeModule.getCode()),
+                    UNMATCHED_TITLE.formatted(eGridCellSourceCodeModule.getCode()),
                     eGridCellSourceCodeModule, bindingContext);
         }
     }

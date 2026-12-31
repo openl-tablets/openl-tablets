@@ -25,6 +25,8 @@ OpenL is capable of matching abbreviations as well.
 
 During rules execution, the system checks condition and input values on equality or inclusion and returns the result from the return columns, that is, the last columns identified as the result.
 
+Each condition column needs a title. Without the title, OpenL Tablets can take the condition for one more return column, and its values hide the result. For the messages about such a column, see [Multiple Return Columns in Smart Rules Tables](07-multiple-return-columns-in-smart-rules-tables.md#multiple-return-columns-in-smart-rules-tables). The upper limit of a range is such a column when the title of the range is not merged over both columns.
+
 In the example above, the **driverType** value is compared with values from the **Type of Driver** column, the **maritalStatus** value is compared with the **Marital Status** column values, and the value from the **Driver Premium** column is returned as the result.
 
 **Note:** To ensure the system checks a condition with an appropriate input parameter, the user can "hover" with a mouse over the column title and see the hint with this information in OpenL Studio.

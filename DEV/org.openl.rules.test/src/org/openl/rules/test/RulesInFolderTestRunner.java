@@ -118,11 +118,11 @@ public class RulesInFolderTestRunner {
 
             // Check messages
             File msgFile = new File(testsDir, sourceFile + ".msg.txt");
-            if (msgFile.exists() && executionMode) {
+            if (executionMode && msgFile.length() > 0) {
                 // Messages are not checked in the execution mode
                 return false;
             }
-            if (msgFile.exists()) {
+            if (!executionMode && msgFile.exists()) {
                 success = checkMessages(compiledOpenClass, msgFile);
             }
 

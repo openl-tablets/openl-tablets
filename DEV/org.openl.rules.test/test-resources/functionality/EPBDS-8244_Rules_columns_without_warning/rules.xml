@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-8244_Rules_columns_without_warning</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

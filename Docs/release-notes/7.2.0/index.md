@@ -542,6 +542,11 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   input one rounding below the limit of `input >= limit` or `input < limit`.
 * Fixed `substr` with a negative position returning an empty text when the substring reached the end of the text or
   went beyond it: `substr("abcdef", -2, 2)` was empty while `substr("abcdef", -3, 2)` was `de`. It is `ef` now.
+* Fixed a SmartRules table that returned the values of a condition column when this column had no title and stood
+  directly before the result column. The table gave no message. The empty title is an error now when the column hides
+  the result of each rule, and a warning when it hides the result of some rules.
+* Fixed a Rules table that ignored a condition without a header and gave no message. A column with an expression but no
+  header has a warning now.
 
 ### Server Locale and Charset
 

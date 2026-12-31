@@ -417,7 +417,7 @@ public class DecisionTableLookupConvertor {
                         || isEmptyColumn(keys, column));
     }
 
-    private static boolean isEmptyColumn(@NonNull IGridTable table, int column) {
+    static boolean isEmptyColumn(@NonNull IGridTable table, int column) {
         return IntStream.range(0, table.getHeight())
                 .allMatch(row -> StringUtils.isBlank(table.getCell(column, row).getStringValue()));
     }

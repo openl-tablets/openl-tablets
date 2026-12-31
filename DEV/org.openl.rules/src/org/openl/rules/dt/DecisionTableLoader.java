@@ -6,12 +6,15 @@ import static org.openl.rules.dt.DecisionTableHelper.isSimple;
 import static org.openl.rules.dt.DecisionTableHelper.isSmart;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.stream.IntStream;
 
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -20,6 +23,7 @@ import org.jspecify.annotations.NonNull;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.message.OpenLMessage;
@@ -33,6 +37,7 @@ import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.DecisionTableMetaInfoReader;
+import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
@@ -54,6 +59,15 @@ public class DecisionTableLoader {
      * protected modified is for tests access.
      */
     static final String EMPTY_BODY = "Decision table must contain body section.";
+
+    private static final String EXPRESSION_WITHOUT_HEADER = """
+            The table ignores this column: it has an expression but no header. \
+            Write a header, such as 'C1' or 'RET1', or remove the expression.""";
+
+    private static final String UNTITLED_RETURN = """
+            This column has no title, so the table returns its values instead of the values of the result column. \
+            Write a title. If the column is the upper limit of a range, \
+            merge the title of the range over both columns.""";
 
     private static final int MAX_COLUMNS_IN_DT = 100;
 
@@ -94,12 +108,17 @@ public class DecisionTableLoader {
                 bindingContext);
     }
 
-    public void loadAndBind(TableSyntaxNode tableSyntaxNode,
-                            DecisionTable decisionTable,
-                            OpenL openl,
-                            ModuleOpenClass module,
-                            boolean transpose,
-                            IBindingContext bindingContext) throws SyntaxNodeException {
+    /**
+     * Reads the table in one direction.
+     *
+     * @return the empty titles of the first return columns of a SmartRules table
+     */
+    private List<ILogicalTable> loadAndBind(TableSyntaxNode tableSyntaxNode,
+                                            DecisionTable decisionTable,
+                                            OpenL openl,
+                                            ModuleOpenClass module,
+                                            boolean transpose,
+                                            IBindingContext bindingContext) throws SyntaxNodeException {
         TableStructure tableStructure = loadTableStructure(tableSyntaxNode,
                 decisionTable,
                 transpose,
@@ -107,6 +126,10 @@ public class DecisionTableLoader {
                 bindingContext);
         IBaseCondition[] conditionsArray = tableStructure.conditions.toArray(IBaseCondition.EMPTY);
         IBaseAction[] actionsArray = tableStructure.actions.toArray(IBaseAction.EMPTY);
+        // The columns lose their titles in the binding in the execution mode.
+        var emptyReturnTitles = DecisionTableHelper.isSmartDecisionTable(tableSyntaxNode)
+                ? findEmptyReturnTitles(actionsArray)
+                : List.<ILogicalTable>of();
         decisionTable.bindTable(conditionsArray,
                 actionsArray,
                 tableStructure.ruleRow,
@@ -114,6 +137,7 @@ public class DecisionTableLoader {
                 module,
                 bindingContext,
                 tableStructure.columnsNumber);
+        return emptyReturnTitles;
     }
 
     private enum Direction {
@@ -284,6 +308,69 @@ public class DecisionTableLoader {
                     loadAndBindErrors,
                     firstTransposedThenNormal,
                     bindingContext);
+        }
+    }
+
+    private static List<ILogicalTable> findEmptyReturnTitles(IBaseAction[] actions) {
+        return Arrays.stream(actions)
+                .filter(DecisionTableLoader::returnsValue)
+                .map(action -> ((Action) action).getPresentationTable())
+                .takeWhile(DecisionTableLoader::isBlank)
+                .toList();
+    }
+
+    /** Whether the column gives the result, or an element of the collected result. The keys of a map are no result. */
+    private static boolean returnsValue(IBaseAction action) {
+        return action.isReturnAction() || action.isCollectReturnAction();
+    }
+
+    /** Whether each cell of the title is blank. The columns of the title are its rows as the table is written. */
+    private static boolean isBlank(ILogicalTable title) {
+        var source = title.getSource();
+        return IntStream.range(0, source.getWidth())
+                .allMatch(column -> DecisionTableLookupConvertor.isEmptyColumn(source, column));
+    }
+
+    /**
+     * Reports the return columns without a title that hide the values of the return columns after them.
+     *
+     * <p>A table returns the first value that is not empty. So a value in a column without a title hides the result of
+     * its rule. When the column hides the result of each rule, it is most likely a condition with a missing title, and
+     * it gets an error. When it hides the result of some rules, it can be a return column, and it gets a warning.
+     *
+     * <p>A formula hides nothing, because it can give an empty value.
+     */
+    private static void reportHiddenResults(DecisionTable decisionTable,
+                                            List<ILogicalTable> emptyReturnTitles,
+                                            IBindingContext bindingContext) {
+        var returns = Arrays.stream(decisionTable.getActionRows()).filter(DecisionTableLoader::returnsValue).toList();
+        var rules = decisionTable.getNumberOfRules();
+        for (var i = 0; i < emptyReturnTitles.size(); i++) {
+            var untitled = returns.get(i);
+            var results = returns.subList(i + 1, returns.size());
+            var hiddenResults = IntStream.range(0, rules)
+                    .filter(rule -> !untitled.hasNoValue(rule))
+                    .filter(rule -> results.stream().anyMatch(result -> !result.isEmpty(rule)))
+                    .count();
+            if (hiddenResults > 0) {
+                reportEmptyReturnTitle(emptyReturnTitles.get(i), hiddenResults == rules, bindingContext);
+            }
+        }
+    }
+
+    private static void reportEmptyReturnTitle(ILogicalTable title,
+                                               boolean hidesAllResults,
+                                               IBindingContext bindingContext) {
+        var source = new GridCellSourceCodeModule(title.getSource(),
+                title.getSource().getWidth() - 1,
+                0,
+                bindingContext);
+        if (hidesAllResults) {
+            BindHelper.processError(DecisionTableHelper.UNMATCHED_TITLE.formatted(source.getCode()),
+                    source,
+                    bindingContext);
+        } else if (!bindingContext.isExecutionMode()) {
+            BindHelper.processWarn(UNTITLED_RETURN, source, bindingContext);
         }
     }
 
@@ -495,6 +582,10 @@ public class DecisionTableLoader {
         }
         ILogicalTable toParse = tableBody;
 
+        if (!bindingContext.isExecutionMode() && isRulesTable(tableSyntaxNode)) {
+            warnAboutExpressionsWithoutHeader(tableBody, bindingContext);
+        }
+
         // process lookup decision table.
         //
         int nHConditions = DecisionTableHelper.countHConditionsByHeaders(toParse);
@@ -530,6 +621,34 @@ public class DecisionTableLoader {
 
         validateReturnType(tableSyntaxNode, decisionTable, tableStructure);
         return tableStructure;
+    }
+
+    /**
+     * Warns about each column that has an expression but no header. The table ignores such a column.
+     *
+     * <p>A column with a commented header or a commented expression gets no warning. A column that the merged
+     * expression of the column before it covers gets no warning too.
+     */
+    private static void warnAboutExpressionsWithoutHeader(ILogicalTable tableBody, IBindingContext bindingContext) {
+        var headers = tableBody.getRow(IDecisionTableConstants.INFO_COLUMN_INDEX).getSource();
+        var expressions = tableBody.getRow(IDecisionTableConstants.CODE_COLUMN_INDEX).getSource();
+        IntStream.range(0, headers.getWidth())
+                .filter(column -> isExpressionWithoutHeader(headers, expressions, column))
+                .mapToObj(column -> new GridCellSourceCodeModule(expressions, column, 0, bindingContext))
+                .forEach(source -> BindHelper.processWarn(EXPRESSION_WITHOUT_HEADER, source, bindingContext));
+    }
+
+    private static boolean isExpressionWithoutHeader(IGridTable headers, IGridTable expressions, int column) {
+        var header = headers.getCell(column, 0);
+        var expression = expressions.getCell(column, 0);
+        return StringUtils.isBlank(header.getStringValue())
+                && !ParserUtils.isBlankOrCommented(expression.getStringValue())
+                && !startsBefore(headers, column) && !startsBefore(expressions, column);
+    }
+
+    /** Whether the cell of the column belongs to a merged cell that starts in a column before it. */
+    private static boolean startsBefore(IGridTable row, int column) {
+        return column > 0 && GridTableUtils.isSameMergedCell(row.getCell(column - 1, 0), row.getCell(column, 0));
     }
 
     private static ILogicalTable preprocessTableWithoutHeaders(
@@ -608,7 +727,7 @@ public class DecisionTableLoader {
 
     private CompilationErrors compileAndRevertIfFails(TableSyntaxNode tableSyntaxNode,
                                                       DecisionTable decisionTable,
-                                                      Supplier supplier,
+                                                      Callable<List<ILogicalTable>> reading,
                                                       IBindingContext bindingContext) {
         DecisionTableMetaInfoReader decisionTableMetaInfoReader = null;
         if (!bindingContext.isExecutionMode()) {
@@ -618,10 +737,11 @@ public class DecisionTableLoader {
         bindingContext.pushErrors();
         bindingContext.pushMessages();
         Exception ex = null;
+        var emptyReturnTitles = List.<ILogicalTable>of();
         // Each reading starts from a table holding nothing, so what the table holds after it is its own.
         decisionTable.restore(DecisionTable.Loaded.NONE);
         try {
-            supplier.get();
+            emptyReturnTitles = reading.call();
         } catch (Exception e) {
             ex = e;
         } catch (LinkageError e) {
@@ -650,6 +770,7 @@ public class DecisionTableLoader {
             if (decisionTableMetaInfoReader != null) {
                 decisionTableMetaInfoReader.getMetaInfos().merge(metaInfos);
             }
+            reportHiddenResults(decisionTable, emptyReturnTitles, bindingContext);
             return null;
         }
         CompilationErrors compilationErrors = new CompilationErrors(errors,
