@@ -25,8 +25,9 @@ Application Layer (Generated Proxies)  →  Runtime (VM, Context)
   compilation errors and warnings (`.msg.txt`), Java and Groovy interop, engine internals. The messages of a source
   include those of the linter (`Linter`). Thus the `.msg.txt` of a case also lists the types, fields and imports that the
   case does not use. They include the warnings OpenL Studio adds about its calls of `msg` too (`MessageCallCheck`),
-  checked against the messages of the project. A source with no `.msg.txt` is checked for errors only. A behavior users
-  see is shown and tested once, in `Example-4-Reference-Guide` of `org.openl.rules.demo`, never again here.
+  checked against the messages of the project. A source with no `.msg.txt` is checked for errors only. An empty
+  `.msg.txt` checks that the source has no messages at all. A behavior users see is shown and tested once, in
+  `Example-4-Reference-Guide` of `org.openl.rules.demo`, never again here.
   **A case there is never deleted because the behavior it checks changed** — not a workbook, a table, a test case
   or a line of `.msg.txt`. Its expected result is updated instead, and a workbook that now compiles gets a test
   table that shows it works, so the case keeps failing if the old behavior comes back by mistake. Update an expected

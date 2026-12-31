@@ -1,0 +1,6 @@
+---
+table: Constants
+---
+
+| String | NOTHING |  |
+|--------|---------|--|

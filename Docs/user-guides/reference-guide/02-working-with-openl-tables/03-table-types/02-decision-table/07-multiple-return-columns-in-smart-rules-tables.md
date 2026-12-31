@@ -2,6 +2,8 @@
 
 A smart rules table can contain up to three return columns. If the first return column contains a non-empty result, it is returned, otherwise, the next return column is scanned until the non-empty result is found or the last return column is verified. A return column after the one that gave the result is not calculated, so a formula or a rule call in it does not run.
 
+A return column can have no title. If a return column without a title has a value in a rule, the table never returns the value of the columns after it for this rule. OpenL Tablets shows a warning for such a column before the first return column with a title, but only when it hides a value of a later return column in the same rule. A column that hides the result of each rule is most likely a condition with a missing title. OpenL Tablets reports the error `Smart table has unmatched title ''.` A formula in the column causes no message, because it can give an empty result.
+
 The following example illustrates a table with multiple return columns.
 
 ![Example of a smart rules table with multiple return columns](../../../ref-guide-images/exampleSmartRulesTableMultipleReturn.jpeg)

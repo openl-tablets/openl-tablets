@@ -1,0 +1,8 @@
+<project>
+    <name>P2</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Second"/>
+        </module>
+    </modules>
+</project>

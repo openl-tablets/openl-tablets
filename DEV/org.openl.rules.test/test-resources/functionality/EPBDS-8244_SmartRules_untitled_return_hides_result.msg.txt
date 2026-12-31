@@ -1,0 +1,6 @@
+WARN: This column has no title, so the table returns its values instead of the values of the result column. Write a title. If the column is the upper limit of a range, merge the title of the range over both columns.
+WARN: This column has no title, so the table returns its values instead of the values of the result column. Write a title. If the column is the upper limit of a range, merge the title of the range over both columns.
+WARN: This column has no title, so the table returns its values instead of the values of the result column. Write a title. If the column is the upper limit of a range, merge the title of the range over both columns.
+WARN: This column has no title, so the table returns its values instead of the values of the result column. Write a title. If the column is the upper limit of a range, merge the title of the range over both columns.
+WARN: This column has no title, so the table returns its values instead of the values of the result column. Write a title. If the column is the upper limit of a range, merge the title of the range over both columns.
+WARN: This column has no title, so the table returns its values instead of the values of the result column. Write a title. If the column is the upper limit of a range, merge the title of the range over both columns.

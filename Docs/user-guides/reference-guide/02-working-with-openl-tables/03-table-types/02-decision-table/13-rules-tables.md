@@ -18,6 +18,10 @@ Earthquake Coverage for Brand Y and Brand X has a different list of values, so t
 
 The horizontal conditions are marked as HC1, HC2 and so on. Every lookup matrix must start from the HC or RET column. The first HC or RET column must go after all vertical conditions, such as C, Rule, and comment columns. There can be no comment column in the horizontal conditions part. The RET section can be placed in any place of the lookup headers row. HC columns do not have the Titles section.
 
+A comment column has no header, or a header that starts with `//`, such as `//C2`. The table ignores such a column. When a column has an expression but its header is empty, OpenL Tablets shows this warning on the expression: `The table ignores this column: it has an expression but no header. Write a header, such as 'C1' or 'RET1', or remove the expression.` To keep the expression and to stop the warning, start the header or the expression with `//`. In the horizontal conditions part, only the expression can start with `//`.
+
+In a lookup table, the HC and RET headers do not belong to the columns under them. An empty cell between or after these headers is correct when it has no expression under it.
+
 ![A lookup table example](../../../ref-guide-images/lookupTableExample.jpeg)
 
 *A lookup table example*

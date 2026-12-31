@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-8244_SmartRules_column_without_title</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

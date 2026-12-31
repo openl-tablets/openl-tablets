@@ -18,6 +18,7 @@ import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
+import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -155,6 +156,10 @@ public final class BindHelper {
 
     public static void processWarn(String message, ISyntaxNode source, IBindingContext bindingContext) {
         bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(message, source));
+    }
+
+    public static void processWarn(String message, IOpenSourceCodeModule source, IBindingContext bindingContext) {
+        processWarn(message, new IdentifierNode(null, null, source.getCode(), source), bindingContext);
     }
 
     /**
