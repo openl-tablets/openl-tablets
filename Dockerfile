@@ -26,6 +26,15 @@ gpg --batch --verify opentelemetry-javaagent.jar.asc opentelemetry-javaagent.jar
 apk del wget gnupg
 EOT
 
+FROM alpine as jetty
+
+# The same Jetty as in the Maven build. The 'jetty' image from Docker Hub has only public versions.
+ARG JETTY=DEMO/target/jetty-home.zip
+
+COPY $JETTY jetty-home.zip
+
+RUN unzip -q jetty-home.zip && mv jetty-home-*/ /jetty
+
 FROM ubuntu:focal
 
 LABEL org.opencontainers.image.url="https://openl-tablets.org/"
@@ -52,7 +61,7 @@ ENV OTEL_SERVICE_NAME OpenL
 RUN mkdir -p $OTEL_DIR
 COPY --from=otel opentelemetry-javaagent.jar $OTEL_DIR
 
-COPY --from=jetty:10-jre11 /usr/local/jetty $OPENL_APP
+COPY --from=jetty /jetty $OPENL_APP
 
 # Create start file for Jetty with configuration options
 RUN <<'EOT' cat > $OPENL_DIR/start.sh && chmod +x $OPENL_DIR/start.sh
