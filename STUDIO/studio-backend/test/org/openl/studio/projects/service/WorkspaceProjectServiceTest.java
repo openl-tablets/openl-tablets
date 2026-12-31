@@ -2923,8 +2923,8 @@ class WorkspaceProjectServiceTest {
         var properties = List.of(new TableProperty("state", "AL"));
         when(tablePropertiesService.write(any(), eq(properties))).thenReturn("src-id");
 
-        assertEquals("src-id", service.updateTableProperties(project, "src-id", properties, null, "current"));
-        assertEquals("src-id", service.updateTableProperties(project, "src-id", properties, null, null),
+        assertEquals("src-id", service.updateTableProperties(project, "src-id", properties, null, "current").id());
+        assertEquals("src-id", service.updateTableProperties(project, "src-id", properties, null, null).id(),
                 "a write that names no version is not compared");
     }
 
@@ -2959,7 +2959,7 @@ class WorkspaceProjectServiceTest {
         assertThrows(PreconditionFailedException.class,
                 () -> service.updateTableProperties(project, "src-id", properties, null, "read"));
         verify(tablePropertiesService, times(1)).write(any(), any());
-        assertEquals("src-id", service.updateTableProperties(project, "src-id", properties, null, "written"));
+        assertEquals("src-id", service.updateTableProperties(project, "src-id", properties, null, "written").id());
     }
 
     /** A service whose table {@code src-id} of the project has the version {@code current}. */
@@ -2997,7 +2997,8 @@ class WorkspaceProjectServiceTest {
         var properties = List.of(new TableProperty("id", "greet"));
         when(tablePropertiesService.write(any(), eq(properties))).thenReturn("new-id");
 
-        assertEquals("new-id", service.updateTableProperties(project, "src-id", properties, null, null));
+        var edited = service.updateTableProperties(project, "src-id", properties, null, null);
+        assertEquals(new WorkspaceProjectService.EditedTable("new-id", true), edited);
         assertEquals("new-id", StaleTableIds.currentIdOf(folder, "src-id"));
     }
 
@@ -3062,7 +3063,7 @@ class WorkspaceProjectServiceTest {
             var answers = pool.invokeAll(Collections.nCopies(2, (Callable<String>) () -> {
                 // Waited for with a limit: one of the two failing before the barrier must not hang the build.
                 together.await(30, TimeUnit.SECONDS);
-                return service.updateTableProperties(project, "src-id", properties, null, null);
+                return service.updateTableProperties(project, "src-id", properties, null, null).id();
             }));
             for (var answer : answers) {
                 answer.get();
