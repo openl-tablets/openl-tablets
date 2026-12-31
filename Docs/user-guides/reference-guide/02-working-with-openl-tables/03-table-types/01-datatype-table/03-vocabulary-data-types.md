@@ -2,6 +2,9 @@
 
 **Vocabulary data types** are used to define a list of possible values for a particular data type, that is, to create a vocabulary for data.
 
+Each call to `getValues` returns a separate array. For a vocabulary of dates, it also copies each date.
+Changing a date in the array leaves the vocabulary unchanged.
+
 The vocabulary data type is created as follows:
 
 1.  The first row is the header.

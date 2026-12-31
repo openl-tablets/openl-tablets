@@ -63,6 +63,16 @@ public class MethodBoundNode extends ATargetBoundNode {
         dependencies.addMethodDependency(boundMethod.getMethod(), this);
     }
 
+    /** Whether the call and its conversions leave the arguments intact and return an immutable value. */
+    public boolean canShareArguments() {
+        // A simple assignment writes its target without calling a method.
+        if (boundMethod == null) {
+            return false;
+        }
+        var type = getType().getInstanceClass();
+        return type != null && ConstantBoundNode.isImmutable(type) && ConstantFolding.isRepeatable(this);
+    }
+
     public IMethodCaller getMethodCaller() {
         return boundMethod;
     }

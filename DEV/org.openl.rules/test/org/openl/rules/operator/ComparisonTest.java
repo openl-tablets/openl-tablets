@@ -6,12 +6,23 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class ComparisonTest {
+
+    @Test
+    void strictComparisonOfDateArraysChecksEachInstant() {
+        var dates = new Date[]{null, new Date(1)};
+        assertTrue(Comparison.strict_eq(dates, new Date[]{null, new Date(1)}));
+        assertTrue(Comparison.strict_ne(dates, new Date[]{null, new Date(2)}));
+        assertFalse(Comparison.strict_eq(dates, new Date[]{new Date(1)}));
+        assertTrue(Comparison.strict_eq(new Date[][]{dates}, new Date[][]{dates.clone()}));
+        assertFalse(Comparison.strict_eq(new String[]{"x"}, new String[]{"x"}));
+    }
 
     @Test
     void testFloatEq() {

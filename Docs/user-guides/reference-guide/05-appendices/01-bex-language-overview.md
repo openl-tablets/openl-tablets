@@ -121,6 +121,10 @@ decimal, so `1 / 3 * 3` is `1` and `9 / 35 * 7` is `1.8`. `NaN`, infinities and 
 standard: `1.0 / 0` is `Infinity`. `Float` values compute in binary, as in Java, and so does `**`, as `pow` does:
 `1.1 ** 2` is `1.2100000000000002`, while `1.1 * 1.1` is `1.21`.
 
+For two `Date` values, `====` compares their times to the millisecond, even when the declared type is `Object`.
+Arrays of dates are equal when they have the same length and their dates are equal in the same order. This
+comparison also applies to nested arrays of dates. The operator `!===` gives the opposite result.
+
 When comparing elements of different types, such as an array and an element of the array, or different datatypes, or string and integer, a warning message is displayed. An example is as follows:
 
 `Warning: Compared elements have different types ('java.lang.String[]', 'java.lang.String'). Comparing these types always returns true. banks.bankRatings[select all having rating == "A"]`

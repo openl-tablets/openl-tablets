@@ -22,6 +22,16 @@ class DomainToArrayTest {
     }
 
     @Test
+    void changingDatesInAnArrayLeavesTheDomainUnchanged() {
+        var domain = new EnumDomain<>(new Date[]{date(30), null, date(31)});
+        var values = (Date[]) domain.toArray(Date.class);
+        values[0].setTime(0);
+        domain.getAllObjects()[2].setTime(0);
+
+        assertArrayEquals(new Date[]{date(30), null, date(31)}, domain.getAllObjects());
+    }
+
+    @Test
     void givesAnArrayOfAPrimitiveType() {
         assertArrayEquals(new int[]{3, 1, 2}, (int[]) new EnumDomain<>(new Integer[]{3, 1, 2}).toArray(int.class));
     }

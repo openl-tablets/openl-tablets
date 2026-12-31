@@ -1,5 +1,6 @@
 package org.openl.util;
 
+import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.WeekFields;
@@ -22,6 +23,54 @@ public final class DateTool {
     private static final int MONTHS_IN_YEAR = 12;
     private static final int QUARTERS_IN_YEAR = 4;
     private static final int MONTHS_IN_QUARTER = 3;
+
+    /** Two OpenL dates denote the same millisecond, even when their Java types differ. */
+    public static boolean sameInstant(@Nullable Object first, @Nullable Object second) {
+        return first instanceof Date left && second instanceof Date right && left.getTime() == right.getTime();
+    }
+
+    /** Whether the declared element type is a date, including arrays of several dimensions. */
+    public static boolean isDateArray(@Nullable Object value) {
+        if (!(value instanceof Object[])) {
+            return false;
+        }
+        var type = value.getClass().getComponentType();
+        while (type.isArray()) {
+            type = type.getComponentType();
+        }
+        return Date.class.isAssignableFrom(type);
+    }
+
+    /** A mixed Object array can hold dates even though its declared element type is not a date. */
+    public static boolean hasDates(@Nullable Object value) {
+        if (value instanceof Date || isDateArray(value)) {
+            return true;
+        }
+        if (value instanceof Object[] array && array.getClass() == Object[].class) {
+            for (var element : array) {
+                if (element instanceof Date || isDateArray(element)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Copies stored dates without converting them to another type or changing other values in a mixed array. */
+    public static @Nullable Object copyDates(@Nullable Object value) {
+        if (value instanceof Date date) {
+            return date.clone();
+        }
+        if (value instanceof Object[] array && hasDates(array)) {
+            var result = (Object[]) Array.newInstance(array.getClass().getComponentType(), array.length);
+            for (var i = 0; i < result.length; i++) {
+                var element = array[i];
+                result[i] = element instanceof Date || isDateArray(element) ? copyDates(element) : element;
+            }
+            return result;
+        }
+        return value;
+    }
 
     public static Integer absMonth(Date d) {
         if (d == null) {

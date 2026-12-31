@@ -9,6 +9,7 @@ import org.openl.rules.binding.RuleRowHelper;
 import org.openl.types.IOpenClass;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.util.ArrayElements;
+import org.openl.util.DateTool;
 import org.openl.vm.IRuntimeEnv;
 
 public class ArrayHolder {
@@ -93,7 +94,7 @@ public class ArrayHolder {
                 var result = compositeMethod.invoke(target, dtParams, env);
                 ArrayElements.set(res, i, result);
             } else {
-                ArrayElements.set(res, i, values[i] == null ? valueType.nullObject() : values[i]);
+                ArrayElements.set(res, i, values[i] == null ? valueType.nullObject() : DateTool.copyDates(values[i]));
             }
         }
         return res;

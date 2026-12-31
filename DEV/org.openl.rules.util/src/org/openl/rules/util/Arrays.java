@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.annotations.ArrayResultType;
 import org.openl.rules.annotations.NonNullLiteral;
+import org.openl.rules.annotations.Pure;
 
 /**
  * A set of util methods to work with arrays.
@@ -33,6 +34,7 @@ public final class Arrays {
      * @param array the array to test
      * @return true if the array is empty or null
      */
+    @Pure
     public static <T> boolean isEmpty(T[] array) {
         return array == null || array.length == 0;
     }
@@ -43,10 +45,12 @@ public final class Arrays {
      * @param array the array to test
      * @return true if the array is NOT empty or null
      */
+    @Pure
     public static <T> boolean isNotEmpty(T[] array) {
         return !isEmpty(array);
     }
 
+    @Pure
     public static <T> int length(T[] array) {
         return array == null ? 0 : array.length;
     }

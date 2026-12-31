@@ -395,6 +395,13 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         return super.processDependencyTypeBeforeAdding(type);
     }
 
+    private static ConstantOpenField declarationOf(ConstantOpenField field) {
+        while (field instanceof ConstantOpenFieldWrapper wrapper) {
+            field = wrapper.getDelegate();
+        }
+        return field;
+    }
+
     protected IOpenField processFieldBeforeAdding(IOpenField openField) {
         IOpenClass type = WrapperLogic.toModuleType(openField.getType(), this);
         if (type != openField.getType()) {
@@ -404,11 +411,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
                             .getDelegate() : field1;
                     yield new DataOpenFieldWrapper(f, type);
                 }
-                case ConstantOpenField field -> {
-                    ConstantOpenField f = openField instanceof ConstantOpenFieldWrapper cofw ? cofw
-                            .getDelegate() : field;
-                    yield new ConstantOpenFieldWrapper(f, type);
-                }
+                case ConstantOpenField field -> new ConstantOpenFieldWrapper(declarationOf(field), type);
                 default -> new ModuleSpecificOpenField(openField, type);
             };
         }
@@ -625,11 +628,11 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
                     .equals(field1.getNodeType())) {
                 return;
             }
-            // Ignore constants with the same values
-            if (openField instanceof ConstantOpenField field && existedField instanceof ConstantOpenField field1
-                    && Objects.equals(field.getValue(),
-                    field1.getValue()) && openField.getType()
-                    .equals(existedField.getType())) {
+            // A constant inherited through two dependencies can return a fresh array on each read.
+            if (openField instanceof ConstantOpenField field && existedField instanceof ConstantOpenField existing
+                    && field.getType().equals(existing.getType())
+                    && (declarationOf(field) == declarationOf(existing)
+                    || Objects.equals(field.getValue(), existing.getValue()))) {
                 return;
             }
             throw new DuplicatedFieldException(kindOf(openField), openField.getName());

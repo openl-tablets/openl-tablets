@@ -10,6 +10,7 @@ import org.openl.binding.impl.NumericStringComparator;
 import org.openl.rules.annotations.IgnoreVarargsMatching;
 import org.openl.rules.annotations.Operator;
 import org.openl.rules.annotations.Pure;
+import org.openl.util.DateTool;
 
 /**
  * Contains comparison operators for:
@@ -489,8 +490,21 @@ public final class Comparison {
         return equals(x, y);
     }
 
-    public static boolean strict_eq(Object x, Object y) {
-        return x == y;
+    /** Dates compare by millisecond, including the elements of date arrays. Other objects compare by identity. */
+    public static boolean strict_eq(@Nullable Object x, @Nullable Object y) {
+        if (x == y) {
+            return true;
+        }
+        if (x instanceof Object[] left && y instanceof Object[] right && left.length == right.length
+                && DateTool.isDateArray(left) && DateTool.isDateArray(right)) {
+            for (var i = 0; i < left.length; i++) {
+                if (!strict_eq(left[i], right[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return DateTool.sameInstant(x, y);
     }
 
     public static boolean strict_ne(float x, float y) {
@@ -513,7 +527,7 @@ public final class Comparison {
         return !strict_eq(x, y);
     }
 
-    public static boolean strict_ne(Object x, Object y) {
+    public static boolean strict_ne(@Nullable Object x, @Nullable Object y) {
         return !strict_eq(x, y);
     }
 

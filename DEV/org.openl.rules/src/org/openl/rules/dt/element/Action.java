@@ -37,6 +37,7 @@ import org.openl.types.impl.ParameterDeclaration;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
+import org.openl.util.DateTool;
 import org.openl.util.StringUtils;
 import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleRuntimeEnv;
@@ -96,6 +97,8 @@ public class Action extends FunctionalRow implements IAction {
             if (StorageUtils.isFormula(returnValue)) {
                 // only a formula reads the rule it runs for
                 returnValue = loadValue(0, ruleN, ruleOf(target, ruleN, env), params, env);
+            } else {
+                returnValue = DateTool.copyDates(returnValue);
             }
             var method = getMethod();
             var methodType = method.getType();

@@ -51,6 +51,7 @@ import org.openl.types.impl.CompositeMethod;
 import org.openl.types.impl.MethodSignature;
 import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.impl.ParameterDeclaration;
+import org.openl.util.DateTool;
 import org.openl.util.StringUtils;
 import org.openl.vm.IRuntimeEnv;
 
@@ -78,6 +79,7 @@ public abstract class FunctionalRow implements IDecisionRow {
     protected BitSet paramInitialized;
     protected Set<String> paramsUniqueNames;
     protected IStorage[] storage;
+    private boolean readOnlyCondition;
 
     private ILogicalTable decisionTable;
     @Getter
@@ -224,6 +226,7 @@ public abstract class FunctionalRow implements IDecisionRow {
         this.method = compileExpressionSource(source, methodType, signature, openl, bindingContext);
 
         this.expr = new Expr(method.getMethodBodyBoundNode());
+        readOnlyCondition = isCondition() && Condition.canShareValues(method);
 
         if (bindingContext.isExecutionMode()) {
             decisionTable = null;
@@ -721,7 +724,9 @@ public abstract class FunctionalRow implements IDecisionRow {
     public void loadValues(Object[] dest, int offset, int ruleN, Object target, Object[] tableParams, IRuntimeEnv env) {
 
         for (var i = 0; i < dest.length - offset; i++) {
-            dest[i + offset] = loadValue(i, ruleN, target, tableParams, env);
+            dest[i + offset] = readOnlyCondition && !storage[i].isFormula(ruleN)
+                    ? storage[i].getValue(ruleN)
+                    : loadValue(i, ruleN, target, tableParams, env);
         }
 
     }
@@ -730,7 +735,7 @@ public abstract class FunctionalRow implements IDecisionRow {
     public Object loadValue(int row, int ruleN, Object target, Object[] tableParams, IRuntimeEnv env) {
         var value = storage[row].getValue(ruleN);
         if (!(value instanceof IOpenMethod) && !(value instanceof ArrayHolder)) {
-            return value;
+            return DateTool.copyDates(value);
         }
         // a formula of a condition is computed once in a call of the table: a return value reading the parameter, as
         // $C1.param does, takes the value the condition computed to match the rule. A formula of an action is computed

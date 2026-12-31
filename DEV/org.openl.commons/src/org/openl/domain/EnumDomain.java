@@ -12,7 +12,8 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import org.openl.util.CollectionUtils;
+import org.openl.util.ArrayElements;
+import org.openl.util.DateTool;
 
 /**
  * @author snshor
@@ -32,7 +33,7 @@ public class EnumDomain<T> implements IDomain<T> {
     }
 
     public T[] getAllObjects() {
-        return index.toArray((T[]) Array.newInstance(componentType, 0));
+        return (T[]) toArray(componentType);
     }
 
     @Override
@@ -42,7 +43,12 @@ public class EnumDomain<T> implements IDomain<T> {
 
     @Override
     public Object toArray(Class<?> componentType) {
-        return CollectionUtils.toArray(index, componentType);
+        var values = Array.newInstance(componentType, index.size());
+        var i = 0;
+        for (var value : index) {
+            ArrayElements.set(values, i++, DateTool.copyDates(value));
+        }
+        return values;
     }
 
     @Override

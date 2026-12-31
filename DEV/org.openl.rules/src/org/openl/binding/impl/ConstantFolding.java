@@ -209,7 +209,7 @@ final class ConstantFolding {
      * array: in {@code contains(new String[] {"A", "B"}, code)} the array is built when the rules compile.
      *
      * <p>A call of a pure function with types alone also gives one array to all runs. An example is
-     * {@code contains(getValues(Colors), code)}. This applies to a vocabulary of dates too.
+     * {@code contains(getValues(Colors), code)}. This applies to dates in a vocabulary or a Constants table.
      *
      * <p>Only a pure function that gives a text, a number or a boolean takes a shared array: it changes no argument
      * and its result holds no part of one, so nothing can change the array. An array that a conversion of a project
@@ -242,7 +242,14 @@ final class ConstantFolding {
      * <p>The result is {@code null} when the runs can get different arrays, or when the node fails. This method does
      * not report the failure.
      */
-    private static @Nullable Object sharedArray(IBoundNode node) {
+    private static @Nullable Object sharedArray(@Nullable IBoundNode node) {
+        if (node == null) {
+            return null;
+        }
+        var dates = ConstantBoundNode.dateArrayOf(node);
+        if (dates != null) {
+            return dates.getValue();
+        }
         if (!isConstantArray(node) && !isUncomputedArrayOfTypes(node)) {
             return null;
         }
@@ -325,7 +332,7 @@ final class ConstantFolding {
     }
 
     /** Whether the function of the call is pure and all the conversions of its arguments are safe. */
-    private static boolean isRepeatable(MethodBoundNode call) {
+    static boolean isRepeatable(MethodBoundNode call) {
         var caller = call.getMethodCaller();
         return isPure(caller) && IntStream.range(0, call.getChildren().length)
                 .allMatch(i -> isSafe(conversionOf(caller, i)));

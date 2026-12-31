@@ -292,6 +292,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 ### Rules Engine
 
+* Fixed a bug where calling `setTime` on a date from a vocabulary or a Constants table changed the date for all
+  later calls.
 * Fixed the error of two rules whose parameters differ only in types that are one Java type, such as an alias
   datatype and its base type or two combinations of custom spreadsheet results, naming one signature for both: it now
   names both rules and the parameter whose types clash.
@@ -1466,6 +1468,8 @@ This section summarizes changes that may require action before or after upgradin
   `TestSuiteMethod.clearForExecutionMode()`, `getSingleExpression()` and `isAlias()` are gone, and
   `ExecutableRulesMethod.getBoundNode()` returns an `AMethodBasedNode`. The OpenTelemetry agent no longer opens a span
   for a call of a Test table. Rules, their results and the services stay as they were.
+* **Strict equality compares dates by millisecond** — `====` and `!===` compare dates by time even when the operands
+  are declared as `Object`. Arrays of dates compare by their elements, including nested arrays.
 * **`====` finds equal texts of the rules equal** — two equal texts written in formulas, such as
   `"abc" ==== "abc"`, or in cells, up to 500 characters long, are strictly equal, and `!===` is `false` for them. A rule
   that told them apart gets another result.

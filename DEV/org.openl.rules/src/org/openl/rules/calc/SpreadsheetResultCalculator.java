@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.calc.element.SpreadsheetCellField;
-import org.openl.rules.calc.element.SpreadsheetCellType;
 import org.openl.types.IDynamicObject;
 import org.openl.types.IOpenClass;
 import org.openl.vm.IRuntimeEnv;
@@ -126,9 +125,6 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
         var values = cells != null ? cells : results[row];
         var index = cells != null ? row * width + column : column;
         var result = values[index];
-        if (result == METHOD_VALUE) {
-            return calculate(values, index, row, column);
-        }
         if (result == EMPTY_CELL || result == DESCRIPTION_CELL) {
             return null;
         }
@@ -137,8 +133,16 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
         }
         // cells[][] is also indexed with logical indices
         var spreadsheetCell = spreadsheet.getCells()[row][column];
+        if (result == METHOD_VALUE) {
+            if (spreadsheetCell.isMethodCell()) {
+                return calculate(values, index, row, column);
+            }
+            // A stored date belongs to this call, but reading it is not a formula step in the debugger.
+            result = spreadsheetCell.invoke(this, params, env);
+            values[index] = result;
+        }
         var resolved = false;
-        if (spreadsheetCell.getSpreadsheetCellType() == SpreadsheetCellType.METHOD) {
+        if (spreadsheetCell.isMethodCell()) {
             resolved = env.getTracer().resolveTraceNode(spreadsheetCell, this, params, env, this);
         }
         if (!resolved) {

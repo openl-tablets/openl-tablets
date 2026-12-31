@@ -102,8 +102,21 @@ public final class ConstantBoundNode extends ABoundNode {
      * a rule could change, such as a date or an array, or which has no value, is not taken.
      */
     private static @Nullable ConstantOpenField tableConstantOf(@Nullable IBoundNode node) {
+        var constant = tableField(node);
+        if (constant == null || constant.isDateArray()) {
+            return null;
+        }
+        var value = constant.getValue();
+        return value != null && isImmutable(value) ? constant : null;
+    }
+
+    static @Nullable ConstantOpenField dateArrayOf(IBoundNode node) {
+        var constant = tableField(node);
+        return constant != null && constant.isDateArray() ? constant : null;
+    }
+
+    private static @Nullable ConstantOpenField tableField(@Nullable IBoundNode node) {
         return node instanceof FieldBoundNode field && field.getTargetNode() == null && field.getDims() == 0
-                && field.getBoundField() instanceof ConstantOpenField constant && constant.getValue() != null
-                && isImmutable(constant.getValue()) ? constant : null;
+                && field.getBoundField() instanceof ConstantOpenField constant ? constant : null;
     }
 }

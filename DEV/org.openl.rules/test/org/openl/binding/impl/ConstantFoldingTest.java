@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -29,11 +30,13 @@ import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.message.OpenLMessage;
 import org.openl.rules.annotations.Pure;
+import org.openl.rules.constants.ConstantOpenField;
 import org.openl.rules.helpers.GetValuesMethodCallerWrapper;
 import org.openl.rules.helpers.RulesUtils;
 import org.openl.rules.util.Maths;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.IOpenClass;
+import org.openl.types.impl.ArrayIndex;
 import org.openl.types.impl.CastingMethodCaller;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.impl.DomainOpenClass;
@@ -434,6 +437,55 @@ class ConstantFoldingTest {
         assertArrayEquals(new Date[]{new Date(0)}, (Date[]) shared.evaluate(new SimpleRuntimeEnv()));
         assertSame(shared.evaluate(new SimpleRuntimeEnv()), shared.evaluate(new SimpleRuntimeEnv()));
         assertSame(arguments, ConstantFolding.share(reader("first"), arguments, bindingContext));
+    }
+
+    private static FieldBoundNode datesField(Date... dates) {
+        var type = JavaOpenClass.getOpenClass(Date[].class);
+        return new FieldBoundNode(null, new ConstantOpenField("TERMS", dates, "", type, null, null));
+    }
+
+    @Test
+    void onlyAReadOnlyLookupSharesTheDatesOfAConstant() throws NoSuchMethodException {
+        var context = OpenL.getInstance().getBinder().makeBindingContext();
+        var dates = datesField(new Date(1));
+        var day = new LiteralBoundNode(null, new Date(1), JavaOpenClass.getOpenClass(Date.class));
+        var arguments = new IBoundNode[]{dates, day};
+        var contains = new JavaOpenMethod(RulesUtils.class.getMethod("contains", Date[].class, Date.class));
+        var shared = ConstantFolding.share(contains, arguments, context)[0];
+        var env = new SimpleRuntimeEnv();
+
+        assertSame(shared.evaluate(env), shared.evaluate(env));
+        assertNotSame(dates.evaluate(env), shared.evaluate(env));
+        arguments = new IBoundNode[]{dates};
+        assertSame(arguments, ConstantFolding.share(reader("first"), arguments, context));
+    }
+
+    @Test
+    void anIndexCopiesOnlyTheSelectedDate() {
+        var untouched = new Date(0) {
+            @Override
+            public Object clone() {
+                throw new AssertionError("A lookup of another element copied this date");
+            }
+        };
+        var dates = datesField(untouched, new Date(1));
+        var index = new ArrayIndex(JavaOpenClass.getOpenClass(Date.class));
+        var position = new LiteralBoundNode(null, 1, JavaOpenClass.INT);
+        var read = new IndexNode(null, new IBoundNode[]{position}, dates, index);
+        var env = new SimpleRuntimeEnv();
+
+        ((Date) read.evaluate(env)).setTime(0);
+        assertEquals(new Date(1), read.evaluate(env));
+        var outside = new LiteralBoundNode(null, 2, JavaOpenClass.INT);
+        assertNull(new IndexNode(null, new IBoundNode[]{outside}, dates, index).evaluate(env));
+    }
+
+    @Test
+    void leavesAMissingArgumentForTheBinderToReport() throws NoSuchMethodException {
+        var context = OpenL.getInstance().getBinder().makeBindingContext();
+        var arguments = new IBoundNode[]{null};
+
+        assertSame(arguments, ConstantFolding.share(reader("count"), arguments, context));
     }
 
     @Test
