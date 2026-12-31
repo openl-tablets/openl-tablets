@@ -82,6 +82,7 @@ import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.ProjectTableCriteriaQuery;
 import org.openl.studio.projects.service.ResultFormat;
 import org.openl.studio.projects.service.WorkspaceProjectService;
+import org.openl.studio.projects.service.WorkspaceProjectService.EditedTable;
 import org.openl.studio.projects.service.WorkspaceProjectService.WrittenTable;
 import org.openl.studio.projects.service.merge.ProjectsMergeConflictsSessionHolder;
 import org.openl.studio.projects.service.modules.ModuleGraphService;
@@ -359,7 +360,7 @@ class ProjectsControllerTest {
         assertEquals("\"v1\"", response.getHeader(HttpHeaders.ETAG));
         var action = new RawTableSourceAction.Update(new UpdateTarget.Cell(1, 1, "Buenos Dias"));
         when(projectService.editTableSource(eq(project), eq("table-id"), anyList(), eq("Main"), eq("v1")))
-                .thenReturn("table-id");
+                .thenReturn(new EditedTable("table-id", false));
         controller.editTableSource(project, "table-id", action, "Main", "\"v1\"");
         verify(projectService).editTableSource(eq(project), eq("table-id"), anyList(), eq("Main"), eq("v1"));
     }
@@ -372,7 +373,7 @@ class ProjectsControllerTest {
         var project = mock(RulesProject.class);
         var action = new RawTableSourceAction.Update(new UpdateTarget.Cell(1, 1, "Buenos Dias"));
         when(projectService.editTableSource(eq(project), eq("table-id"), anyList(), eq("Main"), isNull()))
-                .thenReturn("table-id");
+                .thenReturn(new EditedTable("table-id", false));
 
         var writes = new WorkbookWrites();
         when(webStudio.getWorkbookWrites()).thenReturn(writes);

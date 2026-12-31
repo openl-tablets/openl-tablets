@@ -1,0 +1,7 @@
+HTTP/1.1 200
+Content-Location: /rest/projects/${PROJECT_ID}/tables/${RENAMED_ID}/actions/batch?module=${MODULE}
+Content-Type: application/json
+
+{
+  "id": "${RENAMED_ID}"
+}

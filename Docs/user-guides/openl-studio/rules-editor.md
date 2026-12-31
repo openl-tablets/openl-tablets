@@ -799,6 +799,10 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
     **Table Properties** writes them along with the properties, since the properties are rows of the table
     itself. The cells are written first, so they stay saved even when the properties are refused.
 
+    You can change the table ID by renaming the table in its header or editing its `id` property.
+    If the ID changes, OpenL Studio recompiles the module and keeps the table open under its new ID.
+    This also happens if you clear **Verify on Edit** in [System Settings](administration/02-system-settings.md).
+
     A table given rows stays where it stands. It grows into the empty rows under it as long as one empty row is
     left above a table below; otherwise the rows of the sheet under the table move down by the rows added, so the
     tables below keep their distance to it. A table that still has no room to grow — one with another table beside it running past its

@@ -1,0 +1,17 @@
+POST /rest/projects/{PROJECT_ID}/tables/{TABLE_ID}/actions/batch?module={MODULE} HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+Content-Type: application/json
+
+{
+  "actions": [
+    {
+      "operation": "update",
+      "target": {
+        "type": "cell",
+        "row": 1,
+        "column": 1,
+        "value": "message"
+      }
+    }
+  ]
+}

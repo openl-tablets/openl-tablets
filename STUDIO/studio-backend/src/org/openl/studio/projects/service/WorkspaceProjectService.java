@@ -2629,10 +2629,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         var webStudio = getWebStudio();
         requireDeclaredModule(webStudio, project, moduleName);
         if (reset) {
-            // Asking for the module to be built afresh is the manual compilation Verify stands for: with
-            // automatic compilation off nothing else builds a module that has been written to. A read that
-            // only asks for what is there — the screen re-reading a table it has just written — is not that,
-            // and must not compile the module the setting says to leave alone.
+            // Verify also compiles edits that kept the table ID. With automatic compilation off, those
+            // edits wait for Verify even when the editor reads the table again.
             webStudio.invokeManualCompile();
         }
         moduleCompilationLauncher.launch(webStudio, project.getProjectId(), moduleName, () -> {
@@ -3291,13 +3289,12 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * Update table
      *
      * @param tableView new table data
-     * @return table id after the write; differs from the id the table had when the write renamed it or changed its
-     * {@code id} property
+     * @return the table ID after the edit and whether it changed
      * @throws ConflictException if the project is held by another user
      */
     @LockForEditing
-    public String updateTable(RulesProject project, String tableId, EditableTableView tableView,
-            @Nullable String moduleName, @Nullable String expectedVersion) {
+    public EditedTable updateTable(RulesProject project, String tableId, EditableTableView tableView,
+                                   @Nullable String moduleName, @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
         var writer = editWriter(context, tableView.getTableType());
         return renamed(context,
@@ -3308,15 +3305,15 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * Append new lines to table
      *
      * @param tableView lines to append
-     * @return table id after the append, which keeps the id the table had
+     * @return the unchanged table ID and a flag indicating no ID change
      * @throws ConflictException if the project is held by another user
      */
     @LockForEditing
-    public String appendTableLines(RulesProject project,
-                                   String tableId,
-                                   AppendTableView tableView,
-                                   @Nullable String moduleName,
-                                   @Nullable String expectedVersion) {
+    public EditedTable appendTableLines(RulesProject project,
+                                        String tableId,
+                                        AppendTableView tableView,
+                                        @Nullable String moduleName,
+                                        @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
         var writer = editWriter(context, tableView.getTableType());
         return renamed(context,
@@ -3332,16 +3329,15 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * the last of them.
      *
      * @param actions the edits to apply, in order
-     * @return table id after the edits; differs from the id the table had when the edits renamed it or changed its
-     * {@code id} property
+     * @return the table ID after the edit and whether it changed
      * @throws ConflictException if the project is held by another user
      */
     @LockForEditing
-    public String editTableSource(RulesProject project,
-                                  String tableId,
-                                  List<RawTableSourceAction> actions,
-                                  @Nullable String moduleName,
-                                  @Nullable String expectedVersion) {
+    public EditedTable editTableSource(RulesProject project,
+                                       String tableId,
+                                       List<RawTableSourceAction> actions,
+                                       @Nullable String moduleName,
+                                       @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
         MarkdownTables.refuseStyle(context.table(), actions);
         var writer = editWriter(context, RawTableView.TABLE_TYPE);
@@ -3536,14 +3532,14 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * @param project    project owning the table
      * @param tableId    table to write to
      * @param properties the properties to write, each with the text its value is written as
-     * @return the table's identifier after the write, which changes when the write changes its {@code id} property
+     * @return the table ID after the edit and whether it changed
      * @throws ConflictException if the project is held by another user
      */
     @LockForEditing
-    public String updateTableProperties(RulesProject project, String tableId,
-                                        List<TableProperty> properties,
-                                        @Nullable String moduleName,
-                                        @Nullable String expectedVersion) {
+    public EditedTable updateTableProperties(RulesProject project, String tableId,
+                                             List<TableProperty> properties,
+                                             @Nullable String moduleName,
+                                             @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
         return renamed(context,
                 writing(context, expectedVersion, () -> tablePropertiesService.write(context.table(), properties)));
@@ -3587,9 +3583,14 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * The id a write of a table answers. The ledger of stale ids learns it when it is not the id the table had: the
      * write renamed the table or changed its {@code id} property.
      */
-    private static String renamed(OpenLTableContext context, String written) {
-        StaleTableIds.renamed(context.module(), context.table().getId(), written);
-        return written;
+    private static EditedTable renamed(OpenLTableContext context, String written) {
+        var previous = context.table().getId();
+        StaleTableIds.renamed(context.module(), previous, written);
+        return new EditedTable(written, !written.equals(previous));
+    }
+
+    /** A change of ID is relative to the table as opened. The request may already carry an obsolete ID. */
+    public record EditedTable(String id, boolean idChanged) {
     }
 
     /**
