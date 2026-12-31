@@ -271,7 +271,8 @@ The build writes two pages (`build.rollupOptions.input`):
   meta on the surface colour in force and the `color-scheme` of the root element on the appearance in force, so the
   scrollbars and the native controls follow a switch. It sets `color-scheme` in the element's own style, where
   `index.html` paints it first: a rule of a stylesheet does not override that. `AppStyles` sits directly under the
-  provider, so the loading fallback is themed as well.
+  provider, so the loading fallback is themed as well. It also colours the scrollbar a long drop-down list (`Select`,
+  `AutoComplete`) draws itself (`--rc-virtual-list-scrollbar-bg`): Ant Design leaves it dark grey in every appearance.
 - **Theme**: the same switcher picks the theme — `THEMES` in `styles/themes.ts`, remembered under
   `openl.theme.name` and defaulting to `standard`, which is Ant Design's own. Every other theme is the colour scheme
   of a well-known code editor, in a light and a dark variant that the appearance picks between; a pair of schemes
