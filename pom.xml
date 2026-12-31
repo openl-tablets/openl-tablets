@@ -77,12 +77,14 @@
 
         <!-- Managing dependencies versions -->
         <!-- Spring -->
-        <spring.framework.version>5.3.39</spring.framework.version>
-        <spring.boot.version>2.7.18</spring.boot.version>
-        <spring.integration.version>5.5.20</spring.integration.version>
+        <spring.framework.version>5.3.39-tuxcare.24</spring.framework.version>
+        <spring.boot.version>2.7.18-tuxcare.25</spring.boot.version>
+        <spring.integration.version>5.5.20-tuxcare.24</spring.integration.version>
+        <spring.ldap.version>2.4.4-tuxcare.18</spring.ldap.version>
+        <spring.retry.version>1.3.4-tuxcare.1</spring.retry.version>
 
         <!-- Security -->
-        <spring.security.version>5.8.16</spring.security.version>
+        <spring.security.version>5.8.16-tuxcare.21</spring.security.version>
         <opensaml.version>4.3.2</opensaml.version>
         <jose4j.version>0.9.7</jose4j.version>
         <nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
@@ -926,6 +928,17 @@
                         <artifactId>*</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+            <!-- Libraries of Spring Security and Spring Integration, patched builds instead of the ones they bring -->
+            <dependency>
+                <groupId>org.springframework.ldap</groupId>
+                <artifactId>spring-ldap-core</artifactId>
+                <version>${spring.ldap.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.retry</groupId>
+                <artifactId>spring-retry</artifactId>
+                <version>${spring.retry.version}</version>
             </dependency>
             <!-- Spring Integration -->
             <dependency>

@@ -15,6 +15,13 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-saml2-service-provider</artifactId>
+            <exclusions>
+                <!-- For OpenSAML 3 only. OpenSAML 4 uses velocity-engine-core, which has the same classes -->
+                <exclusion>
+                    <groupId>org.apache.velocity</groupId>
+                    <artifactId>velocity</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!--Is no longer part of the saml spring library, it is necessary for the correct SAML work-->
         <dependency>
