@@ -10,10 +10,14 @@ import './styles/customToken'
  * A node of a tree that cannot be picked — a group that is only opened, a value of a run, a field of the input
  * form — reads as the nodes beside it. Ant Design draws such a node as a disabled one, greyed and under a forbidden
  * cursor; a node that is disabled indeed keeps that look.
+ *
+ * A long drop-down list draws its own scrollbar. Ant Design gives it no colour, so it would stay dark grey in every
+ * theme. It takes the light grey of the browser's scrollbars, or its counterpart in the dark appearance.
  */
 export const AppStyles = createGlobalStyle(({ theme }) => `
     :root {
         ${paletteVariables(theme.openl)}
+        --rc-virtual-list-scrollbar-bg: ${theme.colorTextQuaternary};
     }
 
     html, body {
