@@ -79,7 +79,7 @@ public class SpreadsheetInvoker extends RulesMethodInvoker<Spreadsheet> {
         }
         return switch (cell.getSpreadsheetCellType()) {
             case EMPTY -> cell.isDefaultPrimitiveCell() ? cell.getValue() : SpreadsheetResultCalculator.EMPTY_CELL;
-            case VALUE, CONSTANT -> cell.getValue();
+            case VALUE, CONSTANT -> cell.needsCopy() ? SpreadsheetResultCalculator.METHOD_VALUE : cell.getValue();
             case METHOD -> SpreadsheetResultCalculator.METHOD_VALUE;
             case DESCRIPTION -> SpreadsheetResultCalculator.DESCRIPTION_CELL;
         };

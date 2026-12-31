@@ -49,6 +49,7 @@ import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ArrayElements;
 import org.openl.util.ClassUtils;
+import org.openl.util.DateTool;
 import org.openl.util.DomainUtils;
 import org.openl.util.NumberUtils;
 import org.openl.util.OpenClassUtils;
@@ -651,7 +652,8 @@ public final class RuleRowHelper {
                 values.set(i, paramType.nullObject());
             }
         }
-        if (hasFormulas) {
+        // Build a list with stored dates for each call, just as for a list with a formula.
+        if (hasFormulas || !aggregateType.isArray() && values.stream().anyMatch(DateTool::hasDates)) {
             return new ArrayHolder(paramType, values.toArray(new Object[0]), aggregateType);
         }
         return makeAggregate(aggregateType, paramType, values);

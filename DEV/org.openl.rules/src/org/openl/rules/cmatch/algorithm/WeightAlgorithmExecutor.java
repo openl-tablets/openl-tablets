@@ -1,6 +1,7 @@
 package org.openl.rules.cmatch.algorithm;
 
 import org.openl.rules.cmatch.ColumnMatch;
+import org.openl.util.DateTool;
 import org.openl.vm.IRuntimeEnv;
 
 public class WeightAlgorithmExecutor implements IMatchAlgorithmExecutor {
@@ -19,7 +20,7 @@ public class WeightAlgorithmExecutor implements IMatchAlgorithmExecutor {
         for (var resultIndex = 0; resultIndex < returnValues.length; resultIndex++) {
             var checkValue = totalScore.getCheckValues()[resultIndex];
             if (matcher.match(sumScore, checkValue)) {
-                var result = returnValues[resultIndex];
+                var result = DateTool.copyDates(returnValues[resultIndex]);
 
                 env.getTracer().put(this, "match", target, totalScore, resultIndex, null);
                 env.getTracer().put(this, "result", target, resultIndex, result);

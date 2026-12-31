@@ -74,6 +74,10 @@ their own, as listed for the developers.
   where a part is a word Java reserves, such as `enum`, `class` or `true`, stops the module with
   `Incorrect value 'org.enum.beans' for property 'Datatype Package'`. Before, the classes were generated in that
   package, and Java code could not refer to them. Rename the part, such as `org.enums.beans`.
+* **Strict equality of dates compares milliseconds.** Previously, `====` tested whether two dates were the same
+  object. Separate dates for the same instant now compare equal, even through `Object` parameters. Fractions of a
+  millisecond in a `java.sql.Timestamp` do not affect the result. Arrays of dates compare element by element in
+  order, including nested arrays. The operator `!===` gives the opposite result.
 * **The strict operators find equal texts of the rules equal.** `====` is `true`, and `!===` is `false`, for two equal
   texts written in cells or formulas, such as `"abc" ==== "abc"`. Before, two equal texts written in formulas were
   never strictly equal, however short. Two equal texts of cells were when they had up to 4 characters, and could be
@@ -251,9 +255,10 @@ their own, as listed for the developers.
   the execution mode passed to the constructor of the manager, and call `resetOthers(...)` or `resetAll()` instead of
   `reset`.
 * **`org.openl.domain.IDomain` declares `toArray(Class<?> componentType)`.** A domain of its own must add this method,
-  which gives the values of the domain as a new array of the given type. The type can be primitive. If the domain has
-  its values in a collection, return `CollectionUtils.toArray(values, componentType)` of `org.openl.util`. Rules do not
-  change.
+  which gives the values of the domain as a new array of the given type. The type can be primitive. For immutable values
+  in a collection, use `org.openl.util.CollectionUtils.toArray(values, componentType)`. This method shares the elements.
+  For dates, create a fresh date for each element as you fill the array. For example, copy a stored date with
+  `date.clone()` and keep a missing date as `null`.
 * **`org.openl.runtime.IRuntimeEnvBuilder` is removed.** The constructor of
   `org.openl.rules.runtime.OpenLRulesMethodHandler` takes a `Supplier<IRuntimeEnv>` in its place, such as
   `() -> new SimpleRulesVM().getRuntimeEnv()`. `RulesEngineFactory` builds its proxies as before.

@@ -90,7 +90,7 @@ public class SpreadsheetCellField extends ASpreadsheetField implements NodeDescr
 
         @Override
         public Object get(Object target, IRuntimeEnv env) {
-            return cell.getValue();
+            return cell.needsCopy() ? super.get(target, env) : cell.getValue();
         }
 
     }

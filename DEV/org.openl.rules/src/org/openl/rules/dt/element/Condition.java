@@ -415,6 +415,30 @@ public class Condition extends FunctionalRow implements ICondition {
         return splitExpression(expression, signature, openl, bindingContext);
     }
 
+    /** Whether a check such as contains(days, day) can read the dates stored in the column directly. */
+    static boolean canShareValues(CompositeMethod method) {
+        return onlyReadsValues(expressionOf(method));
+    }
+
+    private static boolean onlyReadsValues(@Nullable IBoundNode node) {
+        if (node instanceof FieldBoundNode field) {
+            return field.getTargetNode() == null && getLocalField(field.getBoundField()) instanceof ILocalVar;
+        }
+        if (node instanceof LiteralBoundNode) {
+            return true;
+        }
+        if (node instanceof BinaryOpNodeAnd || node instanceof BinaryOpNodeOr
+                || node instanceof MethodBoundNode call && call.getTargetNode() == null && call.canShareArguments()) {
+            for (var child : node.getChildren()) {
+                if (!onlyReadsValues(child)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
     /**
      * Returns the single expression the method is written of, or {@code null} when it is written of anything else.
      */

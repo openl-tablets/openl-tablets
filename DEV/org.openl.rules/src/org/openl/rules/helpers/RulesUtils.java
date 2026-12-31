@@ -1586,8 +1586,8 @@ public final class RulesUtils {
      * <p>The values never change after the rules compile, so a call in a rule is computed once, when the rules
      * compile. Every run gets an array of its own, which the rule may change.
      *
-     * <p>A vocabulary of dates is different: a rule gets a new array on every call. Only a function that reads the
-     * values, such as {@code contains}, gets the same array on every call.
+     * <p>A vocabulary of dates is different: a rule gets a new array and a copy of each date. Only a function that
+     * reads the values, such as {@code contains}, gets the same array on every call.
      */
     @Pure
     @MethodSearchTuner(wrapper = GetValuesMethodCallerWrapper.class)

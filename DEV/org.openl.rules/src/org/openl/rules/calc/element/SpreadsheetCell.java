@@ -11,6 +11,7 @@ import org.openl.types.Invokable;
 import org.openl.types.NullOpenClass;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.DateTool;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor
@@ -73,12 +74,16 @@ public class SpreadsheetCell implements Invokable {
         }
     }
 
+    public boolean needsCopy() {
+        return DateTool.hasDates(value);
+    }
+
     @Override
     public Object invoke(Object spreadsheetResult, Object[] params, IRuntimeEnv env) {
         // The kind of the cell first: only an empty one has to look at its type
         return switch (spreadsheetCellType) {
             case METHOD -> method.invoke(spreadsheetResult, params, env);
-            case VALUE, CONSTANT -> value;
+            case VALUE, CONSTANT -> DateTool.copyDates(value);
             case EMPTY -> isDefaultPrimitiveCell() ? value : null;
             case DESCRIPTION -> null;
         };

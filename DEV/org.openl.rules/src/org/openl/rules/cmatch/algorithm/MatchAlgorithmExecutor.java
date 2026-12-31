@@ -5,6 +5,7 @@ import java.util.List;
 import org.openl.rules.cmatch.ColumnMatch;
 import org.openl.rules.cmatch.MatchNode;
 import org.openl.rules.cmatch.matcher.IMatcher;
+import org.openl.util.DateTool;
 import org.openl.vm.IRuntimeEnv;
 
 public class MatchAlgorithmExecutor implements IMatchAlgorithmExecutor {
@@ -24,7 +25,7 @@ public class MatchAlgorithmExecutor implements IMatchAlgorithmExecutor {
             // find matching result value from left to right
             for (int resultIndex = 0; resultIndex < returnValues.length; resultIndex++) {
                 if (isMatch(line, resultIndex, params, env)) {
-                    Object result = returnValues[resultIndex];
+                    Object result = DateTool.copyDates(returnValues[resultIndex]);
                     for (MatchNode node : line.getChildren()) {
                         env.getTracer().put(this, "match", target, node, resultIndex, null);
                     }
