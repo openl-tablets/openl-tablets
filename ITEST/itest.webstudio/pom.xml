@@ -106,6 +106,7 @@
                         <webservice-webapp>
                             ../../STUDIO/org.openl.rules.webstudio/target/webapp
                         </webservice-webapp>
+                        <readiness-url/>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
