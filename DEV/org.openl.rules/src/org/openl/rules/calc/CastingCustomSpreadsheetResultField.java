@@ -22,8 +22,8 @@ import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.NullOpenClass;
-import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ClassUtils;
+import org.openl.util.OpenClassUtils;
 
 /**
  * A cell that several {@code SpreadsheetResult} types have under one name, merged from the cell of each type.
@@ -37,8 +37,8 @@ import org.openl.util.ClassUtils;
  */
 public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResultField {
 
-    private List<Pair<IOpenClass, IOpenCast>> casts;
-    private IOpenClass type;
+    /** What the cells give together, or {@code null} while the type of a cell can change. */
+    private @Nullable MergedType mergedType;
     private final IOpenField first;
     private final IOpenField second;
     private IOpenClass @Nullable [] declaringClasses;
@@ -47,6 +47,8 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
      * with this one takes them from here. Merged cells with the same types share one array.
      */
     private IOpenClass @Nullable [] settledTypes;
+    /** Whether a formula could take a temporary type from here, so the type is needed once it is settled. */
+    private boolean readAsTemporary;
 
     public CastingCustomSpreadsheetResultField(IOpenClass declaringClass,
                                                String name,
@@ -81,7 +83,7 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
                 }
             } else {
                 types.add(cell.getType());
-                settled &= cell instanceof CustomSpreadsheetResultField field && field.isTypeSettled();
+                settled &= !(cell instanceof ASpreadsheetField field) || field.isTypeSettled();
             }
         }
         if (settled) {
@@ -106,17 +108,15 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
 
     @Override
     protected Object processResult(Object res) {
-        if (this.type == null) {
+        if (mergedType == null) {
             throw new IllegalStateException("Spreadsheet cell type is not resolved at compile time");
         }
         if (res == null) {
             return getType().nullObject();
         }
-        if (this.casts != null) {
-            for (Pair<IOpenClass, IOpenCast> cast : this.casts) {
-                if (ClassUtils.isAssignable(res.getClass(), cast.getKey().getInstanceClass())) {
-                    return cast.getValue().convert(res);
-                }
+        for (var cast : mergedType.casts()) {
+            if (ClassUtils.isAssignable(res.getClass(), cast.getKey().getInstanceClass())) {
+                return cast.getValue().convert(res);
             }
         }
         if (!ClassUtils.isAssignable(res.getClass(), getType().getInstanceClass())) {
@@ -125,23 +125,22 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
         return res;
     }
 
-    private void initLazyFields() {
-        if (this.type == null) {
-            XlsModuleOpenClass xlsModuleOpenClass = getModule();
-            if (xlsModuleOpenClass == null || xlsModuleOpenClass.getRulesModuleBindingContext() == null) {
-                throw new IllegalStateException("Spreadsheet cell type is not resolved at compile time");
-            }
-            var types = typesOfCells();
-            if (types.size() == 1) {
-                this.type = types.iterator().next();
-                this.casts = null;
-            } else if (isCustomSpreadsheetResultsOf(types, xlsModuleOpenClass)) {
-                this.type = combineCustomSpreadsheetResults(types, xlsModuleOpenClass);
-                this.casts = null;
-            } else {
-                initWiderTypeAndCasts(types, xlsModuleOpenClass);
-            }
+    private MergedType mergeTypes() {
+        var xlsModuleOpenClass = getModule();
+        if (xlsModuleOpenClass == null || xlsModuleOpenClass.getRulesModuleBindingContext() == null) {
+            throw new IllegalStateException("Spreadsheet cell type is not resolved at compile time");
         }
+        var types = typesOfCells();
+        if (types.size() == 1) {
+            return new MergedType(types.iterator().next(), List.of());
+        }
+        // A cell with no known type adds nothing to results. All of them are combined at once: a combination of some
+        // of them would stay in the module
+        var knownTypes = types.stream().filter(type -> !NullOpenClass.isAnyNull(type)).collect(Collectors.toSet());
+        if (isCustomSpreadsheetResultsOf(knownTypes, xlsModuleOpenClass)) {
+            return new MergedType(combineCustomSpreadsheetResults(knownTypes, xlsModuleOpenClass), List.of());
+        }
+        return widerType(types, xlsModuleOpenClass);
     }
 
     /**
@@ -171,41 +170,71 @@ public class CastingCustomSpreadsheetResultField extends CustomSpreadsheetResult
     }
 
     /**
-     * Resolves the type as the widest of the given types, with a cast to it from each type that is not null.
+     * Finds the widest of the given types, with a cast to it from each type that is not null.
      */
-    private void initWiderTypeAndCasts(Set<IOpenClass> types, XlsModuleOpenClass xlsModuleOpenClass) {
+    private static MergedType widerType(Set<IOpenClass> types, XlsModuleOpenClass xlsModuleOpenClass) {
         Iterator<IOpenClass> itr = types.iterator();
-        IOpenClass t = itr.next();
+        var t = itr.next();
         while (itr.hasNext()) {
-            IOpenClass t1 = itr.next();
+            var t1 = itr.next();
             CastToWiderType castToWiderType = CastToWiderType
                     .create(xlsModuleOpenClass.getRulesModuleBindingContext(), t, t1);
             t = castToWiderType.getWiderType();
         }
-        this.casts = new ArrayList<>();
-        this.type = t;
+        var casts = new ArrayList<Pair<IOpenClass, IOpenCast>>();
         for (IOpenClass fieldType : types) {
             if (!NullOpenClass.isAnyNull(fieldType)) {
-                IOpenCast cast = xlsModuleOpenClass.getRulesModuleBindingContext()
-                        .getCast(fieldType, this.type);
-                IOpenClass x = fieldType;
-                if (fieldType.getInstanceClass() != null && fieldType.getInstanceClass().isPrimitive()) {
-                    x = JavaOpenClass
-                            .getOpenClass(ClassUtils.primitiveToWrapper(fieldType.getInstanceClass()));
-                }
-                this.casts.add(Pair.of(x, cast));
+                var cast = xlsModuleOpenClass.getRulesModuleBindingContext()
+                        .getCast(fieldType, t);
+                casts.add(Pair.of(OpenClassUtils.toWrapperIfPrimitive(fieldType), cast));
             }
         }
-        if (this.casts.isEmpty()) {
-            this.casts = null;
-        }
+        return new MergedType(t, casts);
     }
 
     @Override
     public IOpenClass getType() {
         // Lazy compilation for recursive compilation
-        initLazyFields();
-        return type;
+        if (mergedType != null) {
+            return mergedType.type();
+        }
+        var merged = mergeTypes();
+        if (settledTypes == null) {
+            readAsTemporary = true;
+        } else {
+            mergedType = merged;
+            resolveMergedCells();
+        }
+        return merged.type();
+    }
+
+    /**
+     * Settles the types of the merged cells this one is made of that a formula has read before. The formula keeps
+     * reading such a cell even when one more cell is merged with it later.
+     */
+    private void resolveMergedCells() {
+        var read = new ArrayDeque<CastingCustomSpreadsheetResultField>();
+        var left = new ArrayDeque<IOpenField>(List.of(first, second));
+        while (!left.isEmpty()) {
+            if (left.pop() instanceof CastingCustomSpreadsheetResultField merged && merged.mergedType == null) {
+                if (merged.readAsTemporary) {
+                    read.push(merged);
+                }
+                left.push(merged.second);
+                left.push(merged.first);
+            }
+        }
+        // The deepest one goes first, so that each finds the ones inside it settled
+        read.forEach(IOpenField::getType);
+    }
+
+    @Override
+    public boolean isTypeSettled() {
+        return mergedType != null;
+    }
+
+    /** The type of the merged cell, and the casts to it from the types of its cells. */
+    private record MergedType(IOpenClass type, List<Pair<IOpenClass, IOpenCast>> casts) {
     }
 
     /**

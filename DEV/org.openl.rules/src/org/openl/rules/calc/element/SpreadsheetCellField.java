@@ -16,7 +16,6 @@ public class SpreadsheetCellField extends ASpreadsheetField implements NodeDescr
     @Getter
     protected final SpreadsheetCell cell;
     private final SpreadsheetStructureBuilderHolder structureBuilderContainer;
-    private IOpenClass type;
 
     public SpreadsheetCellField(SpreadsheetStructureBuilderHolder structureBuilderContainer,
                                 IOpenClass declaringClass,
@@ -39,20 +38,27 @@ public class SpreadsheetCellField extends ASpreadsheetField implements NodeDescr
         return spreadsheetResultCalculator.getValue(cell.getRowIndex(), cell.getColumnIndex());
     }
 
+    /**
+     * Returns the type of the cell, compiling its formula when the type is not known yet.
+     *
+     * <p>The type can be temporary while the formulas that read each other are being compiled, see
+     * {@link #isTypeSettled()}.
+     */
     @Override
     public IOpenClass getType() {
-        if (this.type == null) {
-            var t = cell.getType();
-            if (t == null) {
-                var builder = getSpreadsheetStructureBuilder();
-                if (builder == null) {
-                    throw new IllegalStateException("Spreadsheet cell type is not resolved at compile time");
-                }
-                t = builder.makeType(cell);
-            }
-            this.type = t;
+        if (cell.isTypeSettled()) {
+            return cell.getType();
         }
-        return this.type;
+        var builder = getSpreadsheetStructureBuilder();
+        if (builder == null) {
+            throw new IllegalStateException("Spreadsheet cell type is not resolved at compile time");
+        }
+        return builder.makeType(cell);
+    }
+
+    @Override
+    public boolean isTypeSettled() {
+        return cell.isTypeSettled();
     }
 
     /**

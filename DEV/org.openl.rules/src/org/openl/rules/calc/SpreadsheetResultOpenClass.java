@@ -2,14 +2,13 @@ package org.openl.rules.calc;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.Stack;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -139,9 +138,8 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
             noStrictMatchCache.put(fieldName.toLowerCase(Locale.ROOT), resolvingInProgress);
         }
         var openField = super.getField(fieldName, strictMatch);
-        var g = SpreadsheetStructureBuilder.preventCellsLoopingOnThis.get() == null;
         if (openField == null && fieldName.startsWith("$")) {
-            openField = findCellField(fieldName, strictMatch, g);
+            openField = findCellField(fieldName, strictMatch);
         }
         IOpenField f = strictMatch ? strictMatchCache.get(fieldName)
                 : noStrictMatchCache.get(fieldName.toLowerCase(Locale.ROOT));
@@ -157,24 +155,19 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
     }
 
     /**
-     * Finds the cell field of the given name in the spreadsheets of the module and compiles it. The cell fields found
-     * in several spreadsheets are merged into one field.
+     * Finds the cell field of the given name in the spreadsheets of the module. The cell fields found in several
+     * spreadsheets are merged into one field. The cells are compiled when the type of the field is asked for.
      *
      * <p>The spreadsheets that are not bound yet are bound first, in the order of the types of the module. Only they
      * and the spreadsheets that have a step of the name are looked at, see {@link SpreadsheetSteps}.
      *
      * @return the found cell field, or {@code null} if no spreadsheet of the module has it
      */
-    private IOpenField findCellField(String fieldName, boolean strictMatch, boolean g) {
+    private IOpenField findCellField(String fieldName, boolean strictMatch) {
         CustomSpreadsheetResultField mergedField = null;
         var lookup = steps.lookup(fieldName);
         for (var spreadsheetType = lookup.next(); spreadsheetType != null; spreadsheetType = lookup.next()) {
-            try {
-                startCellsLoopingPrevention(g);
-                module.getRulesModuleBindingContext().findType(spreadsheetType.getName());
-            } finally {
-                stopCellsLoopingPrevention(g);
-            }
+            module.getRulesModuleBindingContext().findType(spreadsheetType.getName());
             var f = spreadsheetType.getField(fieldName, strictMatch);
             if (f instanceof CustomSpreadsheetResultField field) {
                 if (mergedField == null) {
@@ -184,15 +177,19 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
                 }
             }
         }
-        if (mergedField != null) {
-            try {
-                startCellsLoopingPrevention(g);
-                mergedField.getType(); // Fires compilation
-            } finally {
-                stopCellsLoopingPrevention(g);
-            }
-        }
         return mergedField;
+    }
+
+    /**
+     * Resolves the types of the cells the formulas of the module read. The type of a cell read while it was being
+     * compiled is known only when all tables are bound.
+     */
+    public void resolveFieldTypes() {
+        // Resolving a type can look up one more cell, so the fields are gathered first
+        Stream.concat(strictMatchCache.values().stream(), noStrictMatchCache.values().stream())
+                .filter(Objects::nonNull)
+                .toList()
+                .forEach(IOpenField::getType);
     }
 
     /**
@@ -202,20 +199,6 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
     public void clearForExecutionMode() {
         if (steps != null) {
             steps.forget();
-        }
-    }
-
-    private static void startCellsLoopingPrevention(boolean g) {
-        if (g) {
-            SpreadsheetStructureBuilder.preventCellsLoopingOnThis.set(new Stack<>());
-        }
-        SpreadsheetStructureBuilder.preventCellsLoopingOnThis.get().push(new HashSet<>());
-    }
-
-    private static void stopCellsLoopingPrevention(boolean g) {
-        SpreadsheetStructureBuilder.preventCellsLoopingOnThis.get().pop();
-        if (g) {
-            SpreadsheetStructureBuilder.preventCellsLoopingOnThis.remove();
         }
     }
 

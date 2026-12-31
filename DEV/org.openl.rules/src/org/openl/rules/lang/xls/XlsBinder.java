@@ -399,8 +399,9 @@ public class XlsBinder implements IOpenBinder {
                     type.getFields().forEach(IOpenField::getType);
                 }
             }
-            moduleOpenClass.getSpreadsheetResultOpenClassWithResolvedFieldTypes()
-                    .toCustomSpreadsheetResultOpenClass()
+            var spreadsheetResult = moduleOpenClass.getSpreadsheetResultOpenClassWithResolvedFieldTypes();
+            spreadsheetResult.resolveFieldTypes();
+            spreadsheetResult.toCustomSpreadsheetResultOpenClass()
                     .getFields()
                     .forEach(IOpenField::getType);
             // The type of a field of a combined type may be one more combined type: only the new ones are left

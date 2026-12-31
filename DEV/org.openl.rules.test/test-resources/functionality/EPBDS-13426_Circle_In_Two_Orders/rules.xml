@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-13426_Circle_In_Two_Orders</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

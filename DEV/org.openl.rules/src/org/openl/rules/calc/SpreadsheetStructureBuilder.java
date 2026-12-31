@@ -8,13 +8,12 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.Stack;
 import java.util.function.Predicate;
 
 import lombok.Getter;
@@ -103,8 +102,6 @@ public class SpreadsheetStructureBuilder {
     private final SpreadsheetStructureBuilderHolder spreadsheetStructureBuilderHolder = new SpreadsheetStructureBuilderHolder(
             this);
 
-    public static final ThreadLocal<Stack<Set<SpreadsheetCell>>> preventCellsLoopingOnThis = new ThreadLocal<>();
-
     /**
      * The cells whose formulas are being compiled now, the one compiled last at the end: a formula that reads a cell
      * further down the table compiles that cell before its turn.
@@ -178,8 +175,8 @@ public class SpreadsheetStructureBuilder {
      */
     private boolean[][] extracted;
 
-    private final List<SyntaxNodeException> onDemandErrors = new ArrayList<>();
-    private final Collection<OpenLMessage> onDemandMessages = new LinkedHashSet<>();
+    /** The errors and the warnings of the compiled cells that are not reported yet. */
+    private final Map<SpreadsheetCell, Diagnostics> onDemandDiagnostics = new LinkedHashMap<>();
 
     private volatile boolean cellsExtracted;
 
@@ -258,13 +255,17 @@ public class SpreadsheetStructureBuilder {
         }
         // Iterate over logical indices since cells[][] uses logical indexing
         for (var logicalRow = 0; logicalRow < cells.length; logicalRow++) {
-            var physicalRow = logicalToPhysicalRow[logicalRow];
-            var rowBindingContext = getRowContext(physicalRow);
-
             for (var logicalCol = 0; logicalCol < cells[0].length; logicalCol++) {
-                var physicalCol = logicalToPhysicalColumn[logicalCol];
-                if (!extracted[logicalRow][logicalCol]) {
-                    extractCellValue(rowBindingContext, logicalRow, logicalCol, physicalRow, physicalCol);
+                if (extracted[logicalRow][logicalCol]) {
+                    continue;
+                }
+                var cell = cells[logicalRow][logicalCol];
+                if (cell.getType() == null) {
+                    // The formula can read its own cell through other formulas
+                    makeType(cell);
+                    report(onDemandDiagnostics.remove(cell));
+                } else {
+                    extractCellValue(cell);
                 }
             }
         }
@@ -289,90 +290,68 @@ public class SpreadsheetStructureBuilder {
         }
     }
 
+    /**
+     * Returns the type of a cell, compiling its formula when the type comes from the formula.
+     */
     public IOpenClass makeType(SpreadsheetCell cell) {
-        if (cell.getType() == null) {
-            Stack<Set<SpreadsheetCell>> stack = preventCellsLoopingOnThis.get();
-            var f = stack == null;
-            try {
-                if (f) {
-                    stack = new Stack<>();
-                    preventCellsLoopingOnThis.set(stack);
-                }
-                Set<SpreadsheetCell> cellInProgressSet;
-                if (stack.isEmpty()) {
-                    cellInProgressSet = new HashSet<>();
-                    stack.push(cellInProgressSet);
-                } else {
-                    cellInProgressSet = stack.peek();
-                }
-                if (!cellInProgressSet.contains(cell)) {
-                    try {
-                        cellInProgressSet.add(cell);
-                        // SpreadsheetCell stores logical indices
-                        var logicalRow = cell.getRowIndex();
-                        var logicalCol = cell.getColumnIndex();
-                        // Convert to physical indices for table access
-                        var physicalRow = logicalToPhysicalRow[logicalRow];
-                        var physicalCol = logicalToPhysicalColumn[logicalCol];
-                        var rowContext = getRowContext(physicalRow);
-                        extractCellValueOnDemand(rowContext, logicalRow, logicalCol, physicalRow, physicalCol);
-                    } finally {
-                        cellInProgressSet.remove(cell);
-                    }
-                } else {
-                    return JavaOpenClass.OBJECT;
-                }
-            } finally {
-                if (f) {
-                    preventCellsLoopingOnThis.remove();
-                }
-            }
-        }
-        return cell.getType();
+        return CellTypeInference.typeOf(this, cell);
     }
 
     /**
-     * Compiles a single cell requested by an expression of another table.
+     * Compiles a cell whose type is asked for: by a formula that reads the cell, or in the turn of the cell.
      *
-     * <p>Such a request arrives while the other table is still choosing how to bind its own expression. Everything
-     * reported during that attempt is dropped as soon as another way of binding succeeds. Errors and warnings of the
-     * cell are therefore kept aside and reported when this spreadsheet compiles its own cells.
+     * <p>A formula can ask while it is still choosing how to bind its own expression. Everything reported during that
+     * attempt is dropped as soon as another way of binding succeeds. Errors and warnings of the cell are therefore
+     * kept aside and reported when this spreadsheet compiles its own cells.
      */
-    private void extractCellValueOnDemand(IBindingContext rowBindingContext,
-                                          int logicalRow,
-                                          int logicalCol,
-                                          int physicalRow,
-                                          int physicalCol) {
+    void compileFormula(SpreadsheetCell cell) {
         if (cellsExtracted) {
             // this spreadsheet has already reported its own cells, so there is no later moment to report at
-            extractCellValue(rowBindingContext, logicalRow, logicalCol, physicalRow, physicalCol);
+            extractCellValue(cell);
             return;
         }
         spreadsheetBindingContext.pushErrors();
         spreadsheetBindingContext.pushMessages();
         try {
-            extractCellValue(rowBindingContext, logicalRow, logicalCol, physicalRow, physicalCol);
+            extractCellValue(cell);
         } finally {
-            onDemandErrors.addAll(spreadsheetBindingContext.popErrors());
-            onDemandMessages.addAll(spreadsheetBindingContext.popMessages());
+            onDemandDiagnostics.put(cell, new Diagnostics(spreadsheetBindingContext.popErrors(),
+                    spreadsheetBindingContext.popMessages()));
         }
     }
 
     /**
-     * Reports errors and warnings kept aside by {@link #extractCellValueOnDemand} and forgets them.
+     * Forgets the formula of a cell compiled with a type that is not the final one, with all it reported.
      */
-    private void reportOnDemandDiagnostics() {
-        if (onDemandErrors.isEmpty() && onDemandMessages.isEmpty()) {
-            return;
-        }
-        onDemandErrors.forEach(spreadsheetBindingContext::addError);
-        onDemandErrors.clear();
-        spreadsheetBindingContext.addMessages(onDemandMessages);
-        onDemandMessages.clear();
+    void forgetFormula(SpreadsheetCell cell) {
+        cell.forgetFormula();
+        extracted[cell.getRowIndex()][cell.getColumnIndex()] = false;
+        onDemandDiagnostics.remove(cell);
+        standIns.removeIf(standIn -> standIn.formula() == cell);
     }
 
-    private void extractCellValue(IBindingContext rowBindingContext, int logicalRow, int logicalCol, int physicalRow, int physicalCol) {
-        var spreadsheetCell = cells[logicalRow][logicalCol];
+    /**
+     * Reports errors and warnings kept aside by {@link #compileFormula} and forgets them.
+     */
+    private void reportOnDemandDiagnostics() {
+        onDemandDiagnostics.values().forEach(this::report);
+        onDemandDiagnostics.clear();
+    }
+
+    private void report(Diagnostics diagnostics) {
+        diagnostics.errors().forEach(spreadsheetBindingContext::addError);
+        spreadsheetBindingContext.addMessages(diagnostics.messages());
+    }
+
+    /** What the compilation of a formula reported. */
+    private record Diagnostics(List<SyntaxNodeException> errors, Collection<OpenLMessage> messages) {
+    }
+
+    private void extractCellValue(SpreadsheetCell spreadsheetCell) {
+        // SpreadsheetCell stores logical indices, the table is read by physical ones
+        var physicalRow = logicalToPhysicalRow[spreadsheetCell.getRowIndex()];
+        var physicalCol = logicalToPhysicalColumn[spreadsheetCell.getColumnIndex()];
+        var rowBindingContext = getRowContext(physicalRow);
 
         var cell = tableBody.getCell(physicalCol + 1, physicalRow + 1);
         var source = new CellSourceCodeModule(cell, tableBody);
@@ -399,7 +378,7 @@ public class SpreadsheetStructureBuilder {
         } else {
             extractValue(spreadsheetCell, cell, source, rowBindingContext, physicalRow, physicalCol);
         }
-        extracted[logicalRow][logicalCol] = true;
+        extracted[spreadsheetCell.getRowIndex()][spreadsheetCell.getColumnIndex()] = true;
     }
 
     /**

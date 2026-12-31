@@ -99,6 +99,22 @@ give such a type a step goes through `addField`, or tells the index too, or the 
 binds the Spreadsheet tables that are not bound yet, in the order of the types of the module, as the search through
 every type did; `RulesModuleBindingContext.hasSpreadsheetsToBind` tells the types that still have such tables.
 
+**A type of a Spreadsheet step can be temporary while the formulas compile.** The type of a step without a declared type
+comes from its formula, which compiles when another formula asks for the type. Formulas can read each other in a circle.
+`CellTypeInference` gives the type of `null` for a step whose formula is still being compiled: it does not widen the type
+of the other values in the expression, as an `Object` would. Then it compiles the formulas of the circle again until every
+step gets the type it was read with. A step that still has no type is an `Object`. A step is read with the wrapper of a
+primitive type until the types agree, so the order of the tables does not choose between `double` and `Double`. After
+several rounds with no progress the steps of the circle read each other as an `Object`. The errors and warnings of the
+earlier rounds are dropped.
+
+A table is bound once, so it is not a part of these rounds. `RulesModuleBindingContext` binds it through
+`CellTypeInference.bindTable`: such a table reads a step with no known type as an `Object`.
+
+**Rules**: code that keeps the type of a step asks `ASpreadsheetField.isTypeSettled()` after `getType()`, and keeps the
+type only when the answer is `true`. A field that wraps a step answers for the step. Every formula without a declared
+type compiles through `CellTypeInference`, never directly: a direct compilation is not seen as a part of the circle.
+
 ### Parser & Grammar (`org.openl.rules/grammar/bexgrammar.jj`)
 
 JavaCC grammar defining OpenL business expression syntax. Generated sources go to `target/generated-sources/`. After grammar changes:

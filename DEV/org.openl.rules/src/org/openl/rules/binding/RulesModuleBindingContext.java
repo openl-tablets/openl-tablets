@@ -28,6 +28,7 @@ import org.openl.binding.impl.method.MethodSearch;
 import org.openl.binding.impl.module.ModuleBindingContext;
 import org.openl.binding.impl.module.ModuleSpecificType;
 import org.openl.meta.TableMetaInfo;
+import org.openl.rules.calc.CellTypeInference;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
@@ -166,7 +167,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         if (openField instanceof DataOpenField dataField && !dataTableBinders.isEmpty()) {
             var binder = dataTableBinders.remove(dataField.getUri());
             if (binder != null) {
-                binder.run();
+                CellTypeInference.bindTable(binder);
                 openField = super.findVar(namespace, name, strictMatch);
             }
         }
@@ -411,7 +412,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
 
         // All custom spreadsheet methods compiles at once
         List<RecursiveOpenMethodPreBinder> openMethodBinders;
-        @Nullable CustomSpreadsheetResultOpenClass type = null;
+        final @Nullable CustomSpreadsheetResultOpenClass type;
         if (openMethodBinder.isSpreadsheetWithCustomSpreadsheetResult()) {
             if (isIgnoreCustomSpreadsheetResultCompilation()) {
                 return;
@@ -430,6 +431,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                 throw new IllegalStateException(MessageUtils.getTypeNotFoundMessage(customSpreadsheetResultTypeName));
             }
         } else {
+            type = null;
             compileCustomSpreadsheetResultType(openMethodBinder);
             openMethodBinders = List.of(openMethodBinder);
         }
@@ -443,11 +445,13 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             }
             throw circularReference(prebindingOpenMethodPreBinder.get());
         }
-        if (type == null) {
-            preBind(openMethodBinders, null);
-        } else {
-            bindType(type, openMethodBinders);
-        }
+        CellTypeInference.bindTable(() -> {
+            if (type == null) {
+                preBind(openMethodBinders, null);
+            } else {
+                bindType(type, openMethodBinders);
+            }
+        });
         openMethodBinders.forEach(e -> preBinderMethods.remove(e.getHeader()));
         openMethodBinders.forEach(RecursiveOpenMethodPreBinder::finishPreBind);
     }

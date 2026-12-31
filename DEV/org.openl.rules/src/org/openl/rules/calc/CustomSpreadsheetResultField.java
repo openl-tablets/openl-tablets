@@ -76,8 +76,13 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
     public IOpenClass getType() {
         if (field != null) {
             // Lazy initialization for cells level recursive compilation
+            var source = field;
             try {
-                setType(field.getType());
+                var type = source.getType();
+                if (source instanceof ASpreadsheetField cellField && !cellField.isTypeSettled()) {
+                    return type;
+                }
+                setType(type);
                 field = null;
             } catch (RecursiveSpreadsheetMethodPreBindingException e) {
                 return JavaOpenClass.OBJECT;
@@ -92,8 +97,8 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
         return new IOpenClass[]{getDeclaringClass()};
     }
 
-    /** Whether {@link #getType()} gives the same type from now on. */
-    boolean isTypeSettled() {
+    @Override
+    public boolean isTypeSettled() {
         return field == null;
     }
 

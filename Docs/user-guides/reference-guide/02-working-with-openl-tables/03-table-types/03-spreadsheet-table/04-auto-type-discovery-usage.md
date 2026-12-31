@@ -35,7 +35,11 @@ However, there are several limitations of auto type discovering when the system 
 
     The type of undefined cells must be explicitly defined as a custom spreadsheet result type or any other suitable type to avoid uncertain Object typing.
 
--   There is a circular dependency in a spreadsheet table calling the same spreadsheet rule itself in a cell. This cell type must be explicitly defined to allow correct auto type discovering of the whole spreadsheet table as follows:
+-   Steps refer to each other in a circle, for example, when a spreadsheet table calls itself, or when steps of several spreadsheet tables read each other. OpenL Tablets compiles the formulas of the circle several times, until the types of all its steps are known. The order of the tables and of the steps does not matter. The type of a step comes from the values its formula gives besides the steps of the circle. For example, `= year > 0 ? CalculatePremium(year - 1).$Premium : 1.5` gives the Double type to the **Premium** step.
+
+    A step needs an explicitly defined type when nothing in the circle tells its type, for example, `= CalculatePremium(year - 1).$Premium` in the **Premium** step. Such a step is of the Object type. A formula that computes a value from it gets an error, such as `Operator 'multiply(java.lang.Object, int)' is not found.`
+
+    An explicitly defined type also sets the type when the circle gives another one than expected. In the example below, the **Premium** step is always Double:
 
     ![Defining a cell type explicitly](../../../ref-guide-images/autoTypeDiscoveryUsage_2.png)
 

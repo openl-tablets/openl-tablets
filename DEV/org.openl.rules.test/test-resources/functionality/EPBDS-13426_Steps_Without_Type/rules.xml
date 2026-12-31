@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-13426_Steps_Without_Type</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

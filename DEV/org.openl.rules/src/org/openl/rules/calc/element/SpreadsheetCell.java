@@ -27,6 +27,10 @@ public class SpreadsheetCell implements Invokable {
 
     private IOpenMethod method;
 
+    /** Whether the type was found with a type of another cell that is not known yet, so it can change. */
+    @Setter
+    private boolean typeTemporary;
+
     @Setter
     private boolean returnCell;
 
@@ -50,6 +54,18 @@ public class SpreadsheetCell implements Invokable {
         return type != null && !(type instanceof DomainOpenClass) && type.getInstanceClass() != null && type
                 .getInstanceClass()
                 .isPrimitive() && isEmpty();
+    }
+
+    /** Whether the cell has a type, and it does not change from now on. */
+    public boolean isTypeSettled() {
+        return type != null && !typeTemporary;
+    }
+
+    /** Forgets the formula of the cell and the type it gives, so that the formula is compiled again. */
+    public void forgetFormula() {
+        method = null;
+        type = null;
+        typeTemporary = false;
     }
 
     public void setType(IOpenClass type) {

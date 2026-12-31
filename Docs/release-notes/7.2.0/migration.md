@@ -110,6 +110,24 @@ their own, as listed for the developers.
   that stopped before the end, such as `substr("abcdef", -3, 2)`, gave `de`, as it does now. A rule that relied on
   the empty text must check the position itself. A position of 0 or more works as before.
 
+* **A step that other steps read in a circle gets its own type.** Formulas of Spreadsheet tables can read each other in
+  a circle, for example, when a table calls itself. A step of such a circle gets the type of its formula in every table
+  that reads it. For example, `= year > 0 ? CalculatePremium(year - 1).$Premium : 1.5` is a `Double`. Before, such a step
+  was often an `Object`, and the result depended on the order of the tables: a module could stop with
+  `Index operator java.lang.Object[int] is not found.` To keep the previous type, write it in the step, such as
+  `Premium : Object`. The change has these effects:
+
+  * **Values** — a step whose formula gives an `Integer` in one case and a `Double` in another is a `Double` in both
+    cases: `2` becomes `2.0`. A step that adds a value to its own array has a flat array. Before, the arrays could be put
+    in each other.
+  * **Test tables** — a value given for such a step in a Test table is read as the type of the step. Before, a number such
+    as `15.5` was read as a text.
+  * **OpenAPI schema** — the schema of a service changes for such a step from `object` to the type of the formula, such as
+    a number or an array of a Spreadsheet result. An `openapi.json` of the project that describes the step as an `object`
+    still agrees with the rules.
+  * **JSON of a response** — it has the plain value of the step. Before, it could also have the name of a Java class, such
+    as `["[Lorg.openl.generated.spreadsheetresults.GradeRate;", [ … ]]`. Update a client that reads that name.
+
 ## Administrators
 
 - **Access rights of long project paths on MySQL** — the column `object_id_identity` of `acl_object_identity` holds the
